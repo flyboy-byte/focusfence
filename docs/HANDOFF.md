@@ -38,6 +38,13 @@ about it, or prefers. No times, apps, page descriptions or alert counts from an 
 Ordinary changes go straight to `main` after `tools/check.sh`; PRs for server, protocol, encryption, updater, signing,
 workflows and big changes. Table and release steps: `AGENTS.md`.
 
+## Feedback review (2026-11-29)
+
+A consolidated assessment and seven findings are in [`reviews/2026-11-29/`](reviews/2026-11-29/). This is
+documentation only: no detection tuning, feature fixes or release. Original screenshots and the phone export stay
+local; the public figures are synthetic. Use the finding IDs and acceptance checks for the next implementation batch.
+The new export confirms 3.1.8 was running; it does not verify every item below.
+
 ## Next, in order
 
 1. Try 3.1.8 (ask once): tick apps to skip the filter, tap OK, reopen the list.

@@ -1,0 +1,220 @@
+# Feedback review and product assessment — 2026-11-29
+
+**Scope:** one review package for screen-check accuracy, review clarity, partner delivery and reliability.
+**Baseline inspected:** app 3.1.8, server 2.1.0; source commit `249a20c`.
+**This PR documents findings and proposed work. It changes no runtime behaviour or thresholds.**
+
+## Assessment
+
+The direction is sound: a useful standalone DNS filter, with optional, visible screen checks and optional partner
+accountability. The next milestone should be **trustworthy explanations and delivery**, before broader distribution
+or more detection features. A partner must be able to distinguish an uncertain model result from a confirmed action
+by the person, and the owner must know whether a picture is local, queued, uploaded or available to a partner.
+
+The current implementation has meaningful safeguards: DNS-only routes, on-device classification, a separate local
+review store, blurred partner thumbnails, sealed reports, explicit settings friction and recorded protection changes.
+Those boundaries are worth preserving. They do not make a model's result accurate, a queue entry a delivery receipt,
+or a passing JVM test evidence of Android lifecycle behaviour.
+
+The most actionable problems are explainability defects we can establish from source. Detection calibration also
+needs work, but this review is not a balanced benchmark and cannot supply a precision or recall estimate. Several
+frames from the same sequence, or the same card in overlapping screenshots, are not independent examples.
+
+## Evidence and limits
+
+- **Source confirmed:** the paths and branches cited below were inspected at the baseline commit.
+- **Phone observed:** supplied screenshots demonstrate what the UI displayed. They do not, by themselves, prove a
+  partner received the corresponding item or that a depicted model label is correct.
+- **Locally analysed:** the supplied export was parsed with `tools/analyze_logs.py`. It identifies a 3.1.8 run. Raw
+  records, personal settings, timelines, apps, content, names, counts and original images stay outside this PR.
+- **Not reproduced:** no new phone run, server-side investigation or model-inference replay was performed for this
+  documentation PR. Existing CI coverage is not a fresh build verification.
+- **Issue tracker:** no open issues or PRs were returned by the repository search on 2026-11-29. This package keeps
+  its own stable finding IDs rather than opening a separate issue for every symptom.
+
+Original screenshots are indexed in a local-only gallery with IDs E01–E16 and links to the findings below. They are
+not public attachments: their browser content, timestamps and names violate the repository's public-data rule.
+The two figures here are **synthetic illustrations**, with invented values, not redacted phone captures or model
+measurements. They make the public report understandable without exposing a person's activity.
+
+## Priority and proposed order
+
+| ID | Priority | Finding | Evidence strength | Next deliverable |
+|---|---|---|---|---|
+| F01 | P1 | Local review is labelled as partner-level flagging | Source + displayed UI | Distinct review and delivery states |
+| F02 | P1 | Headline and score breakdown can describe different inputs | Source + displayed UI | Preserve the winning input's provenance |
+| F03 | P1 | A model's body-part label is treated as confirmation | Source; negative examples reviewed privately | Evaluate the whole decision pipeline on a balanced fixture set |
+| F04 | P1 | Review feedback does not annotate a queued automatic share | Source | Explicit correction semantics and visible queue state |
+| F05 | P2 | Legacy key controls obscure the active sharing path | Source + displayed UI | Remove or clearly isolate obsolete controls |
+| F06 | P2 | Silence notification is evidence of absence, not cause | UI observed; cause unestablished | Two-device/server correlation before changing the silence policy |
+| F07 | P2 | DNS tail latency is hidden by healthy aggregate summaries | Local diagnostic review; cause unestablished | Reproduce a slow lookup/network transition and compare controlled runs |
+
+P1 means address before claiming screen-check accountability is dependable for wider use; it does not mean every
+item is an emergency or a proven partner-delivery failure. P2 belongs in the same stabilization milestone.
+
+## F01 — Name local review separately from partner flags
+
+**Problem:** `ReviewPolicy.shouldKeep` retains a local copy at the review percentage. It does not require
+`ScreenCapture`'s final `flagged` decision. Yet `review_title` says “Review flagged screenshots”, and each row offers
+“Send blurred to partners…” without showing whether an automatic send exists.
+
+**Expected:** a review candidate is labelled as local review. An actual partner flag and its delivery state are
+shown separately. A model score is described as a model score, not a probability that the person did something wrong.
+
+**Generic reproduction:** enable owner review and classify a synthetic input whose risk score exceeds the review
+bar but whose body check and partner policy reject it. Open the review list. It should not imply a partner alert.
+
+**Source:** `dns/ReviewPolicy.kt:shouldKeep`, `monitor/ScreenCapture.kt:processInner`,
+`ReviewActivity.kt:row`, `res/values/strings.xml:review_title`.
+
+**Acceptance:**
+
+- A local-only candidate, a partner flag, a queued share and an uploaded share have distinct wording.
+- Opening a candidate or answering it never implies that a partner received it.
+- The list explains why a candidate is retained without burying delivery information in Advanced settings.
+
+## F02 — Keep score, label and input together
+
+**Problem:** `ScreenCapture` chooses the highest-risk verdict between the whole screen and its crops, then saves
+that verdict beside `Signals.scoresCompact(scores)`, where `scores` is still the **whole-screen** output. Body scores
+are merged across inputs too. Thus the headline, breakdown and body result can each come from different regions.
+This is a provenance defect; contradictory displayed numbers alone do not prove the model calculated incorrectly.
+
+![Synthetic example of the score-provenance problem](score-provenance.svg)
+
+**Generic reproduction:** use invented results: whole screen neutral 88%, risky 6%; one crop risky 72%. The current
+save path can display the crop's 72% headline with the whole screen's 6% breakdown. No private image is needed.
+
+**Expected:** show which input won, its own label scores, and the source of any body detection. If multiple regions
+contribute, label them separately rather than making one apparent verdict.
+
+**Source:** `monitor/ScreenCapture.kt:checkRegions`, `RegionResult`, `ReviewStore.save` call;
+`dns/ImageRegions.kt:mergeBody`; `dns/ReviewPolicy.kt:breakdown`.
+
+**Acceptance:** a pure-data regression test with different whole-screen/crop scores fails on the old save behaviour;
+review and partner explanations identify the correct input. Existing stored reviews remain readable. Any new log
+fields are additive and follow `docs/specs/event-log.md`.
+
+## F03 — Evaluate automatic-send decisions, not just classifier scores
+
+**Problem:** a body-model score over `BodyCheck.CONFIRM` selects the `body` branch immediately. Suggestive results
+can also become flags through sensitivity or context. `BodyCheck.judged` adds a score boost when selected female
+classes are found. Each is a policy heuristic, not independent evidence of intent or a guarantee of exposure.
+Whole-screen and crop maxima can combine unrelated evidence.
+
+Negative examples require investigation at both model stages. The presence of a body check does not eliminate
+false positives, and ordinary clothing must not be presumed sexual merely because a covered-part class fired.
+
+**Expected:** policy decisions are evaluated on a consented or synthetic, balanced set containing benign people,
+ordinary clothing, non-person scenes, suggestive material and explicit positive controls. Region-level decisions
+must remain attributable to the same visual input.
+
+**Source:** `dns/BodyCheck.kt:classify/confirm/judged`, `dns/Sensitivity.kt`,
+`monitor/ScreenCapture.kt`'s `why` selection, `dns/FlagPolicy.kt:contextFlag`.
+
+**Acceptance:**
+
+- Record the evaluation set and pass criteria before changing thresholds. Measure local review false positives,
+  partner flags, queued sends and missed positive controls separately.
+- Exercise all sensitivity settings, context on/off, whole-screen/crop disagreement and unavailable body model.
+- Review whether demographic score boosting is justified; evaluate removal as a policy change, not a silent tweak.
+- No claim of general accuracy from a hand-picked collection of negative examples. No blanket threshold increase
+  that fixes these examples by hiding genuine positives.
+
+## F04 — Show what “Not a problem” changes
+
+**Problem:** `ReviewActivity.answer` logs a `rev` answer and deletes the review image. It does not update
+`ShareQueue`. Automatic shares are queued independently by `ScreenCapture` after its final flag decision. The review
+store contains no reliable link to the queue's state. A user can reasonably believe a correction stopped an alert
+when it only removed their local copy.
+
+![Synthetic proposed state presentation, not an implemented screen](review-states.svg)
+
+**Expected:** state explicitly that feedback does not silently undo partner evidence. Before/after sending, a
+correction should have a deliberate, visible meaning. Recommended direction: attach a correction or owner note to
+partner evidence while preserving the accountability trail, rather than silently deleting it. This is a proposal,
+not approval to change retention, partner data or the protocol in this docs PR.
+
+**Source:** `ReviewActivity.kt:answer`, `sync/ShareQueue.kt:enqueue/addNote/claim/sent`,
+`monitor/ScreenCapture.kt` automatic-share branch; `dns/AutoShare.kt`.
+
+**Acceptance:** pending, uploading, failed/retrying and sent cases have deterministic behaviour; feedback during an
+upload cannot be accepted then lost. “Uploaded” must not be labelled “seen by partner” without a read receipt. New
+partner payload shapes require the protocol-window process in AGENTS.md.
+
+## F05 — Resolve the old key field and retention wording
+
+**Problem:** Screen checks → Advanced still has “Old partner key (optional)” and says images are not kept without it.
+That key controls `saveEncrypted`, while `ShareQueue`'s thumbnail path depends on enrollment, not that pasted key.
+Owner review is another separate retention path. The broad wording makes these paths sound like one system.
+
+**Expected:** the main UI describes the current sealed partner-report path and owner-local review separately.
+Remove the obsolete key flow only after checking old files and documenting their expiry/deletion; otherwise isolate
+it as legacy with precise limits. Do not delete existing evidence as an incidental UI cleanup.
+
+**Source:** `monitor/ScreenCapture.kt:partnerKey/saveEncrypted`, `sync/ShareQueue.kt`,
+`res/values/strings.xml:monitor_key_unset/monitor_section_key`, `ui/MonitoringFragment.kt`.
+
+**Acceptance:** a new user can explain what remains local, what is encrypted, what is blurred and what is queued,
+without supplying a cryptographic key manually. Docs and privacy wording match every remaining path.
+
+## F06 — Investigate silence without assuming a filter outage
+
+**Observed:** a supplied notification displays the server's missing-check-in warning. Its wording lists several
+possible causes; it does not claim to know which happened. That is appropriate uncertainty.
+
+**Not established:** which device caused the warning, whether it was a false positive, or whether Android background
+scheduling, connectivity, the server or a genuine shutdown caused the gap. One phone's export cannot establish
+another phone's availability. A later successful check-in cannot disprove an earlier silence interval.
+
+**Source:** `server/Alerts.kt:sweep/checkedIn`, `server/Store.kt:markSeen`, `sync/SyncWorker.kt`.
+
+**Acceptance:** correlate the affected device's heartbeat history, server alert time and resumed-check-in notice;
+run controlled offline and background-idle cases with two devices. Keep protection state and connectivity state
+separate. Do not stretch the timeout merely to suppress an uninvestigated warning.
+
+## F07 — Separate DNS responsiveness from internet throughput
+
+**Finding:** the supplied diagnostic export is usable and contains network and forwarding diagnostics. Aggregate
+success or a typical latency window cannot exclude occasional slow resolution. Likewise a DNS-only route does not
+prove that a reported slowdown has no app-related cause.
+
+**Not established:** a throughput regression, the carrier's fault, or whether DNS, reconnection, scheduling or another
+app caused the perceived slowdown. Window p95 summaries are not a global request-latency percentile.
+
+**Acceptance:** compare the same safe endpoints/network with filtering on and off; check DNS retries and tail
+latency, transitions and validated-network state. Use existing diagnostics first. Add instrumentation only for a
+specific unanswered failure, following the locked, additive log schema. Never widen the tunnel to measure traffic.
+
+## State and recommended direction
+
+| Area | Current assessment | Evidence still needed |
+|---|---|---|
+| Standalone filtering | Preserve as the independent core | On-device block/allow checks, exclusions under strict mode, upgrade/reboot continuity |
+| Screen checks | Working capture pipeline; result explanations and calibration need stabilization | Input provenance, balanced decision evaluation, corrected feedback semantics |
+| Partners and groups | Built; prior handoff records two-phone use | Timed end-to-end alert, queued image, strict approval, reconnect and key-rotation scenarios |
+| UI | Focus on understandable states before another redesign | Owner/partner can distinguish local review, flag and delivery without help |
+| Reliability | Diagnostics can support investigation; they do not prove every lifecycle path | Background idle, network loss/recovery, app update and screen-off cost under controlled conditions |
+| Self-hosting/admin | Shipped paths exist; not re-audited or live-tested here | Install/upgrade/rollback and authorization checks on the supported deployment paths |
+| Distribution | Stabilization before expanding reach | The acceptance checks below, then revisit the parked F-Droid work |
+
+Recommended sequence: **F01/F02 explanations → F03 evaluation → F04 correction/delivery → F05 cleanup → F06/F07
+controlled reliability checks**. Preserve optional server and capture layers, visible monitoring, removable software,
+DNS-only routes, sealed reports and blurred thumbnails. More flags are not a useful success metric by themselves;
+fewer unexplained or misleading partner events are.
+
+## Exit checklist for the next implementation batch
+
+- [ ] Candidate vs flag vs delivery states are distinct, including offline/retry states.
+- [ ] Whole-screen and crop provenance survives retention and review.
+- [ ] An evaluation set and criteria are written before tuning; benign negatives and positive controls both pass.
+- [ ] Review feedback has documented pending/uploading/sent semantics and never silently erases the trail.
+- [ ] Legacy-key/retention wording matches the active implementation.
+- [ ] Two-device silence/resumption and strict-approval scenarios are observed on phones.
+- [ ] Update/reboot continuity and exclusions under strict mode are tried on a phone.
+- [ ] Relevant tests and CI pass; phone-only claims remain unverified until those checks actually happen.
+- [ ] Batch the verified changes into a release only when requested; this review PR is not a release request.
+
+This is a focused assessment, not a full security audit, a promise of detection accuracy or a finding that every
+component is broken. Track implementation against these IDs and update outcomes with dates rather than replacing
+this baseline with unsupported “fixed” claims.

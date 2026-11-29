@@ -11,6 +11,7 @@ is [`../CLAUDE.md`](../CLAUDE.md). Why things are the way they are: [`../DECISIO
 | [`specs/`](specs) | Formats and behaviour that code must match: `event-log.md` (the logs), `bundles.md` (block lists), `friction-tiers.md` (strict mode levels). `accountability-architecture.md` and `device-owner.md` are historical. |
 | [`site/`](site) | The public pages (privacy, limits, server), published to GitHub Pages. |
 | [`research/`](research) | Dated research notes; `ai-detection.md` and `ui-design.md` are still referred to. |
+| [`reviews/2026-11-29/`](reviews/2026-11-29/) | Consolidated feedback, detection/review findings, acceptance checks and product assessment. |
 | [`audits/`](audits) | The August 2026 outside research, checked against the code in `audits/findings.md`. History. |
 | [`benchmarks/`](benchmarks) | Battery and CPU measurements. |
 | [`parked.md`](parked.md) | Ideas set aside, with what would reopen each. |
