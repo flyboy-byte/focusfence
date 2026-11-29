@@ -1,5 +1,9 @@
 # Feedback review and product assessment — 2026-11-29
 
+**Implementation owner: start with [the audited briefing](OWNER-BRIEF.md).** It separates reproducible defects,
+intentional behaviour, investigations and optional proposals, with pinned code references. This detailed report
+is supporting material, not a replacement for the project decisions or the implementation owner's judgment.
+
 **Scope:** one review package for screen-check accuracy, review clarity, partner delivery, reliability, update
 recovery and account/server journeys. Follow-up product feedback is incorporated as general requirements; private
 examples and the original wording stay in the local review packet.
@@ -36,8 +40,8 @@ frames from the same sequence, or the same card in overlapping screenshots, are 
   It reproduced F08 in both directions and exercised F03 context/suggestive decisions with invented inputs.
 - **Not reproduced:** no new phone run, server-side investigation or model-inference replay was performed for this
   documentation PR. This harness is not a full Android build or end-to-end delivery test.
-- **Issue tracker:** no open issues or PRs were returned by the repository search on 2026-11-29. This package keeps
-  its own stable finding IDs rather than opening a separate issue for every symptom.
+- **PR audit:** #178 is the only open PR returned by the repository search at this audit. No review comments were
+  returned. Existing finding IDs are kept so the implementation owner can track outcomes without separate issues.
 
 Original screenshots are indexed in a local-only gallery with IDs E01–E16 and links to the findings below. They are
 not public attachments: their browser content, timestamps and names violate the repository's public-data rule.
@@ -50,18 +54,20 @@ measurements. They make the public report understandable without exposing a pers
 |---|---|---|---|---|
 | F01 | P1 | Local review is labelled as partner-level flagging | Source + displayed UI | Distinct review and delivery states |
 | F02 | P1 | Headline and score breakdown can describe different inputs | Source + displayed UI | Preserve the winning input's provenance |
-| F03 | P1 | A model's body-part label is treated as confirmation | Source; negative examples reviewed privately | Evaluate the whole decision pipeline on a balanced fixture set |
-| F04 | P1 | Review feedback does not annotate a queued automatic share | Source | Explicit correction semantics and visible queue state |
+| F03 | P1 | Detection calibration and policy trade-offs need evaluation | Existing policy; negative examples reviewed privately | Evaluate the whole decision pipeline on a balanced fixture set |
+| F04 | P2 | Local-review feedback is separate from intentionally uncancellable sharing | Expected behaviour; explanation/proposal | Clarify semantics; assess annotated corrections |
 | F05 | P2 | Legacy key controls obscure the active sharing path | Source + displayed UI | Remove the obsolete control with an explicit data-retention migration |
 | F06 | P2 | Silence notification is evidence of absence, not cause | UI observed; cause unestablished | Two-device/server correlation before changing the silence policy |
-| F07 | P2 | DNS tail latency is hidden by healthy aggregate summaries | Local diagnostic review; cause unestablished | Reproduce a slow lookup/network transition and compare controlled runs |
+| F07 | P2 | Intermittent DNS slowness needs cause-specific investigation | Local diagnostic review; cause unestablished | Reproduce a slow lookup/network transition and compare controlled runs |
 | F08 | P1 | Report flag totals follow legacy image storage, not flag decisions | Source + synthetic Kotlin reproduction | Count decisions separately from storage and delivery |
-| F09 | P1 | Update dismissal/cancellation lacks an obvious recovery journey | Source path inspected; reported failure not reproduced | Persistent update entry and lifecycle retry matrix |
+| F09 | P2 | Update recovery needs a discoverability/lifecycle check | Existing recovery path; reported failure not reproduced | Test cancellation before deciding a UI/state fix |
 | F10 | P2 | Account/server navigation and partner onboarding need a coherent scope | Product requirement; not a demonstrated server defect | Define roles, navigation, recovery and authorization |
-| F11 | P1 | Repeated uncertain events can overwhelm partner attention | Design risk + existing routing inspected | End-to-end incident grouping and two-phone alert validation |
+| F11 | P1 | Repeated uncertain events can overwhelm partner attention | Design risk; partial batching already exists | Evaluate incident grouping beyond existing batching |
+| F12 | P1 | Equal-timestamp feed entries after the first can be skipped | Source-confirmed cross-component defect; synthetic trace | Lossless batch processing and cursor regression tests |
 
-P1 means address before claiming screen-check accountability is dependable for wider use; it does not mean every
-item is an emergency or a proven partner-delivery failure. P2 belongs in the same stabilization milestone.
+Priorities indicate the recommended stabilization order, not the strength of a claim or a mandate to implement a
+particular design. F02/F08/F12 are code defects; F03/F11 need evaluation; F04 describes intentional behaviour;
+F06/F07/F09 need investigation; F10 is scope. Keep those distinctions when turning this drop into implementation work.
 
 ## F01 — Name local review separately from partner flags
 
@@ -140,14 +146,16 @@ evaluate these decisions without retaining additional clear images or uploading 
 
 ## F04 — Show what “Not a problem” changes
 
-**Problem:** `ReviewActivity.answer` logs a `rev` answer and deletes the review image. It does not update
+**Existing behaviour (intentional under D-037):** `ReviewActivity.answer` logs a `rev` answer and deletes the review image. It does not update
 `ShareQueue`. Automatic shares are queued independently by `ScreenCapture` after its final flag decision. The review
 store contains no reliable link to the queue's state. A user can reasonably believe a correction stopped an alert
 when it only removed their local copy.
 
 ![Synthetic proposed state presentation, not an implemented screen](review-states.svg)
 
-**Expected:** state explicitly that feedback does not silently undo partner evidence. Before/after sending, a
+**Recommended UI clarification:** state explicitly that feedback does not silently undo partner evidence. There is
+no missing cancellation feature to restore: D-037 deliberately permits a note, not cancellation, and has no daily
+cap. An annotated-correction feature would be new work requiring an explicit design decision. Before/after sending, a
 correction should have a deliberate, visible meaning. Recommended direction: attach a correction or owner note to
 partner evidence while preserving the accountability trail, rather than silently deleting it. This is a proposal,
 not approval to change retention, partner data or the protocol in this docs PR.
@@ -172,7 +180,7 @@ an incidental UI cleanup. Reorder Advanced around frequency, sensitivity and ret
 partner sharing understandable without nested explanations or a pasted key field.
 
 **Source:** `monitor/ScreenCapture.kt:partnerKey/saveEncrypted`, `sync/ShareQueue.kt`,
-`res/values/strings.xml:monitor_key_unset/monitor_section_key`, `ui/MonitoringFragment.kt`.
+`res/values/strings.xml:monitor_key_unset/monitor_section_key`, `MonitoringFragment.kt`.
 
 **Acceptance:** a new user can explain what remains local, what is encrypted, what is blurred and what is queued,
 without supplying a cryptographic key manually. Docs and privacy wording match every remaining path.
@@ -260,7 +268,8 @@ checks. Updater implementation changes require the PR/review process in AGENTS.m
 
 **Requirement:** give the app an understandable link to its configured server and make partner onboarding easy to
 find on that server. Clarify the user-facing account model before adding credentials or a new identity database.
-Plan 13's person/devices model and current partner-device keys are the baseline; plan 09 is historical context,
+Plan 13's person/devices model and current partner-device keys are the baseline. Plan 14 explicitly chose
+no user accounts; this feedback reopens **scoping**, not permission to add mandatory accounts. Plan 09 is historical context,
 not authority to restore superseded login or pairing flows.
 
 **Scope deliverable:**
@@ -276,6 +285,11 @@ not authority to restore superseded login or pairing flows.
 - Keep the standalone filter usable without server enrollment. Do not send a phone secret in a URL or reuse the
   operator's admin session as the owner's account.
 
+**Existing entry points:** invitations use `/c/{code}` or `/j/{id}`, readers use `/p/{token}`, operator administration
+is `/admin`, and owner invitations use signed `/v1/invites` requests. A generic Open server link does not authenticate
+an owner or authorize partner administration. Prefer connecting these existing journeys before proposing another
+login system or a server-side owner control panel. Never copy an owner device private signing key into a browser.
+
 **Acceptance:** a short journey map and permissions matrix are reviewed first, then owner/partner/operator paths
 are tested separately. No new account system or server page is implemented by this PR.
 
@@ -285,7 +299,11 @@ are tested separately. No new account system or server page is implemented by th
 interruptions about one underlying situation. Sending every event separately can make the next important alert
 less useful. Better detection and better delivery are both necessary; a mail quota alone does not solve this.
 
-**Current boundaries:** server `Alerts.toPartners` stores feed entries before email routing; partner preferences,
+**Current boundaries:** phone `partnerSide` already batches newly read feed lines by severity and `notify` reuses
+one notification slot per partner/category. `Store.Partner.emailsAlerts` suppresses email while an app device has
+read the feed within `APP_QUIET_MS` (currently three days). These are existing anti-duplication behaviours to
+preserve/test, not missing systems to build again. Notification-slot reuse can still re-alert on subsequent syncs;
+it is not semantic incident grouping. Server `Alerts.toPartners` stores feed entries before email routing; partner preferences,
 quiet hours and held messages already exist. `mayEmail` enforces address/global caps. When a cap refuses immediate
 email, the feed remains, but `sendLines` does not itself enqueue that refused message for later email. Phone
 notifications follow their own feed preferences. Inspect all routes together before claiming a backend throttle
@@ -298,7 +316,8 @@ prevents phone notification overload.
    report. Define grouping keys, duration and escalation before choosing numbers. Mere shared app identity must
    not join unrelated events indefinitely.
 3. Separate delivery identity from detection identity. Retried syncs, re-sent report slices and the same incident
-   reaching email plus phone must not create duplicate interruptions for the same partner/device/event.
+   switching between app delivery and email fallback must not create unintended duplicate interruptions. Preserve
+   the existing route choice and legitimate delivery to different approved reader devices.
 4. Keep explicit protection changes and partner approval requests timely. A repeated uncertain image is different
    from a new filter-off event. Grouping must not swallow the latter or postpone approval beyond its useful window.
 5. Show local review, active incidents and delivery state in the app. Give partners an intelligible summary and a
@@ -347,6 +366,29 @@ separately; upload success does not prove a notification appeared.
 | Partner approval request amid repeated image events | Request remains visible and actionable; unrelated grouping does not suppress it |
 | Two partners with different preferences | Each receives the appropriate route, without cross-partner deduplication or leaked report access |
 
+## F12 — Do not discard same-timestamp alerts inside one feed response
+
+**Source-confirmed defect:** `Store.addAlerts` gives every line in one call the same `now` timestamp. The feed endpoint
+returns all entries newer than `after`. In `SyncWorker.serverFeed`, each row is compared with the **mutating**
+`w.serverAlertT`, which is advanced to that row's timestamp immediately. The second line of the same batch therefore
+fails `t <= w.serverAlertT` and is skipped before it is routed, held or saved locally. The next fetch asks for entries
+strictly newer than that timestamp, so those skipped lines are not recovered by an ordinary retry.
+
+**Synthetic trace, not an Android reproduction:** starting cursor 900; server rows `(1000, A)` and `(1000, B)`.
+A is accepted and the cursor becomes 1000; B is skipped; the following request with `after=1000` returns neither.
+This directly follows the server and client guards. It is not a claim that a specific supplied notification was lost
+for this reason: the private packet contains no raw feed response proving that connection.
+
+**Source:** `server/Store.kt:addAlerts`, `server/Main.kt`'s `/p/{token}/alerts` route,
+`sync/SyncWorker.kt:serverFeed` (baseline lines 436–452). Pinned references are in the audited owner briefing.
+
+**Acceptance:** preserve every eligible entry in an equal-timestamp batch, with no duplicate notification after a
+successful cursor save. Test important/other/held/skipped rows and a repeated fetch; separately consider entries
+appended with an existing timestamp between requests. Comparing to the starting cursor fixes the within-response
+problem but does not alone solve every timestamp-collision case. Decide whether the durable event identity needs
+a protocol-compatible change; do not merely silence a duplicate guard and create replay spam. Receiving-phone
+validation must check that later important entries in a batch are delivered.
+
 ## State and recommended direction
 
 | Area | Current assessment | Evidence still needed |
@@ -359,19 +401,22 @@ separately; upload success does not prove a notification appeared.
 | Self-hosting/admin | Shipped paths exist; not re-audited or live-tested here | Install/upgrade/rollback and authorization checks on the supported deployment paths |
 | Distribution | Stabilization before expanding reach | The acceptance checks below, then revisit the parked F-Droid work |
 
-Recommended sequence: **F09 update recovery and F05 Advanced cleanup → F01/F02/F08 explanations and counts → F03 evaluation →
-F04/F11 correction and alert grouping → controlled partner/reliability checks → F10 account/server journey scope**. Preserve optional server and capture layers, visible monitoring, removable software,
-DNS-only routes, sealed reports and blurred thumbnails. More flags are not a useful success metric by themselves;
-fewer unexplained or misleading partner events are.
+Recommended sequence: **F12 feed completeness and F08 counts → F02 provenance and F01 explanation → F03 detection
+calibration → F11 grouping beyond existing batching → F05 Advanced cleanup and F09 recovery investigation**.
+Run the partner matrix alongside those changes; scope F10 independently without blocking correctness fixes.
+F04 annotation, new accounts and silence escalation remain proposals. Preserve optional server and capture layers,
+visible monitoring, removable software, DNS-only routes, sealed reports and blurred thumbnails. More flags are not
+a useful success metric by themselves; fewer unexplained or misleading partner events are.
 
 ## Exit checklist for the next implementation batch
 
+- [ ] Equal-timestamp feed batches retain all eligible rows and retry without duplicated interruptions.
 - [ ] Dismissing or backing out of an update leaves a discoverable resume/retry action.
 - [ ] Candidate vs flag vs delivery states are distinct, including offline/retry states.
 - [ ] Whole-screen and crop provenance survives retention and review.
 - [ ] Report flag totals count final decisions and remain independent of legacy-key storage.
 - [ ] An evaluation set and criteria are written before tuning; benign negatives and positive controls both pass.
-- [ ] Review feedback has documented pending/uploading/sent semantics and never silently erases the trail.
+- [ ] Existing review/no-cancel semantics are explained; any annotated-correction extension is separately decided.
 - [ ] Legacy-key/retention wording matches the active implementation.
 - [ ] Partner-phone validation matrix is run, including duplicates, quiet hours and background delivery.
 - [ ] Two-device silence/resumption and strict-approval scenarios are observed on phones.

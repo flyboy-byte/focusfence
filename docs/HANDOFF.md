@@ -40,7 +40,8 @@ workflows and big changes. Table and release steps: `AGENTS.md`.
 
 ## Feedback review (2026-11-29)
 
-A consolidated assessment and eleven findings are in [`reviews/2026-11-29/`](reviews/2026-11-29/). This is
+Start with the [audited implementation-owner briefing](reviews/2026-11-29/OWNER-BRIEF.md), then the consolidated
+assessment and twelve findings in [`reviews/2026-11-29/`](reviews/2026-11-29/). This is
 documentation only: no detection tuning, feature fixes or release. Original screenshots and the phone export stay
 local; the public figures are synthetic. Use the finding IDs and acceptance checks for the next implementation batch.
 The new export confirms 3.1.8 was running; it does not verify every item below. Follow-up feedback adds update
