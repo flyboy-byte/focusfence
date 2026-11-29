@@ -1,6 +1,8 @@
 # Feedback review and product assessment — 2026-11-29
 
-**Scope:** one review package for screen-check accuracy, review clarity, partner delivery and reliability.
+**Scope:** one review package for screen-check accuracy, review clarity, partner delivery, reliability, update
+recovery and account/server journeys. Follow-up product feedback is incorporated as general requirements; private
+examples and the original wording stay in the local review packet.
 **Baseline inspected:** app 3.1.8, server 2.1.0; source commit `249a20c`.
 **This PR documents findings and proposed work. It changes no runtime behaviour or thresholds.**
 
@@ -50,10 +52,13 @@ measurements. They make the public report understandable without exposing a pers
 | F02 | P1 | Headline and score breakdown can describe different inputs | Source + displayed UI | Preserve the winning input's provenance |
 | F03 | P1 | A model's body-part label is treated as confirmation | Source; negative examples reviewed privately | Evaluate the whole decision pipeline on a balanced fixture set |
 | F04 | P1 | Review feedback does not annotate a queued automatic share | Source | Explicit correction semantics and visible queue state |
-| F05 | P2 | Legacy key controls obscure the active sharing path | Source + displayed UI | Remove or clearly isolate obsolete controls |
+| F05 | P2 | Legacy key controls obscure the active sharing path | Source + displayed UI | Remove the obsolete control with an explicit data-retention migration |
 | F06 | P2 | Silence notification is evidence of absence, not cause | UI observed; cause unestablished | Two-device/server correlation before changing the silence policy |
 | F07 | P2 | DNS tail latency is hidden by healthy aggregate summaries | Local diagnostic review; cause unestablished | Reproduce a slow lookup/network transition and compare controlled runs |
 | F08 | P1 | Report flag totals follow legacy image storage, not flag decisions | Source + synthetic Kotlin reproduction | Count decisions separately from storage and delivery |
+| F09 | P1 | Update dismissal/cancellation lacks an obvious recovery journey | Source path inspected; reported failure not reproduced | Persistent update entry and lifecycle retry matrix |
+| F10 | P2 | Account/server navigation and partner onboarding need a coherent scope | Product requirement; not a demonstrated server defect | Define roles, navigation, recovery and authorization |
+| F11 | P1 | Repeated uncertain events can overwhelm partner attention | Design risk + existing routing inspected | End-to-end incident grouping and two-phone alert validation |
 
 P1 means address before claiming screen-check accountability is dependable for wider use; it does not mean every
 item is an emergency or a proven partner-delivery failure. P2 belongs in the same stabilization milestone.
@@ -161,8 +166,10 @@ That key controls `saveEncrypted`, while `ShareQueue`'s thumbnail path depends o
 Owner review is another separate retention path. The broad wording makes these paths sound like one system.
 
 **Expected:** the main UI describes the current sealed partner-report path and owner-local review separately.
-Remove the obsolete key flow only after checking old files and documenting their expiry/deletion; otherwise isolate
-it as legacy with precise limits. Do not delete existing evidence as an incidental UI cleanup.
+The requested direction is to remove the obsolete key control, not to redesign its cryptographic setup UI. First
+check existing encrypted files and document their expiry/deletion or migration. Do not delete existing evidence as
+an incidental UI cleanup. Reorder Advanced around frequency, sensitivity and retention; make local review and
+partner sharing understandable without nested explanations or a pasted key field.
 
 **Source:** `monitor/ScreenCapture.kt:partnerKey/saveEncrypted`, `sync/ShareQueue.kt`,
 `res/values/strings.xml:monitor_key_unset/monitor_section_key`, `ui/MonitoringFragment.kt`.
@@ -226,6 +233,120 @@ must cover both rows above plus score-only mode, missing legacy key, manual shar
 A displayed upload count must not imply a partner read receipt. Apply the protocol-window rule if payload shape
 changes; do not casually repurpose a public field without checking existing readers.
 
+## F09 — Recover updates after dismissal or installer cancellation
+
+**Reported symptom:** after closing an update, the user cannot find a way to resume the built-in update journey.
+This is a reported usability/recovery problem, not yet a reproduced assertion that all retry paths are absent.
+
+**Source check:** Home dismissal persists `dismissed_tag` and hides that offer. A deliberate recovery path exists:
+Settings → Check now → `Updates.fetchOffer` → `Updates.homeIntent` → `MainActivity.showUpdateIfAsked` → `undismiss`.
+However, Home hides the action while `Installer.State.Confirming`. A failed installer callback can restore it, but
+leaving Android's confirmation UI and returning without a failure result needs a real phone test. Retrying a check
+and recovering an existing installation attempt are separate operations.
+
+**Expected:** a persistent Updates entry shows the available version and an explicit Resume/Retry action. Closing a
+banner hides the interruption, not access to the offered update. A check failure says so; it is not “up to date”.
+
+**Source:** `update/Updates.kt:pendingOffer/dismissBanner/undismiss/homeIntent`,
+`ui/SettingsFragment.kt:checkForUpdate`, `MainActivity.kt:showUpdateIfAsked/onNewIntent`,
+`ui/HomeFragment.kt:showInstall`, `update/Installer.kt`, `update/UpdateActivity.kt:InstallResultReceiver`.
+
+**Acceptance:** dismiss and reopen; Settings → Check now; cancel/back out of installer confirmation; leave and return
+to the app; process restart; lost connection/download failure; install-permission refusal; verified APK ready but
+not installed. Each ends in a visible, usable action without clearing app data. Preserve package, version and signer
+checks. Updater implementation changes require the PR/review process in AGENTS.md; this assessment changes none.
+
+## F10 — Scope account and server journeys without requiring an account for filtering
+
+**Requirement:** give the app an understandable link to its configured server and make partner onboarding easy to
+find on that server. Clarify the user-facing account model before adding credentials or a new identity database.
+Plan 13's person/devices model and current partner-device keys are the baseline; plan 09 is historical context,
+not authority to restore superseded login or pairing flows.
+
+**Scope deliverable:**
+
+- Map roles: phone owner, invited partner and server operator. Explain who can invite partners, see a report,
+  manage devices and operate the server. An ordinary owner must not land in operator administration.
+- Add a clearly named Open server entry tied to the configured server, with connected/enrolled state. Define the
+  destination and signed-out/expired-session behaviour before coding it.
+- Design a simple server home with Add a partner / Join an invitation and existing reports as appropriate to the
+  authenticated role. Public landing-page buttons may start a journey; they must not expose device or partner lists.
+- Specify sign-in, another-device enrollment, recovery/lost-device revocation, logout and key rotation. Authentication
+  is not permission to decrypt a report; a new device still needs the existing key-sealing authorization flow.
+- Keep the standalone filter usable without server enrollment. Do not send a phone secret in a URL or reuse the
+  operator's admin session as the owner's account.
+
+**Acceptance:** a short journey map and permissions matrix are reviewed first, then owner/partner/operator paths
+are tested separately. No new account system or server page is implemented by this PR.
+
+## F11 — Treat partner attention as a delivery requirement
+
+**Problem:** repeated frames, uncertain classifications and repeated connectivity notices can produce many
+interruptions about one underlying situation. Sending every event separately can make the next important alert
+less useful. Better detection and better delivery are both necessary; a mail quota alone does not solve this.
+
+**Current boundaries:** server `Alerts.toPartners` stores feed entries before email routing; partner preferences,
+quiet hours and held messages already exist. `mayEmail` enforces address/global caps. When a cap refuses immediate
+email, the feed remains, but `sendLines` does not itself enqueue that refused message for later email. Phone
+notifications follow their own feed preferences. Inspect all routes together before claiming a backend throttle
+prevents phone notification overload.
+
+**Proposed direction, not an implemented policy:**
+
+1. Improve the detection decisions in F02/F03. Do not hide a systematic false positive solely by muting its alert.
+2. Group related events into an incident, with one initial interruption and later updates/counts visible in the
+   report. Define grouping keys, duration and escalation before choosing numbers. Mere shared app identity must
+   not join unrelated events indefinitely.
+3. Separate delivery identity from detection identity. Retried syncs, re-sent report slices and the same incident
+   reaching email plus phone must not create duplicate interruptions for the same partner/device/event.
+4. Keep explicit protection changes and partner approval requests timely. A repeated uncertain image is different
+   from a new filter-off event. Grouping must not swallow the latter or postpone approval beyond its useful window.
+5. Show local review, active incidents and delivery state in the app. Give partners an intelligible summary and a
+   way to inspect detail; preserve the evidence trail and owner correction from F04.
+6. Define what capped/throttled delivery means: pending summary, feed-only, retry or deliberate suppression. Measure
+   interruptions and delivered incidents separately from raw detection volume, without uploading private content.
+
+**Source:** `server/Alerts.kt:toPartners/sendLines/mayEmail/flushHeld`, `dns/AlertPrefs.kt`,
+`sync/SyncWorker.kt:serverAlerts/partnerSide`, `sync/ShareQueue.kt`, `dns/Digest.kt`.
+
+**Acceptance:** a written event→incident→route table, deterministic duplicate/retry tests and the two-phone matrix
+below. Preserve different partners' quiet hours and alert choices. A new grouping protocol must obey D-041.
+
+## Silence and removal: options to decide after testing
+
+Silence is a missing heartbeat; it cannot by itself confirm an uninstall. Device-admin deactivation can be logged
+before removal, but uninstall can prevent that record from syncing. Preserve detect-and-notify and removable
+software; do not attempt VPN lockdown or uninstall blocking as a workaround.
+
+| Option | Benefit | Cost / evidence needed |
+|---|---|---|
+| Keep the current silence threshold; group the initial warning and resumption | Preserves earlier notice while reducing repeated interruptions | Measure false warnings and delayed background sync first |
+| Escalate in stages, with an early nonurgent status and a later alert | Separates temporary disconnection from prolonged absence | Requires explicit severity, timing and delivery semantics |
+| Delay silence alerts to 12 hours | Tolerates long offline periods and background delays | A removed/disconnected phone can remain unreported for that interval; does not fix false image alerts |
+
+**Recommendation:** keep the existing threshold while validating real sender/server gaps; first improve incident
+routing and wording. Assess staged escalation after that. The 12-hour alternative is an open design option, not an
+approved policy change or a claim that removal can be detected reliably. No timer changes occur in this PR.
+
+## Partner-phone validation matrix
+
+These are proposed controlled tests using invented or consented content. Existing packet evidence does not mark
+this matrix passed. Record sender state, server acceptance, receiving-phone notification time and report availability
+separately; upload success does not prove a notification appeared.
+
+| Scenario | Expected observation |
+|---|---|
+| One real protection-off event, then restoration | One clear incident and an understandable restoration update; verify on the receiving phone |
+| Repeated frames of one benign scene | Evaluate the classifier and incident grouping independently; no cascade of duplicate interruptions |
+| Multiple events followed by a sync retry | No duplicate partner notification solely because the upload or feed read retried |
+| Two genuinely different incidents | Both remain discoverable; grouping does not erase the second |
+| Partner app backgrounded, then foregrounded | Delivery latency and catch-up behaviour measured; no claim of instant delivery from server acceptance alone |
+| Notifications disabled or permission refused | App explains the missing delivery route and does not claim the notification was shown |
+| Quiet hours and reduced-alert preference | Correct route/held summary for that partner; urgent-policy exceptions tested explicitly |
+| Sustained loss of network, then reconnection | Silence warning and resumed status correspond to server check-ins, without asserting uninstall |
+| Partner approval request amid repeated image events | Request remains visible and actionable; unrelated grouping does not suppress it |
+| Two partners with different preferences | Each receives the appropriate route, without cross-partner deduplication or leaked report access |
+
 ## State and recommended direction
 
 | Area | Current assessment | Evidence still needed |
@@ -238,20 +359,24 @@ changes; do not casually repurpose a public field without checking existing read
 | Self-hosting/admin | Shipped paths exist; not re-audited or live-tested here | Install/upgrade/rollback and authorization checks on the supported deployment paths |
 | Distribution | Stabilization before expanding reach | The acceptance checks below, then revisit the parked F-Droid work |
 
-Recommended sequence: **F01/F02/F08 explanations and counts → F03 evaluation → F04 correction/delivery → F05 cleanup → F06/F07
-controlled reliability checks**. Preserve optional server and capture layers, visible monitoring, removable software,
+Recommended sequence: **F09 update recovery and F05 Advanced cleanup → F01/F02/F08 explanations and counts → F03 evaluation →
+F04/F11 correction and alert grouping → controlled partner/reliability checks → F10 account/server journey scope**. Preserve optional server and capture layers, visible monitoring, removable software,
 DNS-only routes, sealed reports and blurred thumbnails. More flags are not a useful success metric by themselves;
 fewer unexplained or misleading partner events are.
 
 ## Exit checklist for the next implementation batch
 
+- [ ] Dismissing or backing out of an update leaves a discoverable resume/retry action.
 - [ ] Candidate vs flag vs delivery states are distinct, including offline/retry states.
 - [ ] Whole-screen and crop provenance survives retention and review.
 - [ ] Report flag totals count final decisions and remain independent of legacy-key storage.
 - [ ] An evaluation set and criteria are written before tuning; benign negatives and positive controls both pass.
 - [ ] Review feedback has documented pending/uploading/sent semantics and never silently erases the trail.
 - [ ] Legacy-key/retention wording matches the active implementation.
+- [ ] Partner-phone validation matrix is run, including duplicates, quiet hours and background delivery.
 - [ ] Two-device silence/resumption and strict-approval scenarios are observed on phones.
+- [ ] Account/server journey scope defines owner, partner and operator permissions before implementation.
+- [ ] Silence escalation timing is an explicit decision; the 12-hour option is not silently adopted.
 - [ ] Update/reboot continuity and exclusions under strict mode are tried on a phone.
 - [ ] Relevant tests and CI pass; phone-only claims remain unverified until those checks actually happen.
 - [ ] Batch the verified changes into a release only when requested; this review PR is not a release request.
