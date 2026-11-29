@@ -4,6 +4,9 @@
 **Baseline inspected:** app 3.1.8, server 2.1.0; source commit `249a20c`.
 **This PR documents findings and proposed work. It changes no runtime behaviour or thresholds.**
 
+**Assessment update:** a standalone synthetic Kotlin probe compiled all current pure `dns/` sources and reproduced
+the report-count mismatch and context-policy behaviour. No Android service or model inference was run by that probe.
+
 ## Assessment
 
 The direction is sound: a useful standalone DNS filter, with optional, visible screen checks and optional partner
@@ -27,8 +30,10 @@ frames from the same sequence, or the same card in overlapping screenshots, are 
   partner received the corresponding item or that a depicted model label is correct.
 - **Locally analysed:** the supplied export was parsed with `tools/analyze_logs.py`. It identifies a 3.1.8 run. Raw
   records, personal settings, timelines, apps, content, names, counts and original images stay outside this PR.
+- **Synthetic reproduction:** current pure Kotlin sources compiled and ran in a temporary harness outside the repo.
+  It reproduced F08 in both directions and exercised F03 context/suggestive decisions with invented inputs.
 - **Not reproduced:** no new phone run, server-side investigation or model-inference replay was performed for this
-  documentation PR. Existing CI coverage is not a fresh build verification.
+  documentation PR. This harness is not a full Android build or end-to-end delivery test.
 - **Issue tracker:** no open issues or PRs were returned by the repository search on 2026-11-29. This package keeps
   its own stable finding IDs rather than opening a separate issue for every symptom.
 
@@ -48,6 +53,7 @@ measurements. They make the public report understandable without exposing a pers
 | F05 | P2 | Legacy key controls obscure the active sharing path | Source + displayed UI | Remove or clearly isolate obsolete controls |
 | F06 | P2 | Silence notification is evidence of absence, not cause | UI observed; cause unestablished | Two-device/server correlation before changing the silence policy |
 | F07 | P2 | DNS tail latency is hidden by healthy aggregate summaries | Local diagnostic review; cause unestablished | Reproduce a slow lookup/network transition and compare controlled runs |
+| F08 | P1 | Report flag totals follow legacy image storage, not flag decisions | Source + synthetic Kotlin reproduction | Count decisions separately from storage and delivery |
 
 P1 means address before claiming screen-check accountability is dependable for wider use; it does not mean every
 item is an emergency or a proven partner-delivery failure. P2 belongs in the same stabilization milestone.
@@ -109,7 +115,13 @@ false positives, and ordinary clothing must not be presumed sexual merely becaus
 ordinary clothing, non-person scenes, suggestive material and explicit positive controls. Region-level decisions
 must remain attributable to the same visual input.
 
-**Source:** `dns/BodyCheck.kt:classify/confirm/judged`, `dns/Sensitivity.kt`,
+The context branch can select a flag even when the body check returned `NONE`: it runs before the `body != null`
+rejection branch. A synthetic score above `CONTEXT_FLAG` demonstrates that path. Thus a successful body check is
+not a universal exposure gate. Separately, `NudeDetector` discards box coordinates and retains per-class maxima,
+so the retained data cannot show where a questionable part was detected. Preserve enough input provenance to
+evaluate these decisions without retaining additional clear images or uploading private debugging data.
+
+**Source:** `dns/BodyCheck.kt:classify/confirm/judged`, `monitor/NudeDetector.kt:detect`, `dns/Sensitivity.kt`,
 `monitor/ScreenCapture.kt`'s `why` selection, `dns/FlagPolicy.kt:contextFlag`.
 
 **Acceptance:**
@@ -186,6 +198,34 @@ app caused the perceived slowdown. Window p95 summaries are not a global request
 latency, transitions and validated-network state. Use existing diagnostics first. Add instrumentation only for a
 specific unanswered failure, following the locked, additive log schema. Never widen the tunnel to measure traffic.
 
+## F08 — Count flags independently of legacy image retention
+
+**Problem:** `Digest.add` increments `flaggedShots` for `kept == true`, not `flagged == true`. In `ScreenCapture`,
+`kept` indicates a successful save through the pasted-key encrypted-image path. A final flag can have `kept=false`
+while its blurred thumbnail is uploaded through the current report-key path. Conversely, an unflagged image retained
+in the legacy `ALL` mode can contribute to the “Flagged” total. The report UI displays that total separately from the
+thumbnail list, so the two views can disagree.
+
+**Synthetic reproduction on current Kotlin source:**
+
+| Input shot record | Actual `flagged_shots` contribution | Why wrong |
+|---|---|---|
+| `flagged=true, kept=false` | 0 | A final decision is omitted because legacy storage was unavailable |
+| `flagged=false, kept=true` | 1 | Storage is misreported as a positive decision |
+
+The temporary harness compiled the current pure `dns/` sources and asserted both actual results. It did not emulate
+a phone or inspect a decrypted partner report. This is a reproducible logic defect, not evidence that every deployed
+report has been observed with the wrong total.
+
+**Source:** `dns/Digest.kt:add/build`, `monitor/ScreenCapture.kt:processInner`,
+`server/src/main/resources/static/report.js:merge/render` (`flagged_shots`, headline statistic and Screenshots tab).
+
+**Acceptance:** count final decisions, local retention, queued/uploaded thumbnails and manual shares separately.
+Explicitly define fallback semantics for old records without `flagged`; preserve compatibility. Regression checks
+must cover both rows above plus score-only mode, missing legacy key, manual shares and an uploaded automatic flag.
+A displayed upload count must not imply a partner read receipt. Apply the protocol-window rule if payload shape
+changes; do not casually repurpose a public field without checking existing readers.
+
 ## State and recommended direction
 
 | Area | Current assessment | Evidence still needed |
@@ -198,7 +238,7 @@ specific unanswered failure, following the locked, additive log schema. Never wi
 | Self-hosting/admin | Shipped paths exist; not re-audited or live-tested here | Install/upgrade/rollback and authorization checks on the supported deployment paths |
 | Distribution | Stabilization before expanding reach | The acceptance checks below, then revisit the parked F-Droid work |
 
-Recommended sequence: **F01/F02 explanations → F03 evaluation → F04 correction/delivery → F05 cleanup → F06/F07
+Recommended sequence: **F01/F02/F08 explanations and counts → F03 evaluation → F04 correction/delivery → F05 cleanup → F06/F07
 controlled reliability checks**. Preserve optional server and capture layers, visible monitoring, removable software,
 DNS-only routes, sealed reports and blurred thumbnails. More flags are not a useful success metric by themselves;
 fewer unexplained or misleading partner events are.
@@ -207,6 +247,7 @@ fewer unexplained or misleading partner events are.
 
 - [ ] Candidate vs flag vs delivery states are distinct, including offline/retry states.
 - [ ] Whole-screen and crop provenance survives retention and review.
+- [ ] Report flag totals count final decisions and remain independent of legacy-key storage.
 - [ ] An evaluation set and criteria are written before tuning; benign negatives and positive controls both pass.
 - [ ] Review feedback has documented pending/uploading/sent semantics and never silently erases the trail.
 - [ ] Legacy-key/retention wording matches the active implementation.
