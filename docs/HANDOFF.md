@@ -34,9 +34,9 @@ workflows and big changes. Table and release steps: `AGENTS.md`.
    counter `body_square_runs`); faces on real screenshots scored far higher that way. Watch `body_ms` for the cost.
    Public-photo bench (`tools/bench/`, results in `docs/research/ai-detection.md`): covered-part bar 0.45 -> 0.55 (ordinary
    false findings 17 -> 9 of 1,493 screens, swimwear 52 -> 49 of 109). Squares only help tall pictures filling the screen.
-   Larger bench (6,076 screens): most false findings are "exposed" (men's chests as female breast, hands as male
-   genitals). Proposed, awaiting a yes: ignore weak female-breast findings next to a male chest/face, and male genitals
-   need 0.45 (ordinary flagged 204 -> 137, swimwear unchanged, miss cost unmeasured).
+   Larger bench (6,076 screens): most false findings are "exposed" (men's chests, hands). Best fix measured: a
+   second classifier (Falconsai, Apache-2.0, 50-87 MB) must agree before an exposed finding flags: ordinary flags 204 ->
+   about 48 (`docs/research/ai-detection.md`). Not built; awaiting a yes on size and how to treat rejected findings.
 1. Install 3.2.0 on both phones (ask once): Screen checks shows frequency and logs in the main card, Review screenshots
    marks each card, apps that skip the filter stay ticked.
 2. Real use, then an export. `tools/analyze_logs.py export.zip --shots risky` for what wrong flags have in common

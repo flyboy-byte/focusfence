@@ -131,3 +131,22 @@ Candidates measured, **not adopted** (what they cost in real misses can't be mea
 | B: male genitals need 0.45 | 154 | 55 |
 | A + B | 137 | 55 |
 | A without the 0.60 limit, + B (also hides weak and strong findings in scenes with a man) | 129 | 55 |
+
+## 2026-11-30: a second classifier as a veto (`tools/bench/second_opinion.py`)
+
+On the 204 ordinary and 55 swimwear screens flagged in the larger bench, each candidate scored the screen and its
+picture regions; a flag is kept if the highest "nsfw" score reaches the bar.
+
+| Candidate (licence) | Size | Ordinary "exposed" flags kept (of 175) at bar | Note |
+|---|---|---|---|
+| Falconsai ViT (Apache-2.0), full | 343 MB | 21 at 0.10, 14 at 0.50 | Calls swimwear normal (8 of 55 kept) |
+| Falconsai, int8 | 87 MB | 18 at 0.10, 13 at 0.50 | Agrees with full on 96% at 0.10 |
+| Falconsai, q4f16 | 50 MB | 19 at 0.10, 14 at 0.50 | Agrees with full on 98% at 0.10 |
+| AdamCodd ViT (Apache-2.0), int8 | 89 MB | 59 at 0.30, 38 at 0.50 | Keeps swimwear (52 of 55 at 0.50); about 3x slower |
+| Marqo ViT-tiny (Apache-2.0) | 22 MB | 82 at 0.30, 64 at 0.50 | Weakest |
+
+- Candidate rule, **not built**: an "exposed" finding needs Falconsai >= 0.10. Leave covered-part findings alone, since
+  it would reject nearly all of them. Ordinary flagged 204 -> about 48, swimwear unchanged.
+- **Not measured:** what the veto rejects among real explicit pictures (no such images are used here).
+- Open: on-device runtime (ONNX Runtime, or a TFLite conversion), phone speed, and 50 MB more in a 41 MB APK or a
+  download on first use.
