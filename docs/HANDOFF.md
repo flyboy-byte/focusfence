@@ -32,6 +32,9 @@ workflows and big changes. Table and release steps: `AGENTS.md`.
    Misses: a photo viewed full screen got only a shrunken body check (pictures over 60% of the screen are never a
    region). A risky screen with no nudity found is now body-checked as three squares too (`ImageRegions.bodySquares`,
    counter `body_square_runs`); faces on real screenshots scored far higher that way. Watch `body_ms` for the cost.
+   Public-photo bench (`tools/bench/`, results in `docs/research/ai-detection.md`): covered-part bar 0.45 -> 0.55 (ordinary
+   false findings 17 -> 9 of 1,493 screens, swimwear 52 -> 49 of 109). Squares only help tall pictures filling the screen.
+   Left: hands/phones read as exposed parts (0.33-0.56) on still pictures; a bigger model (640m) is the next lever.
 1. Install 3.2.0 on both phones (ask once): Screen checks shows frequency and logs in the main card, Review screenshots
    marks each card, apps that skip the filter stay ticked.
 2. Real use, then an export. `tools/analyze_logs.py export.zip --shots risky` for what wrong flags have in common

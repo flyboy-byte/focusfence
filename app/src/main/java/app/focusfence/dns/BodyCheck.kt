@@ -29,8 +29,12 @@ object BodyCheck {
      */
     val SUGGESTIVE = setOf("FEMALE_BREAST_COVERED", "BUTTOCKS_COVERED", "FEMALE_GENITALIA_COVERED")
 
-    /** A covered part this sure makes a risky picture "suggestive". Untuned: on the five false alarms it was ≤ 0.01. */
-    const val SUGGEST_AT = 0.45
+    /**
+     * A covered part this sure makes a risky picture "suggestive". 0.45 until 2026-11-30, then 0.55 from a local run of
+     * the app's models on public photos of adults (COCO) shown as phone screens: ordinary photos (sport kit, kitchens,
+     * group shots) fell from 17 to 9 findings in 1,493 screens, swimwear photos from 52 to 49 caught in 109.
+     */
+    const val SUGGEST_AT = 0.55
 
     enum class Kind { NUDITY, SUGGESTIVE, NONE }
 

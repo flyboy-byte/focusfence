@@ -86,3 +86,28 @@ diagnostics summary can show precision ("of N flags, M were confirmed").
   https://facctconference.org/static/papers24/facct24-78.pdf
 - *On-Device Content Moderation* (classifier + detector ensemble): https://arxiv.org/abs/2107.11845
 - NsfwSpy label definitions: https://www.npmjs.com/package/@nsfwspy/node
+
+## 2026-11-30: public-photo bench (`tools/bench/`)
+
+The app's own models, run on 1,493 simulated phone screens built from 357 public COCO photos of adults (sport, gyms,
+beaches, beds and couches, selfies, groups, work, phones) plus 109 screens from 26 photos of women in swimwear.
+Measured on this bench, not on phones; the second look cannot be measured on still pictures.
+
+| | Ordinary screens flagged (of 1,493) | Swimwear screens caught (of 109) |
+|---|---|---|
+| 3.2.0 (exposed parts ≥ 0.30 only) | 8 | 9 |
+| 3.1.8 rules / covered parts at 0.45 | 17 | 52 |
+| Covered parts at 0.55 (now) | 9 | 49 |
+| Covered parts at 0.60 | 9 | 47 |
+
+- No ordinary screen reached 0.60 nudity, the bar that flags at once.
+- Wrong covered-part findings came from tennis and baseball kit, a kitchen, a frisbee player. Wrong "exposed" findings:
+  hands holding phones and a cat pair read as male genitals (0.33-0.56), shirtless men as a female breast (0.32-0.36).
+  These are still pictures, so a second look finds them again.
+- Detector scale: on a whole 1080x2400 screen the 320 px detector found swimwear on 1 of 21 risky full-width pictures;
+  on the picture's own crop, 6. The screen squares add nothing when the picture is already a region (most wide photos),
+  and help a tall picture filling over 60% of the screen, which is never a region.
+- Zooming further (2 or 8 crops per picture) caught more swimwear (6 -> 8 -> 11 of 21) but added wrong findings at about
+  the same rate (1 -> 2 -> 5 covered, 2 -> 4 -> 9 exposed of 59 ordinary risky pictures). Not adopted.
+- NudeNet 640m on the same pictures: 8 of 21 swimwear (320n: 6), fewer wrong exposed findings (0 vs 2), but 13.5x the
+  time on a laptop and a ~100 MB model. Not adopted; the option if misses stay the problem.
