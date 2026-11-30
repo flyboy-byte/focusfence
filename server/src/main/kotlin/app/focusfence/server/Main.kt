@@ -329,7 +329,13 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
 
     routing {
         Admin(cfg, store, notifier, enrollCodes) { it.client() }.routes(this)
-        get("/") { call.respondText("Focus Fence accountability server (prototype)") }
+        // The front door: where to put an invite code, and how partners are added (from the owner's app, never here:
+        // there are no accounts, and only the phone can sign an invite).
+        get("/") { call.respondText(Web.homePage(), ContentType.Text.Html) }
+        get("/c") {
+            val code = normalizeCode(call.request.queryParameters["code"].orEmpty().take(40)).take(20)
+            call.respondRedirect(if (code.isEmpty()) "/" else "/c/$code")
+        }
         // For container health checks and uptime monitors: no auth, no data, no store access.
         get("/healthz") { call.respondText("ok") }
         get("/v1/version") {
