@@ -412,6 +412,7 @@
     <string name="partner_held_channel_desc">Alerts held during your quiet hours, or for your daily message, delivered together at 7 am.</string>
     <string name="partner_yours_channel">Your partners</string>
     <string name="partner_yours_channel_desc">About your own partners: one joined, added a device or left, or one answered when you asked for an OK.</string>
+    <string name="partner_alerts_recent">%1$d alerts in the last hour</string>
     <string name="partner_alert_title">%1$s — Focus Fence</string>
     <string name="owner_notice_title">Your partners changed</string>
     <string name="ask_answer_title">A partner answered</string>

@@ -155,7 +155,7 @@ every battery sample, and when the diagnostics screen opens or an export runs.
 | `sync_ms` | Wall time of each sync pass (with `sync_cpu_us`, the battery and network cost of a pass) |
 | `ask_poll` | Extra once-a-minute syncs while an "ask a partner" request waits (plan 12) |
 | `invite_poll`, `key_poll`, `sealed` | Plan 13: extra once-a-minute syncs while an invite is open (owner) or the key hasn't arrived (partner), at most 30 minutes; report keys sealed to partner devices |
-| `feed_read`, `feed_fail`, `feed_new`, `feed_now`, `feed_other`, `feed_held`, `feed_skip`, `feed_flush` | A partner's phone reading the server's alert feed: reads, failed reads, new alerts, and what happened to each (shown as important, shown as other, held for quiet hours or the daily message, not shown by their choice), and held batches sent (plan 12) |
+| `feed_read`, `feed_fail`, `feed_new`, `feed_now`, `feed_other`, `feed_held`, `feed_skip`, `feed_flush`, `feed_grouped` | A partner's phone reading the server's alert feed: reads, failed reads, new alerts, and what happened to each (shown as important, shown as other, held for quiet hours or the daily message, not shown by their choice), held batches sent (plan 12), and important alerts added to a notification without a sound (`feed_grouped`, `dns/AlertGroup`) |
 | `lat_n` | Latencies recorded (percentiles use at most 4096 per window) |
 | `log_dropped` | Log lines that failed to write |
 
