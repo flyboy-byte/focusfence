@@ -306,6 +306,7 @@ class UrlFilterService : AccessibilityService() {
             )
         }
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && eventPackage !in overlayPkgs) {
+            app.focusfence.monitor.ScreenCapture.onWindow(eventPackage, event.className)
             onForegroundChanged(eventPackage)
         }
         if (eventPackage == packageName) return

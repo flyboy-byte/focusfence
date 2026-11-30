@@ -97,6 +97,18 @@ object ScreenCapture {
         schedule()
     }
 
+    /** The last named screen seen, with its app. Only recorded with a picture ([app.focusfence.dns.ShotContext]). */
+    @Volatile private var front: Pair<String, String>? = null
+
+    fun onWindow(pkg: String, className: CharSequence?) {
+        app.focusfence.dns.ShotContext.window(className?.toString())?.let { front = pkg to it }
+    }
+
+    private fun audio(context: android.content.Context): String? = runCatching {
+        val am = context.getSystemService(android.media.AudioManager::class.java) ?: return null
+        app.focusfence.dns.ShotContext.audio(am.mode, am.isMusicActive)
+    }.getOrNull()
+
     /** The accessibility service is going away: stop the timer and let go of it, so a dead service isn't kept or used. */
     fun onServiceGone() {
         main.removeCallbacks(tick)
@@ -417,6 +429,12 @@ object ScreenCapture {
                 trigger = trigger,
                 body = bodySummary,
                 regions = regions?.summary,
+                win = front?.takeIf { it.first == pkg }?.second,
+                audio = audio(context),
+                why = why,
+                context = inContext,
+                parts = app.focusfence.dns.ShotContext.parts(body),
+                foundIn = app.focusfence.dns.ShotContext.foundIn(bodyResult?.part, wholeBody, regions?.body),
             )
         )
         if (flagged) Monitor.perf.count("shot_flagged")
