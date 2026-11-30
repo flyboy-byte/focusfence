@@ -111,3 +111,23 @@ Measured on this bench, not on phones; the second look cannot be measured on sti
   the same rate (1 -> 2 -> 5 covered, 2 -> 4 -> 9 exposed of 59 ordinary risky pictures). Not adopted.
 - NudeNet 640m on the same pictures: 8 of 21 swimwear (320n: 6), fewer wrong exposed findings (0 vs 2), but 13.5x the
   time on a laptop and a ~100 MB model. Not adopted; the option if misses stay the problem.
+
+## 2026-11-30: larger bench, 6,076 screens
+
+1,358 photos in 11 groups (`tools/bench/bench.py`), current rules. "Flagged" counts instant and held: on a still picture
+the second look sees the same thing, so a held finding repeats. The mix is weighted toward known trouble, so these are
+not real-world rates. This sample replaces the smaller one above, which used other photos.
+
+- Ordinary screens flagged: 204 of 5,321 (31 instantly). Swimwear caught: 55 of 130.
+- 175 of the 204 involve an "exposed" finding. Female breast: 87 screens at ≥ 0.30, 56 of them in the shirtless group
+  (men's chests), usually a tiny box. Male genitals: 69, mostly hands holding things, beds and screens. Buttocks: 23.
+- Covered-part bar: 0.55 holds up (0.45: 60 caught / 231 flagged; 0.55: 55 / 204; 0.65: 44 / 191).
+
+Candidates measured, **not adopted** (what they cost in real misses can't be measured without explicit images):
+
+| Rule | Ordinary flagged (now 204) | Swimwear (now 55) |
+|---|---|---|
+| A: female breast under 0.60 ignored when a male chest ≥ 0.30, or a male face ≥ 0.40 beating the female face | 187 | 55 |
+| B: male genitals need 0.45 | 154 | 55 |
+| A + B | 137 | 55 |
+| A without the 0.60 limit, + B (also hides weak and strong findings in scenes with a man) | 129 | 55 |
