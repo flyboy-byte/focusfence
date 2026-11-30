@@ -103,7 +103,7 @@ their data deleted; their history is in `docs/plans/` and [`CHANGELOG.md`](CHANG
 | Partners by code, QR code or email invite; one key per device; report in the app or a browser | 📱 | Tried on two phones (3.0, 2026-11-26). |
 | Groups of up to 6, everyone sees everyone (plan 14, 3.1) | 📱 | Tried on two phones. |
 | Instant alerts (filter off, protection loosened, screen checks off, log cleared, flags, leaving the server) | 🧪 | One rule: `Digest.alertText`. A "Filter turned off" email arrived end to end on the earlier partner system (2026-11-23); not rechecked kind by kind since plan 13. |
-| "Phone went silent" after 60 min, and "checking in again" | 🧪 | Server `FF_STALE_MINUTES`. Deep Doze untested. |
+| "Phone went silent" after a limit, and "checking in again" | 🧪 | Server `FF_STALE_MINUTES`: 60 by default, 240 on ff.flyboybyte.com since 2026-11-30. Deep Doze untested. |
 | Weekly report email | 🧪 | |
 | Ask a partner (one tap asks for an OK) | 🧪 | |
 | Flagged screenshots to partners: automatic after a 10-minute note window, or owner-sent; blurred to 48 px at most, sealed | 🧪 | D-025, D-037, D-038. |
