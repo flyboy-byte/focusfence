@@ -674,6 +674,20 @@ class ServerTest {
         assertTrue(!js.bodyAsText().contains("innerHTML ="), "report text is data: built with textContent only")
     }
 
+    @Test
+    fun theFrontPageTakesAnInviteCodeAndNamesNobody() = run { http ->
+        val id = http.enroll()
+        http.invite(id, from = "Logan")
+        val home = http.get("/").bodyAsText()
+        assertTrue(home.contains("action='/c'") && home.contains("Add a partner"))
+        assertFalse(home.contains("Logan") || home.contains("/admin"))
+        // Typed any way, a code reaches its invite page; nothing typed comes back to the front page.
+        assertEquals("/c/ABCD1234", http.get("/c?code=abcd-%20I234").headers["Location"])
+        assertEquals("/", http.get("/c?code=--").headers["Location"])
+        // Only letters and digits survive, with I read as 1 as everywhere else.
+        assertEquals("/c/SCR1PT", http.get("/c?code=%3C%2Fscript%3E").headers["Location"])
+    }
+
     // ---- unchanged by plan 13 ---------------------------------------------------------------------------
 
     @Test

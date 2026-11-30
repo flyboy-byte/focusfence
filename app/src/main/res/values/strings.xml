@@ -411,6 +411,8 @@
     <string name="bug_open">Open GitHub</string>
     <string name="acc_protocol_server_old">This server is too old for this version of Focus Fence. Some things may not work until whoever runs it updates it.</string>
     <string name="acc_protocol_app_old">This version of Focus Fence is too old for the server. Update the app (Home shows the update when there is one).</string>
+    <string name="acc_server_page">Open server page</string>
+    <string name="acc_no_browser">No app on this phone can open web pages.</string>
     <string name="acc_leave_server">Leave this server</string>
     <string name="acc_leave_confirm">Your partners on this server get one last alert saying this phone is leaving, then stop hearing from it. Blocking on the phone keeps working.</string>
     <string name="acc_left_server">Left the server. Your partners were told.</string>

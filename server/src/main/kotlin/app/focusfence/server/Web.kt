@@ -56,6 +56,22 @@ table.sort td{padding:6px 12px 6px 0;border-bottom:1px solid #eee;overflow-wrap:
 
     const val DEFAULT_PACKAGE = "app.focusfence.accountable"
 
+    private const val GET_APP = "https://github.com/flyboy-byte/focusfence/releases/latest"
+
+    /** "/": nothing here is private, so it needs no sign-in and lists nobody. */
+    fun homePage(): String = page("Focus Fence", buildString {
+        append("<h1>Focus Fence</h1><p>This server passes accountability reports between a phone and the people its owner chose. ")
+        append("Reports are sealed on the phone; the server can't read them.</p>")
+        append("<div class='card'><h2>Have an invite code?</h2><form action='/c' method='get'>")
+        append("<label>The 8-character code<br><input name='code' maxlength='20' autocomplete='off' autocapitalize='characters' required></label>")
+        append("<p><button>Continue</button></p></form></div>")
+        append("<div class='card'><h2>Want someone to see your report?</h2><p>Add them from your phone: Focus Fence → Partners → ")
+        append("<b>Add a partner</b>. They get a code, a QR code or an email. Partners can't be added from this page.</p></div>")
+        append("<div class='card'><h2>Already a partner?</h2><p>Open the report from the Focus Fence app under Partners, ")
+        append("or from the link in an alert email.</p></div>")
+        append("<p class='muted'><a href='$GET_APP'>Get the Focus Fence app</a> (Android)</p>")
+    })
+
     /**
      * Plan 13: what an invite opens, from the email (/j/, [link]) or the QR code (/c/, [code]). report.js makes this
      * browser's key pair and joins, or (on Android) offers the app with the invite in an intent. [owner] null: the invite
@@ -83,7 +99,7 @@ table.sort td{padding:6px 12px 6px 0;border-bottom:1px solid #eee;overflow-wrap:
             append("<h1>Join ${esc(name)}</h1>")
             append("<p>${esc(members.joinToString(", "))}. Everyone in the group sees each other's report.</p>")
             val q = "server=" + java.net.URLEncoder.encode(server, "UTF-8") + "&code=" + java.net.URLEncoder.encode(code, "UTF-8")
-            val fallback = java.net.URLEncoder.encode("https://github.com/flyboy-byte/focusfence/releases/latest", "UTF-8")
+            val fallback = java.net.URLEncoder.encode(GET_APP, "UTF-8")
             append("<p><b><a href='${esc("intent://join?$q#Intent;scheme=focusfence;package=${pkg.filter { it.isLetterOrDigit() || it == '.' || it == '_' }};S.browser_fallback_url=$fallback;end")}'>Open in the Focus Fence app</a></b></p>")
             append("<p class='muted'>A group is joined from the app on your phone. No app yet? The link above gets it. Or type ")
             append("<b>${esc(code.chunked(4).joinToString("-"))}</b> under Partners → Join with a code.</p>")

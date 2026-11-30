@@ -81,6 +81,7 @@ class AccountabilityFragment : Fragment() {
             if (moving) UiUtil.guard(requireContext(), GuardPolicy.Action.LEAVE_SERVER) { connect() } else connect()
         }
         binding.serverLeave.setOnClickListener { leaveServer() }
+        binding.serverPage.setOnClickListener { openServerPage() }
         binding.inviteButton.setOnClickListener { invite() }
         binding.watchButton.setOnClickListener { join() }
         binding.groupStartButton.setOnClickListener { startGroup() }
@@ -160,6 +161,21 @@ class AccountabilityFragment : Fragment() {
             else -> R.string.acc_change_server
         })
         binding.serverLeave.visibility = if (!open && SyncStore.deviceId(requireContext()) != null) View.VISIBLE else View.GONE
+        binding.serverPage.visibility = if (!open && serverPageUrl().isNotEmpty()) View.VISIBLE else View.GONE
+    }
+
+    /** This phone's server, or for a phone that only reads reports, the server of the first one. */
+    private fun serverPageUrl(): String = SyncStore.serverUrl(requireContext())
+        .ifBlank { SyncStore.seen(requireContext()).firstOrNull()?.server.orEmpty() }
+
+    /** The server's front page, in the browser. Nothing about this phone goes with it. */
+    private fun openServerPage() {
+        val url = serverPageUrl().trimEnd('/') + "/"
+        try {
+            startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)))
+        } catch (e: android.content.ActivityNotFoundException) {
+            Toast.makeText(requireContext(), R.string.acc_no_browser, Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun bind() {
