@@ -67,8 +67,8 @@ quiet for hours is open: it needs that phone's export (battery settings, network
 1. Try 3.1.8 (ask once): tick apps to skip the filter, tap OK, reopen the list.
 2. Real use, then an export. Read its "app & connection problems" section, then check `flag_context`,
    `flag_suggestive`, `body_female`, `body_runs`, `text_secret_skipped`, `text_alerts`, battery.
-3. Screen checks → Advanced still has an old pasted "partner key" that saves encrypted pictures nothing sends.
-   Removing it was proposed; no answer yet.
+3. The old pasted "partner key" and "What to keep" are removed from Screen checks → Advanced (pull request). Files it
+   saved earlier stay in the app's storage; deleting them from the app is undecided.
 4. A dry run with a real partner: turn the filter off and time the alert; leave the phone unplugged overnight and see
    whether "went silent" arrives; ask for an OK from strict mode.
 5. If low-scoring pictures still slip by: run the body check on every picture while in context (more battery,

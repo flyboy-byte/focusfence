@@ -2,7 +2,6 @@ package app.focusfence.data
 
 import android.content.Context
 import app.focusfence.dns.CapturePolicy
-import app.focusfence.dns.Classification
 
 /**
  * Experimental monitoring configuration: screenshot capture and in-app text
@@ -20,14 +19,12 @@ object MonitorSettings {
     const val KEY_SCREENSHOTS = "mon_screenshots"
     const val KEY_TEXT = "mon_text"
     const val KEY_LEVEL = "mon_level"
-    const val KEY_RETENTION = "mon_retention"
     const val KEY_THRESHOLD = "mon_threshold"
     const val KEY_REVIEW_ON = "mon_review_on"
     const val KEY_REVIEW_PCT = "mon_review_pct"
     const val KEY_WATCHED = "mon_watched_apps"
     const val KEY_WATCH_MODE = "mon_watch_mode"
     const val KEY_WATCH_EXCLUDED = "mon_watch_excluded"
-    const val KEY_PARTNER_KEY = "mon_partner_key_spki"
     const val KEY_AI = "mon_ai"
 
     fun screenshotsEnabled(c: Context) = prefs(c).getBoolean(KEY_SCREENSHOTS, false)
@@ -57,13 +54,6 @@ object MonitorSettings {
             .getOrDefault(CapturePolicy.Level.STANDARD)
 
     fun setLevel(c: Context, level: CapturePolicy.Level) = prefs(c).edit().putString(KEY_LEVEL, level.name).apply()
-
-    fun retention(c: Context): Classification.RetentionMode =
-        runCatching { Classification.RetentionMode.valueOf(prefs(c).getString(KEY_RETENTION, null) ?: "") }
-            .getOrDefault(Classification.RetentionMode.FLAGGED_ONLY)
-
-    fun setRetention(c: Context, mode: Classification.RetentionMode) =
-        prefs(c).edit().putString(KEY_RETENTION, mode.name).apply()
 
     /** Owner-only local copies of risky screenshots; see [app.focusfence.dns.ReviewPolicy]. */
     fun reviewEnabled(c: Context) = prefs(c).getBoolean(KEY_REVIEW_ON, true)
@@ -111,12 +101,6 @@ object MonitorSettings {
         prefs(c).edit().putStringSet(KEY_WATCH_EXCLUDED, apps).apply()
         app.focusfence.monitor.Monitor.checkIntegrityAsync(c)
     }
-
-    /** Base64 SPKI of the partner's P-256 public key; null until the owner sets one. */
-    fun partnerKeySpki(c: Context): String? = prefs(c).getString(KEY_PARTNER_KEY, null)?.ifBlank { null }
-
-    fun setPartnerKeySpki(c: Context, b64: String?) =
-        prefs(c).edit().putString(KEY_PARTNER_KEY, b64?.trim()).apply()
 
     private fun prefs(c: Context) = BlocklistStore.prefs(c)
 }

@@ -91,7 +91,7 @@ class Digest(private val fromT: Long) {
                 }
             }
             LogEvents.TYPE_ENFORCE -> enforcements++
-            // "flagged" is the decision; "kept" only says a clear copy was also saved under an old-style partner key.
+            // "flagged" is the decision; "kept" only said a copy was also saved under a pasted key (up to 3.1.8).
             LogEvents.TYPE_SHOT -> if (f["flagged"] == true) flaggedShots++
             LogEvents.TYPE_SERVICE -> {
                 if (f["comp"] == "vpn") {

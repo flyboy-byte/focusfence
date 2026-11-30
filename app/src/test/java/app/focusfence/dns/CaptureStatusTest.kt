@@ -8,7 +8,7 @@ class CaptureStatusTest {
 
     private val base = CaptureStatus.Inputs(
         screenshotsOn = true, supported = true, accessibilityOn = true, watchAll = false, watchedApps = 2,
-        aiOn = true, partnerKeySet = true, lastShotAt = 0, lastPkg = null, lastLabel = null,
+        aiOn = true, lastShotAt = 0, lastPkg = null, lastLabel = null,
         lastScore = null, lastFlagged = false, taken = 0, flagged = 0, failed = 0, aiLoadFailed = false,
     )
 
@@ -55,8 +55,8 @@ class CaptureStatusTest {
 
     @Test
     fun aFlaggedShotNamesTheLabel() {
-        val s = d(base.copy(lastShotAt = 1, lastLabel = "porn", lastScore = 0.9, lastFlagged = true, taken = 3, flagged = 1, partnerKeySet = false))
-        assertEquals("flagged shots go to Review, no partner key needed", CaptureStatus.Level.WORKING, s.level)
+        val s = d(base.copy(lastShotAt = 1, lastLabel = "porn", lastScore = 0.9, lastFlagged = true, taken = 3, flagged = 1))
+        assertEquals("a flag is a working capture", CaptureStatus.Level.WORKING, s.level)
         assertTrue(s.text, s.text.contains("was flagged: porn 90%"))
     }
 

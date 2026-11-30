@@ -1,10 +1,9 @@
 package app.focusfence.dns
 
 /**
- * The owner's own look at risky screenshots. Separate from partner evidence:
+ * The owner's own look at risky screenshots. Separate from what partners get (a
+ * blurred thumbnail of a flag, `sync/ShareQueue`):
  *
- *  - Partner evidence ([Classification.retainImage]) is kept only above the
- *    flag threshold, encrypted to the partner's key, and the owner can't read it.
  *  - **Review copies** are kept of what was flagged, and of what the body check
  *    matched at or over an owner-chosen percentage, so the owner can mark each
  *    "not a problem" or "real". The first model alone calls too much risky for its

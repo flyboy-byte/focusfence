@@ -73,7 +73,7 @@ without evidence.
 | "Protection stopped" alert on revoke / failed start | 🧪 | |
 | 3.1.7: crash and exit records, network changes, DNS failure reasons, update and report-page errors (`dns/Faults`, `monitor/ProcessFaults`) | 🧪 | Unit tests only. In the first export, check the "app & connection problems" section. |
 | In-app text capture | 📱 | Seen in a real export. |
-| Screenshots: sparse capture, flagged-only encrypted retention, always-on indicator | 📱 | Monitoring screen → "Is capture working?" shows the last capture, its AI verdict, totals, and what's blocking it (`dns/CaptureStatus`). |
+| Screenshots: sparse capture, always-on indicator (the pasted-key encrypted copies were removed after 3.1.8) | 📱 | Monitoring screen → "Is capture working?" shows the last capture, its AI verdict, totals, and what's blocking it (`dns/CaptureStatus`). |
 | Plan 17 (3.1.5): lost-foreground fix (`UrlFilterService.watchingAnything`) | 📱 | Checked in a real export: the longest unread gap in a watched app fell from 10 min to 53 s. |
 | Plan 17 (3.1.5): screen-text word index (`RiskTerms`, disguises, phrases), text alerts (app only, never the words), each picture checked on its own (`ImageRegions`), hot mode | 🧪 | Per-picture checks ran on a phone (~55 ms each). Matching checked by unit tests and a local replay. |
 | 3.1.6: secret fields skipped (`SecretFields`), erotica words, quitting guard by distance, pictures next to explicit words at a lower bar (`FlagPolicy.inContext`), body check from 0.30 with `FEMALE_BOOST`, Flag sensitivity (`Sensitivity`; removed after 3.1.8, D-044) | 🧪 | Unit tests only. Watch `flag_context`, `flag_suggestive`, `body_female`, `body_runs`, `text_secret_skipped`. |

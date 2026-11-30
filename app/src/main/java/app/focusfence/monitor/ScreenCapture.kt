@@ -9,22 +9,16 @@ import android.view.Display
 import androidx.annotation.RequiresApi
 import app.focusfence.data.EventLog
 import app.focusfence.data.MonitorSettings
-import app.focusfence.dns.B64
 import app.focusfence.dns.CapturePolicy
 import app.focusfence.dns.Classification
-import app.focusfence.dns.Ecies
 import app.focusfence.dns.LogEvents
-import java.io.ByteArrayOutputStream
-import java.io.File
-import java.security.PublicKey
-import java.util.UUID
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Takes sparse accountability screenshots of watched apps, classifies them on
- * device, and keeps only what the retention mode calls for — flagged images by
- * default, encrypted to the partner key so nothing readable is stored.
+ * Takes sparse accountability screenshots of watched apps and classifies them on
+ * device. A clear picture is kept only as the owner's own review copy
+ * ([app.focusfence.data.ReviewStore]); partners get a blurred thumbnail of a flag.
  *
  * Capture only ever happens when the owner has enabled it, only inside apps the
  * owner chose to watch, and only while the [CaptureIndicator] notification is
@@ -340,7 +334,6 @@ object ScreenCapture {
             scores.maxByOrNull { it.value }?.let { Monitor.perf.count("clf_top_${it.key}") }
             verdict?.let { Monitor.perf.count("clf_risk_b${app.focusfence.dns.Signals.bucket(it.score)}") }
         }
-        val mode = MonitorSettings.retention(context)
         // D-038: a risky screenshot gets a second look from NudeNet, which finds exposed body parts instead of judging
         // the whole picture (faces and skin fooled the first model). A partner flag, and so an automatic send, needs it
         // to find one. Only if it can't run do the old FlagPolicy rules decide. The owner's review copy is not affected.
@@ -381,25 +374,6 @@ object ScreenCapture {
             verdict?.flagged == true -> Monitor.perf.count("flag_held")
         }
         val bodySummary = body?.let(app.focusfence.dns.BodyCheck::summary)
-        val keep = Classification.retainImage(mode, flagged)
-
-        var shotId: String? = null
-        if (keep) {
-            val key = partnerKey(context)
-            if (key == null) {
-                // Can't store an image we couldn't encrypt to the partner; keep the score only.
-                Monitor.perf.count("shot_no_partner_key")
-            } else {
-                shotId = UUID.randomUUID().toString()
-                try {
-                    saveEncrypted(context, shotId, bitmap, key)
-                } catch (e: Exception) {
-                    Log.w(TAG, "encrypt/save shot", e)
-                    Monitor.perf.count("shot_save_fail")
-                    shotId = null
-                }
-            }
-        }
         // D-037: a partner-level flag goes to partners on its own, blurred, after the owner's note window.
         var queued = false
         if (flagged && verdict != null && app.focusfence.sync.SyncStore.deviceId(context) != null) {
@@ -435,7 +409,8 @@ object ScreenCapture {
         EventLog.activity(
             LogEvents.shot(
                 System.currentTimeMillis(), pkg, verdict?.score, verdict?.label,
-                kept = shotId != null, shotId = shotId, model = classifier.modelName,
+                // "kept" and "id" described the encrypted copies saved up to 3.1.8; the locked log format keeps the field.
+                kept = false, shotId = null, model = classifier.modelName,
                 scores = scores?.let(app.focusfence.dns.Signals::scoresCompact),
                 flagged = flagged,
                 ms = if (scores != null) clfMs else null,
@@ -512,38 +487,6 @@ object ScreenCapture {
             null
         } finally {
             hardware?.recycle()
-        }
-    }
-
-    private fun saveEncrypted(context: android.content.Context, shotId: String, bitmap: Bitmap, key: PublicKey) {
-        // Downscale before storing: evidence doesn't need full resolution, and it
-        // keeps ciphertext small. 640px long edge.
-        val scaled = downscale(bitmap, 640)
-        val jpeg = ByteArrayOutputStream().use { out ->
-            scaled.compress(Bitmap.CompressFormat.JPEG, 80, out)
-            out.toByteArray()
-        }
-        if (scaled != bitmap) scaled.recycle()
-        val blob = Ecies.encrypt(jpeg, key)
-        val dir = File(context.filesDir, "shots").apply { mkdirs() }
-        File(dir, "$shotId.bin").writeBytes(blob)
-    }
-
-    private fun downscale(bitmap: Bitmap, maxEdge: Int): Bitmap {
-        val w = bitmap.width
-        val h = bitmap.height
-        val longEdge = maxOf(w, h)
-        if (longEdge <= maxEdge) return bitmap
-        val scale = maxEdge.toFloat() / longEdge
-        return Bitmap.createScaledBitmap(bitmap, (w * scale).toInt(), (h * scale).toInt(), true)
-    }
-
-    private fun partnerKey(context: android.content.Context): PublicKey? {
-        val b64 = MonitorSettings.partnerKeySpki(context) ?: return null
-        return try {
-            Ecies.publicKeyFromSpki(B64.decode(b64))
-        } catch (e: Exception) {
-            null
         }
     }
 }
