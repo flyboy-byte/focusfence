@@ -2,16 +2,16 @@
 
 > **What comes next, in order:** [`docs/HANDOFF.md`](docs/HANDOFF.md) → Next. Plans: [`docs/plans/`](docs/plans); docs index: [`docs/README.md`](docs/README.md).
 
-> **Where it stands (2026-11-27): app 3.1.8, server 2.1.0 live.** Partners (plan 13) and groups (plan 14) are in use on
-> two phones. 3.1.6 tuned screen checks; 3.1.7 records crashes and connection problems and locked the log format;
-> 3.1.8 saves the apps that skip the filter, in strict mode too. None of the three has been checked on a phone yet.
-> **Next:** real use and an export, then a dry run with a real partner
+> **Where it stands (2026-11-30): app 3.2.0, server 2.2.0 live.** 3.2.0 fixes alerts a partner's app skipped and the
+> report's flagged count, cuts false picture sends (D-044), buzzes once an hour for runs of alerts, adds a server front
+> page and records what was on screen with each picture ([`docs/releases/3.2.0.md`](docs/releases/3.2.0.md)). **Not yet
+> checked on a phone.** **Next:** real use and an export, then the two-phone alert test
 > ([`docs/HANDOFF.md`](docs/HANDOFF.md) → Next).
 
 > Screenshots: a clear image never leaves the phone. A flagged shot (NudeNet found an exposed body part) goes to partners
 > as a **blurred** (≤ 48 px) thumbnail after a 10-minute note window (D-037, D-038); the owner can also send one.
 
-_Last updated: 2026-11-27 (3.1.8). Update a row in the same commit as a change that moves it, and the latest release in the release commit. It is the
+_Last updated: 2026-11-30 (3.2.0). Update a row in the same commit as a change that moves it, and the latest release in the release commit. It is the
 single place to answer "where are we?" — keep it honest, short, and dated._
 
 ## In one paragraph
@@ -33,8 +33,8 @@ strict mode passes its tests but hasn't been field-tested. The repo went public 
 | Branch | `main` is the only long-lived and default branch. Ordinary changes are pushed to it; risky ones and outside contributions go by squash-merged PR (D-043). |
 | App id | `app.focusfence.accountable` ("Focus Fence AC") — installs **alongside** the original `app.focusfence` |
 | Signing cert SHA-256 | `2ca769a523a0cf41bcba67abadc71c5abe5daddfeb130665f853c84476098671` |
-| Tests | about 330 app JVM unit tests + 61 server tests (incl. `PartnerFlowTest`); CI runs both on every push to `main` and every PR |
-| Latest release | `v3.1.8-accountable` (2026-11-27, code 60): apps that skip the filter are saved, in strict mode too, and changing them doesn't alert partners. Earlier releases: [`CHANGELOG.md`](CHANGELOG.md). Server: `server-v2.1.0`, live since 2026-11-26, installed with the release `install.sh`. |
+| Tests | about 350 app JVM unit tests + 62 server tests (incl. `PartnerFlowTest`); CI runs both on every push to `main` and every PR |
+| Latest release | `v3.2.0-accountable` (2026-11-30, code 61): fewer false alerts, less repeat buzzing, lost partner alerts fixed ([`docs/releases/3.2.0.md`](docs/releases/3.2.0.md)). Earlier releases: [`CHANGELOG.md`](CHANGELOG.md). Server: `server-v2.2.0`, live since 2026-11-30, installed with the release `install.sh`. |
 
 ## Verification levels
 
@@ -98,13 +98,16 @@ their data deleted; their history is in `docs/plans/` and [`CHANGELOG.md`](CHANG
 
 | Feature | Status | Notes |
 |---|---|---|
-| Server (Kotlin/Ktor, flat files): enrollment, invites, groups, sealed report slices, alerts, weekly report, admin page | 📱 | `server-v2.1.0` at `ff.flyboybyte.com`; Docker Compose or tarball with `install.sh` (D-033). 61 tests in CI, including `PartnerFlowTest`. Not done: off-box backups, key attestation at enroll. |
+| Server (Kotlin/Ktor, flat files): enrollment, invites, groups, sealed report slices, alerts, weekly report, admin page | 📱 | `server-v2.2.0` at `ff.flyboybyte.com`; Docker Compose or tarball with `install.sh` (D-033). 62 tests in CI, including `PartnerFlowTest`. Not done: off-box backups, key attestation at enroll. |
 | Phone upload and heartbeat (WorkManager, about 15 min, hardware-backed P-256 key) | 📱 | `sync/SyncWorker`. Starts from enrollment, not old history. |
 | Partners by code, QR code or email invite; one key per device; report in the app or a browser | 📱 | Tried on two phones (3.0, 2026-11-26). |
 | Groups of up to 6, everyone sees everyone (plan 14, 3.1) | 📱 | Tried on two phones. |
 | Instant alerts (filter off, protection loosened, screen checks off, log cleared, flags, leaving the server) | 🧪 | One rule: `Digest.alertText`. A "Filter turned off" email arrived end to end on the earlier partner system (2026-11-23); not rechecked kind by kind since plan 13. |
 | "Phone went silent" after a limit, and "checking in again" | 🧪 | Server `FF_STALE_MINUTES`: 60 by default, 240 on ff.flyboybyte.com since 2026-11-30. Deep Doze untested. |
 | Weekly report email | 🧪 | |
+| 3.2.0: a partner's app handles every alert sent together (`FeedCursor`); runs of picture, word and blocked-site alerts buzz once an hour (`AlertGroup`) | 🧪 | Unit tests. Two-phone check: `docs/partner-phone-test.md`. Counter `feed_grouped`. |
+| 3.2.0: server front page for invite codes, **Open server page** under Partners | 🧪 | Live on the public server (checked from outside). The app button is untried. |
+| 3.2.0: front-screen state recorded with each picture, block-list sizes in the export header, `analyze_logs.py --shots` | 🧪 | The tool ran on an older export; the new fields haven't been recorded on a phone. |
 | Ask a partner (one tap asks for an OK) | 🧪 | |
 | Flagged screenshots to partners: automatic after a 10-minute note window, or owner-sent; blurred to 48 px at most, sealed | 🧪 | D-025, D-037, D-038. |
 | Removing a partner is guarded and logged, tells them, and starts a new report key | 🧪 | |
@@ -140,13 +143,12 @@ Settled: hosting and domain (`ff.flyboybyte.com`), end-to-end sealed reports (D-
 ## Next steps, in order
 
 The ordered list is [`docs/HANDOFF.md`](docs/HANDOFF.md) → Next; each piece of work is a plan in `docs/plans/`.
-Short version (2026-11-27):
+Short version (2026-11-30):
 
-1. Try 3.1.8: tick apps to skip the filter and reopen the list.
+1. Install 3.2.0 on both phones; check Screen checks, Review screenshots and the update.
 2. Real use, then a log export (analysed locally; nothing from it in the repo).
-3. A dry run with a real partner: filter-off alert, an unplugged night, asking for an OK.
-4. If low-scoring pictures still slip by: the body check on every picture while words are on screen (battery cost only
-   in those windows). Open audit items in plan 15 (A3-A6).
+3. The two-phone alert test (`docs/partner-phone-test.md`).
+4. Decide from the export whether weak body matches should alert quietly. Open audit items in plan 15 (A3-A6).
 5. Then, the owner's call on order: F-Droid (plan 11), partner polish, push.
 
 ## Incidents (what went wrong, so it isn't repeated)
