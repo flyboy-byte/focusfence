@@ -2,7 +2,6 @@ package app.focusfence
 
 import android.os.Bundle
 import android.widget.ArrayAdapter
-import android.widget.Toast
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,17 +11,14 @@ import app.focusfence.dns.GuardPolicy
 import app.focusfence.data.MonitorSettings
 import app.focusfence.data.StrictStore
 import app.focusfence.databinding.ActivityMonitoringBinding
-import app.focusfence.dns.B64
 import app.focusfence.dns.CapturePolicy
-import app.focusfence.dns.Classification
-import app.focusfence.dns.Ecies
 import app.focusfence.monitor.ScreenCapture
 
 /**
  * Experimental monitoring (screenshots + in-app text). Everything here is off by
  * default and, while on, shows the persistent capture indicator that cannot be
  * hidden — see [app.focusfence.monitor.CaptureIndicator]. Turning capture off,
- * widening retention, or narrowing the watched apps is loosening and respects
+ * or narrowing the watched apps is loosening and respects
  * strict mode.
  */
 class MonitoringFragment : Fragment() {
@@ -96,22 +92,6 @@ class MonitoringFragment : Fragment() {
         binding.levelDropdown.setOnItemClickListener { _, _, pos, _ ->
             MonitorSettings.setLevel(requireContext(), levels[pos])
         }
-
-        val modes = Classification.RetentionMode.values()
-        binding.retentionDropdown.setAdapter(ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1,
-            modes.map { getString(retentionLabel(it)) }))
-        binding.retentionDropdown.setOnItemClickListener { _, _, pos, _ ->
-            val chosen = modes[pos]
-            // Keeping more imagery is a loosening of privacy protection; gate it.
-            if (chosen.ordinal > MonitorSettings.retention(requireContext()).ordinal) {
-                bind()
-                UiUtil.guard(requireContext(), GuardPolicy.Action.DISABLE_CAPTURE) { MonitorSettings.setRetention(requireContext(), chosen); bind() }
-            } else {
-                MonitorSettings.setRetention(requireContext(), chosen)
-            }
-        }
-
-        binding.partnerKeySaveButton.setOnClickListener { savePartnerKey() }
     }
 
     override fun onResume() {
@@ -144,7 +124,6 @@ class MonitoringFragment : Fragment() {
                 watchAll = MonitorSettings.watchMode(requireContext()) == app.focusfence.dns.WatchScope.Mode.ALL,
                 watchedApps = MonitorSettings.watchedApps(requireContext()).size,
                 aiOn = MonitorSettings.aiEnabled(requireContext()),
-                partnerKeySet = MonitorSettings.partnerKeySpki(requireContext()) != null,
                 lastShotAt = snap.lastAt,
                 lastPkg = snap.lastPkg?.let { pkg ->
                     runCatching { requireContext().packageManager.getApplicationLabel(requireContext().packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
@@ -207,46 +186,18 @@ class MonitoringFragment : Fragment() {
         binding.aiSwitch.isEnabled = ScreenCapture.available
         binding.aiSwitch.isChecked = MonitorSettings.aiEnabled(requireContext()) && ScreenCapture.available
         binding.levelDropdown.setText(getString(levelLabel(MonitorSettings.level(requireContext()))), false)
-        binding.retentionDropdown.setText(getString(retentionLabel(MonitorSettings.retention(requireContext()))), false)
         binding.watchedAppsButton.text = getString(
             R.string.monitor_watching,
             app.focusfence.dns.WatchScope.describe(
                 MonitorSettings.watchMode(requireContext()), MonitorSettings.watchedApps(requireContext()).size, MonitorSettings.excludedApps(requireContext()).size,
             ),
         )
-        binding.partnerKeyStatus.setText(
-            if (MonitorSettings.partnerKeySpki(requireContext()) != null) R.string.monitor_key_set else R.string.monitor_key_unset
-        )
-    }
-
-    private fun savePartnerKey() {
-        val raw = binding.partnerKeyInput.text?.toString()?.trim().orEmpty()
-        if (raw.isEmpty()) {
-            MonitorSettings.setPartnerKeySpki(requireContext(), null)
-            bind(); return
-        }
-        // Validate it's a usable EC public key before storing, so capture never
-        // silently fails later for a bad key.
-        val ok = runCatching { Ecies.publicKeyFromSpki(B64.decode(raw)) }.isSuccess
-        if (!ok) {
-            Toast.makeText(requireContext(), R.string.monitor_key_invalid, Toast.LENGTH_LONG).show()
-            return
-        }
-        MonitorSettings.setPartnerKeySpki(requireContext(), raw)
-        binding.partnerKeyInput.text?.clear()
-        bind()
     }
 
     private fun levelLabel(l: CapturePolicy.Level) = when (l) {
         CapturePolicy.Level.LOW -> R.string.monitor_level_low
         CapturePolicy.Level.STANDARD -> R.string.monitor_level_standard
         CapturePolicy.Level.HIGH -> R.string.monitor_level_high
-    }
-
-    private fun retentionLabel(m: Classification.RetentionMode) = when (m) {
-        Classification.RetentionMode.SCORE_ONLY -> R.string.monitor_retain_score
-        Classification.RetentionMode.FLAGGED_ONLY -> R.string.monitor_retain_flagged
-        Classification.RetentionMode.ALL -> R.string.monitor_retain_all
     }
 
     companion object {

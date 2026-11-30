@@ -244,15 +244,6 @@
     <string name="monitor_level_low">Low (~every 4 min)</string>
     <string name="monitor_level_standard">Standard (~every 90 s)</string>
     <string name="monitor_level_high">High (~every 45 s)</string>
-    <string name="monitor_retention">What to keep</string>
-    <string name="monitor_retain_score">Score only (no images)</string>
-    <string name="monitor_retain_flagged">Flagged images only</string>
-    <string name="monitor_retain_all">All sampled images</string>
-    <string name="monitor_key_set">A partner key is set. Kept images are encrypted so only your partner can open them.</string>
-    <string name="monitor_key_unset">No partner key yet. Without one, images are not kept — only scores.</string>
-    <string name="monitor_partner_key_hint">Paste partner public key (Base64)</string>
-    <string name="monitor_partner_key_save">Save key</string>
-    <string name="monitor_key_invalid">That doesn\'t look like a valid public key.</string>
     <string name="watched_dialog_title">Apps to monitor</string>
 
     <!-- Strict mode configuration + PIN unlock -->
@@ -458,7 +449,6 @@
     <string name="hero_off">Not protected</string>
     <string name="hero_problem">Needs attention</string>
     <string name="monitor_section_capture">What it checks</string>
-    <string name="monitor_section_key">Old partner key (optional)</string>
     <string name="restricted_settings_hint">Switch greyed out, or "Restricted setting"? Android 13+ blocks this for apps not from the Play Store until you allow it: tap App info below → ⋮ (top right) → Allow restricted settings, then come back and turn it on.</string>
     <string name="open_app_info">App info</string>
     <string name="home_row_battery">Battery</string>
