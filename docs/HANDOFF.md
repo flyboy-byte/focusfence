@@ -57,6 +57,11 @@ Open, none of it decided:
    (compare with the filter on and off).
 6. Ideas only: grouping alerts by incident; a server home page for partners (no user accounts, plan 14).
 
+**Silence warnings (2026-11-30):** ff.flyboybyte.com now waits 4 hours (`FF_STALE_MINUTES=240` in
+`/etc/ffbackend/env`; set 60 to undo, then restart `ffbackend`). A phone that misses check-ins for a while warned
+partners each time. Turning off uninstall protection still alerts at once when the phone is online. Why a phone goes
+quiet for hours is open: it needs that phone's export (battery settings, network).
+
 ## Next, in order
 
 1. Try 3.1.8 (ask once): tick apps to skip the filter, tap OK, reopen the list.

@@ -12,6 +12,7 @@ is [`../CLAUDE.md`](../CLAUDE.md). Why things are the way they are: [`../DECISIO
 | [`site/`](site) | The public pages (privacy, limits, server), published to GitHub Pages. |
 | [`research/`](research) | Dated research notes; `ai-detection.md` and `ui-design.md` are still referred to. |
 | [`audits/`](audits) | The August 2026 outside research, checked against the code in `audits/findings.md`. History. |
+| [`partner-phone-test.md`](partner-phone-test.md) | Five checks with two phones, for after a release that touches alerts. |
 | [`benchmarks/`](benchmarks) | Battery and CPU measurements. |
 | [`parked.md`](parked.md) | Ideas set aside, with what would reopen each. |
 | [`public-release.md`](public-release.md), [`signing-key-custody.md`](signing-key-custody.md), [`partner-lock-direction.md`](partner-lock-direction.md) | Going public, the release key, and the partner-lock reasoning. How changes land is in `../AGENTS.md`. |
