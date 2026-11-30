@@ -17,8 +17,9 @@ package app.focusfence.dns
  * [CONTEXT_FLAG] or found suggestive is a flag ([contextFlag]). Pictures shown next to explicit text can score well
  * under the usual bars and should be flagged along with the text.
  *
- * Covered intimate parts alone ("suggestive") are never a flag outside that context (2026-11-30): the detector reports
- * them on ordinary clothing. They stay a line in the report. [decide] is the whole rule.
+ * Nudity at [SURE] or more is a flag at once. Weaker nudity, and covered intimate parts ("suggestive") on a picture
+ * judged at [SUGGESTIVE_FLAG] or more, are held ([RECHECK]) and flag only if the app's next look, [RECHECK_MS] later,
+ * finds something too ("repeat"). Partners are told "suggestive", not the first model's word. [decide] is the whole rule.
  *
  * Pure and clock-free (the caller passes `now`), so it is tested on the JVM. Costs nothing at runtime: a
  * couple of map lookups per classified screenshot. The owner's review screen is separate and unchanged.
@@ -53,13 +54,26 @@ class FlagPolicy(private val windowMs: Long = WINDOW_MS) {
      * [score] the first model's risk score, [judged] that score as rated for context ([BodyCheck.judged]), and [rawHit]
      * whether the score reached the first model's own bar, which decides only when there is no body check.
      */
-    fun decide(pkg: String, body: BodyCheck.Result?, score: Double?, judged: Double?, rawHit: Boolean, now: Long): String? = when {
-        body?.kind == BodyCheck.Kind.NUDITY -> "body"
-        judged != null && contextFlag(pkg, judged, body?.kind == BodyCheck.Kind.SUGGESTIVE, now) -> "context"
-        body != null -> null
-        rawHit && score != null -> onRawHit(pkg, score, now)?.name?.lowercase()
-        else -> null
+    fun decide(pkg: String, body: BodyCheck.Result?, score: Double?, judged: Double?, rawHit: Boolean, now: Long): String? {
+        val found = body?.kind == BodyCheck.Kind.NUDITY || body?.kind == BodyCheck.Kind.SUGGESTIVE
+        // A held finding is settled by this app's next screenshot: found again soon after, or dropped.
+        val heldAt = synchronized(this) { held.remove(pkg) }
+        val repeated = found && heldAt != null && now - heldAt in 0..RECHECK_WINDOW_MS
+        val weak = body?.kind == BodyCheck.Kind.NUDITY ||
+            (body?.kind == BodyCheck.Kind.SUGGESTIVE && judged != null && judged >= SUGGESTIVE_FLAG)
+        return when {
+            body?.kind == BodyCheck.Kind.NUDITY && body.score >= SURE -> "body"
+            judged != null && contextFlag(pkg, judged, found, now) -> "context"
+            repeated -> "repeat"
+            weak -> { synchronized(this) { held[pkg] = now }; RECHECK }
+            body != null -> null
+            rawHit && score != null -> onRawHit(pkg, score, now)?.name?.lowercase()
+            else -> null
+        }
     }
+
+    /** Apps with a weak finding waiting for its second look, and when it was seen. */
+    private val held = HashMap<String, Long>()
 
     /** Adult words were seen on screen in [pkg] (from text capture). */
     @Synchronized
@@ -108,6 +122,20 @@ class FlagPolicy(private val windowMs: Long = WINDOW_MS) {
         const val WINDOW_MS = 3 * 60_000L
         const val CONTEXT_CHECK_FROM = 0.25
         const val CONTEXT_FLAG = 0.35
+        /**
+         * Weak findings (nudity under [SURE], or suggestive) are held and the app is looked at again after [RECHECK_MS]:
+         * a flag needs the second look to find something too. On 2026-11-30 every wrong flag in the exports was one
+         * frame (a video call tile, a moving video), gone 10 s later, while a picture someone is looking at stays.
+         */
+        const val RECHECK = "recheck"
+        const val RECHECK_MS = 4_000L
+        const val RECHECK_WINDOW_MS = 30_000L
+
+        /** Nudity this sure flags at once. Untuned: the wrong nudity flags so far were 42% and 48%. */
+        const val SURE = 0.60
+
+        /** A suggestive picture at or over this judged score is held for a second look: 3.1.8's default sensitivity. */
+        val SUGGESTIVE_FLAG = Sensitivity.DEFAULT.threshold
         private const val MAX_APPS = 64
     }
 }

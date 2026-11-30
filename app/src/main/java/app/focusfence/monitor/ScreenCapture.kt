@@ -146,6 +146,19 @@ object ScreenCapture {
         capture(service, pkg, "text")
     }
     private var lastTextShotAt = 0L
+
+    /** The second look for a held finding ([app.focusfence.dns.FlagPolicy.RECHECK]), if the app is still in front. */
+    private fun recheck(pkg: String) {
+        val svc = service ?: return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        if (!foregroundWatched || lastForeground != pkg) {
+            Monitor.perf.count("shot_recheck_gone")
+            return
+        }
+        Monitor.perf.count("shot_recheck")
+        capture(svc, pkg, RECHECK_TRIGGER)
+    }
+    private const val RECHECK_TRIGGER = "recheck"
     private const val TEXT_SHOT_GAP_MS = 15_000L
 
     @RequiresApi(Build.VERSION_CODES.R)
@@ -303,7 +316,8 @@ object ScreenCapture {
         // its verdict: a 9x8 fingerprint is ~1000x cheaper than an inference.
         val hash = runCatching { fingerprint(bitmap) }.getOrNull()
         val now = System.currentTimeMillis()
-        if (hash != null && app.focusfence.dns.ImageHash.unchanged(lastHash, lastHashPkg, lastHashAt, hash, pkg, now)) {
+        // A second look always runs the models: a picture still on screen is exactly what it is checking for.
+        if (trigger != RECHECK_TRIGGER && hash != null && app.focusfence.dns.ImageHash.unchanged(lastHash, lastHashPkg, lastHashAt, hash, pkg, now)) {
             Monitor.perf.count("shot_same")
             // Same screen again: wait longer before the next one (up to 4x), until something changes.
             sameStreak++
@@ -359,7 +373,7 @@ object ScreenCapture {
         } else null
         val body = app.focusfence.dns.ImageRegions.mergeBody(wholeBody, regions?.body)
         val bodyResult = body?.let(app.focusfence.dns.BodyCheck::classify)
-        // Covered intimate parts: a line in the partner report, no alert and no picture unless explicit words came just before.
+        // Covered intimate parts: always a line in the partner report; a flag too when FlagPolicy.decide says so.
         // One line per app per SUGGESTIVE_EVERY_MS: scrolling one page changes every capture and would fill the report.
         if (bodyResult?.kind == app.focusfence.dns.BodyCheck.Kind.SUGGESTIVE) {
             Monitor.perf.count("body_suggestive")
@@ -373,7 +387,11 @@ object ScreenCapture {
         if (body != null && app.focusfence.dns.BodyCheck.female(body)) Monitor.perf.count("body_female")
         val judged = verdict?.let { app.focusfence.dns.BodyCheck.judged(it.score, body) }
         val why = flagPolicy.decide(pkg, bodyResult, verdict?.score, judged, verdict?.flagged == true, now)
-        val flagged = why != null
+        val flagged = why != null && why != app.focusfence.dns.FlagPolicy.RECHECK
+        // A weak finding gets a second look at the same app shortly; FlagPolicy settles it then.
+        if (why == app.focusfence.dns.FlagPolicy.RECHECK) {
+            main.postDelayed({ recheck(pkg) }, app.focusfence.dns.FlagPolicy.RECHECK_MS)
+        }
         // Plan 17: a risky picture makes text capture read this app deeper and more often for a while.
         if (flagged || (verdict?.score ?: 0.0) >= app.focusfence.dns.BodyCheck.CHECK_FROM ||
             bodyResult?.kind == app.focusfence.dns.BodyCheck.Kind.SUGGESTIVE) {

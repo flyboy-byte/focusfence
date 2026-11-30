@@ -163,8 +163,10 @@ page's Server message.
 model's bar, or at least `BodyCheck.CHECK_FROM`, 0.30) gets a second look from NudeNet's body-part detector
 (`monitor/NudeDetector`, `assets/classifier/nudenet_320n_f16.tflite`): a partner flag needs an exposed body part
 (`dns/BodyCheck.confirm`), because the first model calls faces and skin "porn". Covered intimate parts (lingerie,
-swimwear) make it "suggestive" instead: report-only, a `svc monitor suggestive` line, never urgent (D-044), unless
-explicit words came just before. `FlagPolicy.decide` is the whole rule, and `partnerLabel` names the flag by what the body
+swimwear) make it "suggestive" instead (a `svc monitor suggestive` report line). Nudity at `FlagPolicy.SURE` (0.60) flags
+at once; weaker nudity, and suggestive on a picture judged ≥ `SUGGESTIVE_FLAG` (0.50), are held (`RECHECK`) and the app is
+captured again after `RECHECK_MS` (4 s, models always run): a finding there too is a flag (`repeat`). Explicit words just
+before flag at once (D-044 as amended). `FlagPolicy.decide` is the whole rule, and `partnerLabel` names the flag by what the body
 check found. If NudeNet can't run, the older `dns/FlagPolicy` rules decide. A flag queues the 48 px blurred thumbnail for partners after a 10 min note window
 (`ShareQueue.enqueue(auto = true)`, `monitor/AutoShareNotice`). NudeNet is AGPL-3.0, which is why the project is
 AGPL-3.0 (D-038); `tools/convert_nudenet_model.py` rebuilds the model.

@@ -91,6 +91,7 @@ Optional, and only in the apps you pick. Everything below runs on the phone; a c
                                       │
    exposed ──────────────────────────►├─► partner flag: blurred picture,
                                       │   after a 10-min note window
+   covered on a risky picture ───────►┤
    covered or risky, next to ────────►┘
    explicit words
 
@@ -98,8 +99,10 @@ Optional, and only in the apps you pick. Everything below runs on the phone; a c
                                            look closer for 3 min
 ```
 
-- **Covered parts alone don't alert:** lingerie or swimwear matches go in the report as a line, because the detector
-  also reports them on ordinary clothing.
+- **A second look before weak flags:** a weak nudity match, or lingerie/swimwear on a picture scored 50% or more, is
+  checked again 4 s later and flags only if it is still there. A misread video-call frame is gone by then; a picture
+  being looked at isn't. Clear nudity, or anything right after explicit words, flags at once. Flags say what was found
+  ("suggestive", or the part), never the first model's "porn".
 - **Why two models:** the first one alone can call an ordinary face or bare skin "porn". A flag now needs the second
   one to find something.
 - **Context counts:** for 3 minutes after explicit words in an app, its pictures are looked at from 25% and flag from

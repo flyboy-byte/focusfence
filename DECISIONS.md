@@ -781,7 +781,7 @@ releases, and the release build runs the app tests, so a bad commit on `main` re
 
 ## D-044 — Covered parts alone are a report line, not a flag; flags are named by what the body check found
 
-**Date:** 2026-11-30 · **By:** @flyboy-byte · **Status:** accepted (not yet released). Amends D-038.
+**Date:** 2026-11-30 · **By:** @flyboy-byte · **Status:** accepted, released in 3.2.0; first point amended the same day (below). Amends D-038.
 
 The body detector reports covered intimate parts on ordinary clothing, so letting them flag on their own (with a high
 first-model score) could send partners
@@ -799,3 +799,16 @@ pictures with nothing in them, labelled with the first model's word.
 **Cost accepted:** a suggestive picture with no explicit words before it no longer reaches partners as a picture.
 
 **What would reopen it:** real misses of that kind, or a detector that tells clothing from lingerie.
+
+**Amended 2026-11-30 by @flyboy-byte: the first point went too far; fewer false flags must come from better checks.**
+- Covered parts on a picture judged 0.50 or more (`FlagPolicy.SUGGESTIVE_FLAG`, the old default sensitivity) can flag
+  again, labelled "suggestive". Below that, without explicit words just before, they stay a report line.
+- A second look: nudity under 0.60 (`FlagPolicy.SURE`) and suggestive matches are held, the same app is captured again
+  4 s later (models always run, even on an unchanged screen), and only a finding there too makes a flag (`why=repeat`).
+  Nudity at 0.60 or more, and anything right after explicit words, flags at once as before.
+- Why: in the exports every wrong flag so far was a single frame (enlarged video-call tiles, moving videos) gone on the
+  next capture, while the whole screen scored as neutral. A picture someone is actually looking at is still there.
+- The other points stand: no sensitivity setting, flags named by the body check's finding, the review list as above.
+
+**Cost accepted:** a weak match seen for under ~4 s doesn't reach partners (it stays on the owner's review list and in
+the report line).

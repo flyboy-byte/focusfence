@@ -73,12 +73,42 @@ class FlagPolicyTest {
     }
 
     @Test
-    fun coveredPartsAloneAreNeverAFlag() {
+    fun coveredPartsOnAHighScoringPictureFlagOnlyWhenTheSecondLookFindsThemToo() {
         val p = FlagPolicy()
         val covered = BodyCheck.Result(BodyCheck.Kind.SUGGESTIVE, "FEMALE_BREAST_COVERED", 0.9)
-        assertNull(p.decide("app", covered, 0.99, 1.0, true, 0))
-        // Again at once, the same: persistence doesn't count what the body check saw as covered.
-        assertNull(p.decide("app", covered, 0.99, 1.0, true, 1000))
+        assertEquals(FlagPolicy.RECHECK, p.decide("app", covered, 0.50, FlagPolicy.SUGGESTIVE_FLAG, true, 0))
+        assertEquals("repeat", p.decide("app", covered, 0.50, 0.50, true, FlagPolicy.RECHECK_MS))
+        // Under the bar with no explicit words before it: a report line only, nothing held.
+        assertNull(p.decide("app", covered, 0.49, 0.49, false, 60_000))
+        assertNull(p.decide("app", covered, 0.49, 0.49, false, 61_000))
+    }
+
+    @Test
+    fun aOneFrameFindingIsDropped() {
+        // A video call tile misread once: the next look finds nothing, so nothing goes to partners.
+        val p = FlagPolicy()
+        val nude = BodyCheck.Result(BodyCheck.Kind.NUDITY, "BUTTOCKS_EXPOSED", 0.48)
+        val none = BodyCheck.Result(BodyCheck.Kind.NONE)
+        assertEquals(FlagPolicy.RECHECK, p.decide("call", nude, 0.87, 0.87, true, 0))
+        assertNull(p.decide("call", none, 0.43, 0.43, false, FlagPolicy.RECHECK_MS))
+        // The hold was used up: a later single hit starts over instead of confirming.
+        assertEquals(FlagPolicy.RECHECK, p.decide("call", nude, 0.87, 0.87, true, 20_000))
+    }
+
+    @Test
+    fun aSecondLookTooLateOrInAnotherAppDoesNotConfirm() {
+        val p = FlagPolicy()
+        val nude = BodyCheck.Result(BodyCheck.Kind.NUDITY, "BUTTOCKS_EXPOSED", 0.48)
+        assertEquals(FlagPolicy.RECHECK, p.decide("a", nude, 0.8, 0.8, true, 0))
+        assertEquals(FlagPolicy.RECHECK, p.decide("b", nude, 0.8, 0.8, true, 1000))
+        assertEquals(FlagPolicy.RECHECK, p.decide("a", nude, 0.8, 0.8, true, FlagPolicy.RECHECK_WINDOW_MS + 1))
+    }
+
+    @Test
+    fun sureNudityFlagsAtOnce() {
+        val p = FlagPolicy()
+        val nude = BodyCheck.Result(BodyCheck.Kind.NUDITY, "FEMALE_BREAST_EXPOSED", FlagPolicy.SURE)
+        assertEquals("body", p.decide("app", nude, 0.31, 0.31, false, 0))
     }
 
     @Test
@@ -95,7 +125,8 @@ class FlagPolicyTest {
     fun nudityIsAFlagAndNothingFoundIsNot() {
         val p = FlagPolicy()
         val nude = BodyCheck.Result(BodyCheck.Kind.NUDITY, "BUTTOCKS_EXPOSED", 0.4)
-        assertEquals("body", p.decide("app", nude, 0.31, 0.31, false, 0))
+        assertEquals(FlagPolicy.RECHECK, p.decide("app", nude, 0.31, 0.31, false, 0))
+        assertEquals("repeat", p.decide("app", nude, 0.31, 0.31, false, 1000))
         assertNull(p.decide("app", BodyCheck.Result(BodyCheck.Kind.NONE), 0.99, 0.99, true, 0))
         // No body check at all: the old rules decide.
         assertEquals("strong", p.decide("app", null, 0.95, 0.95, true, 0))
