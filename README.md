@@ -60,7 +60,6 @@ it's for, the filter, screen checks, strict mode, and a partner.
 | ✅ | **No blind spots after switching apps** | Checked in a real log: longest unread stretch 53 s (it was 10 min before 3.1.5) |
 | ✅ | **Updates itself** from GitHub releases | Shows what's new, installs when you tap |
 | 🧪 | **Small pictures checked on their own** | Each picture on screen (up to 3) gets the models' full detail; after anything risky, that app is checked every 10 s for 2 minutes |
-| 🧪 | **Flag sensitivity**: Strict, Standard, Relaxed | Making it less strict waits, or needs a partner's PIN, and partners are told |
 | 🧪 | **Partners** by code, QR code or email invite | Tried on two phones: "quick and seem less". They read your report in the app or a browser |
 | 🧪 | **Alerts** when protection loosens or the phone goes silent | Filter off, adult list set to Report, screen checks off, leaving the server; silence after the server's limit (1 hour by default, 4 on the public server) |
 | 🧪 | **Encrypted report**, about 15 minutes fresh | Status, needs-attention, one timeline, day-by-day bars, app and site tables |
@@ -89,19 +88,16 @@ Optional, and only in the apps you pick. Everything below runs on the phone; a c
                 NudeNet: exposed body part? covered (lingerie, swimwear)?
                                       │
    exposed ──────────────────────────►├─► partner flag: blurred picture,
-   covered, at your sensitivity ─────►┤   after a 10-min note window
-   risky, next to explicit words ────►┘
+                                      │   after a 10-min note window
+   covered or risky, next to ────────►┘
+   explicit words
 
  screen text ─► word index ─► explicit? ─► alert (app name only),
                                            look closer for 3 min
 ```
 
-| Flag sensitivity | A suggestive picture flags from | Nudity flags |
-|---|---|---|
-| Strict | 45% | always |
-| **Standard** (default) | 50% | always |
-| Relaxed | 70% | always |
-
+- **Covered parts alone don't alert:** lingerie or swimwear matches go in the report as a line, because the detector
+  also reports them on ordinary clothing.
 - **Why two models:** the first one alone can call an ordinary face or bare skin "porn". A flag now needs the second
   one to find something.
 - **Context counts:** for 3 minutes after explicit words in an app, its pictures are looked at from 25% and flag from

@@ -89,7 +89,7 @@ class StrictModeActivity : AppCompatActivity() {
     private fun setupGuardRows() {
         val levels = GuardPolicy.Level.values()
         val labels = levels.map { getString(levelLabel(it)) }
-        for (action in GuardPolicy.Action.values()) {
+        for (action in GuardPolicy.Action.values().filter { it != GuardPolicy.Action.LOWER_SENSITIVITY }) {
             val row = RowGuardBinding.inflate(layoutInflater, binding.guardContainer, true)
             row.guardLabel.text = action.label
             row.guardDropdown.setAdapter(ArrayAdapter(this, android.R.layout.simple_list_item_1, labels))

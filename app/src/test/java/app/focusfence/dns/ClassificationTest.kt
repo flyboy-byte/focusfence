@@ -1,6 +1,5 @@
 package app.focusfence.dns
 
-import app.focusfence.dns.Classification.RetentionMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -23,12 +22,5 @@ class ClassificationTest {
 
     @Test fun noRiskLabelsReturnsNull() {
         assertNull(Classification.riskVerdict(mapOf("neutral" to 0.99, "drawing" to 0.5)))
-    }
-
-    @Test fun retentionModes() {
-        assertFalse(Classification.retainImage(RetentionMode.SCORE_ONLY, true))
-        assertTrue(Classification.retainImage(RetentionMode.FLAGGED_ONLY, true))
-        assertFalse(Classification.retainImage(RetentionMode.FLAGGED_ONLY, false))
-        assertTrue(Classification.retainImage(RetentionMode.ALL, false))
     }
 }

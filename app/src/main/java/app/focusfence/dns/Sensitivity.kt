@@ -1,6 +1,9 @@
 package app.focusfence.dns
 
 /**
+ * No screen sets this since 2026-11-30, when covered parts stopped being a flag on their own: everyone has [DEFAULT].
+ * The rest stays so reports and partners' phones still read older apps' records.
+ *
  * How readily a screenshot becomes a partner flag (2026-11-27). The body check (D-038) keeps false alarms down, so the
  * owner picks one of three bars for the picture score (with [BodyCheck.FEMALE_BOOST]): at or over it, a picture the
  * body check finds suggestive is a flag. Nudity found by the body check is a flag at any setting. Making it stricter is

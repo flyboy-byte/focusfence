@@ -778,3 +778,24 @@ releases, and the release build runs the app tests, so a bad commit on `main` re
 
 **What would reopen it:** a second regular contributor, or a bad release that a review would have caught.
 
+
+## D-044 — Covered parts alone are a report line, not a flag; flags are named by what the body check found
+
+**Date:** 2026-11-30 · **By:** @flyboy-byte · **Status:** accepted (not yet released). Amends D-038.
+
+The body detector reports covered intimate parts on ordinary clothing, so letting them flag on their own (with a high
+first-model score) could send partners
+pictures with nothing in them, labelled with the first model's word.
+
+- "Suggestive" is a line in the partner report, with no alert and no picture, unless alert-level words were on screen in
+  that app in the last 3 minutes (the context rule is unchanged).
+- Nudity found by the body check is still a flag anywhere.
+- A flag is named by the body check's finding ("suggestive", or the exposed part), not by the first model's label.
+- The Flag sensitivity setting only controlled the removed rule, so it is gone. Everyone has the old default where the
+  first model still decides alone (no body check available).
+- The owner's review list holds flags and body-check matches, not everything the first model scored high, and says which
+  were queued for partners.
+
+**Cost accepted:** a suggestive picture with no explicit words before it no longer reaches partners as a picture.
+
+**What would reopen it:** real misses of that kind, or a detector that tells clothing from lingerie.

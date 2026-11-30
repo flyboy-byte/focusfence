@@ -67,7 +67,7 @@ export.
 | `enforce` | `action` (`app_home`, `section_back`, `block_screen`, `block_notify`), `pkg`, `host`?, `path`? | The accessibility service enforced a rule (`block_screen` / `block_notify`: the browser in front showed a DNS-blocked site, so the full blocked screen opened or the notification was posted, per Settings → Filtering) |
 | `text` | `pkg`, `text` (visible on-screen text, length-capped, passwords skipped), `hits`? (`host:cat,cat;…` — sites named on screen that match a bundle), `terms`? (`cat:word,word;…` — risky words, `RiskTerms`), `cat`? | Experimental text capture, watched apps only, while the capture indicator shows |
 | `rev` | `shot_t`, `pkg`, `label`, `pct`, `verdict` (`ok` real hit / `wrong` not a problem) | The owner's answer on a review screenshot (Monitoring → Review); feeds threshold tuning, never changes partner reports |
-| `shot` | `pkg`, `score`?, `label`?, `kept` (bool), `id`? (if an encrypted image was retained), `model`?, `scores`? (every label, `label=0.000,…`), `flagged`?, `ms`? (inference), `trigger`? (`timer`/`event`/`text`: adult words were just read on that screen, plan 17), `same`? (screen unchanged since the last scored capture; AI skipped, previous verdict reused), `regions`? (plan 17: pictures checked on their own, `n=2,src=pictures|tiles,best=porn:0.812@0,body=1`) | Experimental screenshot capture: one classified screenshot |
+| `shot` | `pkg`, `score`?, `label`?, `kept` (bool), `id`? (both described encrypted copies saved up to 3.1.8; since then `kept` is false and `id` absent), `model`?, `scores`? (every label, `label=0.000,…`), `flagged`?, `ms`? (inference), `trigger`? (`timer`/`event`/`text`: adult words were just read on that screen, plan 17), `same`? (screen unchanged since the last scored capture; AI skipped, previous verdict reused), `regions`? (plan 17: pictures checked on their own, `n=2,src=pictures|tiles,best=porn:0.812@0,body=1`), `win`? (the front screen's class name, from the app's code), `audio`? (`call`/`media`), `why`? (the flag's route: `body`, `context`, …), `context`? (explicit words had just been read in the app), `parts`? (every body part scored ≥ 0.10), `found_in`? (`screen`/`part`: which input the body finding came from). The last six are only for working out what wrong flags have in common (`analyze_logs.py --shots`) | Experimental screenshot capture: one classified screenshot |
 | `svc` | `comp`, `state`, `detail`? | Component lifecycle (table below) |
 | `integ` | `key`, `value`, `was` (null = first observation) | An observed protection state changed (table below). Always flushed immediately. |
 
@@ -83,7 +83,7 @@ export.
 | `log` | `setting` (a recording switch changed), `exported`, `cleared` |
 | `strict` | `enabled`, `disabled`, `unlock_requested` (detail: wait minutes), `unlock_open` (the wait ended), `unlocked` (detail: `own_pin`/`partner_code`), `partner_override` / `own_pin_override` (detail: the guarded action), `relocked` (owner cancelled), plan 12 asks: `partner_asked` (detail: the action), `partner_approved` / `partner_denied` (detail: `action by=name`), `partner_approval_used` (detail: the action). The server tells partners about asks and answers itself, so of those only `partner_approval_used` is a partner alert; of the rest, all but `relocked` are |
 | `block` | `repeated` (detail: `cat=adult\|gambling\|scam,n=`): the address bar confirmed that many high-risk sites in 10 minutes (D-024 Partner tier). A partner alert, by category, never a site name. `partner_alerts_off` / `partner_alerts_on`: the owner switched that alert (Settings); also a partner alert |
-| `monitor` | `suggestive` (detail: app label; lingerie or swimwear, report-only), `text` (plan 17, detail: the app label, never the words, since alert text is readable by the server; clearly explicit words on screen, at most one per app per 10 min), `sensitivity` (detail `to=<level>,from=<level>`; the owner changed flag sensitivity, urgent only when less strict). `text` is an urgent partner alert |
+| `monitor` | `suggestive` (detail: app label; the body check matched covered parts, report-only), `text` (plan 17, detail: the app label, never the words, since alert text is readable by the server; clearly explicit words on screen, at most one per app per 10 min), `sensitivity` (detail `to=<level>,from=<level>`; flag sensitivity changed, urgent only when less strict; written by 3.1.6 to 3.1.8 only). `text` is an urgent partner alert |
 | `update` | `available` (detail: version; once per version), `install_started` (owner tapped Download and install), `failed` (detail: reason). Never partner alerts; a finished update shows as `app updated` |
 
 `integ` keys:
@@ -142,7 +142,7 @@ every battery sample, and when the diagnostics screen opens or an export runs.
 | `tun_write_fail` | Reply couldn't be written to the tunnel |
 | `a11y_ev` | Accessibility events delivered (the battery-relevant number) |
 | `shot_text` | Screenshot checks started by adult words on screen (plan 17) |
-| `shot`, `shot_flagged`, `shot_fail`, `shot_decode_fail`, `shot_save_fail`, `shot_no_partner_key` | Screenshots captured / flagged / failures at each stage |
+| `shot`, `shot_flagged`, `shot_fail`, `shot_decode_fail`, `shot_save_fail`, `shot_no_partner_key` | Screenshots captured / flagged / failures at each stage (`shot_save_fail` and `shot_no_partner_key` counted the encrypted copies removed after 3.1.8: no longer written, names stay reserved) |
 | `shot_req`, `shot_timer`, `shot_busy`, `shot_timer_left_app`, `shot_fail_c<code>` | Capture requests (and how many came from the timer), skipped while one was in flight, timer stopped because another app was in front, failures by Android error code (2 no permission, 6 app blocks screenshots) |
 | `clf`, `clf_ms`, `clf_cpu_us`, `clf_load_ms`, `clf_load_fail`, `clf_top_<label>`, `clf_risk_b<0-9>` | AI: inferences, wall and CPU time, model load, winning label counts, risk-score deciles (threshold tuning) |
 | `shot_same` | Captures where the screen hadn't changed (dHash within 5 bits, same app, ≤10 min) so the AI was skipped |
@@ -155,7 +155,7 @@ every battery sample, and when the diagnostics screen opens or an export runs.
 | `sync_ms` | Wall time of each sync pass (with `sync_cpu_us`, the battery and network cost of a pass) |
 | `ask_poll` | Extra once-a-minute syncs while an "ask a partner" request waits (plan 12) |
 | `invite_poll`, `key_poll`, `sealed` | Plan 13: extra once-a-minute syncs while an invite is open (owner) or the key hasn't arrived (partner), at most 30 minutes; report keys sealed to partner devices |
-| `feed_read`, `feed_fail`, `feed_new`, `feed_now`, `feed_other`, `feed_held`, `feed_skip`, `feed_flush` | A partner's phone reading the server's alert feed: reads, failed reads, new alerts, and what happened to each (shown as important, shown as other, held for quiet hours or the daily message, not shown by their choice), and held batches sent (plan 12) |
+| `feed_read`, `feed_fail`, `feed_new`, `feed_now`, `feed_other`, `feed_held`, `feed_skip`, `feed_flush`, `feed_grouped` | A partner's phone reading the server's alert feed: reads, failed reads, new alerts, and what happened to each (shown as important, shown as other, held for quiet hours or the daily message, not shown by their choice), held batches sent (plan 12), and important alerts added to a notification without a sound (`feed_grouped`, `dns/AlertGroup`) |
 | `lat_n` | Latencies recorded (percentiles use at most 4096 per window) |
 | `log_dropped` | Log lines that failed to write |
 
@@ -181,7 +181,7 @@ system share sheet (FileProvider, `cache/export/` only). It contains:
   ad list, recording switches, Usage access, accessibility, battery-optimization exemption), the connection
   (`vpn_running`, `vpn_health`, `vpn_always_on`, `dns_mode`, `server_set`, `server_enrolled`, `server_protocol`,
   `reports_seen`, `sync_last_ok`, `sync_last_heartbeat`, `sync_last_error`, `notifications`) and screen checks
-  (`screenshots`, `screen_text`, `ai`, `sensitivity`, `watch_mode`). No addresses, names or keys.
+  (`screenshots`, `screen_text`, `ai`, `sensitivity`, `watch_mode`), and `block_lists` (`id:entries;…` for every list that is on; 0 means it never downloaded). No addresses, names or keys.
 - `summary.txt`: the same report the diagnostics screen shows.
 - `activity*.jsonl`, `diag*.jsonl`: the raw logs.
 

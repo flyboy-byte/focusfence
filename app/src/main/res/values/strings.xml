@@ -241,22 +241,10 @@
     <string name="monitor_text_hint">Works where apps block screenshots. Passwords are skipped.</string>
     <string name="monitor_watched_apps">Watched apps (%1$d)</string>
     <string name="monitor_level">Screenshot frequency</string>
+    <string name="monitor_level_hint">More often catches more and uses more battery.</string>
     <string name="monitor_level_low">Low (~every 4 min)</string>
     <string name="monitor_level_standard">Standard (~every 90 s)</string>
     <string name="monitor_level_high">High (~every 45 s)</string>
-    <string name="monitor_retention">What to keep</string>
-    <string name="monitor_sensitivity">Flag sensitivity</string>
-    <string name="monitor_sens_strict">Strict: suggestive pictures from 45%</string>
-    <string name="monitor_sens_standard">Standard: suggestive pictures from 50%</string>
-    <string name="monitor_sens_relaxed">Relaxed: suggestive pictures from 70%</string>
-    <string name="monitor_retain_score">Score only (no images)</string>
-    <string name="monitor_retain_flagged">Flagged images only</string>
-    <string name="monitor_retain_all">All sampled images</string>
-    <string name="monitor_key_set">A partner key is set. Kept images are encrypted so only your partner can open them.</string>
-    <string name="monitor_key_unset">No partner key yet. Without one, images are not kept — only scores.</string>
-    <string name="monitor_partner_key_hint">Paste partner public key (Base64)</string>
-    <string name="monitor_partner_key_save">Save key</string>
-    <string name="monitor_key_invalid">That doesn\'t look like a valid public key.</string>
     <string name="watched_dialog_title">Apps to monitor</string>
 
     <!-- Strict mode configuration + PIN unlock -->
@@ -426,6 +414,7 @@
     <string name="partner_held_channel_desc">Alerts held during your quiet hours, or for your daily message, delivered together at 7 am.</string>
     <string name="partner_yours_channel">Your partners</string>
     <string name="partner_yours_channel_desc">About your own partners: one joined, added a device or left, or one answered when you asked for an OK.</string>
+    <string name="partner_alerts_recent">%1$d alerts in the last hour</string>
     <string name="partner_alert_title">%1$s — Focus Fence</string>
     <string name="owner_notice_title">Your partners changed</string>
     <string name="ask_answer_title">A partner answered</string>
@@ -464,7 +453,6 @@
     <string name="hero_off">Not protected</string>
     <string name="hero_problem">Needs attention</string>
     <string name="monitor_section_capture">What it checks</string>
-    <string name="monitor_section_key">Old partner key (optional)</string>
     <string name="restricted_settings_hint">Switch greyed out, or "Restricted setting"? Android 13+ blocks this for apps not from the Play Store until you allow it: tap App info below → ⋮ (top right) → Allow restricted settings, then come back and turn it on.</string>
     <string name="open_app_info">App info</string>
     <string name="home_row_battery">Battery</string>
@@ -478,10 +466,12 @@
     <string name="oem_tip_oppo">OnePlus/OPPO/realme also: App info → Battery → Allow background activity (and Auto launch).</string>
     <string name="oem_tip_huawei">Huawei/Honor also: Settings → Battery → App launch → Focus Fence AC → Manage manually, all on.</string>
     <string name="oem_tip_vivo">vivo also: Settings → Battery → Background power consumption → allow Focus Fence AC.</string>
-    <string name="review_title">Review flagged screenshots</string>
-    <string name="review_button">Review %1$d flagged</string>
-    <string name="review_switch">Keep a private copy of risky screenshots</string>
+    <string name="review_title">Review screenshots</string>
+    <string name="review_button">Review screenshots (%1$d)</string>
+    <string name="review_switch">Keep a private copy for review</string>
     <string name="review_privacy">Only on this phone: not in backups, deleted after 7 days, and the clear image is never uploaded. Answering a card deletes it. You can choose to send a partner a heavily blurred version.</string>
+    <string name="review_status_queued">Goes to partners, blurred. Answering here doesn\'t stop that.</string>
+    <string name="review_status_local">Only on this phone.</string>
     <string name="review_share">Send blurred to partners…</string>
     <string name="auto_share_channel">Screenshots sent to partners</string>
     <string name="auto_share_title">Flagged screenshot going to your partners</string>
@@ -497,9 +487,9 @@
     <string name="review_share_send">Send</string>
     <string name="review_share_sent">Queued. Your partners see it in your report and get an alert.</string>
     <string name="review_share_no_server">Add an email or web partner first (Accountability partners).</string>
-    <string name="review_percent_button">Keep from %1$d%% risk ›</string>
-    <string name="review_percent_title">Keep screenshots the AI scores at least…</string>
-    <string name="review_empty">Nothing to review. Screenshots the AI scores above your percentage will appear here.</string>
+    <string name="review_percent_button">Body-check matches from %1$d%% risk ›</string>
+    <string name="review_percent_title">Keep body-check matches the AI scores at least…</string>
+    <string name="review_empty">Nothing to review. Flagged pictures, and ones the body check matched, appear here.</string>
     <string name="review_meta">%1$s · %2$s %3$d%% · %4$s</string>
     <string name="review_wrong">Not a problem</string>
     <string name="review_real">Real hit</string>
@@ -560,8 +550,7 @@
         <item quantity="other">%1$d · synced</item>
     </plurals>
     <string name="home_week_title">This week: blocks, sites, app time</string>
-    <string name="monitor_review_hint">Mark false flags so the AI gets better. You can send a partner a blurred copy from there.</string>
-    <string name="monitor_advanced">Advanced</string>
+    <string name="monitor_review_hint">Flagged pictures and body-check matches. Say which were right; you can also send a partner a blurred copy.</string>
     <string name="monitor_banner_short">While checks are on, a notification always shows, so anyone using the phone can see it.</string>
     <string name="monitor_head_working">Working</string>
     <string name="monitor_head_warning">Check this</string>
