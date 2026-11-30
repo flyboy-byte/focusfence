@@ -43,6 +43,19 @@ object ReviewPolicy {
         return Entry(t, p[1], p[2], pct, p.getOrElse(4) { "" })
     }
 
+    private const val FROM_PART = "from.part"
+
+    /**
+     * The scores stored with a review card: [part]'s when one part of the screen scored highest and so gave the
+     * headline, else the [whole] screen's; then the body check, which covers everything that was looked at.
+     */
+    fun cardScores(whole: Map<String, Double>, part: Map<String, Double>?, body: Map<String, Double>?): String =
+        listOfNotNull(
+            Signals.scoresCompact(part ?: whole),
+            part?.let { "$FROM_PART=1" },
+            body?.let(BodyCheck::compact),
+        ).joinToString(",")
+
     /** `neutral 94% · hentai 3% · …`, highest first, then the body check (D-038) when it ran. */
     fun breakdown(scores: String): String {
         val all = scores.split(',').mapNotNull { kv ->
@@ -50,8 +63,10 @@ object ReviewPolicy {
             val v = p.getOrNull(1)?.toDoubleOrNull() ?: return@mapNotNull null
             p[0] to v
         }
-        val (body, labels) = all.partition { it.first.startsWith("body.") }
-        val main = labels.sortedByDescending { it.second }.joinToString(" · ") { "${it.first} ${Math.round(it.second * 100)}%" }
+        val (body, rest) = all.partition { it.first.startsWith("body.") }
+        val labels = rest.filter { it.first != FROM_PART }
+        val joined = labels.sortedByDescending { it.second }.joinToString(" · ") { "${it.first} ${Math.round(it.second * 100)}%" }
+        val main = if (labels.size < rest.size && joined.isNotEmpty()) "part of the screen: $joined" else joined
         val check = body.firstOrNull()?.let { (k, v) ->
             val part = k.removePrefix("body.")
             when {
