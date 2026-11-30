@@ -25,6 +25,11 @@ workflows and big changes. Table and release steps: `AGENTS.md`.
 
 ## Next, in order
 
+0. **First: walk back D-044.** Covered parts alone no longer reaching partners at all was judged too far
+   (2026-11-30). Proposed fix, to confirm before building: a covered-part match with a first-model score at the old bar
+   goes to partners as a blurred picture **without a sound**, labelled "suggestive, no other signs"; with explicit words
+   just before, it buzzes as now. Update D-044, `FlagPolicy.decide`, `AlertGroup`/`Digest` wording, README and the
+   release note's "Changed" table in the same change. Ship in the next release with whatever the 3.2.0 test turns up.
 1. Install 3.2.0 on both phones (ask once): Screen checks shows frequency and logs in the main card, Review screenshots
    marks each card, apps that skip the filter stay ticked.
 2. Real use, then an export. `tools/analyze_logs.py export.zip --shots risky` for what wrong flags have in common
