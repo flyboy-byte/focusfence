@@ -77,11 +77,6 @@ class MonitoringFragment : Fragment() {
         binding.logsButton.setOnClickListener {
             startActivity(android.content.Intent(requireContext(), DiagnosticsActivity::class.java))
         }
-        binding.advancedToggle.setOnClickListener {
-            val open = binding.advancedContent.visibility != View.VISIBLE
-            binding.advancedContent.visibility = if (open) View.VISIBLE else View.GONE
-            binding.advancedChevron.rotation = if (open) 180f else 0f
-        }
         binding.watchedAppsButton.setOnClickListener {
             UiUtil.chooseWatchScope(requireContext()) { bind() }
         }

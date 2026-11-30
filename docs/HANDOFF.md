@@ -62,7 +62,7 @@ Open, none of it decided:
 1. Try 3.1.8 (ask once): tick apps to skip the filter, tap OK, reopen the list.
 2. Real use, then an export. Read its "app & connection problems" section, then check `flag_context`,
    `flag_suggestive`, `body_female`, `body_runs`, `text_secret_skipped`, `text_alerts`, battery.
-3. The old pasted "partner key" and "What to keep" are removed from Screen checks → Advanced (pull request). Files it
+3. The old pasted "partner key", "What to keep" and the Advanced fold are gone from Screen checks (pull requests). Files it
    saved earlier stay in the app's storage; deleting them from the app is undecided.
 4. A dry run with a real partner: turn the filter off and time the alert; leave the phone unplugged overnight and see
    whether "went silent" arrives; ask for an OK from strict mode.

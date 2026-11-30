@@ -241,6 +241,7 @@
     <string name="monitor_text_hint">Works where apps block screenshots. Passwords are skipped.</string>
     <string name="monitor_watched_apps">Watched apps (%1$d)</string>
     <string name="monitor_level">Screenshot frequency</string>
+    <string name="monitor_level_hint">More often catches more and uses more battery.</string>
     <string name="monitor_level_low">Low (~every 4 min)</string>
     <string name="monitor_level_standard">Standard (~every 90 s)</string>
     <string name="monitor_level_high">High (~every 45 s)</string>
@@ -547,7 +548,6 @@
     </plurals>
     <string name="home_week_title">This week: blocks, sites, app time</string>
     <string name="monitor_review_hint">Flagged pictures and body-check matches. Say which were right; you can also send a partner a blurred copy.</string>
-    <string name="monitor_advanced">Advanced</string>
     <string name="monitor_banner_short">While checks are on, a notification always shows, so anyone using the phone can see it.</string>
     <string name="monitor_head_working">Working</string>
     <string name="monitor_head_warning">Check this</string>
