@@ -433,11 +433,11 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
         val hour = AlertPrefs.hour(prefs, now)
         logFeedPrefs(start, prefs)
         val other = ArrayList<String>()
-        for (i in 0 until arr.length()) {
-            val a = arr.optJSONObject(i) ?: continue
+        val rows = (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }.filter { it.optString("text").isNotBlank() }
+        val read = app.focusfence.dns.FeedCursor.read(rows, start.serverAlertT) { it.optLong("t") }
+        for (a in read.rows) {
             val t = a.optLong("t")
-            val text = a.optString("text").takeIf { it.isNotBlank() } ?: continue
-            if (t <= w.serverAlertT) continue
+            val text = a.optString("text")
             // The first read after an update can return two weeks of history: keep it, but only notify what's recent.
             perf.count("feed_new")
             // Why a partner's phone did or didn't show an alert: counted by route (feed_now / _other / _held / _skip).
@@ -449,9 +449,9 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
                 AlertPrefs.Route.SKIP -> Unit
             }
             val line = "$t\t${text.replace('\n', ' ').replace('\t', ' ')}"
-            w = w.copy(serverAlertT = t, alerts = (w.alerts.lines().filter { it.isNotBlank() } + line).takeLast(50).joinToString("\n"))
+            w = w.copy(alerts = (w.alerts.lines().filter { it.isNotBlank() } + line).takeLast(50).joinToString("\n"))
         }
-        return Feed(w, lines, other, prefs)
+        return Feed(w.copy(serverAlertT = read.cursor), lines, other, prefs)
     }
 
     private fun feedPrefs(body: org.json.JSONObject?) = AlertPrefs.Prefs(

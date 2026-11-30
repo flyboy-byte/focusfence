@@ -38,6 +38,25 @@ about it, or prefers. No times, apps, page descriptions or alert counts from an 
 Ordinary changes go straight to `main` after `tools/check.sh`; PRs for server, protocol, encryption, updater, signing,
 workflows and big changes. Table and release steps: `AGENTS.md`.
 
+## Review of screen checks and partner delivery (2026-11-30)
+
+PR #178 held the review and was closed without merging. Fixed from it: partner phones skipping all but the first alert
+sent in one call (`dns/FeedCursor`), the report's flagged count (`dns/Digest`), and the update button staying hidden
+while waiting for Android's confirmation. Lines a partner's phone already skipped don't come back to its list;
+protection changes also show in the report.
+
+Open, none of it decided:
+
+1. The review screen says "flagged" for pictures that were only kept for review and may never have gone to a partner.
+2. The context and "suggestive" routes can flag with no exposed body part. That is the design; judge any change on a
+   made-up or consented set, not by raising one threshold.
+3. Body-check results are merged across the screen and its parts and box positions are dropped, so a wrong detection
+   can't be located afterwards.
+4. "Not a problem" doesn't change a queued share (D-037, intended). The screen could say so.
+5. Investigate before changing: silence warnings (needs the sending phone's check-ins and the server's), slow lookups
+   (compare with the filter on and off).
+6. Ideas only: grouping alerts by incident; a server home page for partners (no user accounts, plan 14).
+
 ## Next, in order
 
 1. Try 3.1.8 (ask once): tick apps to skip the filter, tap OK, reopen the list.

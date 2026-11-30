@@ -586,7 +586,7 @@
     <string name="update_release_page">Release page on GitHub</string>
     <string name="update_allow_installs">Allow Focus Fence to install updates, then come back and tap again.</string>
     <string name="update_downloading">Downloading…</string>
-    <string name="update_installing">Android will ask you to confirm.</string>
+    <string name="update_installing">Android will ask you to confirm. If nothing appears, tap Try again.</string>
     <string name="update_failed_download">Download failed. Check your connection and try again.</string>
     <string name="update_failed_source">That download isn\'t from this app\'s releases, so it was skipped.</string>
     <string name="update_failed_invalid">The download isn\'t a Focus Fence AC update.</string>

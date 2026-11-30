@@ -395,9 +395,12 @@ class HomeFragment : Fragment() {
         val b = _binding ?: return
         val ctx = context ?: return
         val busy = app.focusfence.update.Installer.busy
-        b.updateButton.visibility = if (busy || s is app.focusfence.update.Installer.State.Confirming) View.GONE else View.VISIBLE
+        // Android doesn't always answer when its confirmation is closed or never shown, so waiting for it must not
+        // hide the way to try again.
+        val again = s is app.focusfence.update.Installer.State.Failed || s is app.focusfence.update.Installer.State.Confirming
+        b.updateButton.visibility = if (busy) View.GONE else View.VISIBLE
         b.updateDismiss.visibility = if (busy) View.GONE else View.VISIBLE
-        b.updateButton.setText(if (s is app.focusfence.update.Installer.State.Failed) R.string.update_try_again else R.string.update_banner_action)
+        b.updateButton.setText(if (again) R.string.update_try_again else R.string.update_banner_action)
         b.updateProgress.visibility = if (busy) View.VISIBLE else View.GONE
         if (s is app.focusfence.update.Installer.State.Downloading && s.total > 0) {
             b.updateProgress.isIndeterminate = false
