@@ -222,3 +222,12 @@ settings". Then: "build both".
 - **Not covered:** the seven direct `StrictStore.isLocked` + `showStrictLockedDialog` call sites with no action, which
   keep only the wait and the code. A server older than this answers 404, and the owner reads "Your server is too old".
 - Tests: `UnlockAskTest`, `DigestTest`, `ServerTest.anyOnePartnerAnswersAnAskAndTheFirstAnswerCounts`.
+
+### 8. Runs of alerts buzz once an hour (2026-11-30)
+
+Flagged screenshots, explicit words and repeated blocked tries arrive in runs, and a phone that buzzes for each gets
+ignored. On the partner's phone, important alerts about one person share a notification: it shows the last hour's
+lines with a count, and a run makes a sound at most once an hour (`dns/AlertGroup`; counter `feed_grouped`). Anything
+else (protection changes, silence, a request for an OK) always makes its sound. Nothing is dropped, and each alert is
+still in the report. Email partners are unchanged: the server already spaces and caps their mail. Not yet on a phone.
+

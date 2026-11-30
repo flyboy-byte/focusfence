@@ -18,6 +18,7 @@ import androidx.work.WorkerParameters
 import app.focusfence.PartnerReportActivity
 import app.focusfence.R
 import app.focusfence.data.EventLog
+import app.focusfence.dns.AlertGroup
 import app.focusfence.dns.AlertPrefs
 import app.focusfence.dns.LogEvents
 import app.focusfence.dns.B64
@@ -406,7 +407,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
             else if (feed != null) {
                 s = feed.seen
                 // Plan 12: important and housekeeping alerts in their own notification categories, so each can be set apart.
-                if (feed.important.isNotEmpty()) notify(ctx, s, feed.important.joinToString("\n"))
+                if (feed.important.isNotEmpty()) notifyGrouped(ctx, s, feed.important, now)
                 if (feed.other.isNotEmpty()) notify(ctx, s, feed.other.joinToString("\n"), CH_OTHER)
                 s = flushHeld(ctx, s, now, feed.prefs)
             }
@@ -496,7 +497,21 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
         ))
     }
 
-    private fun notify(ctx: Context, w: SyncStore.Seen, text: String, channel: String = CHANNEL) {
+    /** Important alerts about one person: runs of them share a notification and buzz once an hour ([AlertGroup]). */
+    private fun notifyGrouped(ctx: Context, w: SyncStore.Seen, new: List<String>, now: Long) {
+        val sp = ctx.getSharedPreferences("focusfence_alert_group", Context.MODE_PRIVATE)
+        val shown = "shown_" + w.id
+        val sounded = "sounded_" + w.id
+        val post = AlertGroup.post(AlertGroup.decode(sp.getString(shown, null)), new, sp.getLong(sounded, 0), now)
+        sp.edit().putString(shown, AlertGroup.encode(post.lines)).putLong(sounded, post.soundedAt).apply()
+        if (!post.sound) app.focusfence.monitor.Monitor.perf.count("feed_grouped")
+        // Newest first: the collapsed notification shows the first line.
+        val body = post.lines.asReversed().joinToString("\n") { it.text }
+        val text = if (post.lines.size > 1) ctx.getString(R.string.partner_alerts_recent, post.lines.size) + "\n" + body else body
+        notify(ctx, w, text, silent = !post.sound)
+    }
+
+    private fun notify(ctx: Context, w: SyncStore.Seen, text: String, channel: String = CHANNEL, silent: Boolean = false) {
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
         channels(ctx, nm)
         val open = PendingIntent.getActivity(
@@ -512,6 +527,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
                 .setContentTitle(ctx.getString(R.string.partner_alert_title, w.owner))
                 .setContentText(text.lineSequence().first())
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+                .setSilent(silent)
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .build(),

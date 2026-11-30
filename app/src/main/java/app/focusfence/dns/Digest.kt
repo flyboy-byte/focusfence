@@ -244,7 +244,7 @@ class Digest(private val fromT: Long) {
                 comp == "block" && state == "partner_alerts_off" -> "Turned off partner alerts for repeated blocked tries"
                 comp == "block" && state == "partner_alerts_on" -> "Turned partner alerts for repeated blocked tries back on"
                 comp == "monitor" && state == "text" ->
-                    "Explicit words on screen" + ((f["detail"] as? String)?.takeIf { it.isNotBlank() }?.let { " in $it" } ?: "")
+                    WORDS_ALERT + ((f["detail"] as? String)?.takeIf { it.isNotBlank() }?.let { " in $it" } ?: "")
                 comp == "monitor" && state == "sensitivity" -> {
                     val to = Sensitivity.fromName((f["detail"] as? String).orEmpty().substringAfter("to=", "").substringBefore(','))
                     "Screen check sensitivity set to " + to.name.lowercase().replaceFirstChar { it.uppercase() } +
@@ -256,7 +256,7 @@ class Digest(private val fromT: Long) {
                     val d = (f["detail"] as? String).orEmpty()
                     val cat = d.substringAfter("cat=", "").substringBefore(',')
                     val n = d.substringAfter("n=", "").substringBefore(',')
-                    "Tried to open blocked ${Categories.bundle(cat)?.label ?: cat} sites $n times in 10 minutes"
+                    "$BLOCKED_ALERT ${Categories.bundle(cat)?.label ?: cat} sites $n times in 10 minutes"
                 }
                 comp == "strict" -> when (state) {
                     "unlock_requested" -> "Strict mode: unlock requested" + detail(f)
@@ -280,12 +280,20 @@ class Digest(private val fromT: Long) {
                 comp == "partner" && state == "server_left" ->
                     "This phone is leaving the server" + detail(f) + ". Partners here won't hear from it after this."
                 comp == "partner" && state == "shot_auto_sent" ->
-                    "A screenshot was flagged and sent to you blurred" + detail(f) + ". Open the report to see it."
+                    SHOT_ALERT + detail(f) + ". Open the report to see it."
                 comp == "partner" && state == "shot_shared" ->
                     "Shared a blurred screenshot with you" + detail(f) + ". Open the report to see it."
                 else -> null
             }
         }
+
+        private const val SHOT_ALERT = "A screenshot was flagged and sent to you blurred"
+        private const val WORDS_ALERT = "Explicit words on screen"
+        private const val BLOCKED_ALERT = "Tried to open blocked"
+
+        /** Whether an alert line is of a kind that comes several at a time ([AlertGroup]). Judged on its own wording. */
+        fun arrivesInRuns(line: String): Boolean =
+            listOf(SHOT_ALERT, WORDS_ALERT, BLOCKED_ALERT).any { line.startsWith(it) }
 
         private val PROBLEM_HEALTH = setOf("degraded", "upstream_down", "silent", "bypassed", "lockdown")
 
