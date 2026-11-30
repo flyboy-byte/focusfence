@@ -141,6 +141,15 @@ object LogEvents {
         body: String? = null,
         /** Plan 17: pictures checked on their own ("n=2,src=pictures,best=porn:0.812@0,body=1"). */
         regions: String? = null,
+        /** [ShotContext]: the front screen's name, and "call" or "media" while there is one. */
+        win: String? = null,
+        audio: String? = null,
+        /** Why it was flagged ("body", "context", …), and whether explicit words had just been read in the app. */
+        why: String? = null,
+        context: Boolean? = null,
+        /** Every body part scored ([ShotContext.parts]), and where the finding came from ("screen" or "part"). */
+        parts: String? = null,
+        foundIn: String? = null,
     ): Map<String, Any?> =
         linkedMapOf<String, Any?>("t" to t, "type" to TYPE_SHOT, "pkg" to pkg, "score" to score, "label" to label, "kept" to kept).apply {
             if (shotId != null) put("id", shotId)
@@ -152,6 +161,12 @@ object LogEvents {
             if (same != null) put("same", same)
             if (body != null) put("body", body)
             if (regions != null) put("regions", regions)
+            if (win != null) put("win", win)
+            if (audio != null) put("audio", audio)
+            if (why != null) put("why", why)
+            if (context != null) put("context", context)
+            if (parts != null) put("parts", parts)
+            if (foundIn != null) put("found_in", foundIn)
         }
 
     /** The owner's verdict on a reviewed screenshot; [shotT] is that capture's `t`. Feeds threshold tuning. */

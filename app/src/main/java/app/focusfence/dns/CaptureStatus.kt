@@ -2,9 +2,9 @@ package app.focusfence.dns
 
 /**
  * "Is screenshot capture actually working?" in one line, for the Monitoring
- * screen. Captured images are never shown on the phone (flagged ones are
- * encrypted to the partner), so without this the owner can't tell a working
- * pipeline from a silently blocked one. Pure, so every branch is tested.
+ * screen. Most captures are never shown to anyone, so without this the owner
+ * can't tell a working pipeline from a silently blocked one. Pure, so every
+ * branch is tested.
  *
  * Blockers are reported in the order a user would fix them; once nothing is
  * blocking, the last capture and its AI verdict are shown.
@@ -19,7 +19,6 @@ object CaptureStatus {
         val watchAll: Boolean,
         val watchedApps: Int,
         val aiOn: Boolean,
-        val partnerKeySet: Boolean,
         val lastShotAt: Long,
         val lastPkg: String?,
         val lastLabel: String?,

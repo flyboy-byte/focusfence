@@ -1,19 +1,10 @@
 package app.focusfence.dns
 
 /**
- * Turns a classifier's raw per-label scores into a risk verdict and a retention
- * decision. Pure, so the thresholds and the "what do we keep" rules are tested
- * independently of any model.
- *
- * Retention is deliberately conservative by default ([RetentionMode.FLAGGED_ONLY]):
- * an un-flagged screenshot leaves nothing behind but its score, so routine
- * browsing is not stored as images. Images that are kept are encrypted to the
- * partner key before they ever leave the device (see [Ecies]).
+ * Turns a classifier's raw per-label scores into a risk verdict. Pure, so the thresholds are tested independently of
+ * any model. What happens to a flagged screenshot is [FlagPolicy] and [ReviewPolicy].
  */
 object Classification {
-
-    /** How much of a sampled screenshot is retained. */
-    enum class RetentionMode { SCORE_ONLY, FLAGGED_ONLY, ALL }
 
     /** Labels a NSFW image classifier emits that count as risky (Déchaîner/MobileNet-style). */
     val RISK_LABELS = setOf("porn", "hentai", "sexy")
@@ -28,12 +19,5 @@ object Classification {
             .filter { it.key in RISK_LABELS }
             .maxByOrNull { it.value } ?: return null
         return Verdict(top.key, top.value, top.value >= threshold)
-    }
-
-    /** Whether to retain the image bytes (vs. only the score) under [mode]. */
-    fun retainImage(mode: RetentionMode, flagged: Boolean): Boolean = when (mode) {
-        RetentionMode.SCORE_ONLY -> false
-        RetentionMode.FLAGGED_ONLY -> flagged
-        RetentionMode.ALL -> true
     }
 }

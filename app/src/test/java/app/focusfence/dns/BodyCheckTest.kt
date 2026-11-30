@@ -66,7 +66,7 @@ class BodyCheckTest {
     @Test
     fun suggestiveGoesInTheReportNotAsAnAlert() {
         val f = LogEvents.service(1, "monitor", "suggestive", "Instagram")
-        assertEquals("Suggestive image (lingerie or swimwear) in Instagram", Digest.alertText(f))
+        assertEquals("Possibly suggestive picture (covered body parts) in Instagram", Digest.alertText(f))
         assertNull(Digest.urgentText(f))
     }
 

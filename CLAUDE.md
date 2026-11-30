@@ -62,7 +62,7 @@ Three enforcement layers, each covering what the others cannot:
 ### Purity boundary
 
 Everything in `dns/` is deliberately free of Android types (`Blocklist`/`BlockRule`, `Dns`,
-`Packets`, `UrlFilter`, `UsageTracker`, `StrictLock`, `StatsCodec`, `HostsParser`, and the
+`Packets`, `UrlFilter`, `UsageTracker`, `StrictLock`, `StatsCodec`, `HostsParser`, `ShotContext`, and the
 logging core `LogJson`, `LogEvents`, `Battery`, `AppTimeline`, `LogSummary`, and `Categories`, `Pin`, `Ecies`, `CapturePolicy`, `Classification`, `GuardPolicy`, `VpnHealth`, `BlockTriage`, `UpdateCheck`, `AppTime`,
 `CaptureStatus`, `BlockHistory`, `InviteLink`, `AutoShare`, `GapAccount`, `BodyCheck`, `RiskTerms`, `ImageRegions`, `SecretFields`, `Faults`, `RestartGrace`, `FeedCursor`, `AlertGroup`) so it can be
 unit-tested on the JVM. Keep new decision logic there and let the service/UI supply clocks,
@@ -163,8 +163,9 @@ page's Server message.
 threshold, or at least `BodyCheck.CHECK_FROM`, 0.30) gets a second look from NudeNet's body-part detector
 (`monitor/NudeDetector`, `assets/classifier/nudenet_320n_f16.tflite`): a partner flag needs an exposed body part
 (`dns/BodyCheck.confirm`), because the first model calls faces and skin "porn". Covered intimate parts (lingerie,
-swimwear) make it "suggestive" instead: report-only, a `svc monitor suggestive` line, never urgent. If NudeNet can't run, `dns/FlagPolicy`
-decides as before. A flag queues the 48 px blurred thumbnail for partners after a 10 min note window
+swimwear) make it "suggestive" instead: report-only, a `svc monitor suggestive` line, never urgent (D-044), unless
+explicit words came just before. `FlagPolicy.decide` is the whole rule, and `partnerLabel` names the flag by what the body
+check found. If NudeNet can't run, the older `dns/FlagPolicy` rules decide. A flag queues the 48 px blurred thumbnail for partners after a 10 min note window
 (`ShareQueue.enqueue(auto = true)`, `monitor/AutoShareNotice`). NudeNet is AGPL-3.0, which is why the project is
 AGPL-3.0 (D-038); `tools/convert_nudenet_model.py` rebuilds the model.
 
@@ -172,10 +173,10 @@ Each picture on screen is also checked on its own (plan 17): `ScreenCapture.pict
 bounds from the accessibility tree just before the shot, `dns/ImageRegions.pick` keeps up to 3 (or 3 squares when there
 are none and the whole screen scored ≥ 0.10), and the best crop result counts, because a small picture shrunk with the
 whole screen to 224/320 px is invisible to both models. For 3 minutes after alert-level words in an app (`FlagPolicy.inContext`), its
-pictures face lower bars: body check from 0.25, a flag at 0.35 or when suggestive. A woman in the picture adds 0.10 to that score (`BodyCheck.FEMALE_BOOST`). The owner's
-`dns/Sensitivity` (Strict 0.45 / Standard 0.50 / Relaxed 0.70, Screen checks → Flag sensitivity) is the bar at which a
-suggestive picture is a partner flag; nudity (`BodyCheck.CONFIRM` 0.30) flags at any setting. Less strict is guarded
-(`GuardPolicy.Action.LOWER_SENSITIVITY`) and partners are told at once.
+pictures face lower bars: body check from 0.25, a flag at 0.35 or when suggestive. A woman in the picture adds 0.10 to that score (`BodyCheck.FEMALE_BOOST`).
+Nudity (`BodyCheck.CONFIRM` 0.30) is a flag anywhere. There is no sensitivity setting any more (D-044); `dns/Sensitivity`
+stays for older apps' records. The owner's review list (`dns/ReviewPolicy`) holds flags and body-check matches, and says
+which were queued for partners.
 
 ### Screen text (plan 17)
 

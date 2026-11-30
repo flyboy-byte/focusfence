@@ -9,22 +9,16 @@ import android.view.Display
 import androidx.annotation.RequiresApi
 import app.focusfence.data.EventLog
 import app.focusfence.data.MonitorSettings
-import app.focusfence.dns.B64
 import app.focusfence.dns.CapturePolicy
 import app.focusfence.dns.Classification
-import app.focusfence.dns.Ecies
 import app.focusfence.dns.LogEvents
-import java.io.ByteArrayOutputStream
-import java.io.File
-import java.security.PublicKey
-import java.util.UUID
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Takes sparse accountability screenshots of watched apps, classifies them on
- * device, and keeps only what the retention mode calls for — flagged images by
- * default, encrypted to the partner key so nothing readable is stored.
+ * Takes sparse accountability screenshots of watched apps and classifies them on
+ * device. A clear picture is kept only as the owner's own review copy
+ * ([app.focusfence.data.ReviewStore]); partners get a blurred thumbnail of a flag.
  *
  * Capture only ever happens when the owner has enabled it, only inside apps the
  * owner chose to watch, and only while the [CaptureIndicator] notification is
@@ -102,6 +96,18 @@ object ScreenCapture {
         }
         schedule()
     }
+
+    /** The last named screen seen, with its app. Only recorded with a picture ([app.focusfence.dns.ShotContext]). */
+    @Volatile private var front: Pair<String, String>? = null
+
+    fun onWindow(pkg: String, className: CharSequence?) {
+        app.focusfence.dns.ShotContext.window(className?.toString())?.let { front = pkg to it }
+    }
+
+    private fun audio(context: android.content.Context): String? = runCatching {
+        val am = context.getSystemService(android.media.AudioManager::class.java) ?: return null
+        app.focusfence.dns.ShotContext.audio(am.mode, am.isMusicActive)
+    }.getOrNull()
 
     /** The accessibility service is going away: stop the timer and let go of it, so a dead service isn't kept or used. */
     fun onServiceGone() {
@@ -340,7 +346,6 @@ object ScreenCapture {
             scores.maxByOrNull { it.value }?.let { Monitor.perf.count("clf_top_${it.key}") }
             verdict?.let { Monitor.perf.count("clf_risk_b${app.focusfence.dns.Signals.bucket(it.score)}") }
         }
-        val mode = MonitorSettings.retention(context)
         // D-038: a risky screenshot gets a second look from NudeNet, which finds exposed body parts instead of judging
         // the whole picture (faces and skin fooled the first model). A partner flag, and so an automatic send, needs it
         // to find one. Only if it can't run do the old FlagPolicy rules decide. The owner's review copy is not affected.
@@ -354,8 +359,7 @@ object ScreenCapture {
         } else null
         val body = app.focusfence.dns.ImageRegions.mergeBody(wholeBody, regions?.body)
         val bodyResult = body?.let(app.focusfence.dns.BodyCheck::classify)
-        val confirmed = bodyResult?.takeIf { it.kind == app.focusfence.dns.BodyCheck.Kind.NUDITY }?.let { it.part!! to it.score }
-        // Suggestive (lingerie, swimwear): captured, report-only for now. A line in the partner report, no alert, no picture.
+        // Covered intimate parts: a line in the partner report, no alert and no picture unless explicit words came just before.
         // One line per app per SUGGESTIVE_EVERY_MS: scrolling one page changes every capture and would fill the report.
         if (bodyResult?.kind == app.focusfence.dns.BodyCheck.Kind.SUGGESTIVE) {
             Monitor.perf.count("body_suggestive")
@@ -368,15 +372,7 @@ object ScreenCapture {
         // A woman in the picture rates it a little higher for the context bar (BodyCheck.FEMALE_BOOST).
         if (body != null && app.focusfence.dns.BodyCheck.female(body)) Monitor.perf.count("body_female")
         val judged = verdict?.let { app.focusfence.dns.BodyCheck.judged(it.score, body) }
-        val why: String? = when {
-            confirmed != null -> "body"
-            judged != null && flagPolicy.contextFlag(pkg, judged, suggestive, now) -> "context"
-            // The owner's sensitivity (dns/Sensitivity): a suggestive picture at or over its bar is a flag.
-            judged != null && suggestive && judged >= MonitorSettings.threshold(context) -> "suggestive"
-            body != null -> null
-            verdict?.flagged == true -> flagPolicy.onRawHit(pkg, verdict.score, now)?.name?.lowercase()
-            else -> null
-        }
+        val why = flagPolicy.decide(pkg, bodyResult, verdict?.score, judged, verdict?.flagged == true, now)
         val flagged = why != null
         // Plan 17: a risky picture makes text capture read this app deeper and more often for a while.
         if (flagged || (verdict?.score ?: 0.0) >= app.focusfence.dns.BodyCheck.CHECK_FROM ||
@@ -390,54 +386,34 @@ object ScreenCapture {
             verdict?.flagged == true -> Monitor.perf.count("flag_held")
         }
         val bodySummary = body?.let(app.focusfence.dns.BodyCheck::summary)
-        val keep = Classification.retainImage(mode, flagged)
-
-        var shotId: String? = null
-        if (keep) {
-            val key = partnerKey(context)
-            if (key == null) {
-                // Can't store an image we couldn't encrypt to the partner; keep the score only.
-                Monitor.perf.count("shot_no_partner_key")
-            } else {
-                shotId = UUID.randomUUID().toString()
-                try {
-                    saveEncrypted(context, shotId, bitmap, key)
-                } catch (e: Exception) {
-                    Log.w(TAG, "encrypt/save shot", e)
-                    Monitor.perf.count("shot_save_fail")
-                    shotId = null
-                }
-            }
-        }
-        // Owner-review copy: a lower, owner-chosen bar than the partner flag, local only.
-        if (verdict != null && app.focusfence.dns.ReviewPolicy.shouldKeep(
-                MonitorSettings.reviewEnabled(context), verdict.score, MonitorSettings.reviewPercent(context))
-        ) {
-            try {
-                app.focusfence.data.ReviewStore.save(context, bitmap, now, pkg, verdict.label, verdict.score,
-                    // The label scores shown under a headline are those of the same input: the screen, or the part of it.
-                    app.focusfence.dns.ReviewPolicy.cardScores(scores!!, if (partVerdict != null) regions?.bestScores else null, body))
-                Monitor.perf.count("shot_review_kept")
-            } catch (e: Exception) {
-                Log.w(TAG, "save review shot", e)
-                Monitor.perf.count("shot_review_fail")
-            }
-        }
         // D-037: a partner-level flag goes to partners on its own, blurred, after the owner's note window.
+        var queued = false
         if (flagged && verdict != null && app.focusfence.sync.SyncStore.deviceId(context) != null) {
-            // The label partners see is what was found, when the body check found it.
             try {
                 val thumb = app.focusfence.sync.ShareQueue.thumbnail(bitmap)
                 val appName = app.focusfence.UiUtil.appLabel(context, pkg)
-                val percent = (verdict.score * 100).toInt()
-                val label = confirmed?.first?.lowercase()?.replace('_', ' ') ?: verdict.label
-                val pct = confirmed?.let { Math.round(it.second * 100).toInt() } ?: percent
-                val id = app.focusfence.sync.ShareQueue.enqueue(context, thumb, now, appName, label, pct, "", auto = true)
-                AutoShareNotice.post(context, id, thumb, appName, label, pct, AutoShareNotice.sendAt(id.toLong()))
+                val told = app.focusfence.dns.FlagPolicy.partnerLabel(bodyResult, verdict.label, verdict.score)
+                val id = app.focusfence.sync.ShareQueue.enqueue(context, thumb, now, appName, told.text, told.percent, "", auto = true)
+                queued = true
+                AutoShareNotice.post(context, id, thumb, appName, told.text, told.percent, AutoShareNotice.sendAt(id.toLong()))
                 Monitor.perf.count("shot_auto_queued")
             } catch (e: Exception) {
                 Log.w(TAG, "auto share", e)
                 Monitor.perf.count("shot_auto_fail")
+            }
+        }
+        // Owner-review copy, local only: what was flagged, and what the body check matched.
+        if (verdict != null && app.focusfence.dns.ReviewPolicy.shouldKeep(
+                MonitorSettings.reviewEnabled(context), verdict.score, MonitorSettings.reviewPercent(context), flagged, bodyResult?.kind)
+        ) {
+            try {
+                app.focusfence.data.ReviewStore.save(context, bitmap, now, pkg, verdict.label, verdict.score,
+                    // The label scores shown under a headline are those of the same input: the screen, or the part of it.
+                    app.focusfence.dns.ReviewPolicy.cardScores(scores!!, if (partVerdict != null) regions?.bestScores else null, body, queued))
+                Monitor.perf.count("shot_review_kept")
+            } catch (e: Exception) {
+                Log.w(TAG, "save review shot", e)
+                Monitor.perf.count("shot_review_fail")
             }
         }
         bitmap.recycle()
@@ -445,13 +421,20 @@ object ScreenCapture {
         EventLog.activity(
             LogEvents.shot(
                 System.currentTimeMillis(), pkg, verdict?.score, verdict?.label,
-                kept = shotId != null, shotId = shotId, model = classifier.modelName,
+                // "kept" and "id" described the encrypted copies saved up to 3.1.8; the locked log format keeps the field.
+                kept = false, shotId = null, model = classifier.modelName,
                 scores = scores?.let(app.focusfence.dns.Signals::scoresCompact),
                 flagged = flagged,
                 ms = if (scores != null) clfMs else null,
                 trigger = trigger,
                 body = bodySummary,
                 regions = regions?.summary,
+                win = front?.takeIf { it.first == pkg }?.second,
+                audio = audio(context),
+                why = why,
+                context = inContext,
+                parts = app.focusfence.dns.ShotContext.parts(body),
+                foundIn = app.focusfence.dns.ShotContext.foundIn(bodyResult?.part, wholeBody, regions?.body),
             )
         )
         if (flagged) Monitor.perf.count("shot_flagged")
@@ -522,38 +505,6 @@ object ScreenCapture {
             null
         } finally {
             hardware?.recycle()
-        }
-    }
-
-    private fun saveEncrypted(context: android.content.Context, shotId: String, bitmap: Bitmap, key: PublicKey) {
-        // Downscale before storing: evidence doesn't need full resolution, and it
-        // keeps ciphertext small. 640px long edge.
-        val scaled = downscale(bitmap, 640)
-        val jpeg = ByteArrayOutputStream().use { out ->
-            scaled.compress(Bitmap.CompressFormat.JPEG, 80, out)
-            out.toByteArray()
-        }
-        if (scaled != bitmap) scaled.recycle()
-        val blob = Ecies.encrypt(jpeg, key)
-        val dir = File(context.filesDir, "shots").apply { mkdirs() }
-        File(dir, "$shotId.bin").writeBytes(blob)
-    }
-
-    private fun downscale(bitmap: Bitmap, maxEdge: Int): Bitmap {
-        val w = bitmap.width
-        val h = bitmap.height
-        val longEdge = maxOf(w, h)
-        if (longEdge <= maxEdge) return bitmap
-        val scale = maxEdge.toFloat() / longEdge
-        return Bitmap.createScaledBitmap(bitmap, (w * scale).toInt(), (h * scale).toInt(), true)
-    }
-
-    private fun partnerKey(context: android.content.Context): PublicKey? {
-        val b64 = MonitorSettings.partnerKeySpki(context) ?: return null
-        return try {
-            Ecies.publicKeyFromSpki(B64.decode(b64))
-        } catch (e: Exception) {
-            null
         }
     }
 }

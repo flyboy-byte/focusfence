@@ -8,12 +8,26 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ReviewPolicyTest {
-    @Test fun keepsOnlyAtOrAboveThresholdWhenEnabled() {
-        assertTrue(ReviewPolicy.shouldKeep(true, 0.50, 50))
-        assertTrue(ReviewPolicy.shouldKeep(true, 0.82, 50))
-        assertFalse(ReviewPolicy.shouldKeep(true, 0.49, 50))
-        assertFalse(ReviewPolicy.shouldKeep(false, 0.99, 50))
-        assertFalse(ReviewPolicy.shouldKeep(true, null, 50))
+    @Test fun keepsWhatWasFlaggedAndWhatTheBodyCheckMatched() {
+        val nude = BodyCheck.Kind.NUDITY
+        val covered = BodyCheck.Kind.SUGGESTIVE
+        assertTrue(ReviewPolicy.shouldKeep(true, 0.50, 50, false, covered))
+        assertTrue(ReviewPolicy.shouldKeep(true, 0.82, 50, false, nude))
+        assertFalse(ReviewPolicy.shouldKeep(true, 0.49, 50, false, covered))
+        // A high first-model score with nothing found, or no body check, isn't worth a card.
+        assertFalse(ReviewPolicy.shouldKeep(true, 0.99, 50, false, BodyCheck.Kind.NONE))
+        assertFalse(ReviewPolicy.shouldKeep(true, 0.99, 50, false, null))
+        // A flag is listed whatever its score.
+        assertTrue(ReviewPolicy.shouldKeep(true, 0.20, 50, true, nude))
+        assertFalse(ReviewPolicy.shouldKeep(false, 0.99, 50, true, nude))
+        assertFalse(ReviewPolicy.shouldKeep(true, null, 50, true, nude))
+    }
+
+    @Test fun aCardSaysWhetherItWentToPartners() {
+        val whole = mapOf("neutral" to 0.88, "porn" to 0.06)
+        assertEquals(true, ReviewPolicy.queued(ReviewPolicy.cardScores(whole, null, null, true)))
+        assertEquals(false, ReviewPolicy.queued(ReviewPolicy.cardScores(whole, null, null, false)))
+        assertNull(ReviewPolicy.queued("neutral=0.880,porn=0.060"))
     }
 
     @Test fun fileNameRoundTripsEvenWithUnderscoresInPackage() {
@@ -39,10 +53,10 @@ class ReviewPolicyTest {
     @Test fun theBreakdownBelongsToTheSameInputAsTheHeadline() {
         val whole = mapOf("neutral" to 0.88, "porn" to 0.06)
         val part = mapOf("neutral" to 0.20, "porn" to 0.72)
-        val fromPart = ReviewPolicy.cardScores(whole, part, null)
+        val fromPart = ReviewPolicy.cardScores(whole, part, null, false)
         assertEquals("part of the screen: porn 72% · neutral 20%", ReviewPolicy.breakdown(fromPart))
-        assertEquals("neutral 88% · porn 6%", ReviewPolicy.breakdown(ReviewPolicy.cardScores(whole, null, null)))
-        val e = Entry(5, "p", "porn", 72, ReviewPolicy.cardScores(whole, part, mapOf("FACE_FEMALE" to 0.9)))
+        assertEquals("neutral 88% · porn 6%", ReviewPolicy.breakdown(ReviewPolicy.cardScores(whole, null, null, false)))
+        val e = Entry(5, "p", "porn", 72, ReviewPolicy.cardScores(whole, part, mapOf("FACE_FEMALE" to 0.9), true))
         assertEquals(e, ReviewPolicy.parse(ReviewPolicy.fileName(e)))
         assertEquals("part of the screen: porn 72% · neutral 20%\nbody check: nothing exposed", ReviewPolicy.breakdown(e.scores))
     }

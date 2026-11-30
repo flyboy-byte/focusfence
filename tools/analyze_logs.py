@@ -3,6 +3,7 @@
 
     python3 tools/analyze_logs.py focusfence-logs-20261114-1830.zip
     python3 tools/analyze_logs.py export.zip --since 2026-11-14 --csv out/
+    python3 tools/analyze_logs.py export.zip --shots flagged   # each flag with the screen, address and lookups
 
 Prints the same figures as the on-phone diagnostics report, plus what only
 makes sense off-device: per-hour activity, protection-coverage gaps, battery
@@ -12,6 +13,7 @@ per record type for spreadsheets/pandas. Standard library only.
 Schema: docs/specs/event-log.md. Exit status 0 on success, 2 on unreadable input.
 """
 import argparse
+import bisect
 import collections
 import csv
 import datetime as dt
@@ -157,12 +159,65 @@ def problems(diag):
         print(f"  error {ts(r['t'])}  {r.get('comp')}:{r.get('what')} {r.get('detail', '')[:120]}")
 
 
+def page(r):
+    """host plus the first part of the path, enough to tell a feed from a search."""
+    first = str(r.get("path") or "").strip("/").split("/")[0]
+    return f"{r.get('host')}/{first}"
+
+
+def shots_in_context(activity, which, top):
+    """What was around each picture: for telling what wrong flags have in common (shot fields since after 3.1.8)."""
+    shots = [r for r in activity if r["type"] == "shot" and not r.get("same")]
+    answers = {r.get("shot_t"): r.get("verdict") for r in activity if r["type"] == "rev"}
+    risky = [r for r in shots if (r.get("score") or 0) >= 0.5 or r.get("flagged")]
+    print("\n== where pictures look risky (scored / risky / flagged) ==")
+    where = collections.defaultdict(lambda: [0, 0, 0])
+    for r in shots:
+        c = where[(r.get("pkg"), r.get("win") or "-", r.get("audio") or "-")]
+        c[0] += 1
+        c[1] += (r.get("score") or 0) >= 0.5
+        c[2] += bool(r.get("flagged"))
+    for (pkg, win, audio), (n, hot, flagged) in sorted(where.items(), key=lambda kv: (-kv[1][2], -kv[1][1]))[:top]:
+        if hot or flagged:
+            print(f"  {n:5d} {hot:4d} {flagged:3d}  {pkg}  screen={win} audio={audio}")
+    chosen = risky if which == "risky" else [r for r in shots if r.get("flagged")]
+    print(f"\n== {which} pictures in context ({len(chosen)}) ==")
+    times = [r["t"] for r in activity]
+
+    def between(a, b):
+        return activity[bisect.bisect_left(times, a):bisect.bisect_right(times, b)]
+
+    for r in chosen:
+        t = r["t"]
+        answer = next((v for k, v in answers.items() if isinstance(k, int) and abs(k - t) < 5000), None)
+        print(f"{ts(t)}  {r.get('pkg')}  {r.get('label')} {r.get('score') or 0:.2f}"
+              f"{'  FLAGGED' if r.get('flagged') else ''}{f'  answered={answer}' if answer else ''}")
+        for k in ("why", "context", "win", "audio", "trigger", "body", "parts", "found_in", "regions"):
+            if r.get(k) not in (None, ""):
+                print(f"    {k:9} {r[k]}")
+        pages = [f"{ts(x['t'])[11:]} {page(x)}" for x in between(t - 180_000, t + 30_000) if x["type"] == "url"]
+        if pages:
+            print("    address   " + " | ".join(pages[-4:]))
+        near = [x for x in between(t - 60_000, t + 30_000) if x["type"] == "dns"]
+        hosts = collections.Counter(x.get("host") for x in near if x.get("decision") == "allowed")
+        if hosts:
+            print("    looked up " + ", ".join(h for h, _ in hosts.most_common(8)))
+        cats = collections.Counter(c for x in near for c in str(x.get("cat") or "").split(",") if c)
+        if cats:
+            print("    lists     " + ", ".join(f"{k}={v}" for k, v in cats.most_common()))
+        terms = [str(x.get("terms")) for x in between(t - 180_000, t + 30_000) if x["type"] == "text" and x.get("terms")]
+        if terms:
+            print("    words     " + " | ".join(terms[-3:]))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("export", help="export .zip or an unzipped directory")
     ap.add_argument("--since", help="ignore records before this date (YYYY-MM-DD)")
     ap.add_argument("--top", type=int, default=15)
     ap.add_argument("--csv", metavar="DIR", help="also write one CSV per record type")
+    ap.add_argument("--shots", choices=("flagged", "risky"),
+                    help="only show pictures with what was around them: flagged ones, or every risky one")
     args = ap.parse_args()
 
     try:
@@ -175,6 +230,10 @@ def main():
         cut = int(dt.datetime.strptime(args.since, "%Y-%m-%d").timestamp() * 1000)
         activity = [r for r in activity if r["t"] >= cut]
         diag = [r for r in diag if r["t"] >= cut]
+
+    if args.shots:
+        shots_in_context(sorted(activity, key=lambda r: r["t"]), args.shots, args.top)
+        return 0
 
     allr = activity + diag
     if not allr:

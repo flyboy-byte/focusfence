@@ -91,7 +91,7 @@ class Digest(private val fromT: Long) {
                 }
             }
             LogEvents.TYPE_ENFORCE -> enforcements++
-            // "flagged" is the decision; "kept" only says a clear copy was also saved under an old-style partner key.
+            // "flagged" is the decision; "kept" only said a copy was also saved under a pasted key (up to 3.1.8).
             LogEvents.TYPE_SHOT -> if (f["flagged"] == true) flaggedShots++
             LogEvents.TYPE_SERVICE -> {
                 if (f["comp"] == "vpn") {
@@ -251,7 +251,7 @@ class Digest(private val fromT: Long) {
                         if (Sensitivity.loosened(f["detail"] as? String)) " (less strict)" else ""
                 }
                 comp == "monitor" && state == "suggestive" ->
-                    "Suggestive image (lingerie or swimwear)" + ((f["detail"] as? String)?.takeIf { it.isNotBlank() }?.let { " in $it" } ?: "")
+                    "Possibly suggestive picture (covered body parts)" + ((f["detail"] as? String)?.takeIf { it.isNotBlank() }?.let { " in $it" } ?: "")
                 comp == "block" && state == "repeated" -> {
                     val d = (f["detail"] as? String).orEmpty()
                     val cat = d.substringAfter("cat=", "").substringBefore(',')
