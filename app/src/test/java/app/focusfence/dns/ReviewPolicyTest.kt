@@ -36,6 +36,17 @@ class ReviewPolicyTest {
         assertEquals(setOf(old, c, "junk.tmp"), out.toSet())
     }
 
+    @Test fun theBreakdownBelongsToTheSameInputAsTheHeadline() {
+        val whole = mapOf("neutral" to 0.88, "porn" to 0.06)
+        val part = mapOf("neutral" to 0.20, "porn" to 0.72)
+        val fromPart = ReviewPolicy.cardScores(whole, part, null)
+        assertEquals("part of the screen: porn 72% · neutral 20%", ReviewPolicy.breakdown(fromPart))
+        assertEquals("neutral 88% · porn 6%", ReviewPolicy.breakdown(ReviewPolicy.cardScores(whole, null, null)))
+        val e = Entry(5, "p", "porn", 72, ReviewPolicy.cardScores(whole, part, mapOf("FACE_FEMALE" to 0.9)))
+        assertEquals(e, ReviewPolicy.parse(ReviewPolicy.fileName(e)))
+        assertEquals("part of the screen: porn 72% · neutral 20%\nbody check: nothing exposed", ReviewPolicy.breakdown(e.scores))
+    }
+
     @Test fun scoresRoundTripAndBreakdownSortsHighestFirst() {
         val e = Entry(5, "p", "porn", 82, "neutral=0.075,porn=0.824,drawings=0.054")
         assertEquals(e, ReviewPolicy.parse(ReviewPolicy.fileName(e)))

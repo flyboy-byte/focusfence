@@ -322,7 +322,8 @@ object ScreenCapture {
         val inContext = flagPolicy.inContext(pkg, now)
         val bodyFrom = if (inContext) app.focusfence.dns.FlagPolicy.CONTEXT_CHECK_FROM else app.focusfence.dns.BodyCheck.CHECK_FROM
         val regions = if (scores != null) checkRegions(context, bitmap, boxes, wholeVerdict?.score ?: 0.0, bodyFrom) else null
-        val verdict = regions?.best?.takeIf { it.score > (wholeVerdict?.score ?: 0.0) } ?: wholeVerdict
+        val partVerdict = regions?.best?.takeIf { it.score > (wholeVerdict?.score ?: 0.0) }
+        val verdict = partVerdict ?: wholeVerdict
         sameStreak = 0
         if (scores != null && hash != null) {
             lastHash = hash
@@ -414,7 +415,8 @@ object ScreenCapture {
         ) {
             try {
                 app.focusfence.data.ReviewStore.save(context, bitmap, now, pkg, verdict.label, verdict.score,
-                    app.focusfence.dns.Signals.scoresCompact(scores!!) + (body?.let { "," + app.focusfence.dns.BodyCheck.compact(it) } ?: ""))
+                    // The label scores shown under a headline are those of the same input: the screen, or the part of it.
+                    app.focusfence.dns.ReviewPolicy.cardScores(scores!!, if (partVerdict != null) regions?.bestScores else null, body))
                 Monitor.perf.count("shot_review_kept")
             } catch (e: Exception) {
                 Log.w(TAG, "save review shot", e)
@@ -456,7 +458,7 @@ object ScreenCapture {
         app.focusfence.data.CaptureStats.recordShot(context, System.currentTimeMillis(), pkg, verdict?.label, verdict?.score, flagged)
     }
 
-    private class RegionResult(val best: Classification.Verdict?, val body: Map<String, Double>?, val summary: String)
+    private class RegionResult(val best: Classification.Verdict?, val bestScores: Map<String, Double>?, val body: Map<String, Double>?, val summary: String)
 
     /**
      * Runs the first model on each region from [app.focusfence.dns.ImageRegions.pick], and NudeNet on any that is
@@ -470,14 +472,16 @@ object ScreenCapture {
         val t0 = android.os.SystemClock.elapsedRealtime()
         var best: Classification.Verdict? = null
         var bestAt = -1
+        var bestScores: Map<String, Double>? = null
         var body: Map<String, Double>? = null
         var bodyRuns = 0
         picked.forEachIndexed { i, b ->
             val crop = runCatching { Bitmap.createBitmap(bitmap, b.left, b.top, b.width, b.height) }.getOrNull() ?: return@forEachIndexed
             try {
-                val v = classifier.classify(crop)?.let { Classification.riskVerdict(it, threshold) } ?: return@forEachIndexed
+                val s = classifier.classify(crop) ?: return@forEachIndexed
+                val v = Classification.riskVerdict(s, threshold) ?: return@forEachIndexed
                 Monitor.perf.count("region_runs")
-                if (best == null || v.score > best!!.score) { best = v; bestAt = i }
+                if (best == null || v.score > best!!.score) { best = v; bestAt = i; bestScores = s }
                 if (v.flagged || v.score >= bodyFrom) {
                     bodyRuns++
                     Monitor.perf.count("region_body_runs")
@@ -494,7 +498,7 @@ object ScreenCapture {
         val summary = "n=${picked.size},src=$src" +
             (b?.let { ",best=${it.label}:${"%.3f".format(java.util.Locale.ROOT, it.score)}@$bestAt" } ?: "") +
             (if (bodyRuns > 0) ",body=$bodyRuns" else "")
-        return RegionResult(b, body, summary)
+        return RegionResult(b, bestScores, body, summary)
     }
 
     private fun ensureClassifier(context: android.content.Context) {
