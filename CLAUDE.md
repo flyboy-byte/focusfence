@@ -159,8 +159,8 @@ page's Server message.
 
 ### Screenshot flagging (D-025, D-037, D-038)
 
-`monitor/ScreenCapture` scores each capture with the GantMan MobileNet (`TfliteClassifier`). A risky one (the owner's
-threshold, or at least `BodyCheck.CHECK_FROM`, 0.30) gets a second look from NudeNet's body-part detector
+`monitor/ScreenCapture` scores each capture with the GantMan MobileNet (`TfliteClassifier`). A risky one (the first
+model's bar, or at least `BodyCheck.CHECK_FROM`, 0.30) gets a second look from NudeNet's body-part detector
 (`monitor/NudeDetector`, `assets/classifier/nudenet_320n_f16.tflite`): a partner flag needs an exposed body part
 (`dns/BodyCheck.confirm`), because the first model calls faces and skin "porn". Covered intimate parts (lingerie,
 swimwear) make it "suggestive" instead: report-only, a `svc monitor suggestive` line, never urgent (D-044), unless
@@ -189,6 +189,10 @@ stay in the sealed report. Adult words or a risky screenshot make the app *hot* 
 every 5 s and deeper, screenshots every 10 s (`ScreenCapture.hotCap`). Tuned on a real export replayed locally; never
 commit export content. `UrlFilterService.watchingAnything` re-checks the front app every 15 s while it's one we don't
 read, because Android doesn't always send a window event when the app underneath comes back.
+
+On the partner's phone, important alerts about one person share a notification and the kinds that come in runs buzz at
+most once an hour (`dns/AlertGroup`, `Digest.arrivesInRuns`, plan 12 §8). The server's front page (`Web.homePage`) only
+takes an invite code and explains; it has no sign-in.
 
 ### Protocol versions (D-041)
 
