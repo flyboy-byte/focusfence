@@ -26,6 +26,17 @@ class DigestTest {
     }
 
     @Test
+    fun flaggedScreenshotsAreCountedWhetherOrNotACopyWasSaved() {
+        val d = Digest(0)
+        d.add(rec(1, 10, "type" to "shot", "flagged" to true, "kept" to false))
+        d.add(rec(2, 11, "type" to "shot", "flagged" to false, "kept" to true))
+        d.add(rec(3, 12, "type" to "shot", "flagged" to true, "kept" to true))
+        // An unchanged screen carries no decision of its own.
+        d.add(rec(4, 13, "type" to "shot", "kept" to false, "same" to true))
+        assertEquals(2L, (d.build(100)["flagged_shots"] as Number).toLong())
+    }
+
+    @Test
     fun seqGapsAreReportedAsMissing() {
         val d = Digest(0)
         d.add(rec(5, 10, "type" to "screen", "state" to "on"))
