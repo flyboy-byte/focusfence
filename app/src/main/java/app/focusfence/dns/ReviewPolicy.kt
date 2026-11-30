@@ -5,10 +5,11 @@ package app.focusfence.dns
  *
  *  - Partner evidence ([Classification.retainImage]) is kept only above the
  *    flag threshold, encrypted to the partner's key, and the owner can't read it.
- *  - **Review copies** are kept at a lower, owner-chosen percentage so the owner
- *    can see what the AI is reacting to, and mark it "not a problem" or "real".
- *    They live only on this phone (not in backups), expire after [MAX_AGE_MS],
- *    and never leave the device.
+ *  - **Review copies** are kept of what was flagged, and of what the body check
+ *    matched at or over an owner-chosen percentage, so the owner can mark each
+ *    "not a problem" or "real". The first model alone calls too much risky for its
+ *    score to earn a place in the list. Copies live only on this phone (not in
+ *    backups), expire after [MAX_AGE_MS], and never leave the device.
  *
  * Marking a review "not a problem" does not touch partner evidence and does not
  * change what the partner is sent; it only feeds tuning (a `rev` log record).
@@ -22,8 +23,8 @@ object ReviewPolicy {
     const val MAX_AGE_MS = 7L * 24 * 60 * 60 * 1000
     const val MAX_COUNT = 40
 
-    fun shouldKeep(enabled: Boolean, score: Double?, percent: Int): Boolean =
-        enabled && score != null && score * 100 >= percent
+    fun shouldKeep(enabled: Boolean, score: Double?, percent: Int, flagged: Boolean, body: BodyCheck.Kind?): Boolean =
+        enabled && score != null && (flagged || (body != null && body != BodyCheck.Kind.NONE && score * 100 >= percent))
 
     /** [scores] is the compact all-label string (`neutral=0.944,porn=0.007,…`), empty on older files. */
     data class Entry(val t: Long, val pkg: String, val label: String, val percent: Int, val scores: String = "")
@@ -44,17 +45,24 @@ object ReviewPolicy {
     }
 
     private const val FROM_PART = "from.part"
+    private const val QUEUED = "q"
 
     /**
      * The scores stored with a review card: [part]'s when one part of the screen scored highest and so gave the
-     * headline, else the [whole] screen's; then the body check, which covers everything that was looked at.
+     * headline, else the [whole] screen's; then the body check, which covers everything that was looked at; and
+     * whether a blurred copy was [queued] for partners.
      */
-    fun cardScores(whole: Map<String, Double>, part: Map<String, Double>?, body: Map<String, Double>?): String =
+    fun cardScores(whole: Map<String, Double>, part: Map<String, Double>?, body: Map<String, Double>?, queued: Boolean): String =
         listOfNotNull(
             Signals.scoresCompact(part ?: whole),
             part?.let { "$FROM_PART=1" },
+            "$QUEUED=${if (queued) 1 else 0}",
             body?.let(BodyCheck::compact),
         ).joinToString(",")
+
+    /** Whether a card's picture was queued for partners; null on cards saved before that was recorded. */
+    fun queued(scores: String): Boolean? =
+        scores.split(',').firstOrNull { it.startsWith("$QUEUED=") }?.let { it.endsWith("=1") }
 
     /** `neutral 94% · hentai 3% · …`, highest first, then the body check (D-038) when it ran. */
     fun breakdown(scores: String): String {
@@ -64,9 +72,9 @@ object ReviewPolicy {
             p[0] to v
         }
         val (body, rest) = all.partition { it.first.startsWith("body.") }
-        val labels = rest.filter { it.first != FROM_PART }
+        val labels = rest.filter { it.first != FROM_PART && it.first != QUEUED }
         val joined = labels.sortedByDescending { it.second }.joinToString(" · ") { "${it.first} ${Math.round(it.second * 100)}%" }
-        val main = if (labels.size < rest.size && joined.isNotEmpty()) "part of the screen: $joined" else joined
+        val main = if (rest.any { it.first == FROM_PART } && joined.isNotEmpty()) "part of the screen: $joined" else joined
         val check = body.firstOrNull()?.let { (k, v) ->
             val part = k.removePrefix("body.")
             when {

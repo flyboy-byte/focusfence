@@ -275,7 +275,7 @@ class DiagnosticsActivity : AppCompatActivity() {
         "screenshots" to MonitorSettings.screenshotsEnabled(this),
         "screen_text" to MonitorSettings.textEnabled(this),
         "ai" to MonitorSettings.aiEnabled(this),
-        "sensitivity" to MonitorSettings.sensitivity(this).name.lowercase(),
+        "sensitivity" to app.focusfence.dns.Sensitivity.DEFAULT.name.lowercase(),
         "watch_mode" to MonitorSettings.watchMode(this).name.lowercase(),
     )
 

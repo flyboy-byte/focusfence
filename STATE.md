@@ -53,7 +53,7 @@ without evidence.
 |---|---|---|
 | DNS server choice: Automatic / Cloudflare / Cloudflare Families / Quad9 / Google / your own (UDP, hostname or DoH), optional fallback to Automatic | 🧪 | Settings → DNS server. Filtering happens before forwarding, so the choice never weakens blocking. Diag `fwd_chosen_failed` counts when your server didn't answer and the fallback did. |
 | DNS-only VPN filter, relay via network DNS → DoH fallback | 📱 | **2026-11-20 (2.6.1): 0 failed of 1,544 forwards over 14 h; download speed normal with the VPN on (owner).** 2026-11-18 export: 2.0% forward failure (was 75.6% before the relay fix), median latency fine. v2.1.3+ runs with working internet. Fixed two broken relays (see Incidents). Blocking itself not re-checked on 2.1.3. |
-| Owner screenshot review (`dns/ReviewPolicy`, `data/ReviewStore`, `ReviewActivity`): screenshots the AI scores ≥ your % (default 50, separate from the partner flag) are kept on the phone, viewable, answer logged as `rev` | 🧪 | Local only: `noBackupFilesDir` (excluded from backups), 720 px JPEG, deleted after 7 days or past 40, deleted when answered. Does not change partner evidence or reports. Diag: `shot_review_kept`, `shot_review_fail`; summary line "owner review". |
+| Owner screenshot review (`dns/ReviewPolicy`, `data/ReviewStore`, `ReviewActivity`): flagged screenshots, and body-check matches the AI scores ≥ your % (default 50), are kept on the phone, marked queued for partners or not (D-044), viewable, answer logged as `rev` | 🧪 | Local only: `noBackupFilesDir` (excluded from backups), 720 px JPEG, deleted after 7 days or past 40, deleted when answered. Does not change partner evidence or reports. Diag: `shot_review_kept`, `shot_review_fail`; summary line "owner review". |
 | Apps that skip the filter (`dns/ExclusionPolicy`): games, music and maps apply at once even in strict mode; everything that could show adult content needs the strict delay | 🧪 | Settings → Apps that skip the filter. Fixed in 3.1.8: the list didn't save newly ticked apps, a locked strict mode refused the restart that applies them, and the restart could alert partners (`dns/RestartGrace`). Risk comes from Android's app category, so a wrongly declared category is misfiled (unknown = guarded); a few open game apps are forced to guarded. A skipped app bypasses the filter completely. |
 | Per-domain rules, schedules, budgets, section rules (original app) | 📱 | Inherited from upstream; unchanged. |
 | Curated bundles (HaGeZi: security, threat, bypass on; adult/gambling/social/piracy/scam opt-in), Off/Report/Block | 🧪 | `specs/bundles.md`. Download on first run. |
@@ -76,7 +76,7 @@ without evidence.
 | Screenshots: sparse capture, flagged-only encrypted retention, always-on indicator | 📱 | Monitoring screen → "Is capture working?" shows the last capture, its AI verdict, totals, and what's blocking it (`dns/CaptureStatus`). |
 | Plan 17 (3.1.5): lost-foreground fix (`UrlFilterService.watchingAnything`) | 📱 | Checked in a real export: the longest unread gap in a watched app fell from 10 min to 53 s. |
 | Plan 17 (3.1.5): screen-text word index (`RiskTerms`, disguises, phrases), text alerts (app only, never the words), each picture checked on its own (`ImageRegions`), hot mode | 🧪 | Per-picture checks ran on a phone (~55 ms each). Matching checked by unit tests and a local replay. |
-| 3.1.6: secret fields skipped (`SecretFields`), erotica words, quitting guard by distance, pictures next to explicit words at a lower bar (`FlagPolicy.inContext`), body check from 0.30 with `FEMALE_BOOST`, Flag sensitivity (`Sensitivity`) | 🧪 | Unit tests only. Watch `flag_context`, `flag_suggestive`, `body_female`, `body_runs`, `text_secret_skipped`. |
+| 3.1.6: secret fields skipped (`SecretFields`), erotica words, quitting guard by distance, pictures next to explicit words at a lower bar (`FlagPolicy.inContext`), body check from 0.30 with `FEMALE_BOOST`, Flag sensitivity (`Sensitivity`; removed after 3.1.8, D-044) | 🧪 | Unit tests only. Watch `flag_context`, `flag_suggestive`, `body_female`, `body_runs`, `text_secret_skipped`. |
 | AI flag policy (`dns/FlagPolicy`): a raw hit is reported/kept for a partner only if score ≥ 0.90, or a 2nd hit in the same app within 3 min, or ≥ 0.75 with adult words on screen in that app | 🧪 | Added 2026-11-23, 7 JVM tests, not on a phone. Untuned guesses; owner review screen unaffected. Diag counters `flag_strong/persistent/corroborated/held`. Since D-038 these rules decide only when NudeNet can't run; see the AI flagging row and 3.1.6. Don't retune without recording why (`docs/research/ai-detection.md`). |
 | On-device AI flagging (optional, off by default) | 📱 | Two bundled models: GantMan MobileNet v2 (MIT, about 90-100 ms a screenshot) and NudeNet (D-038), which must find an exposed body part because the first alone gave false alarms. Unchanged screens skip the AI. Accuracy on real explicit content is untested. Battery cost: diag `clf`, `clf_ms`, `body_runs`, `body_ms`. History: `docs/research/ai-detection.md`. |
 
@@ -90,7 +90,7 @@ without evidence.
 ### Tamper resistance and friction
 | Feature | Status | Notes |
 |---|---|---|
-| Friction guards per action (None / Delay / Own PIN / Partner PIN) | 🧪 | `specs/friction-tiers.md`. Partner PIN is covered by a partner-held PIN or by asking a partner. Includes `LOWER_SENSITIVITY` (3.1.6). |
+| Friction guards per action (None / Delay / Own PIN / Partner PIN) | 🧪 | `specs/friction-tiers.md`. Partner PIN is covered by a partner-held PIN or by asking a partner. |
 
 ### Partner side
 One kind of partner since plan 13 (D-042, 3.0): a person with devices. The earlier partner systems were removed and
@@ -120,7 +120,7 @@ their data deleted; their history is in `docs/plans/` and [`CHANGELOG.md`](CHANG
    unplugged night, where deep Doze applies, is untested. If false "went silent" alerts show up, use a longer window at
    night.
 4. **The AI's accuracy is unmeasured.** Flags need NudeNet to find a body part (D-038), which ended the known false
-   alarms, but the bars (3.1.6: body check from 0.30, nudity from 0.30, Flag sensitivity 0.45/0.50/0.70) are untuned
+   alarms, but the bars (3.1.6: body check from 0.30, nudity from 0.30; covered parts alone no longer flag, D-044) are untuned
    on real explicit content. Pictures the first model scores low are never checked. It only flags,
    never blocks. History: `docs/research/ai-detection.md`.
 5. **Always-on VPN is easy to lose.** Turning the VPN off and on from the system switch switched Always-on off

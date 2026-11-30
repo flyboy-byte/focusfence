@@ -54,6 +54,11 @@ Same day, flag sensitivity (`dns/Sensitivity`): Strict 0.45, Standard 0.50 (defa
 A suggestive picture at or over the bar is a partner flag (`flag_suggestive`); before, suggestive was report-only.
 `BodyCheck.CONFIRM` 0.40 → 0.30 (the known false alarms scored far below it). Less strict is a guarded loosening.
 
+2026-11-30 (D-044): a suggestive picture no longer flags on its own, and the sensitivity setting is removed. Covered-part
+classes fire on ordinary clothing, where the first model's score is no help either. The context rule and
+`BodyCheck.CONFIRM` are unchanged; whether nudity under 0.50 should also need context is open until there are real
+positives to measure.
+
 ## Options, cheapest first
 
 | Option | What it does | Cost | Notes |

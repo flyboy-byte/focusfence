@@ -17,6 +17,9 @@ package app.focusfence.dns
  * [CONTEXT_FLAG] or found suggestive is a flag ([contextFlag]). Pictures shown next to explicit text can score well
  * under the usual bars and should be flagged along with the text.
  *
+ * Covered intimate parts alone ("suggestive") are never a flag outside that context (2026-11-30): the detector reports
+ * them on ordinary clothing. They stay a line in the report. [decide] is the whole rule.
+ *
  * Pure and clock-free (the caller passes `now`), so it is tested on the JVM. Costs nothing at runtime: a
  * couple of map lookups per classified screenshot. The owner's review screen is separate and unchanged.
  * Thresholds here are untuned guesses until the `rev` answers show a real false-alarm rate: don't retune
@@ -44,6 +47,19 @@ class FlagPolicy(private val windowMs: Long = WINDOW_MS) {
     /** A picture in context that is a flag: risky at [CONTEXT_FLAG] or more, or found suggestive by the body check. */
     fun contextFlag(pkg: String, score: Double, suggestive: Boolean, now: Long): Boolean =
         inContext(pkg, now) && (suggestive || score >= CONTEXT_FLAG)
+
+    /**
+     * Why this screenshot goes to partners, or null. [body] is the body check's result (null when it didn't run),
+     * [score] the first model's risk score, [judged] that score as rated for context ([BodyCheck.judged]), and [rawHit]
+     * whether the score reached the first model's own bar, which decides only when there is no body check.
+     */
+    fun decide(pkg: String, body: BodyCheck.Result?, score: Double?, judged: Double?, rawHit: Boolean, now: Long): String? = when {
+        body?.kind == BodyCheck.Kind.NUDITY -> "body"
+        judged != null && contextFlag(pkg, judged, body?.kind == BodyCheck.Kind.SUGGESTIVE, now) -> "context"
+        body != null -> null
+        rawHit && score != null -> onRawHit(pkg, score, now)?.name?.lowercase()
+        else -> null
+    }
 
     /** Adult words were seen on screen in [pkg] (from text capture). */
     @Synchronized
@@ -73,7 +89,20 @@ class FlagPolicy(private val windowMs: Long = WINDOW_MS) {
         m.entries.removeAll { now - it.value > windowMs }
     }
 
+    /** What partners are told about a flagged screenshot. */
+    data class Label(val text: String, val percent: Int)
+
     companion object {
+        /**
+         * The body check's own finding names the flag when it found something: the first model's "porn" on a picture
+         * where only covered parts were found says far more than was seen.
+         */
+        fun partnerLabel(body: BodyCheck.Result?, label: String, score: Double): Label = when (body?.kind) {
+            BodyCheck.Kind.NUDITY -> Label(BodyCheck.words(body.part!!), Math.round(body.score * 100).toInt())
+            BodyCheck.Kind.SUGGESTIVE -> Label("suggestive", Math.round(body.score * 100).toInt())
+            else -> Label(label, (score * 100).toInt())
+        }
+
         const val STRONG = 0.90
         const val CORROBORATED = 0.75
         const val WINDOW_MS = 3 * 60_000L
