@@ -67,7 +67,7 @@ export.
 | `enforce` | `action` (`app_home`, `section_back`, `block_screen`, `block_notify`), `pkg`, `host`?, `path`? | The accessibility service enforced a rule (`block_screen` / `block_notify`: the browser in front showed a DNS-blocked site, so the full blocked screen opened or the notification was posted, per Settings → Filtering) |
 | `text` | `pkg`, `text` (visible on-screen text, length-capped, passwords skipped), `hits`? (`host:cat,cat;…` — sites named on screen that match a bundle), `terms`? (`cat:word,word;…` — risky words, `RiskTerms`), `cat`? | Experimental text capture, watched apps only, while the capture indicator shows |
 | `rev` | `shot_t`, `pkg`, `label`, `pct`, `verdict` (`ok` real hit / `wrong` not a problem) | The owner's answer on a review screenshot (Monitoring → Review); feeds threshold tuning, never changes partner reports |
-| `shot` | `pkg`, `score`?, `label`?, `kept` (bool), `id`? (both described encrypted copies saved up to 3.1.8; since then `kept` is false and `id` absent), `model`?, `scores`? (every label, `label=0.000,…`), `flagged`?, `ms`? (inference), `trigger`? (`timer`/`event`/`text`: adult words were just read on that screen, plan 17), `same`? (screen unchanged since the last scored capture; AI skipped, previous verdict reused), `regions`? (plan 17: pictures checked on their own, `n=2,src=pictures|tiles,best=porn:0.812@0,body=1`) | Experimental screenshot capture: one classified screenshot |
+| `shot` | `pkg`, `score`?, `label`?, `kept` (bool), `id`? (both described encrypted copies saved up to 3.1.8; since then `kept` is false and `id` absent), `model`?, `scores`? (every label, `label=0.000,…`), `flagged`?, `ms`? (inference), `trigger`? (`timer`/`event`/`text`: adult words were just read on that screen, plan 17), `same`? (screen unchanged since the last scored capture; AI skipped, previous verdict reused), `regions`? (plan 17: pictures checked on their own, `n=2,src=pictures|tiles,best=porn:0.812@0,body=1`), `win`? (the front screen's class name, from the app's code), `audio`? (`call`/`media`), `why`? (the flag's route: `body`, `context`, …), `context`? (explicit words had just been read in the app), `parts`? (every body part scored ≥ 0.10), `found_in`? (`screen`/`part`: which input the body finding came from). The last six are only for working out what wrong flags have in common (`analyze_logs.py --shots`) | Experimental screenshot capture: one classified screenshot |
 | `svc` | `comp`, `state`, `detail`? | Component lifecycle (table below) |
 | `integ` | `key`, `value`, `was` (null = first observation) | An observed protection state changed (table below). Always flushed immediately. |
 
@@ -181,7 +181,7 @@ system share sheet (FileProvider, `cache/export/` only). It contains:
   ad list, recording switches, Usage access, accessibility, battery-optimization exemption), the connection
   (`vpn_running`, `vpn_health`, `vpn_always_on`, `dns_mode`, `server_set`, `server_enrolled`, `server_protocol`,
   `reports_seen`, `sync_last_ok`, `sync_last_heartbeat`, `sync_last_error`, `notifications`) and screen checks
-  (`screenshots`, `screen_text`, `ai`, `sensitivity`, `watch_mode`). No addresses, names or keys.
+  (`screenshots`, `screen_text`, `ai`, `sensitivity`, `watch_mode`), and `block_lists` (`id:entries;…` for every list that is on; 0 means it never downloaded). No addresses, names or keys.
 - `summary.txt`: the same report the diagnostics screen shows.
 - `activity*.jsonl`, `diag*.jsonl`: the raw logs.
 

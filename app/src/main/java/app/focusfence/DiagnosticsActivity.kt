@@ -276,6 +276,10 @@ class DiagnosticsActivity : AppCompatActivity() {
         "screen_text" to MonitorSettings.textEnabled(this),
         "ai" to MonitorSettings.aiEnabled(this),
         "sensitivity" to app.focusfence.dns.Sensitivity.DEFAULT.name.lowercase(),
+        // Each list that is on, with how many sites it holds: 0 means it never downloaded.
+        "block_lists" to app.focusfence.dns.Categories.BUNDLES
+            .filter { app.focusfence.data.CategoryStore.policy(this, it.id) != app.focusfence.dns.Categories.Policy.OFF }
+            .joinToString(";") { "${it.id}:${app.focusfence.data.CategoryStore.entryCount(this, it.id)}" },
         "watch_mode" to MonitorSettings.watchMode(this).name.lowercase(),
     )
 
