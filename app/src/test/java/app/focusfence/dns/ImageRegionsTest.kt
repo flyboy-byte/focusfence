@@ -68,4 +68,14 @@ class ImageRegionsTest {
         assertEquals(mapOf("FACE_FEMALE" to 0.8, "BUTTOCKS_EXPOSED" to 0.6), m)
         assertEquals(null, ImageRegions.mergeBody(null, null))
     }
+
+    @Test
+    fun aRiskyScreenWithNoNudityFoundIsLookedAtAgainAsSquares() {
+        assertEquals(ImageRegions.tiles(1080, 2400), ImageRegions.bodySquares(1080, 2400, true, BodyCheck.Kind.NONE))
+        assertEquals(ImageRegions.tiles(1080, 2400), ImageRegions.bodySquares(1080, 2400, true, BodyCheck.Kind.SUGGESTIVE))
+        assertEquals(3, ImageRegions.bodySquares(1080, 2400, true, null).size)
+        // Nudity already found, or the whole screen wasn't risky enough to check: nothing more.
+        assertTrue(ImageRegions.bodySquares(1080, 2400, true, BodyCheck.Kind.NUDITY).isEmpty())
+        assertTrue(ImageRegions.bodySquares(1080, 2400, false, null).isEmpty())
+    }
 }

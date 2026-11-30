@@ -29,6 +29,9 @@ workflows and big changes. Table and release steps: `AGENTS.md`.
    weak findings get a second look 4 s later before they flag (`FlagPolicy.RECHECK`, `why=repeat`); nudity ≥ 0.60 and
    context flags stay instant. Replaying past exports locally: no single-frame flag survives. Next export: watch `flag_recheck`,
    `flag_repeat`, `shot_recheck`, `shot_recheck_gone`. Ships in the next release.
+   Misses: a photo viewed full screen got only a shrunken body check (pictures over 60% of the screen are never a
+   region). A risky screen with no nudity found is now body-checked as three squares too (`ImageRegions.bodySquares`,
+   counter `body_square_runs`); faces on real screenshots scored far higher that way. Watch `body_ms` for the cost.
 1. Install 3.2.0 on both phones (ask once): Screen checks shows frequency and logs in the main card, Review screenshots
    marks each card, apps that skip the filter stay ticked.
 2. Real use, then an export. `tools/analyze_logs.py export.zip --shots risky` for what wrong flags have in common

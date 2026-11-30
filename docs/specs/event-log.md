@@ -142,6 +142,7 @@ every battery sample, and when the diagnostics screen opens or an export runs.
 | `tun_write_fail` | Reply couldn't be written to the tunnel |
 | `a11y_ev` | Accessibility events delivered (the battery-relevant number) |
 | `shot_text` | Screenshot checks started by adult words on screen (plan 17) |
+| `body_square_runs` | Body checks on the three screen squares, after a risky screen's whole-screen body check found no nudity |
 | `shot_recheck`, `shot_recheck_gone` | Second looks at a held finding taken, and skipped because the app had left the front |
 | `shot`, `shot_flagged`, `shot_fail`, `shot_decode_fail`, `shot_save_fail`, `shot_no_partner_key` | Screenshots captured / flagged / failures at each stage (`shot_save_fail` and `shot_no_partner_key` counted the encrypted copies removed after 3.1.8: no longer written, names stay reserved) |
 | `shot_req`, `shot_timer`, `shot_busy`, `shot_timer_left_app`, `shot_fail_c<code>` | Capture requests (and how many came from the timer), skipped while one was in flight, timer stopped because another app was in front, failures by Android error code (2 no permission, 6 app blocks screenshots) |

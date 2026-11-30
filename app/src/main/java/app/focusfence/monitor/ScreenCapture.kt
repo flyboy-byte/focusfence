@@ -371,7 +371,23 @@ object ScreenCapture {
                 Monitor.perf.count("body_ms", android.os.SystemClock.elapsedRealtime() - b0)
             }
         } else null
-        val body = app.focusfence.dns.ImageRegions.mergeBody(wholeBody, regions?.body)
+        // A risky screen the shrunken whole-screen look found no nudity on is looked at again as three squares.
+        val squares = app.focusfence.dns.ImageRegions.bodySquares(bitmap.width, bitmap.height, wholeBody != null,
+            app.focusfence.dns.ImageRegions.mergeBody(wholeBody, regions?.body)?.let(app.focusfence.dns.BodyCheck::classify)?.kind)
+        var squareBody: Map<String, Double>? = null
+        for (sq in squares) {
+            val crop = runCatching { Bitmap.createBitmap(bitmap, sq.left, sq.top, sq.width, sq.height) }.getOrNull() ?: continue
+            try {
+                val b0 = android.os.SystemClock.elapsedRealtime()
+                squareBody = app.focusfence.dns.ImageRegions.mergeBody(squareBody, NudeDetector.detect(context, crop))
+                Monitor.perf.count("body_square_runs")
+                Monitor.perf.count("body_ms", android.os.SystemClock.elapsedRealtime() - b0)
+            } finally {
+                if (crop !== bitmap) crop.recycle()
+            }
+        }
+        val partBody = app.focusfence.dns.ImageRegions.mergeBody(regions?.body, squareBody)
+        val body = app.focusfence.dns.ImageRegions.mergeBody(wholeBody, partBody)
         val bodyResult = body?.let(app.focusfence.dns.BodyCheck::classify)
         // Covered intimate parts: always a line in the partner report; a flag too when FlagPolicy.decide says so.
         // One line per app per SUGGESTIVE_EVERY_MS: scrolling one page changes every capture and would fill the report.
@@ -452,7 +468,7 @@ object ScreenCapture {
                 why = why,
                 context = inContext,
                 parts = app.focusfence.dns.ShotContext.parts(body),
-                foundIn = app.focusfence.dns.ShotContext.foundIn(bodyResult?.part, wholeBody, regions?.body),
+                foundIn = app.focusfence.dns.ShotContext.foundIn(bodyResult?.part, wholeBody, partBody),
             )
         )
         if (flagged) Monitor.perf.count("shot_flagged")
