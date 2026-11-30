@@ -251,7 +251,7 @@ class Digest(private val fromT: Long) {
                         if (Sensitivity.loosened(f["detail"] as? String)) " (less strict)" else ""
                 }
                 comp == "monitor" && state == "suggestive" ->
-                    "Suggestive image (lingerie or swimwear)" + ((f["detail"] as? String)?.takeIf { it.isNotBlank() }?.let { " in $it" } ?: "")
+                    "Possibly suggestive picture (covered body parts)" + ((f["detail"] as? String)?.takeIf { it.isNotBlank() }?.let { " in $it" } ?: "")
                 comp == "block" && state == "repeated" -> {
                     val d = (f["detail"] as? String).orEmpty()
                     val cat = d.substringAfter("cat=", "").substringBefore(',')

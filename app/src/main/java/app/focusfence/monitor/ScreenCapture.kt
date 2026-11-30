@@ -354,8 +354,7 @@ object ScreenCapture {
         } else null
         val body = app.focusfence.dns.ImageRegions.mergeBody(wholeBody, regions?.body)
         val bodyResult = body?.let(app.focusfence.dns.BodyCheck::classify)
-        val confirmed = bodyResult?.takeIf { it.kind == app.focusfence.dns.BodyCheck.Kind.NUDITY }?.let { it.part!! to it.score }
-        // Suggestive (lingerie, swimwear): captured, report-only for now. A line in the partner report, no alert, no picture.
+        // Covered intimate parts: a line in the partner report, no alert and no picture unless explicit words came just before.
         // One line per app per SUGGESTIVE_EVERY_MS: scrolling one page changes every capture and would fill the report.
         if (bodyResult?.kind == app.focusfence.dns.BodyCheck.Kind.SUGGESTIVE) {
             Monitor.perf.count("body_suggestive")
@@ -368,15 +367,7 @@ object ScreenCapture {
         // A woman in the picture rates it a little higher for the context bar (BodyCheck.FEMALE_BOOST).
         if (body != null && app.focusfence.dns.BodyCheck.female(body)) Monitor.perf.count("body_female")
         val judged = verdict?.let { app.focusfence.dns.BodyCheck.judged(it.score, body) }
-        val why: String? = when {
-            confirmed != null -> "body"
-            judged != null && flagPolicy.contextFlag(pkg, judged, suggestive, now) -> "context"
-            // The owner's sensitivity (dns/Sensitivity): a suggestive picture at or over its bar is a flag.
-            judged != null && suggestive && judged >= MonitorSettings.threshold(context) -> "suggestive"
-            body != null -> null
-            verdict?.flagged == true -> flagPolicy.onRawHit(pkg, verdict.score, now)?.name?.lowercase()
-            else -> null
-        }
+        val why = flagPolicy.decide(pkg, bodyResult, verdict?.score, judged, verdict?.flagged == true, now)
         val flagged = why != null
         // Plan 17: a risky picture makes text capture read this app deeper and more often for a while.
         if (flagged || (verdict?.score ?: 0.0) >= app.focusfence.dns.BodyCheck.CHECK_FROM ||
@@ -409,35 +400,34 @@ object ScreenCapture {
                 }
             }
         }
-        // Owner-review copy: a lower, owner-chosen bar than the partner flag, local only.
-        if (verdict != null && app.focusfence.dns.ReviewPolicy.shouldKeep(
-                MonitorSettings.reviewEnabled(context), verdict.score, MonitorSettings.reviewPercent(context))
-        ) {
-            try {
-                app.focusfence.data.ReviewStore.save(context, bitmap, now, pkg, verdict.label, verdict.score,
-                    // The label scores shown under a headline are those of the same input: the screen, or the part of it.
-                    app.focusfence.dns.ReviewPolicy.cardScores(scores!!, if (partVerdict != null) regions?.bestScores else null, body))
-                Monitor.perf.count("shot_review_kept")
-            } catch (e: Exception) {
-                Log.w(TAG, "save review shot", e)
-                Monitor.perf.count("shot_review_fail")
-            }
-        }
         // D-037: a partner-level flag goes to partners on its own, blurred, after the owner's note window.
+        var queued = false
         if (flagged && verdict != null && app.focusfence.sync.SyncStore.deviceId(context) != null) {
-            // The label partners see is what was found, when the body check found it.
             try {
                 val thumb = app.focusfence.sync.ShareQueue.thumbnail(bitmap)
                 val appName = app.focusfence.UiUtil.appLabel(context, pkg)
-                val percent = (verdict.score * 100).toInt()
-                val label = confirmed?.first?.lowercase()?.replace('_', ' ') ?: verdict.label
-                val pct = confirmed?.let { Math.round(it.second * 100).toInt() } ?: percent
-                val id = app.focusfence.sync.ShareQueue.enqueue(context, thumb, now, appName, label, pct, "", auto = true)
-                AutoShareNotice.post(context, id, thumb, appName, label, pct, AutoShareNotice.sendAt(id.toLong()))
+                val told = app.focusfence.dns.FlagPolicy.partnerLabel(bodyResult, verdict.label, verdict.score)
+                val id = app.focusfence.sync.ShareQueue.enqueue(context, thumb, now, appName, told.text, told.percent, "", auto = true)
+                queued = true
+                AutoShareNotice.post(context, id, thumb, appName, told.text, told.percent, AutoShareNotice.sendAt(id.toLong()))
                 Monitor.perf.count("shot_auto_queued")
             } catch (e: Exception) {
                 Log.w(TAG, "auto share", e)
                 Monitor.perf.count("shot_auto_fail")
+            }
+        }
+        // Owner-review copy, local only: what was flagged, and what the body check matched.
+        if (verdict != null && app.focusfence.dns.ReviewPolicy.shouldKeep(
+                MonitorSettings.reviewEnabled(context), verdict.score, MonitorSettings.reviewPercent(context), flagged, bodyResult?.kind)
+        ) {
+            try {
+                app.focusfence.data.ReviewStore.save(context, bitmap, now, pkg, verdict.label, verdict.score,
+                    // The label scores shown under a headline are those of the same input: the screen, or the part of it.
+                    app.focusfence.dns.ReviewPolicy.cardScores(scores!!, if (partVerdict != null) regions?.bestScores else null, body, queued))
+                Monitor.perf.count("shot_review_kept")
+            } catch (e: Exception) {
+                Log.w(TAG, "save review shot", e)
+                Monitor.perf.count("shot_review_fail")
             }
         }
         bitmap.recycle()

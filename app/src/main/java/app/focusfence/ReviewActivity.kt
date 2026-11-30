@@ -21,8 +21,8 @@ import java.text.DateFormat
 import java.util.Date
 
 /**
- * The owner's own look at screenshots the AI scored above their chosen
- * percentage. Local-only (see [ReviewPolicy]); answering "not a problem" or
+ * The owner's own look at screenshots that were flagged or that the body
+ * check matched. Local-only (see [ReviewPolicy]); answering "not a problem" or
  * "real" deletes the image and logs a `rev` record so detection can be tuned
  * from what actually happened. Answers never change what a partner is sent; "Send blurred" is the one way a shot
  * reaches a partner, and only as a [app.focusfence.dns.ShotBlur] thumbnail.
@@ -98,9 +98,18 @@ class ReviewActivity : AppCompatActivity() {
             text = ReviewPolicy.breakdown(e.scores)
             visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
         }
+        val queued = ReviewPolicy.queued(e.scores)
+        v.findViewById<TextView>(R.id.reviewStatus).apply {
+            if (queued == null) visibility = View.GONE
+            else setText(if (queued) R.string.review_status_queued else R.string.review_status_local)
+        }
         v.findViewById<Button>(R.id.reviewWrong).setOnClickListener { answer(e, file, "wrong") }
         v.findViewById<Button>(R.id.reviewReal).setOnClickListener { answer(e, file, "ok") }
-        v.findViewById<Button>(R.id.reviewShare).setOnClickListener { share(e, file) }
+        v.findViewById<Button>(R.id.reviewShare).apply {
+            // Already on its way: sending it again would only repeat the alert.
+            if (queued == true) visibility = View.GONE
+            setOnClickListener { share(e, file) }
+        }
         return v
     }
 
