@@ -4,6 +4,7 @@
     python3 tools/analyze_logs.py focusfence-logs-20261114-1830.zip
     python3 tools/analyze_logs.py export.zip --since 2026-11-14 --csv out/
     python3 tools/analyze_logs.py export.zip --shots flagged   # each flag with the screen, address and lookups
+    python3 tools/analyze_logs.py export.zip --tiers           # plan 20: what the site tiers keep and drop
 
 Prints the same figures as the on-phone diagnostics report, plus what only
 makes sense off-device: per-hour activity, protection-coverage gaps, battery
@@ -200,7 +201,7 @@ def shots_in_context(activity, which, top):
         print(f"{ts(t)}  {r.get('pkg')}  {r.get('label')} {r.get('score') or 0:.2f}"
               f"{'  FLAGGED' if r.get('flagged') else ''}{f'  answered={answer}' if answer else ''}")
         for k in ("why", "held", "context", "win", "audio", "trigger", "body", "parts", "found_in", "parts_screen",
-                  "parts_pics", "parts_sq", "regions"):
+                  "parts_pics", "parts_sq", "regions", "site", "tier", "tier_drop", "same_frame"):
             if r.get(k) not in (None, ""):
                 print(f"    {k:12} {r[k]}")
         pages = [f"{ts(x['t'])[11:]} {page(x)}" for x in between(t - 180_000, t + 30_000) if x["type"] == "url"]
@@ -218,6 +219,89 @@ def shots_in_context(activity, which, top):
             print("    words     " + " | ".join(terms[-3:]))
 
 
+# Plan 20 (dns/SiteTier.kt): keep these in step with the app. Bars are what a weak nudity finding must reach.
+SURE = 0.60
+MEDIUM_BAR = 0.40
+YOUTUBE_APPS = {"com.google.android.youtube"}
+MEDIUM_APPS = {"com.instagram.android", "com.facebook.katana", "com.facebook.lite", "com.zhiliaoapp.musically",
+               "com.ss.android.ugc.trill"}
+YOUTUBE_SITES = ("youtube.com", "youtu.be")
+MEDIUM_SITES = ("instagram.com", "facebook.com", "tiktok.com")
+FRESH_MS = 3 * 60_000
+
+
+def under(host, sites):
+    h = str(host or "").lower().strip(".")
+    return any(h == x or h.endswith("." + x) for x in sites)
+
+
+def finding(body):
+    """("nudity"|"suggestive"|None, part, score) from a shot's `body` text."""
+    b = str(body or "")
+    if not b or b == "none found":
+        return None, None, 0.0
+    kind = "suggestive" if b.startswith("suggestive: ") else "nudity"
+    part, _, pct = b.removeprefix("suggestive: ").rpartition(" ")
+    try:
+        return kind, part, float(pct.rstrip("%")) / 100
+    except ValueError:
+        return None, None, 0.0
+
+
+def tiers(activity, bars):
+    """
+    Replays plan 20's tiers on an export: for every flag and every held finding, the tier it falls in and whether each
+    candidate YouTube bar keeps it. Records from 3.4.0 carry `tier`/`site`; older ones are judged from the browser's
+    last recorded address (FRESH_MS) and the package, and games can't be told apart (no category in the export).
+    Dropped flags the owner answered "ok" (real) are the cost, so they are listed in full.
+    """
+    shots = [r for r in activity if r["type"] == "shot" and not r.get("same")]
+    answers = {r.get("shot_t"): r.get("verdict") for r in activity if r["type"] == "rev"}
+    urls = [r for r in activity if r["type"] == "url"]
+    browsers = {r.get("pkg") for r in urls}
+    rows = []
+    for r in shots:
+        if not (r.get("flagged") or r.get("why") or r.get("tier_drop")):
+            continue
+        kind, part, score = finding(r.get("body"))
+        tier, site = r.get("tier"), r.get("site")
+        if tier is None:
+            pkg = r.get("pkg")
+            if pkg in browsers:
+                prior = [u for u in urls if u.get("pkg") == pkg and 0 <= r["t"] - u["t"] <= FRESH_MS]
+                site = prior[-1].get("host") if prior else None
+                tier = "youtube" if under(site, YOUTUBE_SITES) else "medium" if under(site, MEDIUM_SITES) else "standard"
+            else:
+                tier = "youtube" if pkg in YOUTUBE_APPS else "medium" if pkg in MEDIUM_APPS else "standard"
+        answer = answers.get(r.get("cap_t"))
+        why = r.get("why")
+
+        def kept(bar):
+            if tier == "standard" or why in ("body", "context", "strong", "persistent", "corroborated"):
+                return True
+            if kind == "suggestive":
+                return False
+            return kind == "nudity" and (score >= SURE or score >= bar)
+        rows.append((r, tier, site, kind, part, score, answer, {b: kept(b if tier == "youtube" else MEDIUM_BAR) for b in bars}))
+    print(f"\n== plan 20 tiers: {len(rows)} flags or held findings (YouTube bars {', '.join(map(str, bars))}; "
+          f"medium {MEDIUM_BAR}) ==")
+    for b in bars:
+        n = collections.Counter((row[6] or "none", row[7][b]) for row in rows if row[0].get("flagged"))
+        print(f"  YouTube bar {b}: flags kept {sum(v for (a, k), v in n.items() if k)}, "
+              f"dropped {sum(v for (a, k), v in n.items() if not k)} "
+              f"(answered wrong: {n[('wrong', False)]}, real: {n[('ok', False)]}, unanswered: {n[('none', False)]})")
+    print()
+    for r, tier, site, kind, part, score, answer, k in rows:
+        marks = " ".join(f"{b}:{'keep' if v else 'DROP'}" for b, v in k.items())
+        print(f"{ts(r['t'])}  {r.get('pkg')}  tier={tier}{f' site={site}' if site else ''}  why={r.get('why')}"
+              f"{'  FLAGGED' if r.get('flagged') else ''}  {kind or '-'} {part or ''} {score:.2f}"
+              f"{f'  answered={answer}' if answer else ''}  {marks}"
+              f"{'  same_frame' if r.get('same_frame') else ''}{'  tier_drop' if r.get('tier_drop') else ''}")
+    lost = [row for row in rows if row[6] == "ok" and not all(row[7].values())]
+    if lost:
+        print("\n  !! flags answered real that a bar would drop: see the rows above marked DROP with answered=ok")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("export", help="export .zip or an unzipped directory")
@@ -226,6 +310,8 @@ def main():
     ap.add_argument("--csv", metavar="DIR", help="also write one CSV per record type")
     ap.add_argument("--shots", choices=("flagged", "risky"),
                     help="only show pictures with what was around them: flagged ones, or every risky one")
+    ap.add_argument("--tiers", action="store_true", help="plan 20: replay the site tiers on every flag and held finding")
+    ap.add_argument("--bars", default="0.4,0.5,0.6", help="YouTube bars to compare (the app uses 0.5)")
     args = ap.parse_args()
 
     try:
@@ -238,6 +324,11 @@ def main():
         cut = int(dt.datetime.strptime(args.since, "%Y-%m-%d").timestamp() * 1000)
         activity = [r for r in activity if r["t"] >= cut]
         diag = [r for r in diag if r["t"] >= cut]
+
+    if args.tiers:
+        bars = [float(x) for x in args.bars.split(",")]
+        tiers(sorted(activity, key=lambda r: r["t"]), bars)
+        return 0
 
     if args.shots:
         shots_in_context(sorted(activity, key=lambda r: r["t"]), args.shots, args.top)

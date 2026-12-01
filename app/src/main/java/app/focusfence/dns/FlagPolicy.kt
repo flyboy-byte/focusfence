@@ -54,13 +54,19 @@ class FlagPolicy(private val windowMs: Long = WINDOW_MS) {
      * [score] the first model's risk score, [judged] that score as rated for context ([BodyCheck.judged]), and [rawHit]
      * whether the score reached the first model's own bar, which decides only when there is no body check.
      */
-    fun decide(pkg: String, body: BodyCheck.Result?, score: Double?, judged: Double?, rawHit: Boolean, now: Long): String? {
+    fun decide(
+        pkg: String, body: BodyCheck.Result?, score: Double?, judged: Double?, rawHit: Boolean, now: Long,
+        tier: SiteTier.Tier = SiteTier.Tier.STANDARD,
+    ): String? {
         val found = body?.kind == BodyCheck.Kind.NUDITY || body?.kind == BodyCheck.Kind.SUGGESTIVE
+        // Plan 20: where weak findings need more (SiteTier), one under the bar counts for neither the hold nor the second
+        // look, so a scene that lasts a few seconds can't turn it into a "repeat". Words in context still lower the bar.
+        val counts = found && !SiteTier.discounts(tier, body)
         // A held finding is settled by this app's next screenshot: found again soon after, or dropped.
         val heldAt = synchronized(this) { held.remove(pkg) }
-        val repeated = found && heldAt != null && now - heldAt in 0..RECHECK_WINDOW_MS
-        val weak = body?.kind == BodyCheck.Kind.NUDITY ||
-            (body?.kind == BodyCheck.Kind.SUGGESTIVE && judged != null && judged >= SUGGESTIVE_FLAG)
+        val repeated = counts && heldAt != null && now - heldAt in 0..RECHECK_WINDOW_MS
+        val weak = counts && (body?.kind == BodyCheck.Kind.NUDITY ||
+            (body?.kind == BodyCheck.Kind.SUGGESTIVE && judged != null && judged >= SUGGESTIVE_FLAG))
         return when {
             body?.kind == BodyCheck.Kind.NUDITY && body.score >= SURE -> "body"
             judged != null && contextFlag(pkg, judged, found, now) -> "context"

@@ -376,6 +376,8 @@ class UrlFilterService : AccessibilityService() {
         hiddenStreak = 0
         Monitor.perf.count("url_read")
         val parts = LogEvents.splitUrl(url)
+        // Plan 20: the site decides a browser shot's tier (SiteTier); kept in memory only.
+        parts?.let { app.focusfence.monitor.ScreenCapture.onAddress(eventPackage, it.first) }
         if (logUrls && parts != null && urlDeduper.accept(eventPackage, parts.first, parts.second)) {
             EventLog.activity(
                 LogEvents.url(
@@ -529,6 +531,13 @@ class UrlFilterService : AccessibilityService() {
     private var hiddenStreak = 0
     /** Browsers whose [URL_BAR_IDS] entry found the bar since the service started: their IDs are right. */
     private val idWorks = HashSet<String>()
+
+    /**
+     * Plan 20: the host in [packageName]'s address bar right now, or null (hidden, being edited, not found). For the
+     * screenshot's tier only; never logged here, so it doesn't depend on "Record browser addresses".
+     */
+    fun addressHostNow(packageName: String): String? =
+        runCatching { findUrl(packageName)?.let(LogEvents::splitUrl)?.first }.getOrNull()
 
     private fun findUrl(packageName: String): String? {
         urlBarEditing = false

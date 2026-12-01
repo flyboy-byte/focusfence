@@ -90,11 +90,36 @@ object ScreenCapture {
             return
         }
         if (changed) {
+            frontSince = System.currentTimeMillis()
             sameStreak = 0
             // Arm from now, so entering an app doesn't instantly snapshot it.
             nextDueAt = CapturePolicy.nextDueAt(System.currentTimeMillis(), MonitorSettings.level(service), Math.random())
         }
         schedule()
+    }
+
+    /**
+     * Plan 20: the browser's last address, for its shot's tier ([app.focusfence.dns.SiteTier.browserSite]). Set from the
+     * accessibility service's address reads and read again just before each browser shot.
+     */
+    @Volatile private var addrPkg: String? = null
+    @Volatile private var addrHost: String? = null
+    @Volatile private var addrAt = 0L
+    /** When the app in front last changed: an address read before that names a page that was left. */
+    @Volatile private var frontSince = 0L
+
+    fun onAddress(pkg: String, host: String) {
+        addrPkg = pkg; addrHost = host; addrAt = System.currentTimeMillis()
+    }
+
+    /** Which [app.focusfence.dns.WatchScope.Group] each app is in, for its tier. Browsers win, as in WatchScope. */
+    private val groups = java.util.concurrent.ConcurrentHashMap<String, app.focusfence.dns.WatchScope.Group>()
+    @Volatile private var browsers: Set<String>? = null
+
+    private fun group(context: android.content.Context, pkg: String): app.focusfence.dns.WatchScope.Group = groups.getOrPut(pkg) {
+        val b = browsers ?: runCatching { AppCatalog.browsers(context) }.getOrDefault(emptySet()).also { browsers = it }
+        val category = runCatching { context.packageManager.getApplicationInfo(pkg, 0).category }.getOrDefault(-1)
+        app.focusfence.dns.WatchScope.group(pkg, category, pkg in b)
     }
 
     /** The last named screen seen, with its app. Only recorded with a picture ([app.focusfence.dns.ShotContext]). */
@@ -207,6 +232,10 @@ object ScreenCapture {
         nextDueAt = hotCap(pkg, CapturePolicy.nextDueAt(System.currentTimeMillis(), MonitorSettings.level(service), Math.random(), sameStreak))
         Monitor.perf.count("shot_req")
         val boxes = runCatching { pictureBoxes(service) }.getOrDefault(emptyList())
+        // Plan 20: a browser's site decides its tier; read the address bar now, it may be gone by the next poll.
+        if (group(service, pkg) == app.focusfence.dns.WatchScope.Group.BROWSERS) {
+            (service as? app.focusfence.accessibility.UrlFilterService)?.addressHostNow(pkg)?.let { onAddress(pkg, it) }
+        }
         requestScreenshot(service, pkg, trigger, boxes)
     }
 
@@ -247,6 +276,8 @@ object ScreenCapture {
     private var lastHashAt = 0L
     private var lastLabel: String? = null
     private var lastScore: Double? = null
+    /** The capture a held finding was seen on, to tell whether the second look saw the same picture. */
+    private var heldHash: Long? = null
 
     private fun fingerprint(bitmap: Bitmap): Long {
         val small = Bitmap.createScaledBitmap(bitmap, app.focusfence.dns.ImageHash.W, app.focusfence.dns.ImageHash.H, true)
@@ -404,7 +435,17 @@ object ScreenCapture {
         if (body != null && app.focusfence.dns.BodyCheck.female(body)) Monitor.perf.count("body_female")
         val judged = verdict?.let { app.focusfence.dns.BodyCheck.judged(it.score, body) }
         val wasHeld = flagPolicy.holding(pkg, now)
-        val why = flagPolicy.decide(pkg, bodyResult, verdict?.score, judged, verdict?.flagged == true, now)
+        val appGroup = group(context, pkg)
+        val site = if (appGroup == app.focusfence.dns.WatchScope.Group.BROWSERS)
+            app.focusfence.dns.SiteTier.browserSite(pkg, addrPkg, addrHost, addrAt, frontSince, now) else null
+        val tier = app.focusfence.dns.SiteTier.of(pkg, appGroup, site)
+        // Recorded so exports show what each tier dropped (plan 20); in context the usual lower bars still apply.
+        val tierDrop = !inContext && app.focusfence.dns.SiteTier.discounts(tier, bodyResult)
+        if (tierDrop) Monitor.perf.count("flag_tier_drop_${tier.key}")
+        // Did the second look see the same picture? A video scene lasting a few seconds is not a second sighting.
+        val sameFrame = if (wasHeld && hash != null) heldHash?.let { app.focusfence.dns.ImageHash.distance(it, hash) <= 5 } else null
+        val why = flagPolicy.decide(pkg, bodyResult, verdict?.score, judged, verdict?.flagged == true, now, tier)
+        heldHash = if (why == app.focusfence.dns.FlagPolicy.RECHECK) hash else null
         val flagged = why != null && why != app.focusfence.dns.FlagPolicy.RECHECK
         // A weak finding gets a second look at the same app shortly; FlagPolicy settles it then.
         if (why == app.focusfence.dns.FlagPolicy.RECHECK) {
@@ -445,7 +486,7 @@ object ScreenCapture {
             try {
                 app.focusfence.data.ReviewStore.save(context, bitmap, now, pkg, verdict.label, verdict.score,
                     // The label scores shown under a headline are those of the same input: the screen, or the part of it.
-                    app.focusfence.dns.ReviewPolicy.cardScores(scores!!, if (partVerdict != null) regions?.bestScores else null, body, queued))
+                    app.focusfence.dns.ReviewPolicy.cardScores(scores!!, if (partVerdict != null) regions?.bestScores else null, body, queued, flagged))
                 Monitor.perf.count("shot_review_kept")
             } catch (e: Exception) {
                 Log.w(TAG, "save review shot", e)
@@ -476,6 +517,11 @@ object ScreenCapture {
                 partsScreen = app.focusfence.dns.ShotContext.parts(wholeBody),
                 partsPics = app.focusfence.dns.ShotContext.parts(regions?.body),
                 partsSquares = app.focusfence.dns.ShotContext.parts(squareBody),
+                // The site only when the owner records browser addresses (LogSettings): it is one.
+                site = site?.takeIf { app.focusfence.data.LogSettings.logUrls(context) },
+                tier = tier.key,
+                tierDrop = tierDrop.takeIf { it },
+                sameFrame = sameFrame,
             )
         )
         if (flagged) Monitor.perf.count("shot_flagged")

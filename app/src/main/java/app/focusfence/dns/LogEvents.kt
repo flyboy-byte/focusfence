@@ -160,6 +160,15 @@ object LogEvents {
         partsScreen: String? = null,
         partsPics: String? = null,
         partsSquares: String? = null,
+        /**
+         * Plan 20: the browser's site when the owner records addresses, the tier the shot was judged in
+         * ([SiteTier.Tier.key]), true when that tier stopped a body-check finding from counting, and on a second look
+         * whether it saw the same picture as the held capture.
+         */
+        site: String? = null,
+        tier: String? = null,
+        tierDrop: Boolean? = null,
+        sameFrame: Boolean? = null,
     ): Map<String, Any?> =
         linkedMapOf<String, Any?>("t" to t, "type" to TYPE_SHOT, "pkg" to pkg, "score" to score, "label" to label, "kept" to kept).apply {
             if (shotId != null) put("id", shotId)
@@ -182,6 +191,10 @@ object LogEvents {
             if (partsScreen != null) put("parts_screen", partsScreen)
             if (partsPics != null) put("parts_pics", partsPics)
             if (partsSquares != null) put("parts_sq", partsSquares)
+            if (site != null) put("site", site)
+            if (tier != null) put("tier", tier)
+            if (tierDrop != null) put("tier_drop", tierDrop)
+            if (sameFrame != null) put("same_frame", sameFrame)
         }
 
     /** The owner's verdict on a reviewed screenshot; [shotT] is that capture's `t`. Feeds threshold tuning. */

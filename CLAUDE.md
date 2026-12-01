@@ -68,7 +68,7 @@ Three enforcement layers, each covering what the others cannot:
 Everything in `dns/` is deliberately free of Android types (`Blocklist`/`BlockRule`, `Dns`,
 `Packets`, `UrlFilter`, `UsageTracker`, `StrictLock`, `StatsCodec`, `HostsParser`, `ShotContext`, and the
 logging core `LogJson`, `LogEvents`, `Battery`, `AppTimeline`, `LogSummary`, and `Categories`, `Pin`, `Ecies`, `CapturePolicy`, `Classification`, `GuardPolicy`, `VpnHealth`, `BlockTriage`, `UpdateCheck`, `AppTime`,
-`CaptureStatus`, `BlockHistory`, `InviteLink`, `AutoShare`, `GapAccount`, `BodyCheck`, `RiskTerms`, `ImageRegions`, `SecretFields`, `Faults`, `RestartGrace`, `VpnRevive`, `FeedCursor`, `AlertGroup`) so it can be
+`CaptureStatus`, `BlockHistory`, `InviteLink`, `AutoShare`, `GapAccount`, `BodyCheck`, `RiskTerms`, `ImageRegions`, `SecretFields`, `Faults`, `RestartGrace`, `VpnRevive`, `FeedCursor`, `AlertGroup`, `SiteTier`) so it can be
 unit-tested on the JVM. Keep new decision logic there and let the service/UI supply clocks,
 timestamps and context. `data/` holds the Android-side SharedPreferences wrappers.
 
@@ -171,7 +171,7 @@ swimwear) make it "suggestive" instead (a `svc monitor suggestive` report line).
 at once; weaker nudity, and suggestive on a picture judged ≥ `SUGGESTIVE_FLAG` (0.50), are held (`RECHECK`) and the app is
 captured again after `RECHECK_MS` (4 s, models always run): a finding there too is a flag (`repeat`). Explicit words just
 before flag at once (D-044 as amended). `FlagPolicy.decide` is the whole rule, and `partnerLabel` names the flag by what the body
-check found. If NudeNet can't run, the older `dns/FlagPolicy` rules decide. A flag queues the 48 px blurred thumbnail for partners after a 10 min note window
+check found. If NudeNet can't run, the older `dns/FlagPolicy` rules decide. A flag queues the 48 px thumbnail (unblurred since plan 20) for partners after a 10 min note window
 (`ShareQueue.enqueue(auto = true)`, `monitor/AutoShareNotice`). Which models ship and how candidates are judged: `docs/models.md` (D-045). NudeNet is AGPL-3.0, which is why the project is
 AGPL-3.0 (D-038); `tools/convert_nudenet_model.py` rebuilds the model.
 
@@ -182,9 +182,9 @@ whole screen to 224/320 px is invisible to both models. For the same reason a ri
 found no nudity is body-checked again as three squares (`ImageRegions.bodySquares`): a photo filling the screen is never a
 region, and at whole-screen scale its body parts are a few pixels. For 3 minutes after alert-level words in an app (`FlagPolicy.inContext`), its
 pictures face lower bars: body check from 0.25, a flag at 0.35 or when suggestive. A woman in the picture adds 0.10 to that score (`BodyCheck.FEMALE_BOOST`).
-Nudity (`BodyCheck.CONFIRM` 0.30) is a flag anywhere. There is no sensitivity setting any more (D-044); `dns/Sensitivity`
+Weak findings need more where nudity is moderated (plan 20, `dns/SiteTier`): the YouTube app and youtube.com (bar 0.50), Instagram, Facebook and TikTok (0.40), and games (only `SURE`); a browser is judged by the site in its address bar, read at most 3 minutes before the shot and since it came to the front, else today's rules. Below the bar a finding is neither held nor repeated, and suggestive doesn't flag there; words in context still lower the bar. Elsewhere nudity (`BodyCheck.CONFIRM` 0.30) is a flag. There is no sensitivity setting any more (D-044); `dns/Sensitivity`
 stays for older apps' records. The owner's review list (`dns/ReviewPolicy`) holds flags and body-check matches, and says
-which were queued for partners.
+which were queued for partners; a card that didn't flag has no label and says so, a flag is titled with what partners were told.
 
 ### Screen text (plan 17)
 

@@ -84,6 +84,36 @@ class FlagPolicyTest {
     }
 
     @Test
+    fun aTierStopsWeakFindingsFromBeingHeldOrRepeated() {
+        // Plan 20: on YouTube a weak match held across a still video scene was a "repeat" flag; now it never counts.
+        val p = FlagPolicy()
+        val weak = BodyCheck.Result(BodyCheck.Kind.NUDITY, "FEMALE_BREAST_EXPOSED", 0.38)
+        val yt = SiteTier.Tier.YOUTUBE
+        assertNull(p.decide("b", weak, 0.85, 0.85, true, 0, yt))
+        assertFalse(p.holding("b", 1))
+        assertNull(p.decide("b", weak, 0.85, 0.85, true, FlagPolicy.RECHECK_MS, yt))
+        // Today's rules elsewhere: held, then a repeat.
+        assertEquals(FlagPolicy.RECHECK, p.decide("r", weak, 0.85, 0.85, true, 0))
+        assertEquals("repeat", p.decide("r", weak, 0.85, 0.85, true, FlagPolicy.RECHECK_MS))
+        // Over the tier's bar it is held as before; sure nudity flags at once in every tier.
+        val mid = BodyCheck.Result(BodyCheck.Kind.NUDITY, "FEMALE_BREAST_EXPOSED", 0.52)
+        assertEquals(FlagPolicy.RECHECK, p.decide("b", mid, 0.85, 0.85, true, 10_000, yt))
+        val sure = BodyCheck.Result(BodyCheck.Kind.NUDITY, "FEMALE_BREAST_EXPOSED", 0.70)
+        assertEquals("body", p.decide("g", sure, 0.85, 0.85, true, 0, SiteTier.Tier.GAMES))
+        // Suggestive doesn't flag on YouTube.
+        val covered = BodyCheck.Result(BodyCheck.Kind.SUGGESTIVE, "FEMALE_BREAST_COVERED", 0.9)
+        assertNull(p.decide("y", covered, 0.6, 0.6, true, 0, yt))
+    }
+
+    @Test
+    fun wordsInContextStillLowerTheBarInEveryTier() {
+        val p = FlagPolicy()
+        p.noteStrongSignal("b", 0)
+        val covered = BodyCheck.Result(BodyCheck.Kind.SUGGESTIVE, "FEMALE_BREAST_COVERED", 0.5)
+        assertEquals("context", p.decide("b", covered, 0.2, 0.2, false, 1_000, SiteTier.Tier.YOUTUBE))
+    }
+
+    @Test
     fun aOneFrameFindingIsDropped() {
         // A moving picture misread once: the next look finds nothing, so nothing goes to partners.
         val p = FlagPolicy()

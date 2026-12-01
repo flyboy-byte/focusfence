@@ -156,3 +156,15 @@ picture regions; a flag is kept if the highest "nsfw" score reaches the bar.
 ## 2026-11-30: model suite
 
 Final tables, limits and open decisions: [`2026-11-30-detection-audit.md`](2026-11-30-detection-audit.md).
+
+## 2026-12-01: site tiers for weak findings (plan 20)
+
+Why: a weak exposed-part finding on a video is held for the second look, but a scene that lasts a few seconds is found
+again and flags as `repeat`. Platforms that remove nudity themselves make such a weak match more likely a mistake. A
+narrower fix ("a male chest beats a female breast") fails whenever another face on screen reads as female.
+
+Change (`dns/SiteTier`, untuned starting values): weak nudity must reach 0.50 on YouTube (app and site), 0.40 on
+Instagram, Facebook and TikTok, and `SURE` (0.60) in games; suggestive doesn't flag in those tiers; everywhere else,
+and with alert-level words in the app, the rules are unchanged. Judge the bars with `analyze_logs.py --tiers` on real
+exports (shot records carry `tier`, `tier_drop` and `same_frame` from 3.4.0): a dropped flag answered "real" is the
+cost and would lower a bar.
