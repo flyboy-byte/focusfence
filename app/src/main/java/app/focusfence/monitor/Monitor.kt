@@ -313,6 +313,19 @@ object Monitor {
         EventLog.diag(LogEvents.perf(now, window, fields))
     }
 
+    /**
+     * Data Saver as it applies to this app: "off", "allowed" (marked Unrestricted data usage) or "restricted", when
+     * background data on mobile networks is held back and partner alerts can wait. With Data Saver off Android
+     * doesn't say how the app is marked.
+     */
+    fun dataSaver(context: Context): String =
+        when (context.getSystemService(ConnectivityManager::class.java)?.restrictBackgroundStatus) {
+            ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED -> "restricted"
+            ConnectivityManager.RESTRICT_BACKGROUND_STATUS_WHITELISTED -> "allowed"
+            ConnectivityManager.RESTRICT_BACKGROUND_STATUS_DISABLED -> "off"
+            else -> "unknown"
+        }
+
     /** Current value of every protection component we can observe. */
     private fun integrityState(context: Context): Map<String, String> {
         val state = LinkedHashMap<String, String>()
@@ -348,6 +361,7 @@ object Monitor {
         } ?: "no_vpn"
         state["battery_exempt"] = (context.getSystemService(android.os.PowerManager::class.java)
             ?.isIgnoringBatteryOptimizations(context.packageName) ?: false).toString()
+        state["data_saver"] = dataSaver(context)
         // Capture state in the integrity trail: turning monitoring on or off is
         // itself an accountability event.
         state["capture_screenshots"] = MonitorSettings.screenshotsEnabled(context).toString()

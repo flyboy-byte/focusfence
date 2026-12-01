@@ -261,6 +261,7 @@ class DiagnosticsActivity : AppCompatActivity() {
         "vpn_health" to DnsVpnService.health,
         "vpn_always_on" to DnsVpnService.alwaysOnState,
         "dns_mode" to DnsUpstreamStore.load(this).let { c -> c.mode.name.lowercase() + (c.presetId?.let { ":$it" } ?: "") },
+        "data_saver" to app.focusfence.monitor.Monitor.dataSaver(this),
         "server_set" to SyncStore.serverUrl(this).isNotEmpty(),
         "server_enrolled" to (SyncStore.deviceId(this) != null),
         "server_protocol" to SyncStore.protocolStatus(this).name.lowercase(),

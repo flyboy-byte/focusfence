@@ -237,6 +237,8 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
                 // update (the tunnel is down while the package is replaced) and mailed partners "Filter
                 // turned off" for a routine update. Real outages are still the vpn svc records above.
                 if (key == "vpn_metered") return null
+                // Whether alerts may be delayed, not whether protection changed: the phone warns its owner instead.
+                if (key == "data_saver") return null
                 if (key == "vpn") when (f["value"]) {
                     "stopped" -> return FILTER_STOPPED
                     "running" -> return FILTER_RUNNING

@@ -122,6 +122,8 @@
     <string name="attention_accessibility">Section rules and blocked apps need the accessibility permission.</string>
     <string name="attention_adlist">Ad blocking is on, but no filter list is downloaded yet.</string>
     <string name="attention_adlist_action">Open settings</string>
+    <string name="attention_data_saver">Data Saver can delay partner alerts when you\'re off Wi-Fi.</string>
+    <string name="attention_data_saver_action">Allow</string>
     <string name="settings_guide">Guide</string>
     <string name="onboarding_next">Next</string>
     <string name="onboarding_back">Back</string>

@@ -92,6 +92,11 @@ class DigestTest {
     }
 
     @Test
+    fun dataSaverChangesDoNotAlertPartners() {
+        assertNull(Digest.alertText(mapOf("type" to "integ", "key" to "data_saver", "value" to "restricted", "was" to "off")))
+    }
+
+    @Test
     fun offTimeFromVpnStopToStart() {
         val d = Digest(0)
         d.add(rec(1, 60_000, "type" to "svc", "comp" to "vpn", "state" to "stop", "detail" to "user"))

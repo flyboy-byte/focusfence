@@ -95,6 +95,7 @@ export.
 | `a11y_enabled` | `true`/`false` | The system setting |
 | `a11y_bound` | `true`/`false` | Whether the service is actually connected. Enabled-but-unbound means the OEM killed it. Startup grace as for `vpn` |
 | `usage_access` | `true`/`false` | |
+| `data_saver` | `off`/`allowed`/`restricted`/`unknown` | Data Saver as it applies to the app. `restricted`: background mobile data is held back, so alerts can wait. Not a partner alert |
 | `private_dns` | `off`/`opportunistic`/`hostname`/`default`/`unknown` | Private DNS routes lookups around the filter |
 | `capture_screenshots`, `capture_text` | `true`/`false` | Experimental capture turned on/off (an accountability event) |
 
@@ -182,7 +183,7 @@ system share sheet (FileProvider, `cache/export/` only). It contains:
 
 - `meta.json`: schema version, app version, manufacturer/model/SDK, configuration (rule count,
   ad list, recording switches, Usage access, accessibility, battery-optimization exemption), the connection
-  (`vpn_running`, `vpn_health`, `vpn_always_on`, `dns_mode`, `server_set`, `server_enrolled`, `server_protocol`,
+  (`vpn_running`, `vpn_health`, `vpn_always_on`, `dns_mode`, `data_saver`, `server_set`, `server_enrolled`, `server_protocol`,
   `reports_seen`, `sync_last_ok`, `sync_last_heartbeat`, `sync_last_error`, `notifications`) and screen checks
   (`screenshots`, `screen_text`, `ai`, `sensitivity`, `watch_mode`), and `block_lists` (`id:entries;…` for every list that is on; 0 means it never downloaded). No addresses, names or keys.
 - `summary.txt`: the same report the diagnostics screen shows.
