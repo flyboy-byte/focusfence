@@ -19,8 +19,8 @@ android {
         applicationId = "app.focusfence.accountable"
         minSdk = 26
         targetSdk = 35
-        versionCode = 63
-        versionName = "3.3.0-accountable"
+        versionCode = 64
+        versionName = "3.4.0-accountable"
     }
 
     // Release signing is driven by environment variables so the keystore and

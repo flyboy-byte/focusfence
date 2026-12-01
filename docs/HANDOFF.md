@@ -1,14 +1,15 @@
-# Handoff (2026-11-30): 3.3.0 and server 2.3.0 released
+# Handoff (2026-12-01): 3.4.0 released (server 2.3.0 unchanged)
 
 Replaces the previous handoff. Read with `STATE.md` (status block), [`releases/3.3.0.md`](releases/3.3.0.md) (what
 changed and the phone checks) and [`models.md`](models.md) (which models ship and why, D-045).
 
 ## Where it stands
 
-- **Live:** app `v3.3.0-accountable` (code 63) and `server-v2.3.0`. Screen checks are as in 3.2.1.
+- **Live:** app `v3.4.0-accountable` (code 64) and `server-v2.3.0`. Screen checks as in 3.2.1 plus plan 20's site tiers
+  ([`releases/3.4.0.md`](releases/3.4.0.md)); bars are starting values in `dns/SiteTier`, judged with `analyze_logs.py --tiers`.
 - **Public server:** warns of silence after 4 hours (`FF_STALE_MINUTES=240` in `/etc/ffbackend/env`; set 60 to undo,
   then restart `ffbackend`). Turning off uninstall protection still alerts at once when the phone is online.
-- **Not checked on a phone:** 3.3.0, and most of 3.2.0 and 3.2.1. Don't stack another release before they have.
+- **Not checked on a phone:** 3.4.0, 3.3.0, and most of 3.2.0 and 3.2.1. Don't stack another release before they have.
 - **Not released:** plan 19 item 7 (the updater accepting a changed signing key). The key change is on hold; the
   maintainer decides when. Releases use the same key as before.
 - **Unchanged on purpose:** a reboot or app update still starts the filter after a deliberate disconnect.
@@ -27,8 +28,9 @@ workflows and big changes. Table and release steps: `AGENTS.md`.
 
 ## Next, in order
 
-**3.3.0 released 2026-11-30.** First: install it on both phones and run the checks in
-[`releases/3.3.0.md`](releases/3.3.0.md) (ask once). Then the list below.
+**3.4.0 released 2026-12-01** (plan 20). First: the checks in [`releases/3.4.0.md`](releases/3.4.0.md) and
+[`releases/3.3.0.md`](releases/3.3.0.md) (ask once). Then exports through `analyze_logs.py --tiers`: a dropped flag
+answered "real" lowers a bar. Plan 20 part 5 (male chest) only if the bench and exports call for it. Then the list below.
 
 **3.2.1 released 2026-11-30** ([`releases/3.2.1.md`](releases/3.2.1.md)): the audited screen-check changes, same two
 models (D-045, [`models.md`](models.md)). Next model work: a record-only Marqo, timed on a phone first.
