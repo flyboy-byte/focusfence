@@ -82,7 +82,7 @@ models can be judged without running anything.
 ## What would add a model
 
 1. **Record-only first.** The model runs, its scores go in the shot record, and it changes nothing. A new field in
-   `LogEvents.shot` (the add-only rule applies). Since 3.2.2 the shot record already keeps what a replay needs: body
+   `LogEvents.shot` (the add-only rule applies). From the release after 3.2.1 the shot record keeps what a replay needs: body
    parts by input (`parts_screen`, `parts_pics`, `parts_sq`), `held` and `why` for the second look, and `cap_t`, which
    matches a review answer's `shot_t` exactly, so "would it have dropped a real hit?" is a join, not a guess.
 2. **Timed on a real phone** before it ships to anyone. Count its volume and time like `body_runs` / `body_ms`.

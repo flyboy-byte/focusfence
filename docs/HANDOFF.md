@@ -30,6 +30,11 @@ workflows and big changes. Table and release steps: `AGENTS.md`.
 
 ## Next, in order
 
+**Build [`plans/19-filter-restart-and-cleanup.md`](plans/19-filter-restart-and-cleanup.md)** (scoped 2026-11-30, nothing
+built): the filter restarts itself after Android kills the app (the most important item), a Data Saver warning, no
+classic layout, three DNS choices, the "What it checks" rework, partner and server pages (PR), and the updater accepting
+a rotated key (PR). It goes before the list below. Release only when asked.
+
 **3.2.1 released 2026-11-30** ([`releases/3.2.1.md`](releases/3.2.1.md)): the audited screen-check changes, same two
 models (D-045, [`models.md`](models.md)). Next model work: a record-only Marqo, timed on a phone first.
 
