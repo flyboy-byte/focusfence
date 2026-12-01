@@ -1,6 +1,6 @@
 # Plan 19: the filter restarts itself, simpler screens, better partner pages (2026-11-30)
 
-**Status:** scoped, nothing built. **Target:** app 3.3.0 (code 63) and the next minor server release, tagged only when
+**Status:** built 2026-11-30 (unit tests only, unreleased; items 6 and 7 on their own branches). **Target:** app 3.3.0 (code 63) and the next minor server release, tagged only when
 the maintainer asks. Written to be built without further design decisions: where a choice was open, the default is
 chosen below and listed in [Open decisions](#open-decisions).
 
