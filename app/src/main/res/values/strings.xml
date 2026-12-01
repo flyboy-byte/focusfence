@@ -348,6 +348,9 @@
     <string name="setup_partners">Partners and reports</string>
     <string name="setup_partners_what">Someone you pick gets alerts and a weekly report, by email or in their own Focus Fence app. Needs a server.</string>
     <string name="setup_partners_cost">Cost: an upload about every 15 minutes, too small to measure.</string>
+    <string name="setup_data">Unrestricted data</string>
+    <string name="setup_data_what">Data Saver is on. Unless this app may use unrestricted data, partner alerts and check-ins can wait until you\'re on Wi-Fi.</string>
+    <string name="setup_data_cost">Cost: only this app\'s own uploads, which are small.</string>
     <string name="setup_text">Read on-screen text</string>
     <string name="setup_text_what">Notices risky words and sites named on screen. Needs the accessibility service.</string>
     <string name="setup_text_cost">Cost: the biggest one, about a fifth of this app\'s CPU in the measured export.</string>

@@ -72,7 +72,7 @@ without evidence.
 | Filter health (`VpnHealth`): lockdown, bypassed, silent, failing, degraded, offline | 🧪 | Alert + home row + `svc vpn health` record. |
 | "Protection stopped" alert on revoke / failed start | 🧪 | |
 | The filter restarts itself when Android shuts it down (plan 19, `dns/VpnRevive`, `vpn/VpnKeeper`): never after a deliberate disconnect or over another VPN; partners get "Website filter stopped", then "still off" after 15 min and every 4 h | 🧪 | Unreleased. Unit tests only: not yet seen on a phone. |
-| Data Saver warning on Home when it restricts the app, with the way to allow it (`integ data_saver`) | 🧪 | Unreleased. Not yet seen on a phone. Android doesn't report the switch while Data Saver is off. |
+| Data Saver warning on Home when it restricts the app, and a card in the Guide while Data Saver is on, each with the way to allow it (`integ data_saver`) | 🧪 | Unreleased. Not yet seen on a phone. Android doesn't report the switch while Data Saver is off. |
 | 3.1.7: crash and exit records, network changes, DNS failure reasons, update and report-page errors (`dns/Faults`, `monitor/ProcessFaults`) | 🧪 | Unit tests only. In the first export, check the "app & connection problems" section. |
 | In-app text capture | 📱 | Seen in a real export. |
 | Screenshots: sparse capture, always-on indicator (the pasted-key encrypted copies were removed after 3.1.8) | 📱 | Monitoring screen → "Is capture working?" shows the last capture, its AI verdict, totals, and what's blocking it (`dns/CaptureStatus`). |

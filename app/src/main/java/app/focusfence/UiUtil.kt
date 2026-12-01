@@ -34,6 +34,18 @@ import java.util.Locale
 /** UI helpers shared between the tab fragments and the domain editor. */
 object UiUtil {
 
+    /** Android's own page for this app's "Unrestricted data usage" switch. Not every phone has it. */
+    fun openDataSaverSettings(context: Context) {
+        runCatching {
+            context.startActivity(
+                Intent(
+                    Settings.ACTION_IGNORE_BACKGROUND_DATA_RESTRICTIONS_SETTINGS,
+                    android.net.Uri.parse("package:" + context.packageName),
+                ),
+            )
+        }
+    }
+
     fun isUrlFilterEnabled(context: Context): Boolean {
         val enabled = Settings.Secure.getString(
             context.contentResolver,

@@ -123,15 +123,7 @@ class HomeFragment : Fragment() {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
         binding.dataSaverActionButton.setOnClickListener {
-            // Android's own page for this app's "Unrestricted data usage" switch.
-            runCatching {
-                startActivity(
-                    Intent(
-                        android.provider.Settings.ACTION_IGNORE_BACKGROUND_DATA_RESTRICTIONS_SETTINGS,
-                        android.net.Uri.parse("package:" + requireContext().packageName),
-                    ),
-                )
-            }
+            app.focusfence.UiUtil.openDataSaverSettings(requireContext())
         }
         binding.adlistActionButton.setOnClickListener {
             (activity as? MainActivity)?.selectTab(R.id.nav_settings)

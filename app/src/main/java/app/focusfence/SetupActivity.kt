@@ -40,21 +40,27 @@ class SetupActivity : AppCompatActivity() {
         render()
     }
 
-    private class Layer(val title: Int, val what: Int, val cost: Int, val recommended: Boolean, val on: Boolean, val open: Class<*>)
+    private class Layer(val title: Int, val what: Int, val cost: Int, val recommended: Boolean, val on: Boolean, val open: () -> Unit)
 
     private fun layers(): List<Layer> {
         val server = SyncStore.serverUrl(this).startsWith("https://")
         val partners = server && SyncStore.deviceId(this) != null
         val admin = DeviceAdmin.isDeviceOwner(this) || DeviceAdmin.isAdminActive(this)
-        return listOf(
-            Layer(R.string.setup_filter, R.string.setup_filter_what, R.string.setup_filter_cost, true, DnsVpnService.isRunning, MainActivity::class.java),
-            Layer(R.string.setup_log, R.string.setup_log_what, R.string.setup_log_cost, true, LogSettings.logAllowedDns(this), DiagnosticsActivity::class.java),
-            Layer(R.string.setup_strict, R.string.setup_strict_what, R.string.setup_strict_cost, true, StrictStore.isEnabled(this), StrictModeActivity::class.java),
-            Layer(R.string.setup_admin, R.string.setup_admin_what, R.string.setup_admin_cost, true, admin, UninstallProtectionActivity::class.java),
-            Layer(R.string.setup_partners, R.string.setup_partners_what, R.string.setup_partners_cost, true, partners, AccountabilityActivity::class.java),
-            Layer(R.string.setup_text, R.string.setup_text_what, R.string.setup_text_cost, false, MonitorSettings.textEnabled(this), MonitoringActivity::class.java),
+        // Android only says how the app is marked while Data Saver is on, so there is nothing to show otherwise.
+        val dataSaver = app.focusfence.monitor.Monitor.dataSaver(this)
+        fun screen(cls: Class<*>): () -> Unit = { startActivity(Intent(this, cls)) }
+        return listOfNotNull(
+            Layer(R.string.setup_filter, R.string.setup_filter_what, R.string.setup_filter_cost, true, DnsVpnService.isRunning) { finish() },
+            Layer(R.string.setup_log, R.string.setup_log_what, R.string.setup_log_cost, true, LogSettings.logAllowedDns(this), screen(DiagnosticsActivity::class.java)),
+            Layer(R.string.setup_strict, R.string.setup_strict_what, R.string.setup_strict_cost, true, StrictStore.isEnabled(this), screen(StrictModeActivity::class.java)),
+            Layer(R.string.setup_admin, R.string.setup_admin_what, R.string.setup_admin_cost, true, admin, screen(UninstallProtectionActivity::class.java)),
+            Layer(R.string.setup_partners, R.string.setup_partners_what, R.string.setup_partners_cost, true, partners, screen(AccountabilityActivity::class.java)),
+            Layer(R.string.setup_data, R.string.setup_data_what, R.string.setup_data_cost, true, dataSaver == "allowed") {
+                UiUtil.openDataSaverSettings(this)
+            }.takeIf { dataSaver == "allowed" || dataSaver == "restricted" },
+            Layer(R.string.setup_text, R.string.setup_text_what, R.string.setup_text_cost, false, MonitorSettings.textEnabled(this), screen(MonitoringActivity::class.java)),
             Layer(R.string.setup_shots, R.string.setup_shots_what, R.string.setup_shots_cost, false,
-                MonitorSettings.screenshotsEnabled(this) && MonitorSettings.aiEnabled(this), MonitoringActivity::class.java),
+                MonitorSettings.screenshotsEnabled(this) && MonitorSettings.aiEnabled(this), screen(MonitoringActivity::class.java)),
         )
     }
 
@@ -88,7 +94,7 @@ class SetupActivity : AppCompatActivity() {
         setContentPadding(dp(16), dp(14), dp(16), dp(14))
         layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
             .apply { topMargin = dp(10) }
-        setOnClickListener { if (l.open != MainActivity::class.java) startActivity(Intent(context, l.open)) else finish() }
+        setOnClickListener { l.open() }
         contentDescription = getString(l.title) + ", " + getString(if (l.on) R.string.setup_on else R.string.setup_off)
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
