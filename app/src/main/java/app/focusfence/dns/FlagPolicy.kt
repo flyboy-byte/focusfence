@@ -72,6 +72,14 @@ class FlagPolicy(private val windowMs: Long = WINDOW_MS) {
         }
     }
 
+    /**
+     * Whether [pkg] has a weak finding waiting for its second look. The capture must then run the models even on an
+     * unchanged screen: a still picture is exactly what the second look confirms, and skipping it would let the hold
+     * expire unseen whenever the dedicated recheck capture is lost (busy, failed, app briefly covered).
+     */
+    @Synchronized
+    fun holding(pkg: String, now: Long): Boolean = held[pkg]?.let { now - it in 0..RECHECK_WINDOW_MS } == true
+
     /** Apps with a weak finding waiting for its second look, and when it was seen. */
     private val held = HashMap<String, Long>()
 

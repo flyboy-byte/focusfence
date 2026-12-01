@@ -25,9 +25,9 @@ workflows and big changes. Table and release steps: `AGENTS.md`.
 
 ## Next, in order
 
-**First: an audit and a decision** on [`research/2026-11-30-detection-audit.md`](research/2026-11-30-detection-audit.md)
-(unreleased screen-check changes, a likely miss path in the second look, and which rules or models to adopt). No release
-before that.
+**Audited 2026-11-30** ([`research/2026-11-30-detection-audit.md`](research/2026-11-30-detection-audit.md), "Audit result"):
+the second-look miss path is fixed; keep the three screen-check changes; A+B not adopted; next a record-only second model.
+Release when the maintainer asks.
 
 0. ~~Walk back D-044~~ — DONE on `main` (2026-11-30), not released. Covered parts can flag again (judged ≥ 0.50), and
    weak findings get a second look 4 s later before they flag (`FlagPolicy.RECHECK`, `why=repeat`); nudity ≥ 0.60 and

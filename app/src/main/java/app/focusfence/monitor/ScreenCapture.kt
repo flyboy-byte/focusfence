@@ -316,8 +316,9 @@ object ScreenCapture {
         // its verdict: a 9x8 fingerprint is ~1000x cheaper than an inference.
         val hash = runCatching { fingerprint(bitmap) }.getOrNull()
         val now = System.currentTimeMillis()
-        // A second look always runs the models: a picture still on screen is exactly what it is checking for.
-        if (trigger != RECHECK_TRIGGER && hash != null && app.focusfence.dns.ImageHash.unchanged(lastHash, lastHashPkg, lastHashAt, hash, pkg, now)) {
+        // A second look always runs the models: a picture still on screen is exactly what it is checking for. So does any
+        // capture while a finding is held, in case the recheck capture itself was lost.
+        if (trigger != RECHECK_TRIGGER && !flagPolicy.holding(pkg, now) && hash != null && app.focusfence.dns.ImageHash.unchanged(lastHash, lastHashPkg, lastHashAt, hash, pkg, now)) {
             Monitor.perf.count("shot_same")
             // Same screen again: wait longer before the next one (up to 4x), until something changes.
             sameStreak++

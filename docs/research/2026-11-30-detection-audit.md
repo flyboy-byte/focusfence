@@ -89,3 +89,26 @@ No phone has run any of the new models.
 | 3 | Add a second model on the phone? | Record-only first (scores logged, nothing blocked), then decide from real use |
 | 4 | Which? | 640m + Falconsai measured best; about 190 MB. Falconsai alone is the cheaper start |
 | 5 | Server audit | Parked (plan 18). Decided: phone for now |
+
+## Audit result (2026-11-30, second reviewer)
+
+- **Item 1 confirmed and fixed.** `lastHash` was saved before `decide()`, so after a lost recheck every capture of a
+  still picture took the same-screen exit and the hold expired. Now any capture while a finding is held runs the models
+  (`FlagPolicy.holding`, test `aHeldFindingKeepsTheNextCaptureFromSkippingTheModels`). Items 2-4 stand as known limits.
+- **Bench rules match the app** (`bench.outcome`, `suite.app_record` against `FlagPolicy.decide`, `BodyCheck.classify`,
+  `ScreenCapture`: body-check gates, squares, female boost, judged score).
+- **The pass rule can't judge A+B.** Swimwear is caught through covered parts, and A+B only removes exposed findings,
+  so "kept every swimwear catch" says nothing about what A+B would miss. The real misses so far were real pictures the
+  detector scored low or not at all on a phone screen, which is where A+B cuts. **Not adopted.**
+- The vetoes have the same blind spot for exposed findings, plus a measured cost on covered ones (about 1 in 6).
+
+| Change | Verdict |
+|---|---|
+| Second look (`bb4d974`) + the fix | Keep. Helps moving pictures; still pictures confirm as before |
+| Screen squares (`f2f801e`) | Keep. Cheap, only on risky screens, aimed at a seen miss |
+| Covered bar 0.55 (`750b6ee`) | Keep |
+| A+B | No, for now |
+| Second model | Record-only first: score and log, never block. Falconsai (q4f16, 50 MB) is the smaller start; 640m + Falconsai if it earns its size |
+
+Next, in order: release the kept changes; build record-only Falconsai (runtime choice and phone timing first); real use
+with review answers; decide from an export which findings it would have rejected, real ones included.

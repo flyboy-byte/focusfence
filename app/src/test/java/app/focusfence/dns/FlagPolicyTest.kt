@@ -96,6 +96,20 @@ class FlagPolicyTest {
     }
 
     @Test
+    fun aHeldFindingKeepsTheNextCaptureFromSkippingTheModels() {
+        val p = FlagPolicy()
+        val nude = BodyCheck.Result(BodyCheck.Kind.NUDITY, "BUTTOCKS_EXPOSED", 0.48)
+        assertFalse(p.holding("app", 0))
+        assertEquals(FlagPolicy.RECHECK, p.decide("app", nude, 0.8, 0.8, true, 0))
+        assertTrue(p.holding("app", 9_000))
+        assertFalse(p.holding("other", 9_000))
+        assertFalse(p.holding("app", FlagPolicy.RECHECK_WINDOW_MS + 1))
+        // The next capture settles it either way.
+        assertEquals("repeat", p.decide("app", nude, 0.8, 0.8, true, 9_000))
+        assertFalse(p.holding("app", 9_001))
+    }
+
+    @Test
     fun aSecondLookTooLateOrInAnotherAppDoesNotConfirm() {
         val p = FlagPolicy()
         val nude = BodyCheck.Result(BodyCheck.Kind.NUDITY, "BUTTOCKS_EXPOSED", 0.48)
