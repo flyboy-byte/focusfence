@@ -439,6 +439,11 @@ with two. At 24 px a partner saw colours only and couldn't judge whether a flag 
 real photo: 48 px shows the shape of the scene with no detail; 96 px unblurred was rejected as close to a clear image.
 The rule itself is unchanged.
 
+**Amended 2026-12-01 by @flyboy-byte (plan 20):** the one blur is dropped; the thumbnail stays at 48 px. On a wrong
+flag the blurred 48 px copy showed colour blobs, too little to tell a wrong flag from a real one. Compared side by
+side: 48 px unblurred shows the shapes of people and the setting without faces or body detail; 64 px (blurred or not)
+was kept on file; 96 px stays rejected. The size ceiling (`ShotBlur.MAX_EDGE`, `report.js` `SHOT_MAX`) is unchanged.
+
 ## D-026 — A partner holds one link: the invite link is their report link for good
 
 **Date:** 2026-11-24 · **By:** @flyboy-byte · **Status:** accepted
