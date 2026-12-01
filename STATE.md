@@ -2,19 +2,16 @@
 
 > **What comes next, in order:** [`docs/HANDOFF.md`](docs/HANDOFF.md) → Next. Plans: [`docs/plans/`](docs/plans); docs index: [`docs/README.md`](docs/README.md).
 
-> **Where it stands (2026-11-30): app 3.2.0, server 2.2.0 live.** 3.2.0 fixes alerts a partner's app skipped and the
-> report's flagged count, cuts false picture sends (D-044), buzzes once an hour for runs of alerts, adds a server front
-> page and records what was on screen with each picture ([`docs/releases/3.2.0.md`](docs/releases/3.2.0.md)). **Not yet
-> checked on a phone.** **Next:** real use and an export, then the two-phone alert test
-> ([`docs/HANDOFF.md`](docs/HANDOFF.md) → Next).
-
-> **Unreleased on `main`:** screen-check changes and the model decision (D-045, [`docs/models.md`](docs/models.md)):
-> same two models, a second look before weak flags, covered parts can flag again.
+> **Where it stands (2026-11-30): app 3.2.1, server 2.2.0 live.** 3.2.1 changes screen checks only: covered parts flag
+> again, weak findings get a second look 4 s later, risky screens are also checked in three squares; same two models
+> (D-045, [`docs/models.md`](docs/models.md), [`docs/releases/3.2.1.md`](docs/releases/3.2.1.md)). 3.2.0's alert and
+> partner fixes are in [`docs/releases/3.2.0.md`](docs/releases/3.2.0.md). **Neither checked on a phone yet.**
+> **Next:** real use and an export, then the two-phone alert test ([`docs/HANDOFF.md`](docs/HANDOFF.md) → Next).
 
 > Screenshots: a clear image never leaves the phone. A flagged shot (NudeNet found an exposed body part) goes to partners
 > as a **blurred** (≤ 48 px) thumbnail after a 10-minute note window (D-037, D-038); the owner can also send one.
 
-_Last updated: 2026-11-30 (3.2.0). Update a row in the same commit as a change that moves it, and the latest release in the release commit. It is the
+_Last updated: 2026-11-30 (3.2.1). Update a row in the same commit as a change that moves it, and the latest release in the release commit. It is the
 single place to answer "where are we?" — keep it honest, short, and dated._
 
 ## In one paragraph
@@ -148,7 +145,7 @@ Settled: hosting and domain (`ff.flyboybyte.com`), end-to-end sealed reports (D-
 The ordered list is [`docs/HANDOFF.md`](docs/HANDOFF.md) → Next; each piece of work is a plan in `docs/plans/`.
 Short version (2026-11-30):
 
-1. Install 3.2.0 on both phones; check Screen checks, Review screenshots and the update.
+1. Install 3.2.1 on both phones; check Screen checks, Review screenshots and the update.
 2. Real use, then a log export (analysed locally; nothing from it in the repo).
 3. The two-phone alert test (`docs/partner-phone-test.md`).
 4. Decide from the export whether weak body matches should alert quietly. Open audit items in plan 15 (A3-A6).

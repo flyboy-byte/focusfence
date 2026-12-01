@@ -1,17 +1,18 @@
-# Handoff (2026-11-30): 3.2.0 and server 2.2.0 released
+# Handoff (2026-11-30): 3.2.1 and server 2.2.0 released
 
 Replaces the previous handoff. Read with `STATE.md` (status block) and
 [`releases/3.2.0.md`](releases/3.2.0.md) (what changed, why, how to check it, what's open).
 
 ## Where it stands
 
-- **Live:** app `v3.2.0-accountable` (code 61) and `server-v2.2.0`.
+- **Live:** app `v3.2.1-accountable` (code 62) and `server-v2.2.0`. 3.2.1 is screen checks only ([`releases/3.2.1.md`](releases/3.2.1.md)).
 - **3.2.0:** #179 to #186. Partner apps no longer skip alerts; the report's flagged count; update retry; review cards;
   covered parts alone no longer flag (D-044); Screen checks without the old key and the Advanced fold; runs of alerts buzz
   once an hour; server front page; front-screen state in the log.
 - **Public server:** warns of silence after 4 hours (`FF_STALE_MINUTES=240` in `/etc/ffbackend/env`; set 60 to undo,
   then restart `ffbackend`). Turning off uninstall protection still alerts at once when the phone is online.
-- **Not checked on a phone:** anything in 3.2.0. Don't stack another release on it before it has run.
+- **Not checked on a phone:** anything in 3.2.0 or 3.2.1 (3.2.1 was cut on the maintainer's request before 3.2.0 ran).
+  Don't stack another release before they have.
 - PR #178 (a review of screen checks and partner delivery) was closed unmerged; its findings are fixed or listed as
   open in the release note.
 
@@ -25,9 +26,8 @@ workflows and big changes. Table and release steps: `AGENTS.md`.
 
 ## Next, in order
 
-**Audited and verified 2026-11-30** ([`models.md`](models.md), D-045): ship the same two models; covered bar back to
-0.45; second look (with the held-capture fix) and screen squares kept; A+B not adopted. Next: release when asked, then a
-record-only Marqo (time it on a phone first).
+**3.2.1 released 2026-11-30** ([`releases/3.2.1.md`](releases/3.2.1.md)): the audited screen-check changes, same two
+models (D-045, [`models.md`](models.md)). Next model work: a record-only Marqo, timed on a phone first.
 
 0. ~~Walk back D-044~~ — DONE on `main` (2026-11-30), not released. Covered parts can flag again (judged ≥ 0.50), and
    weak findings get a second look 4 s later before they flag (`FlagPolicy.RECHECK`, `why=repeat`); nudity ≥ 0.60 and
@@ -40,7 +40,7 @@ record-only Marqo (time it on a phone first).
    Larger bench (6,076 screens): most false findings are "exposed" (men's chests, hands). Best fix measured: a
    second classifier (Falconsai, Apache-2.0, 50-87 MB) must agree before an exposed finding flags: ordinary flags 204 ->
    about 48 (`docs/research/ai-detection.md`). Not built; awaiting a yes on size and how to treat rejected findings.
-1. Install 3.2.0 on both phones (ask once): Screen checks shows frequency and logs in the main card, Review screenshots
+1. Install 3.2.1 on both phones (ask once): Screen checks shows frequency and logs in the main card, Review screenshots
    marks each card, apps that skip the filter stay ticked.
 2. Real use, then an export. `tools/analyze_logs.py export.zip --shots risky` for what wrong flags have in common
    (screen name, calls, address, lookups); the header's `block_lists` (every list that is on should have entries); the
