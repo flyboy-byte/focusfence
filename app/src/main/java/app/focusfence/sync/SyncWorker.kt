@@ -43,6 +43,9 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
 
     override fun doWork(): Result {
         val ctx = applicationContext
+        EventLog.init(ctx)
+        // Before anything else, with or without a server: a filter that was killed and didn't come back (plan 19).
+        app.focusfence.monitor.Monitor.checkIfFilterMissing(ctx)
         if (!SyncStore.hasWork(ctx)) return Result.success()
         val cpu0 = android.os.Debug.threadCpuTimeNanos()
         val wall0 = android.os.SystemClock.elapsedRealtime()
@@ -108,7 +111,8 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
         // partners see data minutes old while the server still keeps one slice an hour.
         val last = SyncStore.lastReportMs(ctx)
         val from = if (last > 0) last else now - 7 * 24 * 3_600_000L
-        val d = Digest(from)
+        // A filter that has been off since before this slice leaves no record in it; the keeper's state says so.
+        val d = Digest(from, startsOff = app.focusfence.vpn.VpnWanted.reviveState(ctx).offSince in 1..from)
         EventLog.scan(EventLog.Channel.ACTIVITY, sinceT = from) { line ->
             val t = LogJson.peekT(line)
             if (t != null && t >= from) LogJson.decode(line)?.let(d::add)

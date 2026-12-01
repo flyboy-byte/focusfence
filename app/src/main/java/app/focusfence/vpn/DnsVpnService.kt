@@ -401,9 +401,11 @@ class DnsVpnService : VpnService() {
         restartingUntil = 0L
         // Another app took the VPN slot, or the user disabled it from settings.
         EventLog.activity(LogEvents.service(System.currentTimeMillis(), COMP, "revoked"), urgent = true)
-        postStoppedAlert(this, R.string.alert_stopped_revoked)
+        VpnWanted.setRevoked(this, true) // before stopVpn: its integrity check must not start the filter again
         app.focusfence.sync.Sync.kick(this)
         stopVpn()
+        // After stopVpn, which clears this notification's slot: posted first, it vanished at once.
+        postStoppedAlert(this, R.string.alert_stopped_revoked)
         stopSelf()
     }
 
@@ -472,6 +474,12 @@ class DnsVpnService : VpnService() {
             )
             postStoppedAlert(this, R.string.alert_stopped_establish)
             app.focusfence.sync.Sync.kick(this)
+            // A service started with startForegroundService that stops without ever calling startForeground
+            // crashes the app (ForegroundServiceDidNotStartInTimeException).
+            runCatching {
+                startForeground(NOTIFICATION_ID, buildNotification())
+                stopForeground(STOP_FOREGROUND_REMOVE)
+            }
             stopSelf()
             return
         }
@@ -484,6 +492,7 @@ class DnsVpnService : VpnService() {
         isRunning = true
         restartingUntil = 0L
         VpnWanted.set(this, true)
+        VpnWanted.setRevoked(this, false)
         blockedCount.set(0)
         alwaysOnState = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             when {

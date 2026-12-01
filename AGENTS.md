@@ -197,6 +197,7 @@ copy, each screen ordered by rank. Look at Home and Settings before inventing a 
 | Shutting down an executor in `stopVpn()` | The service restarts; a dead executor throws. |
 | `setMultiChoiceItems` with a `null` listener | The `checked` array is only updated when there is a listener: ticks are silently dropped. |
 | Refusing a VPN restart in strict mode | A restart applies settings and comes straight back; only a real stop is refused. |
+| Asking `VpnService.prepare` while another VPN is up | For an approved app it takes the slot back. Look for the other VPN first (`vpn/VpnKeeper`). |
 | An integrity check during a VPN restart | Records "stopped" then "running" and alerts partners. `dns/RestartGrace`. |
 | Trusting `isPassword` | A web form's password box loses it once "show password" is tapped. `dns/SecretFields`. |
 | Waiting for a window event to know the front app | Android sometimes sends none when the app underneath comes back. `UrlFilterService.watchingAnything` polls. |

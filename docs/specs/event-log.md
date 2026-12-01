@@ -76,7 +76,7 @@ export.
 | `comp` | `state` values |
 |---|---|
 | `partner` | Owner side: `server_enrolled`, `invite_created` (detail: `code`/`email`), `partner_joined` (detail: name; their first device got the key), `device_added` (detail: `name: device`), `partner_removed` (detail: name), `partner_left` / `device_removed` (detail: the server's plain-words notice), `key_rotated` (a new report key after someone left), `server_left`, `server_forgot` (the server answered "unknown device"; the enrollment is dropped so the phone can reconnect). Partner side: `joined` / `left` (detail: owner's name), `report_ready` (this phone got the key). Once: `partners_reset` (plan 13 deleted the old partner data). Groups (plan 14): `group_created` / `group_joined` / `group_left` (detail: group name), `group_alerts` (detail: `group: level`), `group_pair` (detail: `name (group)`; this phone sent its key for a member's report), `group_member_joined` / `group_member_left` (detail: the server's notice); diag `group_pair_gone` when a member's report link is gone because someone left. `partner_joined` and `device_added` are partner alerts (housekeeping) |
-| `vpn` | `start` (detail: rule count, exclusions, ad list, always-on), `stop` (`user` or `restart`), `stop_refused` (strict), `revoked`, `destroyed`, `establish_failed`, `health` (detail: `ok`/`offline`/`degraded`/`upstream_down`/`silent`/`bypassed`/`lockdown`, `fail_pct`, `was`) |
+| `vpn` | `start` (detail: rule count, exclusions, ad list, always-on), `stop` (`user` or `restart`), `stop_refused` (strict), `revoked`, `destroyed`, `establish_failed`, `revive` (starting a filter that was left on and isn't running), `still_off` (detail `min=N`: wanted but off for 15 min, then every 4 h), `health` (detail: `ok`/`offline`/`degraded`/`upstream_down`/`silent`/`bypassed`/`lockdown`, `fail_pct`, `was`) |
 | `a11y` | `connected` (detail: scope), `destroyed` |
 | `app` | `process_start` (detail: boot count, version), `updated` (from/to) |
 | `device` | `rebooted` |
@@ -98,7 +98,7 @@ export.
 | `private_dns` | `off`/`opportunistic`/`hostname`/`default`/`unknown` | Private DNS routes lookups around the filter |
 | `capture_screenshots`, `capture_text` | `true`/`false` | Experimental capture turned on/off (an accountability event) |
 
-Integrity is checked when the app process starts, when either service attaches or detaches, on
+Integrity is checked when the app process starts (and again once it has settled), before each background sync when the filter is missing, when either service attaches or detaches, on
 every battery sample, and when the diagnostics screen opens or an export runs.
 
 ### Diag channel
@@ -143,6 +143,7 @@ every battery sample, and when the diagnostics screen opens or an export runs.
 | `a11y_ev` | Accessibility events delivered (the battery-relevant number) |
 | `shot_text` | Screenshot checks started by adult words on screen (plan 17) |
 | `body_square_runs` | Body checks on the three screen squares, after a risky screen's whole-screen body check found no nudity |
+| `vpn_revive`, `vpn_revive_fail`, `vpn_still_off` | Starts of a missing filter attempted and refused by Android, and still-off reminders |
 | `shot_recheck`, `shot_recheck_gone` | Second looks at a held finding taken, and skipped because the app had left the front |
 | `shot`, `shot_flagged`, `shot_fail`, `shot_decode_fail`, `shot_save_fail`, `shot_no_partner_key` | Screenshots captured / flagged / failures at each stage (`shot_save_fail` and `shot_no_partner_key` counted the encrypted copies removed after 3.1.8: no longer written, names stay reserved) |
 | `shot_req`, `shot_timer`, `shot_busy`, `shot_timer_left_app`, `shot_fail_c<code>` | Capture requests (and how many came from the timer), skipped while one was in flight, timer stopped because another app was in front, failures by Android error code (2 no permission, 6 app blocks screenshots) |

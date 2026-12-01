@@ -21,6 +21,7 @@ class FocusFenceApp : Application() {
         logStartup()
         app.focusfence.monitor.ProcessFaults.logPastExits(this)
         Monitor.checkIntegrityAsync(this)
+        Monitor.checkAfterStartup(this)
         app.focusfence.data.PartnerReset.runOnce(this)
         app.focusfence.sync.Sync.schedule(this)
         app.focusfence.update.Updates.schedule(this)

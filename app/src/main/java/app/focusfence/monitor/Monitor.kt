@@ -9,6 +9,8 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.os.BatteryManager
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.os.Build
 import android.os.Process
@@ -24,6 +26,8 @@ import app.focusfence.dns.BatterySample
 import app.focusfence.dns.LogEvents
 import app.focusfence.dns.PerfWindow
 import app.focusfence.vpn.DnsVpnService
+import app.focusfence.vpn.VpnKeeper
+import app.focusfence.vpn.VpnWanted
 import java.util.concurrent.Executors
 
 /**
@@ -174,6 +178,26 @@ object Monitor {
         worker.execute { checkIntegrity(app) }
     }
 
+    /** Past [STARTUP_GRACE_MS], when the services have had their chance to come back with the process. */
+    private fun settled(): Boolean = SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime() >= STARTUP_GRACE_MS
+
+    /** One more check once a new process has settled, so a filter that didn't come back is noticed then. */
+    fun checkAfterStartup(context: Context) {
+        val app = context.applicationContext
+        Handler(Looper.getMainLooper()).postDelayed({ checkIntegrityAsync(app) }, STARTUP_GRACE_MS + 500)
+    }
+
+    /**
+     * For a background job, which may have just woken a dead process and be gone before [checkAfterStartup] fires:
+     * if the filter is wanted and missing, wait out the grace period and check now. Blocks: worker threads only.
+     */
+    fun checkIfFilterMissing(context: Context) {
+        if (!VpnWanted.get(context) || DnsVpnService.isRunning) return
+        val wait = STARTUP_GRACE_MS - (SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime())
+        if (wait > 0) runCatching { Thread.sleep(wait + 100) }
+        checkIntegrityAsync(context)
+    }
+
     /** For the diagnostics screen and export: integrity check + timeline pull, then wait. */
     fun refreshBlocking(context: Context) {
         val app = context.applicationContext
@@ -296,8 +320,7 @@ object Monitor {
         // "stopped"/"unbound" would be a false alarm on every restart. They
         // log their own start/stop; the next check after the grace period
         // catches anything that genuinely failed to come back.
-        val settled = SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime() >= STARTUP_GRACE_MS
-        if (settled) {
+        if (settled()) {
             // Left out during the second or so a restart takes: partners are alerted on "stopped" and "running".
             if (!app.focusfence.dns.RestartGrace.hidesState(
                     DnsVpnService.isRunning, DnsVpnService.restartingUntil, SystemClock.elapsedRealtime())
@@ -352,6 +375,8 @@ object Monitor {
     }
 
     private fun checkIntegrity(context: Context) {
+        // Read once, before the state is: whenever the keeper runs below, "stopped" has been recorded first.
+        val ready = settled()
         safely("integrity") {
             val prefs = EventLog.prefs()
             val editor = prefs.edit()
@@ -371,6 +396,8 @@ object Monitor {
                 app.focusfence.sync.Sync.kick(context)
             }
         }
+        // Last, so the change is recorded before it is repaired.
+        if (ready) safely("vpn keeper") { VpnKeeper.check(context) }
     }
 
     private inline fun safely(what: String, block: () -> Unit) {

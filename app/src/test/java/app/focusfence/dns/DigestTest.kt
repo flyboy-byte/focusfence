@@ -47,6 +47,50 @@ class DigestTest {
         assertEquals(9L, m["seq_last"])
     }
 
+    private fun filter(seq: Long, t: Long, value: String, was: String) =
+        rec(seq, t, "type" to "integ", "key" to "vpn", "value" to value, "was" to was)
+
+    @Test
+    fun aKilledFilterWithNoStopRecordStillCountsAsOff() {
+        val d = Digest(0)
+        d.add(filter(1, 60_000, "stopped", "running"))
+        d.add(filter(2, 6 * 60_000, "running", "stopped"))
+        val m = d.build(10 * 60_000)
+        assertEquals(5L, m["off_min"])
+        assertEquals(listOf(Digest.FILTER_STOPPED, Digest.FILTER_RUNNING), (m["events"] as String).lines())
+    }
+
+    @Test
+    fun aSliceThatStartsOffCountsFromItsStart() {
+        assertEquals(10L, Digest(0, startsOff = true).build(10 * 60_000)["off_min"])
+        val back = Digest(0, startsOff = true)
+        back.add(filter(1, 4 * 60_000, "running", "stopped"))
+        assertEquals(4L, back.build(10 * 60_000)["off_min"])
+        // The keeper's state is already cleared by the recovery, but the record says it was off.
+        val onlyRecovery = Digest(0)
+        onlyRecovery.add(filter(1, 3 * 60_000, "running", "stopped"))
+        assertEquals(3L, onlyRecovery.build(10 * 60_000)["off_min"])
+    }
+
+    @Test
+    fun aStopRecordAndItsIntegrityChangeAreOneGap() {
+        val d = Digest(0)
+        d.add(rec(1, 60_000, "type" to "svc", "comp" to "vpn", "state" to "stop", "detail" to "user"))
+        d.add(filter(2, 60_100, "stopped", "running"))
+        d.add(rec(3, 3 * 60_000, "type" to "svc", "comp" to "vpn", "state" to "start"))
+        d.add(filter(4, 3 * 60_000 + 100, "running", "stopped"))
+        assertEquals(2L, d.build(10 * 60_000)["off_min"])
+    }
+
+    @Test
+    fun stillOffSaysHowLong() {
+        fun text(detail: String) = Digest.urgentText(mapOf("type" to "svc", "comp" to "vpn", "state" to "still_off", "detail" to detail))
+        assertEquals("Website filter is still off after 20 min", text("min=20"))
+        assertEquals("Website filter is still off after 4 h", text("min=255"))
+        assertTrue(AlertPrefs.isImportant(mapOf("type" to "svc", "comp" to "vpn", "state" to "still_off")))
+        assertNull(Digest.urgentText(mapOf("type" to "svc", "comp" to "vpn", "state" to "revive")))
+    }
+
     @Test
     fun offTimeFromVpnStopToStart() {
         val d = Digest(0)

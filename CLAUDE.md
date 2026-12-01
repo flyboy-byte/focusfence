@@ -51,6 +51,9 @@ Three enforcement layers, each covering what the others cannot:
    `disconnect()` a DoH connection — on Android that kills keep-alive. Android's "Block connections
    without VPN" (lockdown) is incompatible with DNS-only routes (it drops all non-tunnel traffic);
    `VpnHealth` flags it as `lockdown`.
+   A filter the owner left on that isn't running is started again by `vpn/VpnKeeper` (rules in `dns/VpnRevive`),
+   the last step of `Monitor`'s integrity check; never one disconnected on purpose (`VpnWanted.revoked`) or while
+   another VPN is up. Partners hear "stopped" first and, after 15 min and every 4 h, "still off".
 2. **Accessibility service** (`accessibility/UrlFilterService.kt`) — enforces per-path "section"
    rules (allow `facebook.com/marketplace`, block the rest) by reading browser address bars and
    pressing Back, and bounces blocked apps to the home screen. DNS sees hostnames only and TLS
@@ -64,7 +67,7 @@ Three enforcement layers, each covering what the others cannot:
 Everything in `dns/` is deliberately free of Android types (`Blocklist`/`BlockRule`, `Dns`,
 `Packets`, `UrlFilter`, `UsageTracker`, `StrictLock`, `StatsCodec`, `HostsParser`, `ShotContext`, and the
 logging core `LogJson`, `LogEvents`, `Battery`, `AppTimeline`, `LogSummary`, and `Categories`, `Pin`, `Ecies`, `CapturePolicy`, `Classification`, `GuardPolicy`, `VpnHealth`, `BlockTriage`, `UpdateCheck`, `AppTime`,
-`CaptureStatus`, `BlockHistory`, `InviteLink`, `AutoShare`, `GapAccount`, `BodyCheck`, `RiskTerms`, `ImageRegions`, `SecretFields`, `Faults`, `RestartGrace`, `FeedCursor`, `AlertGroup`) so it can be
+`CaptureStatus`, `BlockHistory`, `InviteLink`, `AutoShare`, `GapAccount`, `BodyCheck`, `RiskTerms`, `ImageRegions`, `SecretFields`, `Faults`, `RestartGrace`, `VpnRevive`, `FeedCursor`, `AlertGroup`) so it can be
 unit-tested on the JVM. Keep new decision logic there and let the service/UI supply clocks,
 timestamps and context. `data/` holds the Android-side SharedPreferences wrappers.
 

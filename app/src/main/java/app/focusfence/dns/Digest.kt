@@ -11,7 +11,7 @@ package app.focusfence.dns
  * Messages are flat [LogJson] objects. List-valued fields are encoded as lines
  * ("key\tcount" per line) so the one tiny codec covers both ends. Pure JVM.
  */
-class Digest(private val fromT: Long) {
+class Digest(private val fromT: Long, startsOff: Boolean = false) {
 
     private var lookups = 0L
     private var blocked = 0L
@@ -28,7 +28,9 @@ class Digest(private val fromT: Long) {
     private var firstSeq = -1L
     private var lastSeq = -1L
     private var missing = 0L
-    private var offSince = -1L
+    private var offSince = if (startsOff) fromT else -1L
+    /** Whether an off span has opened in this slice, so a recovery with no start of its own is counted only once. */
+    private var offSeen = startsOff
     private var offMs = 0L
     /** Times the network went bad (degraded / upstream down): one count, not a line each. */
     private var networkTrouble = 0L
@@ -100,8 +102,8 @@ class Digest(private val fromT: Long) {
                             offMs += t - offSince
                             offSince = -1
                         }
-                        "stop" -> if (f["detail"] != "restart" && offSince < 0) offSince = t
-                        "revoked", "destroyed", "establish_failed" -> if (offSince < 0) offSince = t
+                        "stop" -> if (f["detail"] != "restart") offFrom(t)
+                        "revoked", "destroyed", "establish_failed" -> offFrom(t)
                     }
                 }
                 if (f["comp"] == "vpn" && f["state"] == "health" && healthNow(f) in NETWORK_HEALTH) {
@@ -110,8 +112,22 @@ class Digest(private val fromT: Long) {
                     alertText(f)?.let { events += it }
                 }
             }
-            LogEvents.TYPE_INTEGRITY -> alertText(f)?.let { events += it }
+            LogEvents.TYPE_INTEGRITY -> {
+                // A killed app writes no stop record: the integrity trail is then the only trace of the gap.
+                if (f["key"] == "vpn") {
+                    if (f["value"] == "stopped") offFrom(t)
+                    else if (f["value"] == "running") {
+                        if (offSince >= 0) { offMs += t - offSince; offSince = -1 }
+                        else if (f["was"] == "stopped" && !offSeen) { offMs += t - fromT; offSeen = true }
+                    }
+                }
+                alertText(f)?.let { events += it }
+            }
         }
+    }
+
+    private fun offFrom(t: Long) {
+        if (offSince < 0) { offSince = t; offSeen = true }
     }
 
     /** The digest message covering [fromT]..[toT]. */
@@ -221,6 +237,10 @@ class Digest(private val fromT: Long) {
                 // update (the tunnel is down while the package is replaced) and mailed partners "Filter
                 // turned off" for a routine update. Real outages are still the vpn svc records above.
                 if (key == "vpn_metered") return null
+                if (key == "vpn") when (f["value"]) {
+                    "stopped" -> return FILTER_STOPPED
+                    "running" -> return FILTER_RUNNING
+                }
                 INTEGRITY_WORDS[key]?.let { name -> return "$name: ${word(was)} → ${word(f["value"] as? String)}" }
                 return "$key changed: $was → ${f["value"]}"
             }
@@ -231,6 +251,14 @@ class Digest(private val fromT: Long) {
                 comp == "vpn" && state == "stop" -> if (f["detail"] == "restart") null else "Filter turned off"
                 comp == "vpn" && state == "revoked" -> "Filter VPN revoked or replaced by another VPN"
                 comp == "vpn" && state == "establish_failed" -> "Filter failed to start"
+                comp == "vpn" && state == "still_off" -> {
+                    val min = (f["detail"] as? String).orEmpty().substringAfter("min=", "").substringBefore(',').toLongOrNull()
+                    FILTER_STILL_OFF + when {
+                        min == null -> ""
+                        min < 60 -> " after $min min"
+                        else -> " after ${min / 60} h"
+                    }
+                }
                 comp == "vpn" && state == "health" -> {
                     val d = f["detail"] as? String ?: return null
                     val now = d.substringBefore(',')
@@ -286,6 +314,11 @@ class Digest(private val fromT: Long) {
                 else -> null
             }
         }
+
+        /** The server's report page reads these back to say whether the filter is off (plan 19). */
+        const val FILTER_STOPPED = "Website filter stopped"
+        const val FILTER_RUNNING = "Website filter running again"
+        const val FILTER_STILL_OFF = "Website filter is still off"
 
         private const val SHOT_ALERT = "A screenshot was flagged and sent to you blurred"
         private const val WORDS_ALERT = "Explicit words on screen"
