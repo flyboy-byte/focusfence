@@ -2,16 +2,17 @@
 
 > **What comes next, in order:** [`docs/HANDOFF.md`](docs/HANDOFF.md) → Next. Plans: [`docs/plans/`](docs/plans); docs index: [`docs/README.md`](docs/README.md).
 
-> **Where it stands (2026-11-30): app 3.2.1, server 2.2.0 live.** 3.2.1 changes screen checks only: covered parts flag
-> again, weak findings get a second look 4 s later, risky screens are also checked in three squares; same two models
-> (D-045, [`docs/models.md`](docs/models.md), [`docs/releases/3.2.1.md`](docs/releases/3.2.1.md)). 3.2.0's alert and
-> partner fixes are in [`docs/releases/3.2.0.md`](docs/releases/3.2.0.md). **Neither checked on a phone yet.**
-> **Next:** real use and an export, then the two-phone alert test ([`docs/HANDOFF.md`](docs/HANDOFF.md) → Next).
+> **Where it stands (2026-11-30): app 3.3.0, server 2.3.0 live.** The filter restarts itself after Android shuts it
+> down, three DNS choices, one layout, a clearer partner report and server front page
+> ([`docs/releases/3.3.0.md`](docs/releases/3.3.0.md)). Screen checks are as in 3.2.1, same two models (D-045,
+> [`docs/models.md`](docs/models.md)). **3.3.0 not checked on a phone yet; 3.2.0 and 3.2.1 only in part.**
+> **Next:** the phone checks in that release note, real use and an export, then the two-phone alert test
+> ([`docs/HANDOFF.md`](docs/HANDOFF.md) → Next).
 
 > Screenshots: a clear image never leaves the phone. A flagged shot (NudeNet found an exposed body part) goes to partners
 > as a **blurred** (≤ 48 px) thumbnail after a 10-minute note window (D-037, D-038); the owner can also send one.
 
-_Last updated: 2026-11-30 (3.2.1). Update a row in the same commit as a change that moves it, and the latest release in the release commit. It is the
+_Last updated: 2026-11-30 (3.3.0). Update a row in the same commit as a change that moves it, and the latest release in the release commit. It is the
 single place to answer "where are we?" — keep it honest, short, and dated._
 
 ## In one paragraph
@@ -34,7 +35,7 @@ strict mode passes its tests but hasn't been field-tested. The repo went public 
 | App id | `app.focusfence.accountable` ("Focus Fence AC") — installs **alongside** the original `app.focusfence` |
 | Signing cert SHA-256 | `2ca769a523a0cf41bcba67abadc71c5abe5daddfeb130665f853c84476098671` |
 | Tests | about 350 app JVM unit tests + 62 server tests (incl. `PartnerFlowTest`); CI runs both on every push to `main` and every PR |
-| Latest release | `v3.2.0-accountable` (2026-11-30, code 61): fewer false alerts, less repeat buzzing, lost partner alerts fixed ([`docs/releases/3.2.0.md`](docs/releases/3.2.0.md)). Earlier releases: [`CHANGELOG.md`](CHANGELOG.md). Server: `server-v2.2.0`, live since 2026-11-30, installed with the release `install.sh`. |
+| Latest release | `v3.3.0-accountable` (2026-11-30, code 63): the filter restarts itself, simpler screens, a clearer partner report ([`docs/releases/3.3.0.md`](docs/releases/3.3.0.md)). Earlier releases: [`CHANGELOG.md`](CHANGELOG.md). Server: `server-v2.3.0`, live since 2026-11-30, installed with the release `install.sh`. |
 
 ## Verification levels
 
@@ -71,8 +72,8 @@ without evidence.
 | App-time timeline (UsageStats) | 🧪 | |
 | Filter health (`VpnHealth`): lockdown, bypassed, silent, failing, degraded, offline | 🧪 | Alert + home row + `svc vpn health` record. |
 | "Protection stopped" alert on revoke / failed start | 🧪 | |
-| The filter restarts itself when Android shuts it down (plan 19, `dns/VpnRevive`, `vpn/VpnKeeper`): never after a deliberate disconnect or over another VPN; partners get "Website filter stopped", then "still off" after 15 min and every 4 h | 🧪 | Unreleased. Unit tests only: not yet seen on a phone. |
-| Data Saver warning on Home when it restricts the app, and a card in the Guide while Data Saver is on, each with the way to allow it (`integ data_saver`) | 🧪 | Unreleased. Not yet seen on a phone. Android doesn't report the switch while Data Saver is off. |
+| The filter restarts itself when Android shuts it down (plan 19, `dns/VpnRevive`, `vpn/VpnKeeper`): never after a deliberate disconnect or over another VPN; partners get "Website filter stopped", then "still off" after 15 min and every 4 h | 🧪 | 3.3.0. Unit tests only: not yet seen on a phone. |
+| Data Saver warning on Home when it restricts the app, and a card in the Guide while Data Saver is on, each with the way to allow it (`integ data_saver`) | 🧪 | 3.3.0. Not yet seen on a phone. Android doesn't report the switch while Data Saver is off. |
 | 3.1.7: crash and exit records, network changes, DNS failure reasons, update and report-page errors (`dns/Faults`, `monitor/ProcessFaults`) | 🧪 | Unit tests only. In the first export, check the "app & connection problems" section. |
 | In-app text capture | 📱 | Seen in a real export. |
 | Screenshots: sparse capture, always-on indicator (the pasted-key encrypted copies were removed after 3.1.8) | 📱 | Monitoring screen → "Is capture working?" shows the last capture, its AI verdict, totals, and what's blocking it (`dns/CaptureStatus`). |
@@ -100,7 +101,7 @@ their data deleted; their history is in `docs/plans/` and [`CHANGELOG.md`](CHANG
 
 | Feature | Status | Notes |
 |---|---|---|
-| Server (Kotlin/Ktor, flat files): enrollment, invites, groups, sealed report slices, alerts, weekly report, admin page | 📱 | `server-v2.2.0` at `ff.flyboybyte.com`; Docker Compose or tarball with `install.sh` (D-033). 62 tests in CI, including `PartnerFlowTest`. Not done: off-box backups, key attestation at enroll. |
+| Server (Kotlin/Ktor, flat files): enrollment, invites, groups, sealed report slices, alerts, weekly report, admin page | 📱 | `server-v2.3.0` at `ff.flyboybyte.com`; Docker Compose or tarball with `install.sh` (D-033). 62 tests in CI, including `PartnerFlowTest`. Not done: off-box backups, key attestation at enroll. |
 | Phone upload and heartbeat (WorkManager, about 15 min, hardware-backed P-256 key) | 📱 | `sync/SyncWorker`. Starts from enrollment, not old history. |
 | Partners by code, QR code or email invite; one key per device; report in the app or a browser | 📱 | Tried on two phones (3.0, 2026-11-26). |
 | Groups of up to 6, everyone sees everyone (plan 14, 3.1) | 📱 | Tried on two phones. |
@@ -125,7 +126,7 @@ their data deleted; their history is in `docs/plans/` and [`CHANGELOG.md`](CHANG
    unplugged night, where deep Doze applies, is untested. If false "went silent" alerts show up, use a longer window at
    night.
 4. **The AI's accuracy is unmeasured.** Flags need NudeNet to find a body part (D-038), which ended the known false
-   alarms, but the bars (3.1.6: body check from 0.30, nudity from 0.30; covered parts alone no longer flag, D-044) are untuned
+   alarms, but the bars (3.1.6: body check from 0.30, nudity from 0.30; covered parts need a second look, D-044 as amended) are untuned
    on real explicit content. Pictures the first model scores low are never checked. It only flags,
    never blocks. History: `docs/research/ai-detection.md`.
 5. **Always-on VPN is easy to lose.** Turning the VPN off and on from the system switch switched Always-on off
@@ -147,7 +148,7 @@ Settled: hosting and domain (`ff.flyboybyte.com`), end-to-end sealed reports (D-
 The ordered list is [`docs/HANDOFF.md`](docs/HANDOFF.md) → Next; each piece of work is a plan in `docs/plans/`.
 Short version (2026-11-30):
 
-1. Install 3.2.1 on both phones; check Screen checks, Review screenshots and the update.
+1. Install 3.3.0 on both phones; run the checks in `docs/releases/3.3.0.md`.
 2. Real use, then a log export (analysed locally; nothing from it in the repo).
 3. The two-phone alert test (`docs/partner-phone-test.md`).
 4. Decide from the export whether weak body matches should alert quietly. Open audit items in plan 15 (A3-A6).

@@ -151,7 +151,7 @@ object LogEvents {
         parts: String? = null,
         foundIn: String? = null,
         /**
-         * 3.2.2, for replaying rule and model changes offline: the capture's own time (the `shot_t` of a review answer and
+         * 3.3.0, for replaying rule and model changes offline: the capture's own time (the `shot_t` of a review answer and
          * the time on a queued send; `t` is when this record was written), whether a weak finding was waiting for its
          * second look, and the body parts found by each input on its own: the whole screen, the pictures, the screen squares.
          */

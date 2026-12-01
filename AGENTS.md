@@ -14,7 +14,10 @@ Humans are welcome to read it too.
 
 Read these before touching partners, the server, updates, block notices or screen checks. Newest first.
 
-- **Unreleased (2026-11-30), screen checks:** D-044 walked back (covered parts can flag again). Weak findings get a
+- **3.3.0 / server 2.3.0 (2026-11-30):** plan 19: a filter left on is restarted (`vpn/VpnKeeper`), three DNS choices,
+  no classic layout, partner report and server front page rework. Rows that repeat in a layout need
+  `android:saveEnabled="false"` on stateful views: shared ids make a rotation copy one row's state onto the others.
+- **3.2.1 (2026-11-30), screen checks:** D-044 walked back (covered parts can flag again). Weak findings get a
   second look 4 s later (`FlagPolicy.RECHECK`; any capture while one is held runs the models). Risky screens with no
   nudity found are body-checked in three squares. **D-045:** ship the same two models; a new model starts record-only;
   bench rule in `tools/bench/` and [`docs/models.md`](docs/models.md).

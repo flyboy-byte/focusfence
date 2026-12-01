@@ -57,7 +57,7 @@ it's for, the filter, screen checks, strict mode, and a partner.
 | ✅ | **Block apps** | Sends them back to the home screen |
 | ✅ | **An on-phone record** of lookups, apps and protection changes | Exported only when you choose |
 | ✅ | **Screenshot checks** with on-device AI | Optional; two models, so faces and skin alone don't count. [How it decides](#screen-checks), [the models](docs/models.md) |
-| 🧪 | **A second look before weak flags** | A weak match is checked again 4 s later and flags only if it's still there, so a misread video frame isn't sent. Unreleased |
+| 🧪 | **A second look before weak flags** | A weak match is checked again 4 s later and flags only if it's still there, so a misread video frame isn't sent |
 | ✅ | **No blind spots after switching apps** | Checked in a real log: longest unread stretch 53 s (it was 10 min before 3.1.5) |
 | ✅ | **Updates itself** from GitHub releases | Shows what's new, installs when you tap |
 | 🧪 | **Small pictures checked on their own** | Each picture on screen (up to 3) gets the models' full detail; after anything risky, that app is checked every 10 s for 2 minutes |
