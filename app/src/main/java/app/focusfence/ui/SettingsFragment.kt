@@ -145,59 +145,28 @@ class SettingsFragment : Fragment() {
     }
 
     /**
-     * Resolver picker: Automatic, a preset, or the owner's own server(s). Not a
-     * loosening action (filtering happens before forwarding), so no guard.
+     * Resolver picker: Automatic or a filtering preset. Not a loosening action
+     * (filtering happens before forwarding), so no guard.
      */
     private fun chooseDnsServer() {
         val ctx = requireContext()
         val current = app.focusfence.data.DnsUpstreamStore.load(ctx)
         val view = layoutInflater.inflate(R.layout.dialog_dns_server, null)
         val group = view.findViewById<android.widget.RadioGroup>(R.id.dnsChoices)
-        val custom = view.findViewById<android.widget.EditText>(R.id.dnsCustom)
-        val fallback = view.findViewById<android.widget.CheckBox>(R.id.dnsFallback)
         val presets = app.focusfence.dns.Upstreams.PRESETS
-        // Radio ids: 1 = auto, 2.. = presets, 100 = custom.
+        // Radio ids: 1 = automatic, 2.. = presets.
         fun radio(id: Int, text: String) = group.addView(android.widget.RadioButton(ctx).apply { this.id = id; this.text = text })
         radio(1, getString(R.string.dns_auto))
         presets.forEachIndexed { i, p -> radio(2 + i, p.label) }
-        radio(100, getString(R.string.dns_custom))
-        group.check(
-            when (current.mode) {
-                app.focusfence.dns.Upstreams.Mode.AUTO -> 1
-                app.focusfence.dns.Upstreams.Mode.PRESET -> 2 + presets.indexOfFirst { it.id == current.presetId }.coerceAtLeast(0)
-                app.focusfence.dns.Upstreams.Mode.CUSTOM -> 100
-            }
-        )
-        custom.setText(app.focusfence.data.DnsUpstreamStore.customText(ctx))
-        fallback.isChecked = current.fallback
-        fun sync() {
-            val c = group.checkedRadioButtonId
-            custom.visibility = if (c == 100) View.VISIBLE else View.GONE
-            fallback.visibility = if (c == 1) View.GONE else View.VISIBLE
-        }
-        group.setOnCheckedChangeListener { _, _ -> sync() }
-        sync()
+        // indexOfFirst is -1 in automatic (no preset), which lands on radio 1.
+        group.check(2 + presets.indexOfFirst { it.id == current.presetId })
         com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
             .setTitle(R.string.dns_title)
             .setView(view)
             .setPositiveButton(R.string.acc_save) { _, _ ->
-                val c = group.checkedRadioButtonId
-                val text = custom.text.toString()
-                val (ok, bad) = app.focusfence.dns.Upstreams.parse(text)
-                if (c == 100 && ok.isEmpty()) {
-                    android.widget.Toast.makeText(ctx, R.string.dns_need_entry, android.widget.Toast.LENGTH_LONG).show()
-                    return@setPositiveButton
-                }
-                if (c == 100 && bad.isNotEmpty()) {
-                    android.widget.Toast.makeText(ctx, getString(R.string.dns_bad_lines, bad.joinToString(", ")), android.widget.Toast.LENGTH_LONG).show()
-                }
-                val mode = when (c) {
-                    1 -> app.focusfence.dns.Upstreams.Mode.AUTO
-                    100 -> app.focusfence.dns.Upstreams.Mode.CUSTOM
-                    else -> app.focusfence.dns.Upstreams.Mode.PRESET
-                }
-                val presetId = if (mode == app.focusfence.dns.Upstreams.Mode.PRESET) presets.getOrNull(c - 2)?.id else null
-                app.focusfence.data.DnsUpstreamStore.save(ctx, mode, presetId, text, fallback.isChecked)
+                val preset = presets.getOrNull(group.checkedRadioButtonId - 2)
+                val mode = if (preset == null) app.focusfence.dns.Upstreams.Mode.AUTO else app.focusfence.dns.Upstreams.Mode.PRESET
+                app.focusfence.data.DnsUpstreamStore.save(ctx, mode, preset?.id)
                 refreshAll()
             }
             .setNegativeButton(android.R.string.cancel, null)

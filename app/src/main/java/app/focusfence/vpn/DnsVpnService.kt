@@ -268,7 +268,6 @@ class DnsVpnService : VpnService() {
     private var upstreamConfig: Upstreams.Config = Upstreams.DEFAULT
 
     /** Hostname-addressed custom servers, resolved on the real network and cached briefly. */
-    private val resolvedHosts = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, InetAddress>>()
 
     /** Key of the upstream that most recently answered; tried first so a dead
      *  server isn't re-probed on every query. */
@@ -303,7 +302,6 @@ class DnsVpnService : VpnService() {
             DnsUpstreamStore.KEY_REV -> {
                 upstreamConfig = DnsUpstreamStore.load(this)
                 preferredUpstream = null
-                resolvedHosts.clear()
                 EventLog.activity(
                     LogEvents.service(System.currentTimeMillis(), COMP, "upstream", Upstreams.describe(upstreamConfig)),
                     urgent = true,
@@ -801,8 +799,8 @@ class DnsVpnService : VpnService() {
                 Monitor.perf.count("fwd")
                 Monitor.perf.count(if (upstream is Upstreams.Entry.Udp) "fwd_udp" else "fwd_doh")
                 if (upstream.key != first) Monitor.perf.count("fwd_failover")
-                // The owner's chosen server didn't answer and a fallback did: worth
-                // knowing in diag ("is my own DNS server actually up?").
+                // The owner's chosen resolver didn't answer and a fallback did: worth
+                // knowing in diag ("is the chosen resolver reachable here?").
                 if (upstreamConfig.mode != Upstreams.Mode.AUTO && i > 0 && upstream.key !in chosenKeys()) {
                     Monitor.perf.count("fwd_chosen_failed")
                 }
@@ -946,26 +944,10 @@ class DnsVpnService : VpnService() {
     }
 
     /** Plain UDP to the network's own resolver, on a socket bound to that network. */
-    private fun chosenKeys(): Set<String> {
-        val c = upstreamConfig
-        return when (c.mode) {
-            Upstreams.Mode.AUTO -> emptySet()
-            Upstreams.Mode.PRESET -> Upstreams.PRESETS.firstOrNull { it.id == c.presetId }?.entries.orEmpty().map { it.key }.toSet()
-            Upstreams.Mode.CUSTOM -> c.custom.map { it.key }.toSet()
-        }
-    }
+    private fun chosenKeys(): Set<String> = Upstreams.chosen(upstreamConfig)?.entries.orEmpty().map { it.key }.toSet()
 
-    /** IP literals parse without a lookup; hostnames resolve on the real network (never via our tunnel). */
-    private fun resolve(host: String): InetAddress? {
-        val literal = host.contains(':') || host.all { it.isDigit() || it == '.' }
-        if (literal) return runCatching { InetAddress.getByName(host) }.getOrNull()
-        val now = SystemClock.elapsedRealtime()
-        resolvedHosts[host]?.let { (at, addr) -> if (now - at < 10 * 60_000L) return addr }
-        val addr = runCatching { (underlying?.getAllByName(host) ?: InetAddress.getAllByName(host)).firstOrNull() }.getOrNull()
-            ?: return null
-        resolvedHosts[host] = now to addr
-        return addr
-    }
+    /** The network's own resolvers are IP addresses, so this parses them without a lookup. */
+    private fun resolve(host: String): InetAddress? = runCatching { InetAddress.getByName(host) }.getOrNull()
 
     private fun udpQuery(server: InetAddress, port: Int, query: ByteArray): ByteArray? {
         DatagramSocket().use { socket ->

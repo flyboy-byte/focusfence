@@ -28,6 +28,7 @@ REMOVED = [
     (r"double opt-in", "email double opt-in", "plan 13"),
     (r"GroupSync", "plan 12's GroupSync", "plan 13"),
     (r"unlock code", "partner unlock codes", "plan 13"),
+    (r"your own DNS|custom DNS|my own DNS", "a DNS resolver of the owner's own", "plan 19"),
     (r"classic layout", "the classic four-tab layout", "plan 19"),
 ]
 

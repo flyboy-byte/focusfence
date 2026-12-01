@@ -11,8 +11,6 @@ import app.focusfence.dns.Upstreams
 object DnsUpstreamStore {
     const val KEY_MODE = "dns_upstream_mode"
     const val KEY_PRESET = "dns_upstream_preset"
-    const val KEY_CUSTOM = "dns_upstream_custom"
-    const val KEY_FALLBACK = "dns_upstream_fallback"
     /**
      * Bumped on every save and written last. SharedPreferences only notifies on
      * *changed* values, so the service listens to this, not to the fields.
@@ -21,20 +19,13 @@ object DnsUpstreamStore {
 
     fun load(context: Context): Upstreams.Config {
         val p = BlocklistStore.prefs(context)
-        return Upstreams.fromPrefs(
-            p.getString(KEY_MODE, null), p.getString(KEY_PRESET, null),
-            p.getString(KEY_CUSTOM, null), p.getBoolean(KEY_FALLBACK, true),
-        )
+        return Upstreams.fromPrefs(p.getString(KEY_MODE, null), p.getString(KEY_PRESET, null))
     }
 
-    fun customText(context: Context): String = BlocklistStore.prefs(context).getString(KEY_CUSTOM, "").orEmpty()
-
-    fun save(context: Context, mode: Upstreams.Mode, presetId: String?, customText: String, fallback: Boolean) {
+    fun save(context: Context, mode: Upstreams.Mode, presetId: String?) {
         BlocklistStore.prefs(context).edit()
             .putString(KEY_MODE, mode.name)
             .putString(KEY_PRESET, presetId)
-            .putString(KEY_CUSTOM, customText)
-            .putBoolean(KEY_FALLBACK, fallback)
             .putLong(KEY_REV, System.nanoTime())
             .apply()
     }

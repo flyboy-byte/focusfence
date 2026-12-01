@@ -19,20 +19,5 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp" />
-        <EditText
-            android:id="@+id/dnsCustom"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:gravity="top"
-            android:hint="@string/dns_custom_hint"
-            android:importantForAutofill="no"
-            android:inputType="textMultiLine|textNoSuggestions|textUri"
-            android:minLines="2" />
-        <CheckBox
-            android:id="@+id/dnsFallback"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/dns_fallback" />
     </LinearLayout>
 </ScrollView>
