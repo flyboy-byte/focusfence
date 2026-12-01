@@ -322,6 +322,24 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
         const val FILTER_RUNNING = "Website filter running again"
         const val FILTER_STILL_OFF = "Website filter is still off"
 
+        /** Lines that say the filter is off, in this and in older apps' words (their change line was unworded). */
+        private val FILTER_OFF_LINES = listOf(FILTER_STOPPED, FILTER_STILL_OFF, "vpn changed: running → stopped")
+        private val FILTER_ON_LINES = listOf(FILTER_RUNNING, "vpn changed: stopped → running")
+
+        /**
+         * When partners were first told the filter is off, or null if the latest word is that it runs. Only the
+         * lines from the integrity trail and the keeper count: it writes a "running" for every "stopped", so a quick
+         * off and on can't leave this stuck off.
+         */
+        fun filterOffSince(alerts: List<Pair<Long, String>>): Long? {
+            var since: Long? = null
+            for ((t, text) in alerts.sortedBy { it.first }) {
+                if (FILTER_ON_LINES.any { text.startsWith(it) }) since = null
+                else if (since == null && FILTER_OFF_LINES.any { text.startsWith(it) }) since = t
+            }
+            return since
+        }
+
         private const val SHOT_ALERT = "A screenshot was flagged and sent to you blurred"
         private const val WORDS_ALERT = "Explicit words on screen"
         private const val BLOCKED_ALERT = "Tried to open blocked"

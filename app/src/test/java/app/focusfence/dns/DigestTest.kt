@@ -97,6 +97,21 @@ class DigestTest {
     }
 
     @Test
+    fun theLatestWordSaysWhetherTheFilterIsOff() {
+        assertNull(Digest.filterOffSince(emptyList()))
+        assertEquals(10L, Digest.filterOffSince(listOf(10L to Digest.FILTER_STOPPED, 20L to "${Digest.FILTER_STILL_OFF} after 4 h")))
+        assertNull(Digest.filterOffSince(listOf(10L to Digest.FILTER_STOPPED, 20L to Digest.FILTER_RUNNING)))
+        // Out of order, and a reminder on its own (the first line has aged out).
+        assertNull(Digest.filterOffSince(listOf(20L to Digest.FILTER_RUNNING, 10L to Digest.FILTER_STOPPED)))
+        assertEquals(30L, Digest.filterOffSince(listOf(30L to "${Digest.FILTER_STILL_OFF} after 20 min")))
+        // Apps up to 3.2.1.
+        assertEquals(10L, Digest.filterOffSince(listOf(10L to "vpn changed: running → stopped")))
+        assertNull(Digest.filterOffSince(listOf(10L to "vpn changed: running → stopped", 20L to "vpn changed: stopped → running")))
+        // A turned-off record alone is not trusted: no "running" line would ever clear it.
+        assertNull(Digest.filterOffSince(listOf(10L to "Filter turned off")))
+    }
+
+    @Test
     fun offTimeFromVpnStopToStart() {
         val d = Digest(0)
         d.add(rec(1, 60_000, "type" to "svc", "comp" to "vpn", "state" to "stop", "detail" to "user"))

@@ -446,6 +446,27 @@ class ServerTest {
     }
 
     @Test
+    fun thePartnerPageLeadsWithAFilterThatIsOff() = run { http ->
+        val id = http.enroll()
+        val sam = http.appPartner(id)
+        suspend fun page(query: String = "") = http.get("/p/${sam.token}$query").bodyAsText()
+        suspend fun alert(line: String) {
+            clock += 2 * 60_000
+            http.postJson("/v1/alerts", json.encodeToString(AlertsRequest.serializer(), AlertsRequest(id, clock, listOf(line), sign(Integrity.requestMessage("alerts", id, clock, Integrity.sha256(line))))))
+        }
+        assertTrue(page().contains("Checking in normally"))
+        alert("Website filter stopped")
+        assertTrue(page().contains("Website filter is off") && !page().contains("Checking in normally"))
+        alert("Website filter running again")
+        assertTrue(page().contains("Checking in normally") && !page().contains("Website filter is off"))
+        clock += 365 * 86_400_000L
+        assertTrue(page().contains("Silent since"))
+        // Settings are folded away, and open again after something was saved there.
+        assertTrue(page().contains("<details class='card' id='settings'><summary>"))
+        assertTrue(page("?prefs=saved").contains("<details class='card' id='settings' open>"))
+    }
+
+    @Test
     fun anyOnePartnerAnswersAnAskAndTheFirstAnswerCounts() = run { http ->
         val id = http.enroll()
         suspend fun ask(key: String): HttpResponse {
@@ -667,8 +688,8 @@ class ServerTest {
 
     @Test
     fun scriptsAreAllowedOnlyOnThePartnerPages() = run { http ->
-        for (p in listOf("/p/x", "/j/x", "/c/x")) assertTrue(http.get(p).headers["Content-Security-Policy"]!!.contains("script-src 'self'"), p)
-        assertTrue(!http.get("/").headers["Content-Security-Policy"]!!.contains("script-src"))
+        for (p in listOf("/", "/p/x", "/j/x", "/c/x")) assertTrue(http.get(p).headers["Content-Security-Policy"]!!.contains("script-src 'self'"), p)
+        for (p in listOf("/healthz", "/v1/version", "/nothing-here")) assertTrue(!http.get(p).headers["Content-Security-Policy"]!!.contains("script-src"), p)
         val js = http.get("/static/report.js")
         assertEquals(HttpStatusCode.OK, js.status)
         assertTrue(!js.bodyAsText().contains("innerHTML ="), "report text is data: built with textContent only")
@@ -681,6 +702,12 @@ class ServerTest {
         val home = http.get("/").bodyAsText()
         assertTrue(home.contains("action='/c'") && home.contains("Add a partner"))
         assertFalse(home.contains("Logan") || home.contains("/admin"))
+        // The browser's own list starts empty and hidden: the server fills in nothing.
+        assertTrue(home.contains("id='mine' hidden") && home.contains("<div id='minelist'></div>") && home.contains("data-page=\"home\""))
+        assertTrue(home.contains("privacy.html") && home.contains("server/README.md"))
+        // Plan 19 follow-up: whether the server is up and what it works with, and what the two kinds of code are.
+        assertTrue(home.contains("Running</b>, version ") && home.contains("App connection version ${app.focusfence.dns.Protocol.LEVEL};"))
+        assertTrue(home.contains("Partner invite:") && home.contains("Group code:") && home.contains("last 24 hours"))
         // Typed any way, a code reaches its invite page; nothing typed comes back to the front page.
         assertEquals("/c/ABCD1234", http.get("/c?code=abcd-%20I234").headers["Location"])
         assertEquals("/", http.get("/c?code=--").headers["Location"])
