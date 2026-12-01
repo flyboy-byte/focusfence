@@ -13,3 +13,10 @@ uv venv -p 3.12 /tmp/bench/venv && VIRTUAL_ENV=/tmp/bench/venv uv pip install ai
 About 7 minutes on a 16-thread laptop plus the download (about 250 MB of captions and 1,400 photos). Add `--report` to
 print the summary again from `results.json`. The flag rules in `outcome()` are copied by hand from `dns/FlagPolicy` and
 `dns/BodyCheck`: change them together. Resizing uses Pillow, so scores differ slightly from a phone's.
+
+## The model suite (`suite.py`)
+
+22,063 screens from 5,294 photos, every model scoring each screen once into `WORKDIR`, then rules compared offline.
+Setup is in the script's docstring; `--slow` adds the two one-second models, `--report` re-reads saved scores (minutes,
+no models run). `overlap.py` shows which swimwear catches each leading setup keeps. Results:
+`docs/research/2026-11-30-detection-audit.md`.

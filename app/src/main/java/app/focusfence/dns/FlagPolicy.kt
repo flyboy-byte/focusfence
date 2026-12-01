@@ -124,8 +124,8 @@ class FlagPolicy(private val windowMs: Long = WINDOW_MS) {
         const val CONTEXT_FLAG = 0.35
         /**
          * Weak findings (nudity under [SURE], or suggestive) are held and the app is looked at again after [RECHECK_MS]:
-         * a flag needs the second look to find something too. On 2026-11-30 every wrong flag in the exports was one
-         * frame (a video call tile, a moving video), gone 10 s later, while a picture someone is looking at stays.
+         * a flag needs the second look to find something too. One frame of moving picture is easy to misread and is gone
+         * by the next capture; a picture someone is looking at stays.
          */
         const val RECHECK = "recheck"
         const val RECHECK_MS = 4_000L

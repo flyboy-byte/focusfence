@@ -75,10 +75,9 @@ object ImageRegions {
 
     /**
      * Squares to give the body check as well, after the whole screen was checked ([wholeChecked]) and found no nudity.
-     * The detector sees the whole screen at about 1/7 scale, where a body part is a few pixels: on 2026-11-30, faces on
-     * real screenshots scored 0.16-0.52 whole and 0.68-0.79 in a third-of-the-screen square, while ordinary screens'
-     * explicit-part scores stayed under 0.17. A picture filling the screen is never a region ([MAX_SHARE]), so without
-     * this a photo viewed full screen got only the shrunken look.
+     * The detector sees the whole screen at about 1/7 scale, where a body part is a few pixels, and a picture filling
+     * more than [MAX_SHARE] of the screen is never a region of its own: without this a photo viewed full screen got only
+     * the shrunken look. Measurements: `docs/research/ai-detection.md`.
      */
     fun bodySquares(w: Int, h: Int, wholeChecked: Boolean, found: BodyCheck.Kind?): List<Box> =
         if (wholeChecked && found != BodyCheck.Kind.NUDITY) tiles(w, h) else emptyList()

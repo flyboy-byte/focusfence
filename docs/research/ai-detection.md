@@ -150,3 +150,7 @@ picture regions; a flag is kept if the highest "nsfw" score reaches the bar.
 - **Not measured:** what the veto rejects among real explicit pictures (no such images are used here).
 - Open: on-device runtime (ONNX Runtime, or a TFLite conversion), phone speed, and 50 MB more in a 41 MB APK or a
   download on first use.
+
+## 2026-11-30: model suite
+
+Final tables, limits and open decisions: [`2026-11-30-detection-audit.md`](2026-11-30-detection-audit.md).

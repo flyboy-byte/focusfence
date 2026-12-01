@@ -21,3 +21,6 @@ release-kit/
 
 # Private notes kept beside the repo, never published (public-release audit 2026-11-24)
 *.local.md
+
+__pycache__/
+.bench/

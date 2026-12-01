@@ -100,7 +100,7 @@ Optional, and only in the apps you pick. Everything below runs on the phone; a c
 ```
 
 - **A second look before weak flags:** a weak nudity match, or lingerie/swimwear on a picture scored 50% or more, is
-  checked again 4 s later and flags only if it is still there. A misread video-call frame is gone by then; a picture
+  checked again 4 s later and flags only if it is still there. A misread frame of moving video is gone by then; a picture
   being looked at isn't. Clear nudity, or anything right after explicit words, flags at once. Flags say what was found
   ("suggestive", or the part), never the first model's "porn".
 - **Why two models:** the first one alone can call an ordinary face or bare skin "porn". A flag now needs the second

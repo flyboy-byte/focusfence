@@ -85,7 +85,7 @@ class FlagPolicyTest {
 
     @Test
     fun aOneFrameFindingIsDropped() {
-        // A video call tile misread once: the next look finds nothing, so nothing goes to partners.
+        // A moving picture misread once: the next look finds nothing, so nothing goes to partners.
         val p = FlagPolicy()
         val nude = BodyCheck.Result(BodyCheck.Kind.NUDITY, "BUTTOCKS_EXPOSED", 0.48)
         val none = BodyCheck.Result(BodyCheck.Kind.NONE)

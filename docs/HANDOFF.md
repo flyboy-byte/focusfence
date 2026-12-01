@@ -25,13 +25,17 @@ workflows and big changes. Table and release steps: `AGENTS.md`.
 
 ## Next, in order
 
+**First: an audit and a decision** on [`research/2026-11-30-detection-audit.md`](research/2026-11-30-detection-audit.md)
+(unreleased screen-check changes, a likely miss path in the second look, and which rules or models to adopt). No release
+before that.
+
 0. ~~Walk back D-044~~ — DONE on `main` (2026-11-30), not released. Covered parts can flag again (judged ≥ 0.50), and
    weak findings get a second look 4 s later before they flag (`FlagPolicy.RECHECK`, `why=repeat`); nudity ≥ 0.60 and
-   context flags stay instant. Replaying past exports locally: no single-frame flag survives. Next export: watch `flag_recheck`,
+   context flags stay instant. Not tried on a phone. Next export: watch `flag_recheck`,
    `flag_repeat`, `shot_recheck`, `shot_recheck_gone`. Ships in the next release.
    Misses: a photo viewed full screen got only a shrunken body check (pictures over 60% of the screen are never a
    region). A risky screen with no nudity found is now body-checked as three squares too (`ImageRegions.bodySquares`,
-   counter `body_square_runs`); faces on real screenshots scored far higher that way. Watch `body_ms` for the cost.
+   counter `body_square_runs`). Watch `body_ms` for the cost.
    Public-photo bench (`tools/bench/`, results in `docs/research/ai-detection.md`): covered-part bar 0.45 -> 0.55 (ordinary
    false findings 17 -> 9 of 1,493 screens, swimwear 52 -> 49 of 109). Squares only help tall pictures filling the screen.
    Larger bench (6,076 screens): most false findings are "exposed" (men's chests, hands). Best fix measured: a

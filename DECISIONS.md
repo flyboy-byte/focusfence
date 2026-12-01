@@ -806,8 +806,8 @@ pictures with nothing in them, labelled with the first model's word.
 - A second look: nudity under 0.60 (`FlagPolicy.SURE`) and suggestive matches are held, the same app is captured again
   4 s later (models always run, even on an unchanged screen), and only a finding there too makes a flag (`why=repeat`).
   Nudity at 0.60 or more, and anything right after explicit words, flags at once as before.
-- Why: in the exports every wrong flag so far was a single frame (enlarged video-call tiles, moving videos) gone on the
-  next capture, while the whole screen scored as neutral. A picture someone is actually looking at is still there.
+- Why: a finding in a single frame of moving picture is often a misread, and the next capture finds nothing. A picture
+  someone is actually looking at is still there.
 - The other points stand: no sensitivity setting, flags named by the body check's finding, the review list as above.
 
 **Cost accepted:** a weak match seen for under ~4 s doesn't reach partners (it stays on the owner's review list and in
