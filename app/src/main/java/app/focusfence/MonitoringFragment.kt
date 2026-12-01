@@ -198,9 +198,6 @@ class MonitoringFragment : Fragment() {
         r.prefTitle.setText(title)
         r.prefSummary.setText(summary)
         r.prefSummary.visibility = View.VISIBLE
-        // Every row's switch has the same view id, so Android would restore one row's state onto all of them after a
-        // rotation, and fire their listeners. The stored settings are the only state (bind).
-        r.prefSwitch.isSaveEnabled = false
         r.root.setOnClickListener { r.prefSwitch.toggle() }
     }
 

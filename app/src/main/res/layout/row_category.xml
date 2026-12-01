@@ -23,6 +23,8 @@
         android:textAppearance="?attr/textAppearanceBodyMedium"
         android:textColor="?attr/colorOnSurfaceVariant" />
 
+    <!-- saveEnabled=false: every row has these button ids, so after a rotation Android would copy one list's choice onto
+         the others and run their listeners, which save it. -->
     <com.google.android.material.button.MaterialButtonToggleGroup
         android:id="@+id/policyGroup"
         android:layout_width="match_parent"
@@ -33,6 +35,7 @@
 
         <Button
             android:id="@+id/policyOff"
+            android:saveEnabled="false"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -41,6 +44,7 @@
 
         <Button
             android:id="@+id/policyReport"
+            android:saveEnabled="false"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -49,6 +53,7 @@
 
         <Button
             android:id="@+id/policyBlock"
+            android:saveEnabled="false"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"

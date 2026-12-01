@@ -33,8 +33,11 @@
             android:visibility="gone" />
     </LinearLayout>
 
+    <!-- saveEnabled=false: every row's switch has this id, so after a rotation Android would restore one row's state
+         onto the others and fire their listeners, which change settings. The stored settings are the only state. -->
     <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/prefSwitch"
+        android:saveEnabled="false"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp" />
