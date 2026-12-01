@@ -704,7 +704,10 @@ class ServerTest {
         assertFalse(home.contains("Logan") || home.contains("/admin"))
         // The browser's own list starts empty and hidden: the server fills in nothing.
         assertTrue(home.contains("id='mine' hidden") && home.contains("<div id='minelist'></div>") && home.contains("data-page=\"home\""))
-        assertTrue(home.contains("Server version") && home.contains("privacy.html") && home.contains("server/README.md"))
+        assertTrue(home.contains("privacy.html") && home.contains("server/README.md"))
+        // Plan 19 follow-up: whether the server is up and what it works with, and what the two kinds of code are.
+        assertTrue(home.contains("Running</b>, version ") && home.contains("App connection version ${app.focusfence.dns.Protocol.LEVEL};"))
+        assertTrue(home.contains("Partner invite:") && home.contains("Group code:") && home.contains("last 24 hours"))
         // Typed any way, a code reaches its invite page; nothing typed comes back to the front page.
         assertEquals("/c/ABCD1234", http.get("/c?code=abcd-%20I234").headers["Location"])
         assertEquals("/", http.get("/c?code=--").headers["Location"])
