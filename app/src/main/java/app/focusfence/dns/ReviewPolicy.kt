@@ -45,23 +45,65 @@ object ReviewPolicy {
 
     private const val FROM_PART = "from.part"
     private const val QUEUED = "q"
+    private const val FLAGGED = "f"
 
     /**
      * The scores stored with a review card: [part]'s when one part of the screen scored highest and so gave the
-     * headline, else the [whole] screen's; then the body check, which covers everything that was looked at; and
-     * whether a blurred copy was [queued] for partners.
+     * headline, else the [whole] screen's; then the body check, which covers everything that was looked at; whether a
+     * blurred copy was [queued] for partners; and (plan 20) whether it was [flagged] at all.
      */
-    fun cardScores(whole: Map<String, Double>, part: Map<String, Double>?, body: Map<String, Double>?, queued: Boolean): String =
+    fun cardScores(
+        whole: Map<String, Double>, part: Map<String, Double>?, body: Map<String, Double>?, queued: Boolean, flagged: Boolean? = null,
+    ): String =
         listOfNotNull(
             Signals.scoresCompact(part ?: whole),
             part?.let { "$FROM_PART=1" },
             "$QUEUED=${if (queued) 1 else 0}",
+            flagged?.let { "$FLAGGED=${if (it) 1 else 0}" },
             body?.let(BodyCheck::compact),
         ).joinToString(",")
 
+    private fun flag(scores: String, key: String): Boolean? =
+        scores.split(',').firstOrNull { it.startsWith("$key=") }?.let { it.endsWith("=1") }
+
     /** Whether a card's picture was queued for partners; null on cards saved before that was recorded. */
-    fun queued(scores: String): Boolean? =
-        scores.split(',').firstOrNull { it.startsWith("$QUEUED=") }?.let { it.endsWith("=1") }
+    fun queued(scores: String): Boolean? = flag(scores, QUEUED)
+
+    /** Whether a card was a partner flag; null on cards saved before 3.4 (plan 20). */
+    fun flagged(scores: String): Boolean? = flag(scores, FLAGGED)
+
+    /** What the card says about partners (plan 20): the first model's word on an unflagged card reads as a flag. */
+    enum class Status { QUEUED, FLAGGED_NOT_SENT, NOT_FLAGGED, UNKNOWN }
+
+    fun status(scores: String): Status {
+        val q = queued(scores)
+        val f = flagged(scores)
+        return when {
+            q == true -> Status.QUEUED
+            f == true -> Status.FLAGGED_NOT_SENT
+            f == false -> Status.NOT_FLAGGED
+            else -> Status.UNKNOWN // older card: whether it flagged wasn't recorded
+        }
+    }
+
+    /**
+     * The card's title word and percent: on a flag, what partners were told ([FlagPolicy.partnerLabel]: the body
+     * check's finding when it found one); null on a card that didn't flag, which shows no label at all. Older cards keep
+     * the first model's word.
+     */
+    fun title(e: Entry): Pair<String, Int>? {
+        val s = status(e.scores)
+        if (s == Status.NOT_FLAGGED) return null
+        if (s == Status.UNKNOWN) return e.label to e.percent
+        val body = e.scores.split(',').firstOrNull { it.startsWith("body.") }?.split('=')
+        val part = body?.getOrNull(0)?.removePrefix("body.")
+        val score = body?.getOrNull(1)?.toDoubleOrNull()
+        return when {
+            part == null || score == null || part == "none" -> e.label to e.percent
+            part in BodyCheck.SUGGESTIVE -> "suggestive" to Math.round(score * 100).toInt()
+            else -> BodyCheck.words(part) to Math.round(score * 100).toInt()
+        }
+    }
 
     /** `neutral 94% · hentai 3% · …`, highest first, then the body check (D-038) when it ran. */
     fun breakdown(scores: String): String {
@@ -71,7 +113,7 @@ object ReviewPolicy {
             p[0] to v
         }
         val (body, rest) = all.partition { it.first.startsWith("body.") }
-        val labels = rest.filter { it.first != FROM_PART && it.first != QUEUED }
+        val labels = rest.filter { it.first != FROM_PART && it.first != QUEUED && it.first != FLAGGED }
         val joined = labels.sortedByDescending { it.second }.joinToString(" · ") { "${it.first} ${Math.round(it.second * 100)}%" }
         val main = if (rest.any { it.first == FROM_PART } && joined.isNotEmpty()) "part of the screen: $joined" else joined
         val check = body.firstOrNull()?.let { (k, v) ->

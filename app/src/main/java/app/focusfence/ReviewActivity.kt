@@ -89,19 +89,26 @@ class ReviewActivity : AppCompatActivity() {
         val image = v.findViewById<ImageView>(R.id.reviewImage)
         // Small file (<= 720 px edge): decoding on the UI thread is fine.
         image.setImageBitmap(BitmapFactory.decodeFile(file.absolutePath))
-        v.findViewById<TextView>(R.id.reviewMeta).text = getString(
-            R.string.review_meta,
-            UiUtil.appLabel(this, e.pkg), e.label, e.percent,
-            DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(e.t)),
-        )
+        val time = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(e.t))
+        // Plan 20: a card that didn't flag carries no "porn 84%" headline (it read as a flag); a flag shows what partners were told.
+        val title = ReviewPolicy.title(e)
+        v.findViewById<TextView>(R.id.reviewMeta).text =
+            if (title == null) getString(R.string.review_meta_plain, UiUtil.appLabel(this, e.pkg), time)
+            else getString(R.string.review_meta, UiUtil.appLabel(this, e.pkg), title.first, title.second, time)
         v.findViewById<TextView>(R.id.reviewScores).apply {
             text = ReviewPolicy.breakdown(e.scores)
             visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
         }
         val queued = ReviewPolicy.queued(e.scores)
         v.findViewById<TextView>(R.id.reviewStatus).apply {
-            if (queued == null) visibility = View.GONE
-            else setText(if (queued) R.string.review_status_queued else R.string.review_status_local)
+            when (ReviewPolicy.status(e.scores)) {
+                ReviewPolicy.Status.QUEUED -> setText(R.string.review_status_queued)
+                ReviewPolicy.Status.FLAGGED_NOT_SENT -> setText(R.string.review_status_flag_unsent)
+                ReviewPolicy.Status.NOT_FLAGGED -> setText(R.string.review_status_not_flagged)
+                // Older cards: whether they flagged wasn't recorded, only whether they were queued.
+                ReviewPolicy.Status.UNKNOWN ->
+                    if (queued == null) visibility = View.GONE else setText(R.string.review_status_local)
+            }
         }
         v.findViewById<Button>(R.id.reviewWrong).setOnClickListener { answer(e, file, "wrong") }
         v.findViewById<Button>(R.id.reviewReal).setOnClickListener { answer(e, file, "ok") }
@@ -136,7 +143,8 @@ class ReviewActivity : AppCompatActivity() {
             .setTitle(R.string.review_share_title)
             .setView(box)
             .setPositiveButton(R.string.review_share_send) { _, _ ->
-                app.focusfence.sync.ShareQueue.enqueue(this, thumb, e.t, UiUtil.appLabel(this, e.pkg), e.label, e.percent, note.text?.toString().orEmpty())
+                val (label, percent) = ReviewPolicy.title(e) ?: (e.label to e.percent)
+                app.focusfence.sync.ShareQueue.enqueue(this, thumb, e.t, UiUtil.appLabel(this, e.pkg), label, percent, note.text?.toString().orEmpty())
                 android.widget.Toast.makeText(this, R.string.review_share_sent, android.widget.Toast.LENGTH_LONG).show()
             }
             .setNegativeButton(android.R.string.cancel, null)

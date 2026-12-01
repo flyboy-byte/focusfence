@@ -30,6 +30,29 @@ class ReviewPolicyTest {
         assertNull(ReviewPolicy.queued("neutral=0.880,porn=0.060"))
     }
 
+    @Test fun aCardThatDidNotFlagHasNoLabelAndSaysNothingWasSent() {
+        val whole = mapOf("neutral" to 0.10, "porn" to 0.84)
+        val body = mapOf("FEMALE_BREAST_EXPOSED" to 0.38)
+        val quiet = Entry(1, "p", "porn", 84, ReviewPolicy.cardScores(whole, null, body, queued = false, flagged = false))
+        assertEquals(ReviewPolicy.Status.NOT_FLAGGED, ReviewPolicy.status(quiet.scores))
+        assertNull(ReviewPolicy.title(quiet))
+        // A flag is titled with what partners were told: the body check's finding, not the first model's word.
+        val sent = Entry(1, "p", "porn", 84, ReviewPolicy.cardScores(whole, null, body, queued = true, flagged = true))
+        assertEquals(ReviewPolicy.Status.QUEUED, ReviewPolicy.status(sent.scores))
+        assertEquals("female breast exposed" to 38, ReviewPolicy.title(sent))
+        val covered = mapOf("FEMALE_BREAST_COVERED" to 0.64)
+        assertEquals("suggestive" to 64,
+            ReviewPolicy.title(Entry(1, "p", "porn", 84, ReviewPolicy.cardScores(whole, null, covered, true, true))))
+        // Flagged with no server: nothing went.
+        assertEquals(ReviewPolicy.Status.FLAGGED_NOT_SENT, ReviewPolicy.status(ReviewPolicy.cardScores(whole, null, body, false, true)))
+        // Older cards keep the first model's word.
+        val old = Entry(1, "p", "porn", 84, ReviewPolicy.cardScores(whole, null, body, false))
+        assertEquals(ReviewPolicy.Status.UNKNOWN, ReviewPolicy.status(old.scores))
+        assertEquals("porn" to 84, ReviewPolicy.title(old))
+        // The flag marker isn't shown as a score.
+        assertFalse(ReviewPolicy.breakdown(sent.scores).contains("f "))
+    }
+
     @Test fun fileNameRoundTripsEvenWithUnderscoresInPackage() {
         val e = Entry(1795000000000, "com.some_app.x", "porn", 82)
         assertEquals(e, ReviewPolicy.parse(ReviewPolicy.fileName(e)))
