@@ -23,6 +23,8 @@ class LogSchemaTest {
         check("t type pkg text hits cat terms", LogEvents.text(1, "p", "x", "h", "c", "t"))
         check("t type pkg score label kept id model scores flagged ms trigger same body regions win audio why context parts found_in",
             LogEvents.shot(1, "p", 0.1, "l", false, "i", "m", "s", false, 1, "timer", false, "b", "r", "w", "call", "body", false, "p", "screen"))
+        check("t type pkg score label kept id model scores flagged ms trigger same body regions win audio why context parts found_in cap_t held parts_screen parts_pics parts_sq",
+            LogEvents.shot(1, "p", 0.1, "l", false, "i", "m", "s", false, 1, "timer", false, "b", "r", "w", "call", "body", false, "p", "screen", 1, true, "a", "b", "c"))
         check("t type shot_t pkg label pct verdict", LogEvents.review(1, 1, "p", "l", 1, "ok"))
         check("t type action pkg host path", LogEvents.enforce(1, "app_home", "p", "h", "/"))
         check("t type comp state detail", LogEvents.service(1, "vpn", "start", "d"))

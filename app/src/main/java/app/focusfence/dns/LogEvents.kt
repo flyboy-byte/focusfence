@@ -150,6 +150,16 @@ object LogEvents {
         /** Every body part scored ([ShotContext.parts]), and where the finding came from ("screen" or "part"). */
         parts: String? = null,
         foundIn: String? = null,
+        /**
+         * 3.2.2, for replaying rule and model changes offline: the capture's own time (the `shot_t` of a review answer and
+         * the time on a queued send; `t` is when this record was written), whether a weak finding was waiting for its
+         * second look, and the body parts found by each input on its own: the whole screen, the pictures, the screen squares.
+         */
+        capT: Long? = null,
+        held: Boolean? = null,
+        partsScreen: String? = null,
+        partsPics: String? = null,
+        partsSquares: String? = null,
     ): Map<String, Any?> =
         linkedMapOf<String, Any?>("t" to t, "type" to TYPE_SHOT, "pkg" to pkg, "score" to score, "label" to label, "kept" to kept).apply {
             if (shotId != null) put("id", shotId)
@@ -167,6 +177,11 @@ object LogEvents {
             if (context != null) put("context", context)
             if (parts != null) put("parts", parts)
             if (foundIn != null) put("found_in", foundIn)
+            if (capT != null) put("cap_t", capT)
+            if (held != null) put("held", held)
+            if (partsScreen != null) put("parts_screen", partsScreen)
+            if (partsPics != null) put("parts_pics", partsPics)
+            if (partsSquares != null) put("parts_sq", partsSquares)
         }
 
     /** The owner's verdict on a reviewed screenshot; [shotT] is that capture's `t`. Feeds threshold tuning. */

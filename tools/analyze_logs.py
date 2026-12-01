@@ -169,7 +169,12 @@ def shots_in_context(activity, which, top):
     """What was around each picture: for telling what wrong flags have in common (shot fields since after 3.1.8)."""
     shots = [r for r in activity if r["type"] == "shot" and not r.get("same")]
     answers = {r.get("shot_t"): r.get("verdict") for r in activity if r["type"] == "rev"}
-    risky = [r for r in shots if (r.get("score") or 0) >= 0.5 or r.get("flagged")]
+    risky = [r for r in shots if (r.get("score") or 0) >= 0.5 or r.get("flagged") or r.get("why") or r.get("held")]
+    held = [r for r in shots if r.get("why") == "recheck"]
+    if held:
+        settled = [r for r in shots if r.get("held")]
+        print(f"\n== second look: {len(held)} held, {sum(r.get('why') == 'repeat' for r in settled)} confirmed, "
+              f"{sum(r.get('why') != 'repeat' for r in settled)} dropped by the next capture ==")
     print("\n== where pictures look risky (scored / risky / flagged) ==")
     where = collections.defaultdict(lambda: [0, 0, 0])
     for r in shots:
@@ -189,12 +194,15 @@ def shots_in_context(activity, which, top):
 
     for r in chosen:
         t = r["t"]
-        answer = next((v for k, v in answers.items() if isinstance(k, int) and abs(k - t) < 5000), None)
+        # 3.2.2 records carry cap_t, the time a review answer points at; older ones only match approximately
+        answer = answers.get(r["cap_t"]) if "cap_t" in r else next(
+            (v for k, v in answers.items() if isinstance(k, int) and abs(k - t) < 5000), None)
         print(f"{ts(t)}  {r.get('pkg')}  {r.get('label')} {r.get('score') or 0:.2f}"
               f"{'  FLAGGED' if r.get('flagged') else ''}{f'  answered={answer}' if answer else ''}")
-        for k in ("why", "context", "win", "audio", "trigger", "body", "parts", "found_in", "regions"):
+        for k in ("why", "held", "context", "win", "audio", "trigger", "body", "parts", "found_in", "parts_screen",
+                  "parts_pics", "parts_sq", "regions"):
             if r.get(k) not in (None, ""):
-                print(f"    {k:9} {r[k]}")
+                print(f"    {k:12} {r[k]}")
         pages = [f"{ts(x['t'])[11:]} {page(x)}" for x in between(t - 180_000, t + 30_000) if x["type"] == "url"]
         if pages:
             print("    address   " + " | ".join(pages[-4:]))

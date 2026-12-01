@@ -66,6 +66,9 @@ Rule changes measured on the same bench:
 | Squares on risky screens | +19% | +7% | Kept: aimed at full-screen photos the detector can't see whole |
 | "A+B": weak female-breast findings beside a male chest or face ignored; male genitals need 0.45 | -27% | 0% | Rejected: swimwear can't show what it misses (exposed parts only), and real misses so far were weak findings |
 
+The scores behind these tables are kept (see `tools/bench/README.md`, "Saved data"), so a new rule over the same
+models can be judged without running anything.
+
 ## Why nothing new ships yet
 
 1. **Every veto loses known catches.** Each one that cut false flags a lot also dropped a sixth or more of the swimwear
@@ -79,7 +82,9 @@ Rule changes measured on the same bench:
 ## What would add a model
 
 1. **Record-only first.** The model runs, its scores go in the shot record, and it changes nothing. A new field in
-   `LogEvents.shot` (the add-only rule applies).
+   `LogEvents.shot` (the add-only rule applies). Since 3.2.2 the shot record already keeps what a replay needs: body
+   parts by input (`parts_screen`, `parts_pics`, `parts_sq`), `held` and `why` for the second look, and `cap_t`, which
+   matches a review answer's `shot_t` exactly, so "would it have dropped a real hit?" is a join, not a guess.
 2. **Timed on a real phone** before it ships to anyone. Count its volume and time like `body_runs` / `body_ms`.
 3. **Then decide from real use:** export plus review answers. If it had been a veto, would it have dropped any picture the
    owner marked "Real hit"?

@@ -403,6 +403,7 @@ object ScreenCapture {
         // A woman in the picture rates it a little higher for the context bar (BodyCheck.FEMALE_BOOST).
         if (body != null && app.focusfence.dns.BodyCheck.female(body)) Monitor.perf.count("body_female")
         val judged = verdict?.let { app.focusfence.dns.BodyCheck.judged(it.score, body) }
+        val wasHeld = flagPolicy.holding(pkg, now)
         val why = flagPolicy.decide(pkg, bodyResult, verdict?.score, judged, verdict?.flagged == true, now)
         val flagged = why != null && why != app.focusfence.dns.FlagPolicy.RECHECK
         // A weak finding gets a second look at the same app shortly; FlagPolicy settles it then.
@@ -470,6 +471,11 @@ object ScreenCapture {
                 context = inContext,
                 parts = app.focusfence.dns.ShotContext.parts(body),
                 foundIn = app.focusfence.dns.ShotContext.foundIn(bodyResult?.part, wholeBody, partBody),
+                capT = now,
+                held = wasHeld.takeIf { it },
+                partsScreen = app.focusfence.dns.ShotContext.parts(wholeBody),
+                partsPics = app.focusfence.dns.ShotContext.parts(regions?.body),
+                partsSquares = app.focusfence.dns.ShotContext.parts(squareBody),
             )
         )
         if (flagged) Monitor.perf.count("shot_flagged")

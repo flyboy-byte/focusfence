@@ -20,3 +20,17 @@ print the summary again from `results.json`. The flag rules in `outcome()` are c
 Setup is in the script's docstring; `--slow` adds the two one-second models, `--report` re-reads saved scores (minutes,
 no models run). `overlap.py` shows which swimwear catches each leading setup keeps. Results:
 `docs/research/2026-11-30-detection-audit.md`.
+
+## Saved data
+
+The 2026-11-30 run is kept outside git, in the maintainer's `.bench/` folder (git-excluded), as two archives described
+by `.bench/MANIFEST.md`:
+
+- `bench-results-2026-11-30.tar.zst`, 15 MB: every model's scores per screen, the photo selection, the captions and the
+  scripts as they ran. `suite.py --report` redoes every table from it alone (checked 2026-11-30).
+- `bench-photos-2026-11-30.tar`, 812 MB: the 6,228 photos as lossless JPEG XL, restorable byte for byte with `djxl`.
+  Safe to delete; the photos download again from COCO by id.
+
+Score files are JSON lines keyed by screen index `i` (the order of `suite.jobs_of(selection)`): `mob` (MobileNet: whole
+screen, then each picture box), `w` / `r` / `t` (NudeNet parts ≥ 0.05 for the whole screen, each box, the three
+squares), `c` (a classifier's nsfw probability, whole screen then each box), `ms`.
