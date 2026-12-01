@@ -267,8 +267,6 @@ class DnsVpnService : VpnService() {
     @Volatile
     private var upstreamConfig: Upstreams.Config = Upstreams.DEFAULT
 
-    /** Hostname-addressed custom servers, resolved on the real network and cached briefly. */
-
     /** Key of the upstream that most recently answered; tried first so a dead
      *  server isn't re-probed on every query. */
     @Volatile
@@ -764,8 +762,8 @@ class DnsVpnService : VpnService() {
         val first = preferredUpstream
         val order = Upstreams.order(upstreamConfig, underlyingDns, first)
         val started = SystemClock.elapsedRealtime()
-        // Automatic mode only: race the resolvers instead of waiting out each dead one. A custom server never leaks a
-        // query to a public resolver early; it keeps the strict order below.
+        // Automatic mode only: race the resolvers instead of waiting out each dead one. A chosen filtering resolver
+        // keeps the strict order below, so no query reaches an unfiltered one while it still answers.
         if (upstreamConfig.mode == Upstreams.Mode.AUTO && order.size > 1) {
             val attempts = order.map { upstream -> { tryUpstream(upstream, query) } }
             val win = app.focusfence.dns.Hedged.race(attempts, HEDGE_MS, hedgePool,
