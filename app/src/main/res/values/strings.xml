@@ -230,15 +230,15 @@
     <!-- Monitoring (experimental) -->
     <string name="monitor_title">Screen checks</string>
     <string name="monitor_shots">Screenshots</string>
-    <string name="monitor_ai">AI flagging</string>
-    <string name="monitor_ai_hint">About 0.1 s per screenshot, on this phone.</string>
-    <string name="monitor_shots_hint">Now and then, in the apps you watch. Scored on this phone, never uploaded.</string>
+    <string name="monitor_ai">Flag explicit pictures</string>
+    <string name="monitor_ai_hint">Each screenshot is checked on this phone. Off: nothing is flagged.</string>
+    <string name="monitor_shots_hint">Now and then, in watched apps. Checked on this phone. Partners only get a blurred copy of a flagged one, or of one you send.</string>
     <string name="monitor_shots_unavailable">Screenshot capture needs Android 11 or newer. Text capture still works.</string>
     <string name="monitor_text">On-screen text</string>
-    <string name="monitor_text_hint">Works where apps block screenshots. Passwords are skipped.</string>
-    <string name="monitor_watched_apps">Watched apps (%1$d)</string>
+    <string name="monitor_text_hint">Words in watched apps, also where screenshots are blocked. Passwords are skipped.</string>
     <string name="monitor_level">Screenshot frequency</string>
-    <string name="monitor_level_hint">More often catches more and uses more battery.</string>
+    <string name="monitor_how_often">How often</string>
+    <string name="monitor_watched_title">Watched apps</string>
     <string name="monitor_level_low">Low (~every 4 min)</string>
     <string name="monitor_level_standard">Standard (~every 90 s)</string>
     <string name="monitor_level_high">High (~every 45 s)</string>
@@ -434,7 +434,6 @@
     <string name="dns_title">DNS server</string>
     <string name="dns_intro">Where allowed lookups go after Focus Fence filters them. Your filter rules apply first either way, so this never weakens blocking.</string>
     <string name="dns_auto">Automatic (recommended): your network\'s DNS, then Cloudflare/Google</string>
-    <string name="monitor_watching">Watching: %1$s</string>
     <string name="watch_all">All apps (recommended)</string>
     <string name="watch_by_type">Choose by type (browsers, social, video…)</string>
     <string name="watch_pick">Choose individual apps</string>

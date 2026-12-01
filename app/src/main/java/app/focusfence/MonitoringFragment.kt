@@ -1,7 +1,6 @@
 package app.focusfence
 
 import android.os.Bundle
-import android.widget.ArrayAdapter
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,6 +10,8 @@ import app.focusfence.dns.GuardPolicy
 import app.focusfence.data.MonitorSettings
 import app.focusfence.data.StrictStore
 import app.focusfence.databinding.ActivityMonitoringBinding
+import app.focusfence.databinding.RowPrefBinding
+import app.focusfence.databinding.RowPrefSwitchBinding
 import app.focusfence.dns.CapturePolicy
 import app.focusfence.monitor.ScreenCapture
 
@@ -41,20 +42,28 @@ class MonitoringFragment : Fragment() {
             binding.toolbar.setNavigationOnClickListener { requireActivity().finish() }
         }
 
-        if (!ScreenCapture.available) {
-            binding.screenshotsSwitch.isEnabled = false
-            binding.screenshotsHint.setText(R.string.monitor_shots_unavailable)
-        }
+        switchRow(binding.rowShots, R.string.monitor_shots,
+            if (ScreenCapture.available) R.string.monitor_shots_hint else R.string.monitor_shots_unavailable)
+        switchRow(binding.rowFlag, R.string.monitor_ai, R.string.monitor_ai_hint)
+        switchRow(binding.rowText, R.string.monitor_text, R.string.monitor_text_hint)
+        binding.rowFrequency.prefTitle.setText(R.string.monitor_how_often)
+        binding.rowFrequency.root.setOnClickListener { chooseFrequency() }
+        binding.rowWatched.prefTitle.setText(R.string.monitor_watched_title)
+        binding.rowWatched.root.setOnClickListener { UiUtil.chooseWatchScope(requireContext()) { bind() } }
+        indent(binding.rowFrequency.root)
+        indent(binding.rowFlag.root)
+        for (g in listOf(binding.groupShots, binding.groupText, binding.groupWatched)) app.focusfence.ui.Tiles.group(g)
 
-        binding.screenshotsSwitch.setOnCheckedChangeListener { _, on ->
+        binding.rowShots.prefSwitch.setOnCheckedChangeListener { _, on ->
             if (!on) {
                 bind()
                 UiUtil.guard(requireContext(), GuardPolicy.Action.DISABLE_CAPTURE) { MonitorSettings.setScreenshots(requireContext(), false); bind() }
             } else {
                 MonitorSettings.setScreenshots(requireContext(), true)
+                bind()
             }
         }
-        binding.aiSwitch.setOnCheckedChangeListener { _, on ->
+        binding.rowFlag.prefSwitch.setOnCheckedChangeListener { _, on ->
             if (!on) {
                 bind()
                 UiUtil.guard(requireContext(), GuardPolicy.Action.DISABLE_CAPTURE) { MonitorSettings.setAi(requireContext(), false); bind() }
@@ -62,7 +71,7 @@ class MonitoringFragment : Fragment() {
                 MonitorSettings.setAi(requireContext(), true)
             }
         }
-        binding.textSwitch.setOnCheckedChangeListener { _, on ->
+        binding.rowText.prefSwitch.setOnCheckedChangeListener { _, on ->
             if (!on) {
                 bind()
                 UiUtil.guard(requireContext(), GuardPolicy.Action.DISABLE_CAPTURE) { MonitorSettings.setText(requireContext(), false); bind() }
@@ -76,16 +85,6 @@ class MonitoringFragment : Fragment() {
         // What was captured and why lives in the logs; reachable from here as well as Settings → Advanced.
         binding.logsButton.setOnClickListener {
             startActivity(android.content.Intent(requireContext(), DiagnosticsActivity::class.java))
-        }
-        binding.watchedAppsButton.setOnClickListener {
-            UiUtil.chooseWatchScope(requireContext()) { bind() }
-        }
-
-        val levels = CapturePolicy.Level.values()
-        binding.levelDropdown.setAdapter(ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1,
-            levels.map { getString(levelLabel(it)) }))
-        binding.levelDropdown.setOnItemClickListener { _, _, pos, _ ->
-            MonitorSettings.setLevel(requireContext(), levels[pos])
         }
     }
 
@@ -176,17 +175,62 @@ class MonitoringFragment : Fragment() {
     private fun bind() {
         val toReview = app.focusfence.data.ReviewStore.count(requireContext())
         binding.reviewButton.text = if (toReview > 0) getString(R.string.review_button, toReview) else getString(R.string.review_button_none)
-        binding.screenshotsSwitch.isChecked = MonitorSettings.screenshotsEnabled(requireContext()) && ScreenCapture.available
-        binding.textSwitch.isChecked = MonitorSettings.textEnabled(requireContext())
-        binding.aiSwitch.isEnabled = ScreenCapture.available
-        binding.aiSwitch.isChecked = MonitorSettings.aiEnabled(requireContext()) && ScreenCapture.available
-        binding.levelDropdown.setText(getString(levelLabel(MonitorSettings.level(requireContext()))), false)
-        binding.watchedAppsButton.text = getString(
-            R.string.monitor_watching,
-            app.focusfence.dns.WatchScope.describe(
-                MonitorSettings.watchMode(requireContext()), MonitorSettings.watchedApps(requireContext()).size, MonitorSettings.excludedApps(requireContext()).size,
-            ),
-        )
+        val ctx = requireContext()
+        val shots = MonitorSettings.screenshotsEnabled(ctx) && ScreenCapture.available
+        // The switches show what's stored, also while a guard is asking before turning one off.
+        binding.rowShots.prefSwitch.isChecked = shots
+        enable(binding.rowShots.root, binding.rowShots.prefSwitch, ScreenCapture.available)
+        binding.rowFlag.prefSwitch.isChecked = MonitorSettings.aiEnabled(ctx) && ScreenCapture.available
+        enable(binding.rowFlag.root, binding.rowFlag.prefSwitch, shots)
+        enable(binding.rowFrequency.root, null, shots)
+        binding.rowFrequency.prefSummary.setText(levelLabel(MonitorSettings.level(ctx)))
+        binding.rowFrequency.prefSummary.visibility = View.VISIBLE
+        binding.rowText.prefSwitch.isChecked = MonitorSettings.textEnabled(ctx)
+        val pm = ctx.packageManager
+        fun name(pkg: String) = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
+        binding.rowWatched.prefSummary.text = app.focusfence.dns.WatchScope.describe(
+            MonitorSettings.watchMode(ctx), MonitorSettings.watchedApps(ctx).map(::name), MonitorSettings.excludedApps(ctx).map(::name),
+        ).replaceFirstChar { it.uppercase() }
+        binding.rowWatched.prefSummary.visibility = View.VISIBLE
+    }
+
+    private fun switchRow(r: RowPrefSwitchBinding, title: Int, summary: Int) {
+        r.prefTitle.setText(title)
+        r.prefSummary.setText(summary)
+        r.prefSummary.visibility = View.VISIBLE
+        // Every row's switch has the same view id, so Android would restore one row's state onto all of them after a
+        // rotation, and fire their listeners. The stored settings are the only state (bind).
+        r.prefSwitch.isSaveEnabled = false
+        r.root.setOnClickListener { r.prefSwitch.toggle() }
+    }
+
+    /** A disabled row takes no taps, so the switch inside it can't be flipped from outside. */
+    private fun enable(row: View, switch: View?, on: Boolean) {
+        row.isEnabled = on
+        switch?.isEnabled = on
+        row.alpha = if (on) 1f else 0.5f
+    }
+
+    /** Sets a row in under the Screenshots switch it belongs to. */
+    private fun indent(row: View) {
+        val extra = (16 * resources.displayMetrics.density).toInt()
+        row.setPaddingRelative(row.paddingStart + extra, row.paddingTop, row.paddingEnd, row.paddingBottom)
+    }
+
+    private fun chooseFrequency() {
+        val levels = CapturePolicy.Level.values()
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.monitor_level)
+            .setSingleChoiceItems(
+                levels.map { getString(levelLabel(it)) }.toTypedArray(),
+                levels.indexOf(MonitorSettings.level(requireContext())),
+            ) { dialog, which ->
+                MonitorSettings.setLevel(requireContext(), levels[which])
+                bind()
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun levelLabel(l: CapturePolicy.Level) = when (l) {

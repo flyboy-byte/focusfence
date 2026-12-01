@@ -47,7 +47,7 @@ class CaptureStatusTest {
 
     @Test
     fun aiOffOrBrokenIsSaid() {
-        assertTrue(d(base.copy(lastShotAt = 1, aiOn = false, taken = 1)).text.contains("AI flagging is off"))
+        assertTrue(d(base.copy(lastShotAt = 1, aiOn = false, taken = 1)).text.contains("Flagging explicit pictures is off"))
         val broken = d(base.copy(lastShotAt = 1, aiLoadFailed = true, taken = 1))
         assertEquals(CaptureStatus.Level.WARNING, broken.level)
         assertTrue(broken.text.contains("failed to load"))

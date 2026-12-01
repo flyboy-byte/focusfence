@@ -58,7 +58,7 @@ object CaptureStatus {
         val sb = StringBuilder("Last check ${ago(i.lastShotAt)}")
         if (i.lastPkg != null) sb.append(" in ").append(i.lastPkg)
         when {
-            !i.aiOn -> sb.append(". AI flagging is off.")
+            !i.aiOn -> sb.append(". Flagging explicit pictures is off.")
             i.aiLoadFailed -> sb.append(". The AI model failed to load, so it wasn't scored.")
             i.lastLabel == null -> sb.append(". Not scored.")
             i.lastFlagged -> sb.append(" was flagged: ${i.lastLabel} ${pct(i.lastScore)}.")
