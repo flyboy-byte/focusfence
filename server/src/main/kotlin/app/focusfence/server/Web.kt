@@ -18,7 +18,7 @@ object Web {
     fun esc(x: String): String =
         x.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")
 
-    /** [script] names a page for `/static/report.js` (D-023); pages without it carry no script at all. */
+    /** [script] names a page for `/static/report.js` (D-023); pages without it carry no script. */
     fun page(title: String, body: String, script: String? = null): String = """<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>${if (script != null) "<script src=\"/static/report.js\" defer></script>" else ""}
@@ -36,6 +36,10 @@ label{display:block;margin-top:8px}table{border-collapse:collapse}td{padding:2px
 .stat{border:1px solid #ddd;border-radius:12px;padding:10px 12px}.stat b{display:block;font-size:1.4em}
 table.sort{width:100%}table.sort th{text-align:left;cursor:pointer;padding:6px 12px 6px 0;border-bottom:1px solid #ddd;white-space:nowrap}
 table.sort td{padding:6px 12px 6px 0;border-bottom:1px solid #eee;overflow-wrap:anywhere}table.sort td.n,table.sort th.n{text-align:right}
+@media (max-width:480px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+details.card summary{cursor:pointer;font-weight:600}.app .webonly{display:none}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.thumbs .card{margin:0;padding:8px}
+.thumbs canvas{width:100%!important;height:auto!important}.thumbs p{font-size:.75em;margin:4px 0 0}
 .filter{width:100%;box-sizing:border-box}.day{margin:16px 0 6px;font-weight:600;font-size:.95em}
 .card,.stat{background:#fff}
 .hero{display:flex;gap:12px;align-items:flex-start;border-radius:14px;padding:14px 16px;margin:12px 0}
@@ -57,20 +61,27 @@ table.sort td{padding:6px 12px 6px 0;border-bottom:1px solid #eee;overflow-wrap:
     const val DEFAULT_PACKAGE = "app.focusfence.accountable"
 
     private const val GET_APP = "https://github.com/flyboy-byte/focusfence/releases/latest"
+    private const val RUN_SERVER = "https://github.com/flyboy-byte/focusfence/blob/main/server/README.md"
+    private const val PRIVACY = "https://flyboy-byte.github.io/focusfence/privacy.html"
 
-    /** "/": nothing here is private, so it needs no sign-in and lists nobody. */
-    fun homePage(): String = page("Focus Fence", buildString {
+    /**
+     * "/": nothing here is private to the server, so it needs no sign-in and lists nobody. The one list, reports this
+     * browser has already joined, is built in the browser by report.js from its own storage (plan 19).
+     */
+    fun homePage(version: String): String = page("Focus Fence", buildString {
         append("<h1>Focus Fence</h1><p>This server passes accountability reports between a phone and the people its owner chose. ")
         append("Reports are sealed on the phone; the server can't read them.</p>")
-        append("<div class='card'><h2>Have an invite code?</h2><form action='/c' method='get'>")
-        append("<label>The 8-character code<br><input name='code' maxlength='20' autocomplete='off' autocapitalize='characters' required></label>")
+        append("<div class='card' id='mine' hidden><h2>Reports in this browser</h2><div id='minelist'></div></div>")
+        append("<div class='card'><h2>Have an invite or group code?</h2><form action='/c' method='get'>")
+        append("<label>Your code<br><input name='code' maxlength='20' autocomplete='off' autocapitalize='characters' required></label>")
         append("<p><button>Continue</button></p></form></div>")
         append("<div class='card'><h2>Want someone to see your report?</h2><p>Add them from your phone: Focus Fence → Partners → ")
         append("<b>Add a partner</b>. They get a code, a QR code or an email. Partners can't be added from this page.</p></div>")
         append("<div class='card'><h2>Already a partner?</h2><p>Open the report from the Focus Fence app under Partners, ")
         append("or from the link in an alert email.</p></div>")
-        append("<p class='muted'><a href='$GET_APP'>Get the Focus Fence app</a> (Android)</p>")
-    })
+        append("<p class='muted'><a href='$GET_APP'>Get the Focus Fence app</a> (Android) · <a href='$PRIVACY'>How your data is handled</a> · ")
+        append("<a href='$RUN_SERVER'>Run your own server</a><br>Server version ${esc(version)}</p>")
+    }, "home")
 
     /**
      * Plan 13: what an invite opens, from the email (/j/, [link]) or the QR code (/c/, [code]). report.js makes this
@@ -116,10 +127,13 @@ table.sort td{padding:6px 12px 6px 0;border-bottom:1px solid #eee;overflow-wrap:
         notice: String?,
         ask: Store.UnlockRequest? = null,
         emailsAlerts: Boolean = false,
+        filterOffMs: Long? = null,
+        openSettings: Boolean = false,
     ): String = page("${owner}'s report", buildString {
         val t = partner.token
-        append("<h1>${esc(owner)}'s report</h1>")
-        append("<p class='muted'>For ${esc(partner.name)} · last 7 days · keep this link private, it's your login.</p>")
+        // The app shows its own title, and there the link isn't something to keep (body.app, set by report.js).
+        append("<h1 class='webonly'>${esc(owner)}'s report</h1>")
+        append("<p class='muted webonly'>For ${esc(partner.name)} · last 7 days · keep this link private, it's your login.</p>")
         if (notice != null) append("<div class='card'>${esc(notice)}</div>")
         // Plan 12 §3: an open "ask a partner" request, answerable without the key or JavaScript.
         val askAction = ask?.let { app.focusfence.dns.GuardPolicy.Action.fromKey(it.action) }
@@ -131,8 +145,12 @@ table.sort td{padding:6px 12px 6px 0;border-bottom:1px solid #eee;overflow-wrap:
                 "<form method='post' action='/p/$t/unlock/${esc(ask.id)}' style='display:inline'><input type='hidden' name='d' value='deny'><button>Say no</button></form></div>"
         )
         // The first thing a partner wants to know, readable without the key or JavaScript.
+        val seen = if (deviceOnline) "<span id='seen' data-online='1' data-t='$lastSeenMs'>Last check-in ${time(lastSeenMs)}</span>"
+        else "<span id='seen' data-online='0' data-t='$lastSeenMs'>Silent since ${time(lastSeenMs)}</span>"
         append(
-            if (deviceOnline) "<div class='hero ok-bg'><span class='dot ok-dot'></span><div><b>Checking in normally</b>" +
+            if (filterOffMs != null) "<div class='hero bad-bg'><span class='dot bad-dot'></span><div><b>Website filter is off</b>" +
+                "<div class='muted'>Reported ${time(filterOffMs)}. Websites aren't being filtered. $seen.</div></div></div>"
+            else if (deviceOnline) "<div class='hero ok-bg'><span class='dot ok-dot'></span><div><b>Checking in normally</b>" +
                 "<div class='muted'><span id='seen' data-online='1' data-t='$lastSeenMs'>Last check-in ${time(lastSeenMs)}</span>. The phone checks in about every 15 minutes.</div></div></div>"
             else "<div class='hero bad-bg'><span class='dot bad-dot'></span><div><b id='seen' data-online='0' data-t='$lastSeenMs'>Silent since ${time(lastSeenMs)}</b>" +
                 "<div class='muted'>Protection may be off, the phone may be off or out of signal, or the app may have been removed.</div></div></div>"
@@ -143,6 +161,7 @@ table.sort td{padding:6px 12px 6px 0;border-bottom:1px solid #eee;overflow-wrap:
         append("<p class='muted'>${esc(owner)} can see when you last opened this report, not what you looked at. " +
             "End-to-end encrypted: this server stores the report but cannot read it.</p>")
         // Plan 12 §5: how alerts reach them. The time zone comes from their browser (report.js fills #tz).
+        append("<details class='card' id='settings'${if (openSettings) " open" else ""}><summary>Alert settings and devices</summary>")
         append("<h2>How alerts reach you</h2>")
         append("<p>" + when {
             partner.devices.any { it.kind == Store.KIND_APP } && !emailsAlerts -> "As notifications in the Focus Fence app."
@@ -171,6 +190,7 @@ table.sort td{padding:6px 12px 6px 0;border-bottom:1px solid #eee;overflow-wrap:
             "</td></tr>")
         append("</table><p class='muted'>To read on another device, open this page there: it offers to add that browser.</p>")
         append("<h2>Leave</h2><form method='post' action='/p/$t/leave'><button style='background:#b3261e'>Stop being their partner</button></form>")
+        append("</details>")
     }, "report")
 
     fun mask(phoneOrEmail: String): String = when {

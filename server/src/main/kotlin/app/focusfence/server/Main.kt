@@ -262,7 +262,8 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
             // Scripts only where D-023 needs them (the partner's browser makes its key and opens the sealed report).
             val path = call.request.local.uri.substringBefore('?')
             // The admin page has one too (/static/admin.js): copy and download buttons, nothing that talks to the server.
-            val scripts = path.startsWith("/p/") || path.startsWith("/j/") || path.startsWith("/c/") || path.startsWith("/admin")
+            // "/" lists the reports this browser has joined; matched exactly, since every path starts with it.
+            val scripts = path == "/" || path.startsWith("/p/") || path.startsWith("/j/") || path.startsWith("/c/") || path.startsWith("/admin")
             call.response.headers.append("Content-Security-Policy",
                 "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" +
                     if (scripts) "; script-src 'self'; connect-src 'self'" else "")
@@ -331,7 +332,7 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
         Admin(cfg, store, notifier, enrollCodes) { it.client() }.routes(this)
         // The front door: where to put an invite code, and how partners are added (from the owner's app, never here:
         // there are no accounts, and only the phone can sign an invite).
-        get("/") { call.respondText(Web.homePage(), ContentType.Text.Html) }
+        get("/") { call.respondText(Web.homePage(serverVersion), ContentType.Text.Html) }
         get("/c") {
             val code = normalizeCode(call.request.queryParameters["code"].orEmpty().take(40)).take(20)
             call.respondRedirect(if (code.isEmpty()) "/" else "/c/$code")
@@ -701,7 +702,11 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
                 else -> null
             }
             val ask = device.unlockRequest?.takeIf { app.focusfence.dns.UnlockAsk.open(it.state, it.askedMs, cfg.now()) && partner.ready }
-            call.respondText(Web.partnerPage(partner, ownerName(device), cfg.now() - device.lastSeenMs <= cfg.staleMs, device.lastSeenMs, notice, ask, partner.emailsAlerts(cfg.now())),
+            // Only what this partner has been told, as /alerts gives it.
+            val filterOff = if (!partner.ready) null else
+                app.focusfence.dns.Digest.filterOffSince(device.alerts.filter { it.t >= partner.linkedMs }.map { it.t to it.text })
+            call.respondText(Web.partnerPage(partner, ownerName(device), cfg.now() - device.lastSeenMs <= cfg.staleMs, device.lastSeenMs, notice, ask, partner.emailsAlerts(cfg.now()),
+                filterOffMs = filterOff, openSettings = q["prefs"] != null || q["device"] != null),
                 ContentType.Text.Html)
         }
 

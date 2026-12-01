@@ -199,7 +199,7 @@ commit export content. `UrlFilterService.watchingAnything` re-checks the front a
 read, because Android doesn't always send a window event when the app underneath comes back.
 
 On the partner's phone, important alerts about one person share a notification and the kinds that come in runs buzz at
-most once an hour (`dns/AlertGroup`, `Digest.arrivesInRuns`, plan 12 §8). The server's front page (`Web.homePage`) only
+most once an hour (`dns/AlertGroup`, `Digest.arrivesInRuns`, plan 12 §8). The server's front page (`Web.homePage`; it also lists, from the browser's own storage, the reports that browser joined) only
 takes an invite code and explains; it has no sign-in.
 
 ### Protocol versions (D-041)

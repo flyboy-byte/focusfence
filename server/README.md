@@ -20,7 +20,8 @@ it into *Partners → Join with a code* (or types the server and code under *Ser
 **Adding a partner.** The owner's phone makes an invite (24 h, single use, max 5 live): an 8-character code, the same
 code as a QR code of its link (`/c/CODE`), and optionally an email to the partner with a link of its own (`/j/SECRET`).
 Whoever uses it first joins: in the Focus Fence app (by code, or "Open in the app" on the invite page) or in a browser.
-The front page (`/`) takes a typed code and says how partners are added; it has no sign-in and lists nobody.
+The front page (`/`) takes a typed invite or group code and says how partners are added; it has no sign-in and the
+server lists nobody. A browser that has joined reports lists them from its own storage, with a way to forget each.
 - **The key never travels in a link.** The joining device makes its own P-256 key pair and sends only the public half.
   The owner's phone sees it in its next heartbeat (`seal`), seals the report key to it (ECIES, `dns/Ecies`), and posts
   the ciphertext (`/v1/seal`). While an invite is open the phone checks in every minute, so it takes about one.
