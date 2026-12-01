@@ -97,7 +97,7 @@ Measured on this bench, not on phones; the second look cannot be measured on sti
 |---|---|---|
 | 3.2.0 (exposed parts ≥ 0.30 only) | 8 | 9 |
 | 3.1.8 rules / covered parts at 0.45 | 17 | 52 |
-| Covered parts at 0.55 (now) | 9 | 49 |
+| Covered parts at 0.55 (tried, undone: see below) | 9 | 49 |
 | Covered parts at 0.60 | 9 | 47 |
 
 - No ordinary screen reached 0.60 nudity, the bar that flags at once.
@@ -121,7 +121,9 @@ not real-world rates. This sample replaces the smaller one above, which used oth
 - Ordinary screens flagged: 204 of 5,321 (31 instantly). Swimwear caught: 55 of 130.
 - 175 of the 204 involve an "exposed" finding. Female breast: 87 screens at ≥ 0.30, 56 of them in the shirtless group
   (men's chests), usually a tiny box. Male genitals: 69, mostly hands holding things, beds and screens. Buttocks: 23.
-- Covered-part bar: 0.55 holds up (0.45: 60 caught / 231 flagged; 0.55: 55 / 204; 0.65: 44 / 191).
+- Covered-part bar: looked like 0.55 held up (0.45: 60 caught / 231 flagged; 0.55: 55 / 204; 0.65: 44 / 191). On the
+  full suite it did not: back to 0.45 (D-045). The two small runs above used scratch data that was deleted and can't be
+  re-checked; [`../models.md`](../models.md) has the reproducible numbers.
 
 Candidates measured, **not adopted** (what they cost in real misses can't be measured without explicit images):
 

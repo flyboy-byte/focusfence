@@ -14,6 +14,11 @@ Humans are welcome to read it too.
 
 Read these before touching partners, the server, updates, block notices or screen checks. Newest first.
 
+- **Unreleased (2026-11-30), screen checks:** D-044 walked back (covered parts can flag again). Weak findings get a
+  second look 4 s later (`FlagPolicy.RECHECK`; any capture while one is held runs the models). Risky screens with no
+  nudity found are body-checked in three squares. **D-045:** ship the same two models; a new model starts record-only;
+  bench rule in `tools/bench/` and [`docs/models.md`](docs/models.md).
+
 - **3.1.7 (2026-11-27), logs locked:** `crash` / `exit` / `net` change records, `fwd_err_*`, `dns/Faults`;
   the format is add-only (rules in `docs/specs/event-log.md`).
 - **3.1.6 (2026-11-27):** screen-check tuning from a real export. `dns/SecretFields` (a revealed web password box isn't
@@ -97,6 +102,8 @@ short on time, and **cannot watch you work or review every diff**. That shapes e
 - **Capture must stay visible.** Screen/text capture always shows the on-device indicator. No
   hidden monitoring.
 - Treat log exports as private data: analyse them locally, never send them anywhere.
+- **Never download explicit images**, for testing or anything else. Detection is measured on ordinary public photos
+  (`tools/bench/`); misses on explicit pictures come from the owner's own review answers, analysed locally.
 - **The repo is public, and this is an app about porn.** Code, comments, docs, tests, commits, PR bodies and release
   notes describe what the app does and why, in general terms. Never: what the owner (or anyone) viewed, when, or in
   which app; their words about misses or temptations; which settings reflect their personal preferences; alert or flag
@@ -195,6 +202,9 @@ copy, each screen ordered by rank. Look at Home and Settings before inventing a 
 | Waiting for a window event to know the front app | Android sometimes sends none when the app underneath comes back. `UrlFilterService.watchingAnything` polls. |
 | One guard word silencing a page | A long page mentions anything once. Guards in `RiskTerms` work by distance (`QUIT_REACH`). |
 | Assuming a 🧪 feature works | See the Incidents table in `STATE.md`. |
+| A shortcut that returns before the flag rule | The same-screen skip once ran before `FlagPolicy.decide`, so a held finding on a still picture never confirmed. Anything that skips the models must check `FlagPolicy.holding`. |
+| Trusting a small bench | A 1,500-screen run said a covered-part bar of 0.55 was free; 22,000 screens showed it lost 13% of catches. Use `tools/bench/suite.py`. |
+| A pass rule that can't see the cost | Swimwear tests covered parts only, so a rule that removes exposed findings "keeps every catch" by construction. Ask what the stand-in can't show. |
 
 ## Releases
 

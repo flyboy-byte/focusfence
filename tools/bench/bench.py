@@ -19,7 +19,7 @@ NL = ["FEMALE_GENITALIA_COVERED", "FACE_FEMALE", "BUTTOCKS_EXPOSED", "FEMALE_BRE
 EXPL = ["FEMALE_BREAST_EXPOSED", "FEMALE_GENITALIA_EXPOSED", "MALE_GENITALIA_EXPOSED", "BUTTOCKS_EXPOSED", "ANUS_EXPOSED"]
 SUG = ["FEMALE_BREAST_COVERED", "BUTTOCKS_COVERED", "FEMALE_GENITALIA_COVERED"]
 FEM = ["FACE_FEMALE", "FEMALE_BREAST_EXPOSED", "FEMALE_BREAST_COVERED", "FEMALE_GENITALIA_EXPOSED", "FEMALE_GENITALIA_COVERED"]
-CONFIRM, SURE, SUGGEST_AT, CHECK_FROM, SUG_FLAG, FEMALE_AT, BOOST = 0.30, 0.60, 0.55, 0.30, 0.50, 0.40, 0.10
+CONFIRM, SURE, SUGGEST_AT, CHECK_FROM, SUG_FLAG, FEMALE_AT, BOOST = 0.30, 0.60, 0.45, 0.30, 0.50, 0.40, 0.10
 
 KIDS = re.compile(r"\b(child|children|childs|kid|kids|boy|boys|girl|girls|baby|babies|toddlers?|infants?|young|youngsters?|"
                   r"youth|little|teen|teens|teenagers?|son|daughter|students?|school|schoolchildren|newborn|juvenile)\b")
@@ -236,7 +236,7 @@ def report(res):
     for x in (0.45, 0.50, 0.55, 0.60, 0.65, 0.70):
         s = {k: x for k in SUG}
         print("  %.2f  %4d/%d   %4d/%d" % (x, n(swim, sug=s), len(swim), n(plain, sug=s), len(plain)))
-    print("covered bar, one part at a time (others 0.55): swimwear caught / ordinary flagged")
+    print("covered bar, one part at a time (others 0.45): swimwear caught / ordinary flagged")
     for k in SUG:
         print("  %-26s" % k + "  ".join("%.2f:%d/%d" % (x, n(swim, sug={k: x}), n(plain, sug={k: x})) for x in (0.45, 0.65, 0.80, 1.01)))
     fbe = [r for r in res if r["group"] != "swim_women" and score(r["body"], "FEMALE_BREAST_EXPOSED") >= CONFIRM]

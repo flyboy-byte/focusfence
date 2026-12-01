@@ -14,7 +14,7 @@ amendment). Testing uses ordinary public photos only; nothing explicit is ever d
 |---|---|---|
 | `bb4d974` | Covered parts can flag again (judged ≥ 0.50). Weak findings (exposed < 0.60, suggestive) get a second look 4 s later and flag only if found again | Unit tests. Not tried on a phone. Still photos can't test it |
 | `f2f801e` | Risky screen with no nudity found: body check on three squares too | Helps only photos filling over 60% of the screen. Small sample |
-| `750b6ee` | Covered-part bar 0.45 → 0.55 | First bench, small sample; held up on 6,076 screens |
+| `750b6ee` | Covered-part bar 0.45 → 0.55 | First bench, small sample. **Undone after the audit** (below) |
 | later | Bench scripts, research notes, `plans/18-second-look-audit.md` | |
 
 ## Suite results (`tools/bench/suite.py`)
@@ -106,9 +106,24 @@ No phone has run any of the new models.
 |---|---|
 | Second look (`bb4d974`) + the fix | Keep. Helps moving pictures; still pictures confirm as before |
 | Screen squares (`f2f801e`) | Keep. Cheap, only on risky screens, aimed at a seen miss |
-| Covered bar 0.55 (`750b6ee`) | Keep |
+| Covered bar 0.55 (`750b6ee`) | Keep (corrected below: undone) |
 | A+B | No, for now |
 | Second model | Record-only first: score and log, never block. Falconsai (q4f16, 50 MB) is the smaller start; 640m + Falconsai if it earns its size |
 
 Next, in order: release the kept changes; build record-only Falconsai (runtime choice and phone timing first); real use
 with review answers; decide from an export which findings it would have rejected, real ones included.
+
+## Full verification and final call (2026-11-30, second pass)
+
+Checked from the saved scores and the sources, not from earlier summaries:
+
+- Every suite and overlap number above reproduces exactly from `.bench/` (no models re-run).
+- Model labels and preprocessing match each model's own config: Falconsai and AdamCodd class 1 is nsfw, Marqo class 0
+  is NSFW, and all three use mean 0.5 / std 0.5 at their stated size. Licences are Apache-2.0 (the ONNX copy of
+  Falconsai is a conversion of the same model).
+- 5,294 photos, none with a child word in any caption. The bench rules match the app's.
+- **Corrections:**
+  - The covered bar of 0.55 lost 13% of swimwear catches for 11% fewer false findings, so it is back to 0.45.
+  - The squares add catches (+7%) and false findings (+19%). They are kept, because they target a seen miss.
+  - Sections built from the two small runs cite deleted data and are marked as such.
+- **Final call:** D-045, details in [`../models.md`](../models.md). The next release ships the same two models.

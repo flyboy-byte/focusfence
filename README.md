@@ -56,7 +56,8 @@ it's for, the filter, screen checks, strict mode, and a partner.
 | ✅ | **Block lists** | Adult and bypass lists always on; extra lists for ads, malware, scams, gambling, social and piracy |
 | ✅ | **Block apps** | Sends them back to the home screen |
 | ✅ | **An on-phone record** of lookups, apps and protection changes | Exported only when you choose |
-| ✅ | **Screenshot checks** with on-device AI | Optional; two models, so faces and skin alone don't count. [How it decides](#screen-checks) |
+| ✅ | **Screenshot checks** with on-device AI | Optional; two models, so faces and skin alone don't count. [How it decides](#screen-checks), [the models](docs/models.md) |
+| 🧪 | **A second look before weak flags** | A weak match is checked again 4 s later and flags only if it's still there, so a misread video frame isn't sent. Unreleased |
 | ✅ | **No blind spots after switching apps** | Checked in a real log: longest unread stretch 53 s (it was 10 min before 3.1.5) |
 | ✅ | **Updates itself** from GitHub releases | Shows what's new, installs when you tap |
 | 🧪 | **Small pictures checked on their own** | Each picture on screen (up to 3) gets the models' full detail; after anything risky, that app is checked every 10 s for 2 minutes |
@@ -108,6 +109,9 @@ Optional, and only in the apps you pick. Everything below runs on the phone; a c
 - **Context counts:** for 3 minutes after explicit words in an app, its pictures are looked at from 25% and flag from
   35%, so covers and thumbnails on such a page are caught with the text. A woman in the picture adds a little to its
   score; it never flags on its own.
+- **Measured on public photos:** model and score changes run on a bench of about 22,000 simulated phone screens made from
+  ordinary public photos ([`tools/bench/`](tools/bench)), and must cut false flags without losing catches. Results and
+  the candidates not adopted: [`docs/models.md`](docs/models.md).
 - **Tuned on real use:** word and score changes are replayed against a real log, on the log owner's own computer,
   before they ship. Logs never go in this repo; the reasoning is in [`docs/research/ai-detection.md`](docs/research/ai-detection.md) and
   [`docs/plans/17-screen-text-detection.md`](docs/plans/17-screen-text-detection.md).

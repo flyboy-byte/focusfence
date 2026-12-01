@@ -14,6 +14,13 @@ Thanks for looking. Focus Fence AC is small and has one active maintainer, so a 
 - Detection changes (word lists, score bars) come with a reason: a case it missed or a false alarm, written up in
   [`docs/research/ai-detection.md`](docs/research/ai-detection.md) or the plan, without private details. Thresholds
   aren't retuned quietly.
+- Screenshot-check changes are measured on the public-photo bench ([`tools/bench/`](tools/bench)) before and after:
+  fewer false flags **and** at least 95% of known catches kept (D-045). Fewer flags bought by catching less is not an
+  improvement. Say which numbers changed in the PR.
+- **Never download, commit or link explicit images**, for tests or anything else. The bench uses ordinary public
+  photos (people, sport, swimwear) and leaves out any whose caption mentions children.
+- New or changed models: read [`docs/models.md`](docs/models.md). A model's licence must fit AGPL-3.0, its licence note
+  goes next to the file, and it starts record-only.
 - Security problems go through private reporting, not issues: see [`SECURITY.md`](SECURITY.md).
 
 ## Building

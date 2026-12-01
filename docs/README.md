@@ -5,6 +5,7 @@ is [`../CLAUDE.md`](../CLAUDE.md). Why things are the way they are: [`../DECISIO
 
 | Path | What it is |
 |---|---|
+| [`models.md`](models.md) | The screen-check models: what ships, how they decide, how candidates are judged, and why none was added (D-045). |
 | [`HANDOFF.md`](HANDOFF.md) | The latest session's handoff: what's live, what's next, what's parked. Read after `STATE.md`. |
 | [`architecture.md`](architecture.md) | How the app works as built, and why the non-obvious parts are that way. |
 | [`plans/`](plans) | One file per piece of work, numbered. Current: 18 second-look audit (scoped), 17 screen text and screenshots, 15 repo health, 13 partners, 14 groups, 16 outside API (parked), 11 F-Droid, 12 partner options. Older plans are dated history. |

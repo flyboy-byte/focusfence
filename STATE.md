@@ -8,6 +8,9 @@
 > checked on a phone.** **Next:** real use and an export, then the two-phone alert test
 > ([`docs/HANDOFF.md`](docs/HANDOFF.md) → Next).
 
+> **Unreleased on `main`:** screen-check changes and the model decision (D-045, [`docs/models.md`](docs/models.md)):
+> same two models, a second look before weak flags, covered parts can flag again.
+
 > Screenshots: a clear image never leaves the phone. A flagged shot (NudeNet found an exposed body part) goes to partners
 > as a **blurred** (≤ 48 px) thumbnail after a 10-minute note window (D-037, D-038); the owner can also send one.
 

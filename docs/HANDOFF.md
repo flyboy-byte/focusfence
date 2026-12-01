@@ -25,9 +25,9 @@ workflows and big changes. Table and release steps: `AGENTS.md`.
 
 ## Next, in order
 
-**Audited 2026-11-30** ([`research/2026-11-30-detection-audit.md`](research/2026-11-30-detection-audit.md), "Audit result"):
-the second-look miss path is fixed; keep the three screen-check changes; A+B not adopted; next a record-only second model.
-Release when the maintainer asks.
+**Audited and verified 2026-11-30** ([`models.md`](models.md), D-045): ship the same two models; covered bar back to
+0.45; second look (with the held-capture fix) and screen squares kept; A+B not adopted. Next: release when asked, then a
+record-only Marqo (time it on a phone first).
 
 0. ~~Walk back D-044~~ — DONE on `main` (2026-11-30), not released. Covered parts can flag again (judged ≥ 0.50), and
    weak findings get a second look 4 s later before they flag (`FlagPolicy.RECHECK`, `why=repeat`); nudity ≥ 0.60 and
@@ -36,8 +36,7 @@ Release when the maintainer asks.
    Misses: a photo viewed full screen got only a shrunken body check (pictures over 60% of the screen are never a
    region). A risky screen with no nudity found is now body-checked as three squares too (`ImageRegions.bodySquares`,
    counter `body_square_runs`). Watch `body_ms` for the cost.
-   Public-photo bench (`tools/bench/`, results in `docs/research/ai-detection.md`): covered-part bar 0.45 -> 0.55 (ordinary
-   false findings 17 -> 9 of 1,493 screens, swimwear 52 -> 49 of 109). Squares only help tall pictures filling the screen.
+   Public-photo bench (`tools/bench/`): the covered-part bar briefly went to 0.55 and is back at 0.45 (D-045). Squares: +7% catches, +19% false findings on the bench; kept.
    Larger bench (6,076 screens): most false findings are "exposed" (men's chests, hands). Best fix measured: a
    second classifier (Falconsai, Apache-2.0, 50-87 MB) must agree before an exposed finding flags: ordinary flags 204 ->
    about 48 (`docs/research/ai-detection.md`). Not built; awaiting a yes on size and how to treat rejected findings.

@@ -168,7 +168,7 @@ at once; weaker nudity, and suggestive on a picture judged ≥ `SUGGESTIVE_FLAG`
 captured again after `RECHECK_MS` (4 s, models always run): a finding there too is a flag (`repeat`). Explicit words just
 before flag at once (D-044 as amended). `FlagPolicy.decide` is the whole rule, and `partnerLabel` names the flag by what the body
 check found. If NudeNet can't run, the older `dns/FlagPolicy` rules decide. A flag queues the 48 px blurred thumbnail for partners after a 10 min note window
-(`ShareQueue.enqueue(auto = true)`, `monitor/AutoShareNotice`). NudeNet is AGPL-3.0, which is why the project is
+(`ShareQueue.enqueue(auto = true)`, `monitor/AutoShareNotice`). Which models ship and how candidates are judged: `docs/models.md` (D-045). NudeNet is AGPL-3.0, which is why the project is
 AGPL-3.0 (D-038); `tools/convert_nudenet_model.py` rebuilds the model.
 
 Each picture on screen is also checked on its own (plan 17): `ScreenCapture.pictureBoxes` reads image and video views'

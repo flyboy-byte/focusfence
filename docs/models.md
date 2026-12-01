@@ -1,0 +1,90 @@
+# Screen-check models
+
+**Decision (D-045, 2026-11-30):** the next release ships **the same two models as 3.2.0**, and no third one. The
+candidates below were measured on a public-photo bench. None is ready to change what partners receive, and none has
+run on a phone.
+
+## What the app bundles
+
+Both models are in `app/src/main/assets/classifier/` with their licence notes, and run on the phone only.
+
+| File | Model | Licence | Size | Input | Job |
+|---|---|---|---|---|---|
+| `nsfw_mobilenet_v2_f16.tflite` | [GantMan nsfw_model](https://github.com/GantMan/nsfw_model) 1.1.0, MobileNet v2 | MIT | 12 MB | 224 px, 0..1 | Scores the whole screen and up to 3 pictures: drawings, hentai, neutral, porn, sexy. The highest of porn/hentai/sexy is the risk score |
+| `nudenet_320n_f16.tflite` | [NudeNet](https://github.com/notAI-tech/NudeNet) 3.4 320n detector | AGPL-3.0 | 6 MB | 320 px, padded, 0..1 | Runs only on a screen or picture scoring ≥ 0.30. Finds body parts, exposed or covered (`dns/BodyCheck.LABELS`) |
+
+Rebuild either one with `tools/convert_classifier_model.py` or `tools/convert_nudenet_model.py`. NudeNet's licence is
+why the app is AGPL-3.0 (D-038).
+
+### How they decide (the code is the rule)
+
+| Finding | Outcome | Where |
+|---|---|---|
+| Exposed part ≥ 0.60 | Flag at once | `FlagPolicy.SURE` |
+| Exposed part 0.30-0.60 | Held; flags if the app's next capture finds something too | `BodyCheck.CONFIRM`, `FlagPolicy.RECHECK` |
+| Covered part ≥ 0.45 on a picture judged ≥ 0.50 | Held, as above; named "suggestive" | `BodyCheck.SUGGEST_AT`, `FlagPolicy.SUGGESTIVE_FLAG` |
+| Anything risky within 3 min of explicit words in that app | Lower bars, flag at once | `FlagPolicy.inContext` |
+| Risky screen, nothing exposed found | Body check again on three squares of the screen | `ImageRegions.bodySquares` |
+| NudeNet can't run | The first model's older rules decide | `FlagPolicy.onRawHit` |
+
+## How models are judged
+
+`tools/bench/` (see its README) runs the app's models the way `monitor/ScreenCapture` does on simulated phone screens:
+a picture full screen (with and without a picture view), chat bubbles, a feed post, and a six-tile video call. The
+screens are made from public COCO photos.
+
+- **Ordinary photos only.** Captions that mention children are left out, and nothing explicit is ever downloaded
+  (CONTRIBUTING.md). The bench measures **false flags**. Women in swimwear stand in for "should be caught", which tests
+  covered parts but **not** exposed ones.
+- **Pass rule, fixed before results:** fewer ordinary screens flagged (95% interval below zero, resampling photos), and
+  at least 95% of the swimwear catches kept.
+- **Limits:** the screens are synthetic, and the second look and the explicit-words window are not simulated. Photo
+  resizing differs slightly from a phone's. With 22 setups tried against one rule, a narrow pass can be luck.
+
+## Results (2026-11-30, 22,063 screens from 5,294 photos)
+
+With today's rules, 2.30% of ordinary screens are flagged (0.60% for the random-photo group), and 34.9% of swimwear
+screens are caught.
+
+| Candidate | Licence | Size | Server s/picture | As a veto on exposed findings | Verdict |
+|---|---|---|---|---|---|
+| [Falconsai](https://huggingface.co/Falconsai/nsfw_image_detection) ViT, int8 | Apache-2.0 | 87 MB (50 MB q4) | 0.25 | Ordinary -67%, swimwear 30.1% | Fails: loses catches |
+| [Marqo](https://huggingface.co/Marqo/nsfw-image-detection-384) ViT-tiny | Apache-2.0 | 22 MB | 0.10 | -63% at 0.80, swimwear 29.8% | Fails: loses catches |
+| [AdamCodd](https://huggingface.co/AdamCodd/vit-base-nsfw-detector) ViT, int8 | Apache-2.0 | 89 MB | 0.83 | -37% at 0.10 | Passes, but weakly; slow |
+| NudeNet 640m instead of 320n | AGPL-3.0 | 100 MB | 0.61 | -35%, **10 new swimwear catches** | Passes; large and slow |
+| 640m + Falconsai | | 190 MB | 0.86 | -74% | Passes as a detector swap; fails as a held-finding audit (25 of 27 kept) |
+| Falconsai replacing MobileNet | | | | -96%, swimwear 4.5% | Fails badly |
+
+"Server s/picture" means two threads on a 4-core x86 server. Rows with a third of the photos are compared with today's
+rules on those same screens. Run `tools/bench/suite.py --report` for every row.
+
+Rule changes measured on the same bench:
+
+| Change | Ordinary | Swimwear | Verdict |
+|---|---|---|---|
+| Covered bar 0.45 → 0.55 | -11% | -13% | Rejected: trades catches for quiet |
+| Squares on risky screens | +19% | +7% | Kept: aimed at full-screen photos the detector can't see whole |
+| "A+B": weak female-breast findings beside a male chest or face ignored; male genitals need 0.45 | -27% | 0% | Rejected: swimwear can't show what it misses (exposed parts only), and real misses so far were weak findings |
+
+## Why nothing new ships yet
+
+1. **Every veto loses known catches.** Each one that cut false flags a lot also dropped a sixth or more of the swimwear
+   catches. The project's rule is fewer false flags **without** more misses.
+2. **What a veto drops among explicit pictures can't be measured here**, and real misses have been weak findings, which
+   are exactly what a veto would remove.
+3. **No candidate has run on a phone.** They are 2-15x the size of today's models. Speed, memory and battery on a phone
+   are unknown, and so is the runtime (ONNX Runtime adds its own library; TFLite needs a conversion).
+4. **The best combination** (640m + Falconsai) is 190 MB and close to a second per picture on a server.
+
+## What would add a model
+
+1. **Record-only first.** The model runs, its scores go in the shot record, and it changes nothing. A new field in
+   `LogEvents.shot` (the add-only rule applies).
+2. **Timed on a real phone** before it ships to anyone. Count its volume and time like `body_runs` / `body_ms`.
+3. **Then decide from real use:** export plus review answers. If it had been a veto, would it have dropped any picture the
+   owner marked "Real hit"?
+4. **Licence must fit AGPL-3.0**, and the licence note goes next to the file, as for the two above.
+
+**First candidate: Marqo.** As a veto it did statistically the same as Falconsai, at a quarter of the size and a
+third of the time. **Second: NudeNet 640m**, as a detector swap: it was the only candidate that caught swimwear today's
+rules miss.

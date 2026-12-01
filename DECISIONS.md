@@ -812,3 +812,24 @@ pictures with nothing in them, labelled with the first model's word.
 
 **Cost accepted:** a weak match seen for under ~4 s doesn't reach partners (it stays on the owner's review list and in
 the report line).
+
+
+## D-045 — Screen-check models: ship the two we have; a new one starts record-only
+
+**Date:** 2026-11-30 · **By:** @flyboy-byte (asked for one recommendation after a full audit) · **Status:** accepted.
+
+- The next release bundles the same two models as 3.2.0: GantMan MobileNet v2 and NudeNet 320n.
+- A candidate model ships first in **record-only** mode: scored and logged, changing nothing. It may only remove or add
+  flags after real use shows what it would have done to pictures the owner marked as real.
+- Detection changes are judged on the public-photo bench (`tools/bench/`) under a rule fixed in advance: fewer false
+  flags **and** at least 95% of known catches kept. Nothing explicit is downloaded for it.
+- The covered-part bar stays at 0.45. The same-day change to 0.55 traded catches for quiet and is undone.
+
+**Why:** every second model that cut false flags a lot also lost known catches. What any of them loses on explicit
+pictures can't be measured without such pictures, none has run on a phone, and they are 2-15x today's size. Evidence:
+[`docs/models.md`](docs/models.md).
+
+**Cost accepted:** false flags stay at today's level on still pictures until a record-only model proves itself.
+
+**What would reopen it:** a candidate that passes the bench rule and, in record-only use, would have dropped no picture
+the owner marked as real.
