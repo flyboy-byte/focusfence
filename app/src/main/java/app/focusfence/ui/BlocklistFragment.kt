@@ -105,19 +105,17 @@ class BlocklistFragment : Fragment() {
 
         val rows = mutableListOf<Row>()
 
-        // Block lists first: they do most of the blocking. The classic layout keeps them in Settings instead.
-        if (!app.focusfence.data.UiPrefs.classic(context)) {
-            val on = app.focusfence.dns.Categories.BUNDLES.count {
-                app.focusfence.data.CategoryStore.policy(context, it.id) != app.focusfence.dns.Categories.Policy.OFF
-            }
-            rows.add(Row.Section("lists", getString(R.string.blocking_lists), addLabel = null))
-            rows.add(
-                Row.Link(
-                    "categories", getString(R.string.categories_title),
-                    getString(R.string.blocking_lists_value, app.focusfence.data.CategoryStore.baseTier(context).label.substringBefore(" —"), on),
-                )
-            )
+        // Block lists first: they do most of the blocking.
+        val on = app.focusfence.dns.Categories.BUNDLES.count {
+            app.focusfence.data.CategoryStore.policy(context, it.id) != app.focusfence.dns.Categories.Policy.OFF
         }
+        rows.add(Row.Section("lists", getString(R.string.blocking_lists), addLabel = null))
+        rows.add(
+            Row.Link(
+                "categories", getString(R.string.categories_title),
+                getString(R.string.blocking_lists_value, app.focusfence.data.CategoryStore.baseTier(context).label.substringBefore(" —"), on),
+            )
+        )
 
         // Obvious on purpose (Logan, 2026-11-25): what got blocked, sites and trackers.
         rows.add(Row.Action("history", getString(R.string.history_open)))

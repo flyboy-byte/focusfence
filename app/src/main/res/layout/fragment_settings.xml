@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Settings (2026-11-25): rounded groups like Android's own Settings (ui/Tiles), in order of how much each thing
-     matters: Protection, Blocking, Updates, About, Advanced. Rows for things that have their own tab (Partners,
-     Screen checks, Categories) only show in the classic layout. Titles and summaries are set in SettingsFragment. -->
+     matters: Protection, Blocking, Updates, About, Advanced. Titles and summaries are set in SettingsFragment. -->
 <androidx.core.widget.NestedScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -31,22 +30,6 @@
         </LinearLayout>
 
         <TextView
-            android:id="@+id/labelAccountability"
-            style="@style/FF.GroupLabel"
-            android:text="@string/settings_group_accountability" />
-
-        <LinearLayout
-            android:id="@+id/groupAccountability"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <include android:id="@+id/rowPartners" layout="@layout/row_pref" />
-            <include android:id="@+id/rowChecks" layout="@layout/row_pref" />
-            <include android:id="@+id/rowSetup" layout="@layout/row_pref" />
-        </LinearLayout>
-
-        <TextView
             style="@style/FF.GroupLabel"
             android:text="@string/settings_group_blocking" />
 
@@ -57,7 +40,6 @@
             android:orientation="vertical">
 
             <include android:id="@+id/rowBlockNotices" layout="@layout/row_pref" />
-            <include android:id="@+id/rowCategories" layout="@layout/row_pref" />
             <include android:id="@+id/rowAds" layout="@layout/row_pref_switch" />
             <include android:id="@+id/rowAdUpdate" layout="@layout/row_pref" />
             <include android:id="@+id/rowExcluded" layout="@layout/row_pref" />
@@ -106,7 +88,6 @@
 
             <include android:id="@+id/rowDns" layout="@layout/row_pref" />
             <include android:id="@+id/rowDiagnostics" layout="@layout/row_pref" />
-            <include android:id="@+id/rowClassic" layout="@layout/row_pref_switch" />
         </LinearLayout>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

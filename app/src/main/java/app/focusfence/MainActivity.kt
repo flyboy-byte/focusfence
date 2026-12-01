@@ -16,12 +16,10 @@ import app.focusfence.databinding.ActivityMainBinding
 import app.focusfence.ui.BlocklistFragment
 import app.focusfence.ui.HomeFragment
 import app.focusfence.ui.SettingsFragment
-import app.focusfence.ui.StatsFragment
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
-    private var classic = false
     private var currentTab = R.id.nav_home
 
     private val notificationPermissionLauncher =
@@ -33,14 +31,9 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
         setSupportActionBar(binding.toolbar)
 
-        // Five tabs by default; Settings → Classic layout brings the old four back (rollback without a release).
-        classic = app.focusfence.data.UiPrefs.classic(this)
-        binding.bottomNav.menu.clear()
-        binding.bottomNav.inflateMenu(if (classic) R.menu.menu_bottom_nav else R.menu.menu_bottom_nav_tabs)
         binding.bottomNav.setOnItemSelectedListener { item ->
             val fragment: Fragment = when (item.itemId) {
                 R.id.nav_blocklist -> BlocklistFragment()
-                R.id.nav_stats -> StatsFragment()
                 R.id.nav_partners -> AccountabilityFragment.asTab()
                 R.id.nav_monitoring -> MonitoringFragment.asTab()
                 R.id.nav_settings -> SettingsFragment()

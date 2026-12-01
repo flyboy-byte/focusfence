@@ -3,7 +3,7 @@ package app.focusfence
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 
-/** Opens [MonitoringFragment] on its own (the classic layout, notifications and links); the five-tab layout shows it as a tab. */
+/** Opens [MonitoringFragment] on its own (notifications and links open it); [MainActivity] shows it as a tab. */
 class MonitoringActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

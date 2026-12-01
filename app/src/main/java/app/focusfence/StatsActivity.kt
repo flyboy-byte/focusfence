@@ -8,7 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import app.focusfence.ui.StatsFragment
 import com.google.android.material.appbar.MaterialToolbar
 
-/** Stats on their own screen, opened from Home's menu in the five-tab layout (the classic layout keeps a Stats tab). */
+/** Stats on their own screen, opened from Home's menu. */
 class StatsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

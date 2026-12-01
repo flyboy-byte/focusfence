@@ -75,14 +75,10 @@
 
     <string name="help_title">Guide</string>
     <string name="nav_home">Home</string>
-    <string name="nav_blocklist">Blocklist</string>
-    <string name="nav_stats">Stats</string>
     <string name="nav_settings">Settings</string>
     <string name="nav_blocking">Blocking</string>
     <string name="nav_partners">Partners</string>
     <string name="nav_monitoring">Checks</string>
-    <string name="classic_layout">Classic layout</string>
-    <string name="classic_layout_summary">The older four tabs. Nothing else changes.</string>
 
     <string name="group_always">Always blocked</string>
     <string name="group_window">Scheduled</string>
@@ -233,7 +229,6 @@
 
     <!-- Monitoring (experimental) -->
     <string name="monitor_title">Screen checks</string>
-    <string name="monitor_settings_summary">Screenshots and on-screen text, checked on this phone.</string>
     <string name="monitor_shots">Screenshots</string>
     <string name="monitor_ai">AI flagging</string>
     <string name="monitor_ai_hint">About 0.1 s per screenshot, on this phone.</string>
@@ -301,7 +296,6 @@
     <string name="home_mon_shots">Screenshots</string>
     <string name="home_mon_text">On-screen text</string>
     <string name="home_off">Off</string>
-    <string name="settings_group_accountability">Accountability</string>
     <string name="settings_group_protection">Protection</string>
     <string name="settings_group_advanced">Advanced</string>
     <string name="settings_group_about">About</string>
@@ -334,7 +328,6 @@
 
     <!-- Accountability partners -->
     <!-- Setup guide -->
-    <string name="setup_title">Set up accountability</string>
     <string name="setup_intro">All optional and independent. With everything off, this is the same light on-device blocker: no uploads, no capture, no server. Costs were measured on one Pixel 9 over five days.</string>
     <string name="setup_section_recommended">Recommended</string>
     <string name="setup_section_optional">Optional</string>
@@ -364,7 +357,6 @@
     <string name="setup_footnote">Tap a card to open the screen where that layer is switched on or off. Nothing changes from this list.</string>
     <!-- Accountability partners -->
     <string name="acc_title">Accountability partners</string>
-    <string name="acc_settings_summary">Who gets this phone\'s alerts and reports.</string>
     <string name="acc_server_title">Server</string>
     <string name="acc_server_hint">Partners go through a Focus Fence server. It stores your report encrypted and passes alerts on; it can\'t read the report.</string>
     <string name="acc_enroll_code">Enrollment code (only if your server asks for one)</string>

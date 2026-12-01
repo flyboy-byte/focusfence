@@ -3,7 +3,7 @@ package app.focusfence
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 
-/** Opens [AccountabilityFragment] on its own (the classic layout, notifications and links); the five-tab layout shows it as a tab. */
+/** Opens [AccountabilityFragment] on its own (notifications and links open it); [MainActivity] shows it as a tab. */
 class AccountabilityActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

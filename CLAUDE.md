@@ -220,10 +220,9 @@ downloads only on tap, checks source URL, package, version code and signing cert
 
 ### UI (D-032)
 
-`MainActivity` is a bottom-nav host with labelled tabs. The default **five-tab layout** swaps `ui/HomeFragment`,
+`MainActivity` is a bottom-nav host with five labelled tabs. It swaps `ui/HomeFragment`,
 `BlocklistFragment` (Blocking, with a Categories card), `AccountabilityFragment` (Partners), `MonitoringFragment` (shown
-as "Screen checks" / tab "Checks") and `SettingsFragment`. Settings → Classic layout (`data/UiPrefs`, own prefs file)
-restores the old four tabs. `AccountabilityActivity`/`MonitoringActivity` are thin hosts for their fragments so
+as "Screen checks" / tab "Checks") and `SettingsFragment`. `AccountabilityActivity`/`MonitoringActivity` are thin hosts for their fragments so
 notifications and links still open them alone. `UninstallProtectionActivity` turns device admin on and off,
 `CategoriesActivity` is "Block lists": the core lists (`Bundle.core`: adult and bypass, Report or Block only, never Off)
 under "Accountability · always on", then "Extra blocking" (Off/Report/Block, the base list's strength row), Always

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The five-tab layout (2026-11-23). menu_bottom_nav.xml is the classic one, kept for the Settings switch. -->
+<!-- The five tabs (2026-11-23). -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@+id/nav_home" android:icon="@drawable/ic_shield" android:title="@string/nav_home" />
     <item android:id="@+id/nav_blocklist" android:icon="@drawable/ic_list" android:title="@string/nav_blocking" />

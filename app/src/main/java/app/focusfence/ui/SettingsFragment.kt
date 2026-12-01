@@ -8,10 +8,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
-import app.focusfence.CategoriesActivity
 import app.focusfence.UninstallProtectionActivity
 import app.focusfence.DiagnosticsActivity
-import app.focusfence.MonitoringActivity
 import app.focusfence.StrictModeActivity
 import app.focusfence.R
 import app.focusfence.UiUtil
@@ -51,18 +49,8 @@ class SettingsFragment : Fragment() {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
 
-        // Things with a tab of their own in the five-tab layout; the classic layout reaches them from here.
-        row(b.rowPartners, R.string.acc_title, R.string.acc_settings_summary) { open(app.focusfence.AccountabilityActivity::class.java) }
-        row(b.rowChecks, R.string.monitor_title, R.string.monitor_settings_summary) { open(MonitoringActivity::class.java) }
-        row(b.rowSetup, R.string.setup_title, null) { open(app.focusfence.SetupActivity::class.java) }
-        val classic = app.focusfence.data.UiPrefs.classic(ctx)
-        b.labelAccountability.visibility = if (classic) View.VISIBLE else View.GONE
-        b.groupAccountability.visibility = if (classic) View.VISIBLE else View.GONE
-        b.rowCategories.root.visibility = if (classic) View.VISIBLE else View.GONE
-
         // Blocking
         row(b.rowBlockNotices, R.string.notices_title, R.string.settings_notices_summary) { open(app.focusfence.BlockNoticesActivity::class.java) }
-        row(b.rowCategories, R.string.categories_title, null) { open(CategoriesActivity::class.java) }
         switchRow(b.rowAds, R.string.adblock_label)
         b.rowAds.prefSwitch.isChecked = AdListStore.isEnabled(ctx)
         b.rowAds.prefSwitch.setOnCheckedChangeListener { _, checked ->
@@ -100,14 +88,6 @@ class SettingsFragment : Fragment() {
         // Advanced
         row(b.rowDns, R.string.dns_title, null) { chooseDnsServer() }
         row(b.rowDiagnostics, R.string.diag_title, null) { open(DiagnosticsActivity::class.java) }
-        switchRow(b.rowClassic, R.string.classic_layout)
-        b.rowClassic.prefSummary.setText(R.string.classic_layout_summary)
-        b.rowClassic.prefSummary.visibility = View.VISIBLE
-        b.rowClassic.prefSwitch.isChecked = classic
-        b.rowClassic.prefSwitch.setOnCheckedChangeListener { _, on ->
-            app.focusfence.data.UiPrefs.setClassic(requireContext(), on)
-            requireActivity().recreate()
-        }
     }
 
     private fun row(r: RowPrefBinding, title: Int, summary: Int?, onClick: () -> Unit) {
@@ -155,17 +135,13 @@ class SettingsFragment : Fragment() {
                 }
             ),
         )
-        val bundles = app.focusfence.dns.Categories.BUNDLES.count {
-            app.focusfence.data.CategoryStore.policy(ctx, it.id) != app.focusfence.dns.Categories.Policy.OFF
-        }
-        value(b.rowCategories, getString(R.string.blocking_lists_value, app.focusfence.data.CategoryStore.baseTier(ctx).label.substringBefore(" —"), bundles))
         val excluded = ExcludedAppsStore.get(ctx).size
         value(b.rowExcluded, if (excluded == 0) getString(R.string.settings_none) else excluded.toString())
         value(b.rowDns, app.focusfence.dns.Upstreams.describe(app.focusfence.data.DnsUpstreamStore.load(ctx)))
         b.rowCheckNow.prefSummary.text = getString(R.string.update_installed, app.focusfence.dns.UpdateCheck.shortVersion(app.focusfence.update.Updates.installedVersion(ctx)))
         b.rowCheckNow.prefSummary.visibility = View.VISIBLE
         b.rowAdUpdate.root.visibility = if (b.rowAds.prefSwitch.isChecked) View.VISIBLE else View.GONE
-        for (g in listOf(b.groupProtection, b.groupAccountability, b.groupBlocking, b.groupUpdates, b.groupAbout, b.groupAdvanced)) Tiles.group(g)
+        for (g in listOf(b.groupProtection, b.groupBlocking, b.groupUpdates, b.groupAbout, b.groupAdvanced)) Tiles.group(g)
     }
 
     /**
