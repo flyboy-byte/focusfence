@@ -2,16 +2,16 @@
 
 > **What comes next, in order:** [`docs/HANDOFF.md`](docs/HANDOFF.md) → Next. Plans: [`docs/plans/`](docs/plans); docs index: [`docs/README.md`](docs/README.md).
 
-> **Where it stands (2026-12-01): app 3.4.0, server 2.3.0 live.** Weak body-check matches need more on YouTube,
+> **Where it stands (2026-12-02): app 3.4.1, server 2.3.0 live.** 3.4.1: patched YouTube builds get the YouTube tier, Vanadium and Cromite address bars are read, the first model reuses its buffers ([`docs/releases/3.4.1.md`](docs/releases/3.4.1.md)). 3.4.0: Weak body-check matches need more on YouTube,
 > Instagram, Facebook, TikTok and in games; review cards say whether anything was sent; the partner picture lost its
-> extra blur ([`docs/releases/3.4.0.md`](docs/releases/3.4.0.md), plan 20). **3.4.0 and 3.3.0 not checked on a phone
-> yet; 3.2.0 and 3.2.1 only in part.** **Next:** the phone checks in the 3.4.0 and 3.3.0 notes, real use and exports
+> extra blur ([`docs/releases/3.4.0.md`](docs/releases/3.4.0.md), plan 20). **3.4.1, 3.4.0 and 3.3.0 not checked on a phone
+> yet; 3.2.0 and 3.2.1 only in part.** **Next:** the phone checks in the 3.4.1, 3.4.0 and 3.3.0 notes, real use and exports
 > (`analyze_logs.py --tiers` to judge the bars), then the two-phone alert test ([`docs/HANDOFF.md`](docs/HANDOFF.md) → Next).
 
 > Screenshots: a clear image never leaves the phone. A flagged shot (NudeNet found an exposed body part) goes to partners
 > as a **tiny** (≤ 48 px, unblurred since 3.4.0) thumbnail after a 10-minute note window (D-037, D-038); the owner can also send one.
 
-_Last updated: 2026-12-01 (3.4.0). Update a row in the same commit as a change that moves it, and the latest release in the release commit. It is the
+_Last updated: 2026-12-02 (3.4.1). Update a row in the same commit as a change that moves it, and the latest release in the release commit. It is the
 single place to answer "where are we?" — keep it honest, short, and dated._
 
 ## In one paragraph
