@@ -59,6 +59,9 @@ class UrlFilterService : AccessibilityService() {
             "com.chrome.dev" to "com.chrome.dev:id/url_bar",
             "com.chrome.canary" to "com.chrome.canary:id/url_bar",
             "com.vivaldi.browser" to "com.vivaldi.browser:id/url_bar",
+            // GrapheneOS's own browser and Cromite: Chromium builds, same bar under their own package.
+            "app.vanadium.browser" to "app.vanadium.browser:id/url_bar",
+            "org.cromite.cromite" to "org.cromite.cromite:id/url_bar",
             "com.kiwibrowser.browser" to "com.kiwibrowser.browser:id/url_bar",
             "com.microsoft.emmx" to "com.microsoft.emmx:id/url_bar",
             "org.mozilla.firefox" to "org.mozilla.firefox:id/mozac_browser_toolbar_url_view",
