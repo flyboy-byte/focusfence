@@ -25,11 +25,18 @@ class TfliteClassifier(modelFile: File, labelsFile: File) : Classifier {
         else emptyList()
     private val inputSize: Int = interpreter.getInputTensor(0).shape().let { it[1] }
     override val modelName: String = modelFile.name
+    private val outCount: Int = interpreter.getOutputTensor(0).shape().let { it[it.size - 1] }
 
+    // Reused across calls. A fresh 600 KB direct buffer per screenshot and per picture crop is freed only by the
+    // garbage collector, and GC was the app's busiest thread with the screen on (2026-12-02 export).
+    private val input = ByteBuffer.allocateDirect(4 * inputSize * inputSize * 3).order(ByteOrder.nativeOrder())
+    private val pixels = IntArray(inputSize * inputSize)
+    private val output = Array(1) { FloatArray(outCount) }
+
+    @Synchronized
     override fun classify(bitmap: Bitmap): Map<String, Double> {
         val scaled = Bitmap.createScaledBitmap(bitmap, inputSize, inputSize, true)
-        val input = ByteBuffer.allocateDirect(4 * inputSize * inputSize * 3).order(ByteOrder.nativeOrder())
-        val pixels = IntArray(inputSize * inputSize)
+        input.clear()
         scaled.getPixels(pixels, 0, inputSize, 0, 0, inputSize, inputSize)
         for (p in pixels) {
             input.putFloat(((p shr 16) and 0xFF) / 255f)
@@ -39,8 +46,6 @@ class TfliteClassifier(modelFile: File, labelsFile: File) : Classifier {
         if (scaled != bitmap) scaled.recycle()
         input.rewind()
 
-        val outCount = interpreter.getOutputTensor(0).shape().let { it[it.size - 1] }
-        val output = Array(1) { FloatArray(outCount) }
         interpreter.run(input, output)
 
         return output[0].mapIndexed { i, score ->
@@ -48,5 +53,6 @@ class TfliteClassifier(modelFile: File, labelsFile: File) : Classifier {
         }.toMap()
     }
 
+    @Synchronized
     override fun close() = interpreter.close()
 }
