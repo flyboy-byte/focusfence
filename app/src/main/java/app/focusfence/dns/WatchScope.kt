@@ -61,7 +61,8 @@ object WatchScope {
         "org.telegram.messenger" to Group.SOCIAL, "com.whatsapp" to Group.SOCIAL,
         "com.facebook.orca" to Group.SOCIAL, "com.tumblr" to Group.SOCIAL,
         "com.pinterest" to Group.IMAGES, "com.tinder" to Group.SOCIAL, "com.bumble.app" to Group.SOCIAL,
-        "com.google.android.youtube" to Group.VIDEO, "com.netflix.mediaclient" to Group.VIDEO,
+        "com.google.android.youtube" to Group.VIDEO, "app.morphe.android.youtube" to Group.VIDEO,
+        "app.revanced.android.youtube" to Group.VIDEO, "com.netflix.mediaclient" to Group.VIDEO,
         "tv.twitch.android.app" to Group.VIDEO, "com.vimeo.android.videoapp" to Group.VIDEO,
         "com.google.android.apps.photos" to Group.IMAGES,
     )

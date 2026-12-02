@@ -13,6 +13,9 @@ class SiteTierTest {
     @Test
     fun appsByPackageAndGroup() {
         assertEquals(Tier.YOUTUBE, SiteTier.of("com.google.android.youtube", Group.VIDEO, null))
+        // Patched YouTube builds are YouTube too.
+        assertEquals(Tier.YOUTUBE, SiteTier.of("app.morphe.android.youtube", Group.VIDEO, null))
+        assertEquals(Tier.YOUTUBE, SiteTier.of("app.revanced.android.youtube", Group.OTHER, null))
         assertEquals(Tier.MEDIUM, SiteTier.of("com.instagram.android", Group.SOCIAL, null))
         assertEquals(Tier.MEDIUM, SiteTier.of("com.zhiliaoapp.musically", Group.VIDEO, null))
         assertEquals(Tier.STANDARD, SiteTier.of("com.reddit.frontpage", Group.SOCIAL, null))

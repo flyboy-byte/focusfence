@@ -31,7 +31,10 @@ object SiteTier {
         GAMES("games", FlagPolicy.SURE, false),
     }
 
-    private val YOUTUBE_APPS = setOf("com.google.android.youtube")
+    /** The official app and the patched builds of it (Morphe, ReVanced), which show the same moderated videos. */
+    private val YOUTUBE_APPS = setOf(
+        "com.google.android.youtube", "app.morphe.android.youtube", "app.revanced.android.youtube",
+    )
     private val MEDIUM_APPS = setOf(
         "com.instagram.android", "com.facebook.katana", "com.facebook.lite",
         "com.zhiliaoapp.musically", "com.ss.android.ugc.trill",
