@@ -33,6 +33,8 @@ opt-in baseline probes. It adds no runtime fixes and does not replace the phone 
 acknowledgement, owner-notice and outgoing-alert completeness, and consistent recovery; the briefing distinguishes
 confirmed behavior from device/load-test risks and product proposals. Historical probes intentionally describe the
 baseline's defects; normal CI excludes them. Validation and fix acceptance criteria are in the packet.
+The [detection investigation](reviews/2026-12-02/DETECTION.md) adds measured ablations and a proposed record-only
+content verifier. Explicit-content recall remains unknown; no model or partner-alert policy was changed.
 
 ## Next, in order
 

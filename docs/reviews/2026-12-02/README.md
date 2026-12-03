@@ -10,6 +10,9 @@ The next investment should make accountability dependable and understandable acr
 More detection rules or administration screens will not compensate for missing, duplicated or ambiguously delivered
 alerts.
 
+See [the detection investigation](DETECTION.md) for model alternatives, public-benchmark experiments, competitor
+documentation and a staged validation plan for reducing unwanted image alerts.
+
 ## Read this first
 
 1. **Prevent silent loss and false success:** R1 email acknowledgement, R8 owner notices, R9 outgoing alert backlog,
