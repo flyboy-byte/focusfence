@@ -102,7 +102,7 @@ class ReviewActivity : AppCompatActivity() {
         val queued = ReviewPolicy.queued(e.scores)
         v.findViewById<TextView>(R.id.reviewStatus).apply {
             when (ReviewPolicy.status(e.scores)) {
-                ReviewPolicy.Status.QUEUED -> setText(R.string.review_status_queued)
+                ReviewPolicy.Status.QUEUED -> text = shareLine(ReviewPolicy.shareId(e.scores))
                 ReviewPolicy.Status.FLAGGED_NOT_SENT -> setText(R.string.review_status_flag_unsent)
                 ReviewPolicy.Status.NOT_FLAGGED -> setText(R.string.review_status_not_flagged)
                 // Older cards: whether they flagged wasn't recorded, only whether they were queued.
@@ -118,6 +118,21 @@ class ReviewActivity : AppCompatActivity() {
             setOnClickListener { share(e, file) }
         }
         return v
+    }
+
+    /** Where a flagged card's picture is now. */
+    private fun shareLine(id: String?): String {
+        if (id == null) return getString(R.string.review_status_unrecorded)
+        val now = System.currentTimeMillis()
+        val (state, t) = app.focusfence.sync.ShareQueue.state(this, id, now)
+        return when (state) {
+            app.focusfence.dns.ShareState.State.NOTE_WINDOW -> getString(R.string.review_status_window, ((t - now) / 60_000 + 1).toInt())
+            app.focusfence.dns.ShareState.State.WAITING -> getString(R.string.review_status_waiting)
+            app.focusfence.dns.ShareState.State.SENDING -> getString(R.string.review_status_sending)
+            app.focusfence.dns.ShareState.State.ON_SERVER ->
+                getString(R.string.review_status_on_server, DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(t)))
+            app.focusfence.dns.ShareState.State.UNKNOWN -> getString(R.string.review_status_unrecorded)
+        }
     }
 
     /** Phase 2 level B: the owner chooses; only the [app.focusfence.dns.ShotBlur] thumbnail goes, never the image. */

@@ -27,14 +27,6 @@ class ReassessmentProbe {
         assertEquals("context", p.decide("synthetic.app", BodyCheck.Result(BodyCheck.Kind.NONE), 0.4, 0.4, false, 2000))
     }
 
-    @Test fun feedReadSelectsAppWithoutNotificationCapabilityInput() {
-        val now = Instant.parse("2026-12-02T08:00:00Z").toEpochMilli()
-        val p = partner(now)
-        assertTrue(p.emailsAlerts(now))
-        p.devices = p.devices.map { it.copy(kind = Store.KIND_APP, lastFeedMs = now) }
-        assertFalse(p.emailsAlerts(now))
-    }
-
     private fun partner(now: Long) = Store.Partner("p", "Example", "synthetic-token", now,
         email = "test@example.invalid", devices = listOf(Store.PartnerDevice("pd", Store.KIND_WEB,
             "Example browser", "synthetic-key", now, sealed = "synthetic-seal")))

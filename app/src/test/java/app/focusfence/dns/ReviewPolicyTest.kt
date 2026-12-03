@@ -90,4 +90,13 @@ class ReviewPolicyTest {
         assertEquals("porn 82% · neutral 8% · drawings 5%", ReviewPolicy.breakdown(e.scores))
         assertEquals("", ReviewPolicy.breakdown(""))
     }
+
+    @Test
+    fun aCardKeepsWhichShareItStartedAndOldCardsHaveNone() {
+        val whole = mapOf("porn" to 0.9)
+        val card = ReviewPolicy.cardScores(whole, null, null, queued = true, flagged = true, shareId = "1700000000000-ab12")
+        assertEquals("1700000000000-ab12", ReviewPolicy.shareId(card))
+        assertEquals(null, ReviewPolicy.shareId(ReviewPolicy.cardScores(whole, null, null, queued = true)))
+        assertEquals(false, ReviewPolicy.breakdown(card).contains("1700"))
+    }
 }

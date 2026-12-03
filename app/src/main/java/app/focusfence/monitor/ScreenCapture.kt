@@ -465,6 +465,7 @@ object ScreenCapture {
         val bodySummary = body?.let(app.focusfence.dns.BodyCheck::summary)
         // D-037: a partner-level flag goes to partners on its own, blurred, after the owner's note window.
         var queued = false
+        var shareId: String? = null
         if (flagged && verdict != null && app.focusfence.sync.SyncStore.deviceId(context) != null) {
             try {
                 val thumb = app.focusfence.sync.ShareQueue.thumbnail(bitmap)
@@ -472,7 +473,8 @@ object ScreenCapture {
                 val told = app.focusfence.dns.FlagPolicy.partnerLabel(bodyResult, verdict.label, verdict.score)
                 val id = app.focusfence.sync.ShareQueue.enqueue(context, thumb, now, appName, told.text, told.percent, "", auto = true)
                 queued = true
-                AutoShareNotice.post(context, id, thumb, appName, told.text, told.percent, AutoShareNotice.sendAt(id.toLong()))
+                shareId = id
+                AutoShareNotice.post(context, id, thumb, appName, told.text, told.percent, AutoShareNotice.sendAt(id.substringBefore('-').toLong()))
                 Monitor.perf.count("shot_auto_queued")
             } catch (e: Exception) {
                 Log.w(TAG, "auto share", e)
@@ -486,7 +488,7 @@ object ScreenCapture {
             try {
                 app.focusfence.data.ReviewStore.save(context, bitmap, now, pkg, verdict.label, verdict.score,
                     // The label scores shown under a headline are those of the same input: the screen, or the part of it.
-                    app.focusfence.dns.ReviewPolicy.cardScores(scores!!, if (partVerdict != null) regions?.bestScores else null, body, queued, flagged))
+                    app.focusfence.dns.ReviewPolicy.cardScores(scores!!, if (partVerdict != null) regions?.bestScores else null, body, queued, flagged, shareId))
                 Monitor.perf.count("shot_review_kept")
             } catch (e: Exception) {
                 Log.w(TAG, "save review shot", e)

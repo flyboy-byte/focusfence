@@ -14,7 +14,7 @@ import org.json.JSONObject
 object Accountability {
 
     class Invite(val id: String, val code: String, val qrUrl: String, val expiresMs: Long, val emailed: Boolean)
-    class Device(val id: String, val kind: String, val label: String, val addedMs: Long, val ready: Boolean)
+    class Device(val id: String, val kind: String, val label: String, val addedMs: Long, val ready: Boolean, val canNotify: Boolean = true)
     /** [lastViewMs]: when they last opened the report (plan 12 §2), 0 never. [alertsBy]: "app", "email" or "none". */
     class Partner(val id: String, val name: String, val email: String, val alertsBy: String, val lastViewMs: Long, val devices: List<Device>,
                   val groups: List<String> = emptyList(), val chosen: Boolean = true) {
@@ -204,7 +204,7 @@ object Accountability {
                 val ds = p.optJSONArray("devices")
                 Partner(p.getString("id"), p.getString("name"), p.optString("email"), p.optString("alertsBy"), p.optLong("lastViewMs"),
                     (0 until (ds?.length() ?: 0)).map { j -> ds!!.getJSONObject(j).let { d ->
-                        Device(d.getString("id"), d.optString("kind"), d.optString("label"), d.optLong("addedMs"), d.optBoolean("ready"))
+                        Device(d.getString("id"), d.optString("kind"), d.optString("label"), d.optLong("addedMs"), d.optBoolean("ready"), d.optBoolean("canNotify", true))
                     } },
                     p.optJSONArray("groups").let { g -> (0 until (g?.length() ?: 0)).map { g!!.getString(it) } }, p.optBoolean("chosen", true))
             },

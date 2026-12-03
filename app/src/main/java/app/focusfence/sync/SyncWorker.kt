@@ -459,7 +459,9 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
         perf.count("feed_read")
         // `d` tells the server this device's app reads the feed, so this partner's alerts stop going by email too.
         val r = runCatching { Api(start.server).get("/p/${start.token}/alerts?after=${start.serverAlertT}&d=${start.deviceId}" +
-            (if (start.serverAlertSeq > 0) "&afterSeq=${start.serverAlertSeq}" else "")) }.getOrNull()
+            (if (start.serverAlertSeq > 0) "&afterSeq=${start.serverAlertSeq}" else "") +
+            // Plan 21: whether this app can actually buzz; the server keeps emailing a partner whose app can't.
+            "&n=${if (canNotify(applicationContext)) 1 else 0}") }.getOrNull()
         val arr = r?.body?.optJSONArray("alerts")
         if (r?.code == 404) { perf.count("feed_gone"); EventLog.diag(LogEvents.service(now, "partner", "link_gone", start.owner.take(40))); return Feed(start, emptyList(), emptyList(), AlertPrefs.Prefs(), gone = true) }
         if (r == null || r.code != 200 || arr == null) {
@@ -582,6 +584,12 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
 
     companion object {
         private val LOCK = Any()
+
+        /** Whether partner alerts can show: notifications on for the app and its partner category. */
+        fun canNotify(ctx: Context): Boolean {
+            val nm = ctx.getSystemService(NotificationManager::class.java) ?: return false
+            return nm.areNotificationsEnabled() && nm.getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
+        }
 
         /**
          * Pushes pending alert lines to the server now, on the caller's thread. For uninstall protection: Android's

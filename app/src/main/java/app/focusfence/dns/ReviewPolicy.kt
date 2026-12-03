@@ -46,6 +46,10 @@ object ReviewPolicy {
     private const val FROM_PART = "from.part"
     private const val QUEUED = "q"
     private const val FLAGGED = "f"
+    private const val SHARE = "s"
+
+    /** The queued share behind a card (plan 21); null when none, and on older cards. */
+    fun shareId(scores: String): String? = scores.split(',').firstOrNull { it.startsWith("$SHARE=") }?.substringAfter('=')
 
     /**
      * The scores stored with a review card: [part]'s when one part of the screen scored highest and so gave the
@@ -54,6 +58,7 @@ object ReviewPolicy {
      */
     fun cardScores(
         whole: Map<String, Double>, part: Map<String, Double>?, body: Map<String, Double>?, queued: Boolean, flagged: Boolean? = null,
+        shareId: String? = null,
     ): String =
         listOfNotNull(
             Signals.scoresCompact(part ?: whole),
@@ -61,6 +66,7 @@ object ReviewPolicy {
             "$QUEUED=${if (queued) 1 else 0}",
             flagged?.let { "$FLAGGED=${if (it) 1 else 0}" },
             body?.let(BodyCheck::compact),
+            shareId?.let { "$SHARE=$it" },
         ).joinToString(",")
 
     private fun flag(scores: String, key: String): Boolean? =
@@ -113,7 +119,7 @@ object ReviewPolicy {
             p[0] to v
         }
         val (body, rest) = all.partition { it.first.startsWith("body.") }
-        val labels = rest.filter { it.first != FROM_PART && it.first != QUEUED && it.first != FLAGGED }
+        val labels = rest.filter { it.first != FROM_PART && it.first != QUEUED && it.first != FLAGGED && it.first != SHARE }
         val joined = labels.sortedByDescending { it.second }.joinToString(" · ") { "${it.first} ${Math.round(it.second * 100)}%" }
         val main = if (rest.any { it.first == FROM_PART } && joined.isNotEmpty()) "part of the screen: $joined" else joined
         val check = body.firstOrNull()?.let { (k, v) ->

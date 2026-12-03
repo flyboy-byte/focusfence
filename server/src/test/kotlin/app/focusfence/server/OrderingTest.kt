@@ -60,4 +60,18 @@ class OrderingTest {
         assertEquals(Store.SHOTS_KEEP, rows.count { it.to == it.from })
         assertEquals("shot149", rows.last().blob)
     }
+
+    @Test
+    fun emailIsOnlyHeldBackForAnAppThatCanNotify() {
+        store.updateDevice(id) { d ->
+            d.partners = listOf(Store.Partner("p", "Example", "synthetic-token-of-enough-length", now, email = "test@example.invalid",
+                devices = listOf(Store.PartnerDevice("pd", Store.KIND_APP, "Phone", "k", now, sealed = "s"))))
+        }
+        fun emails() = store.device(id)!!.partners.single().emailsAlerts(now)
+        store.markFeedRead(id, "p", "pd", now, canNotify = true)
+        assertEquals(false, emails())
+        // The change counts at once, inside the hourly write limit.
+        store.markFeedRead(id, "p", "pd", now + 1000, canNotify = false)
+        assertEquals(true, emails())
+    }
 }

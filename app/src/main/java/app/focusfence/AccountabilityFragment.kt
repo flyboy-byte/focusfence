@@ -281,7 +281,7 @@ class AccountabilityFragment : Fragment() {
             val sub = if (!p.ready) getString(R.string.acc_partner_waiting) else {
                 getString(when (p.alertsBy) { "app" -> R.string.acc_by_app; "email" -> R.string.acc_by_email; else -> R.string.acc_by_none }) +
                     (if (p.devices.size > 1) " · " + getString(R.string.acc_devices, p.devices.size) else "") + looked(p.lastViewMs)
-            } + (if (p.groups.isNotEmpty()) " · " + p.groups.joinToString(", ") else "")
+            } + (if (p.groups.isNotEmpty()) " · " + p.groups.joinToString(", ") else "") + muted(p)
             c.addView(row(p.name, sub, getString(R.string.acc_details)) { partnerDetails(p) })
         }
         for (i in all.invites) {
@@ -423,6 +423,13 @@ class AccountabilityFragment : Fragment() {
     /** The invite's QR code: its /c/ link, so any camera app opens the join page, which offers this app. */
     private fun qr(text: String): android.graphics.Bitmap? = GroupUi.qr(text)
 
+    /** Plan 21: a partner whose app can't show notifications, and how they hear of things instead. */
+    private fun muted(p: Accountability.Partner): String {
+        val apps = p.devices.filter { it.kind == "app" }
+        if (apps.isEmpty() || apps.any { it.canNotify }) return ""
+        return "\n" + getString(if (p.email.isNotEmpty()) R.string.acc_partner_muted_email else R.string.acc_partner_muted_none, p.name)
+    }
+
     // ---- reports you see ----------------------------------------------------
 
     private fun renderWatches() {
@@ -434,6 +441,12 @@ class AccountabilityFragment : Fragment() {
             return
         }
         val failing = app.focusfence.dns.SyncSteps.failedPartners(SyncStore.steps(requireContext()))
+        if (!app.focusfence.sync.SyncWorker.canNotify(requireContext())) {
+            c.addView(row(getString(R.string.acc_notify_off_title), getString(R.string.acc_notify_off_body), getString(R.string.acc_notify_off_open)) {
+                startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, requireContext().packageName))
+            })
+        }
         for (s in seen) {
             val down = failing[s.id]
             val sub = when {

@@ -463,7 +463,11 @@
     <string name="review_button">Review screenshots (%1$d)</string>
     <string name="review_switch">Keep a private copy for review</string>
     <string name="review_privacy">Only on this phone: not in backups, deleted after 7 days, and the clear image is never uploaded. Answering a card deletes it. You can choose to send a partner a tiny, blurry copy.</string>
-    <string name="review_status_queued">Goes to partners, blurred. Answering here doesn\'t stop that.</string>
+    <string name="review_status_window">Goes to partners in %1$d min. Answering here doesn\'t stop that.</string>
+    <string name="review_status_waiting">Waiting for a connection to send it to partners.</string>
+    <string name="review_status_sending">Sending to partners now.</string>
+    <string name="review_status_on_server">On your partners\' report since %1$s.</string>
+    <string name="review_status_unrecorded">Queued for partners. Where it got to wasn\'t recorded.</string>
     <string name="review_status_local">Only on this phone.</string>
     <string name="review_status_not_flagged">Not flagged. Nothing was sent.</string>
     <string name="review_status_flag_unsent">Flagged, but nothing was sent: no partners on a server.</string>
@@ -681,6 +685,11 @@
     <string name="seen_waiting_body">You\'re in. %1$s\'s phone sends this phone the key to the report the next time it checks in, usually within a minute. You can close this: a notification says when it\'s ready.</string>
     <string name="acc_watch_unreachable">Can\'t reach %1$s since %2$s</string>
     <string name="partner_feed_gap">Some older alerts from %1$s are no longer on the server</string>
+    <string name="acc_partner_muted_email">%1$s\'s app can\'t show notifications, so alerts go by email</string>
+    <string name="acc_partner_muted_none">%1$s won\'t be alerted: notifications are off on their phone</string>
+    <string name="acc_notify_off_title">Alerts can\'t show on this phone</string>
+    <string name="acc_notify_off_body">Notifications for partner alerts are off, so you won\'t hear about these reports.</string>
+    <string name="acc_notify_off_open">Settings</string>
     <string name="seen_gone_title">This report link no longer works</string>
     <string name="seen_gone_body">%1$s removed you, or their server was reset. Stop seeing it to clear it from your list.</string>
     <string name="report_stop_confirm">Stop seeing %1$s\'s report? They\'re told.</string>

@@ -68,6 +68,8 @@ class Store(private val root: File) {
         /** This partner is the reading side of [deviceId]'s phone (by a group, or that phone enrolled with their token). */
         fun isPhone(deviceId: String) = memberDeviceId == deviceId || enrolledDeviceId == deviceId
 
+        private fun PartnerDevice.reads(now: Long) = kind == KIND_APP && canNotify && now - lastFeedMs < APP_QUIET_MS
+
         fun prefs() = app.focusfence.dns.AlertPrefs.Prefs(app.focusfence.dns.AlertPrefs.Level.fromKey(alertLevel), quiet, zone, quietFrom, quietTo)
 
         /** At least one of their devices has the report key: they can read it, and their answers to asks count. */
@@ -77,7 +79,7 @@ class Store(private val root: File) {
          * Email alerts go out only when no app of theirs reads the alert feed: one path, never two (plan 12 §8). An app
          * that stopped reading for [APP_QUIET_MS] (uninstalled, signed out) hands alerts back to email.
          */
-        fun emailsAlerts(now: Long): Boolean = email.isNotEmpty() && devices.none { it.kind == KIND_APP && now - it.lastFeedMs < APP_QUIET_MS }
+        fun emailsAlerts(now: Long): Boolean = email.isNotEmpty() && devices.none { it.reads(now) }
     }
 
     @Serializable
@@ -96,6 +98,8 @@ class Store(private val root: File) {
         var sealedMs: Long = 0,
         /** An app device's last read of the alert feed. */
         var lastFeedMs: Long = 0,
+        /** Plan 21: whether that app said it can show notifications. Older apps don't say: true. */
+        var canNotify: Boolean = true,
     )
 
     /**
@@ -370,10 +374,14 @@ class Store(private val root: File) {
     }
 
     /** An app device read its partner's alert feed. Written at most hourly: only "is it still reading" matters. */
-    fun markFeedRead(deviceId: String, partnerId: String, partnerDeviceId: String, now: Long) {
+    fun markFeedRead(deviceId: String, partnerId: String, partnerDeviceId: String, now: Long, canNotify: Boolean = true) {
         val pd = device(deviceId)?.partners?.firstOrNull { it.id == partnerId }?.devices?.firstOrNull { it.id == partnerDeviceId && it.kind == KIND_APP } ?: return
-        if (now - pd.lastFeedMs < 3_600_000L) return
-        updateDevice(deviceId) { dev -> dev.partners.firstOrNull { it.id == partnerId }?.devices?.firstOrNull { it.id == partnerDeviceId }?.lastFeedMs = now }
+        // A change in whether it can notify counts at once; otherwise at most hourly.
+        if (now - pd.lastFeedMs < 3_600_000L && pd.canNotify == canNotify) return
+        updateDevice(deviceId) { dev ->
+            dev.partners.firstOrNull { it.id == partnerId }?.devices?.firstOrNull { it.id == partnerDeviceId }
+                ?.let { it.lastFeedMs = now; it.canNotify = canNotify }
+        }
     }
 
     fun addOwnerNotice(id: String, text: String, now: Long, kind: String = "") = updateDevice(id) { d ->

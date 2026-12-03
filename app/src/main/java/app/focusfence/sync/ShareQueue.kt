@@ -6,6 +6,7 @@ import app.focusfence.data.EventLog
 import app.focusfence.dns.AutoShare
 import app.focusfence.dns.LogEvents
 import app.focusfence.dns.ShareSeal
+import app.focusfence.dns.ShareState
 import app.focusfence.dns.ShotBlur
 import org.json.JSONObject
 import java.io.File
@@ -87,9 +88,30 @@ object ShareQueue {
         return s
     }
 
+    private const val LEDGER = "focusfence_shares"
+    private const val LEDGER_KEEP = 200
+
+    /** Where the share [id] is now ([ShareState]), and when it reached the server if it has. */
+    fun state(ctx: Context, id: String, now: Long): Pair<ShareState.State, Long> {
+        val json = File(dir(ctx), "$id.json")
+        val sending = File(dir(ctx), "$id.sending")
+        val sentMs = ctx.getSharedPreferences(LEDGER, Context.MODE_PRIVATE).getLong(id, 0).takeIf { it > 0 }
+        val sendAt = if (json.exists()) runCatching { JSONObject(json.readText()).optLong("send_at") }.getOrDefault(0) else 0L
+        val file = if (sending.exists()) "sending" else if (json.exists()) "json" else null
+        val state = ShareState.of(file, sendAt, sentMs, now)
+        return state to (sentMs ?: sendAt)
+    }
+
+    private fun remember(ctx: Context, id: String, now: Long) {
+        val p = ctx.getSharedPreferences(LEDGER, Context.MODE_PRIVATE)
+        val old = p.all.entries.sortedBy { it.value as? Long ?: 0 }.dropLast(LEDGER_KEEP - 1)
+        p.edit().apply { old.forEach { remove(it.key) }; putLong(id, now) }.apply()
+    }
+
     /** Called after an upload: an automatic share's partner alert goes now that the picture is there. */
     fun sent(ctx: Context, f: File) {
         val env = runCatching { JSONObject(f.readText()) }.getOrNull()
+        remember(ctx, f.name.substringBeforeLast('.'), System.currentTimeMillis())
         synchronized(this) { f.delete(); sealedFile(f).delete() }
         if (env?.optBoolean("auto") == true) {
             EventLog.activity(LogEvents.service(System.currentTimeMillis(), "partner", "shot_auto_sent",
