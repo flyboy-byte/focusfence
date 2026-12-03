@@ -17,3 +17,21 @@ partner's show what it read (`feed_*` counters).
 Needs 3.2.0 or later. The update button's
 "Try again" can only be tried when a release newer than the installed one exists: start the update, leave Android's
 confirmation, return to Home.
+
+## Before a release
+
+About 15 minutes with the owner's phone and a partner's. Record in the release notes which were done.
+
+| Do | Expect |
+|---|---|
+| Turn the filter off and on in the app | `svc vpn stop` / `start`; the partner hears "Filter turned off" |
+| Reboot with the filter on | The filter is back; `svc vpn autostart` |
+| Install the new build over the old one | The filter is back; settings and partners kept |
+| Turn on another VPN app, then open Focus Fence | The other VPN stays; Home says "Another VPN is on" |
+| Debug build: Diagnostics → Close the tunnel (test) | `svc vpn reader_exit`, then `revive`; filtering within a few seconds |
+| Deny notifications on the partner phone, then allow them | Both phones say alerts can't show; email takes over while denied |
+| Cause 25 alerts in a row (toggle a watched setting) | All arrive, some as "(×N)" |
+| Flag or share a screenshot; watch its review card | Note window, then "On your partners' report since …"; one picture on the report |
+| Airplane mode on the owner's phone for 20 minutes, then off | Waiting alerts and pictures arrive once |
+| Turn off the network on the partner's phone | Partners shows "Can't reach … since …" there |
+

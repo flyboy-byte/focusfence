@@ -80,4 +80,15 @@ class VpnReviveTest {
         assertFalse(p.tell)
         assertEquals(State(offSince = now, lastTry = now), p.state)
     }
+
+    @Test
+    fun anAutomaticStartNeverTakesOverAnotherVpnAndOpeningKeepsADisconnect() {
+        for (why in VpnRevive.AutoWhy.values()) {
+            org.junit.Assert.assertFalse(VpnRevive.autoStart(why, wanted = true, running = false, revoked = false, otherVpn = true))
+            org.junit.Assert.assertFalse(VpnRevive.autoStart(why, wanted = false, running = false, revoked = false, otherVpn = false))
+        }
+        org.junit.Assert.assertFalse(VpnRevive.autoStart(VpnRevive.AutoWhy.OPENED, true, false, revoked = true, otherVpn = false))
+        org.junit.Assert.assertTrue(VpnRevive.autoStart(VpnRevive.AutoWhy.BOOT, true, false, revoked = true, otherVpn = false))
+        org.junit.Assert.assertTrue(VpnRevive.autoStart(VpnRevive.AutoWhy.UPDATE, true, false, revoked = true, otherVpn = false))
+    }
 }

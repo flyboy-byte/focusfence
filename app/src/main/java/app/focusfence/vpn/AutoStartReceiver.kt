@@ -20,7 +20,9 @@ class AutoStartReceiver : BroadcastReceiver() {
             Intent.ACTION_BOOT_COMPLETED -> "boot"
             else -> return
         }
-        if (!VpnWanted.get(context) || DnsVpnService.isRunning) return
+        val auto = if (why == "boot") app.focusfence.dns.VpnRevive.AutoWhy.BOOT else app.focusfence.dns.VpnRevive.AutoWhy.UPDATE
+        // Not over another VPN: asking for consent below would take its slot.
+        if (!VpnKeeper.mayAutoStart(context, auto)) return
         val ready = VpnService.prepare(context) == null
         EventLog.activity(
             LogEvents.service(System.currentTimeMillis(), "vpn", if (ready) "autostart" else "autostart_needs_consent", why),

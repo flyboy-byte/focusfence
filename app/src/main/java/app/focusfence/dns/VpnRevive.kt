@@ -16,6 +16,16 @@ object VpnRevive {
     /** All 0 while the filter runs or isn't wanted. */
     data class State(val offSince: Long = 0, val lastTry: Long = 0, val lastTold: Long = 0)
 
+    /** What is starting the filter by itself. */
+    enum class AutoWhy { OPENED, BOOT, UPDATE }
+
+    /**
+     * Whether an automatic start may go ahead to asking Android for consent. Never over another VPN. Opening the app
+     * doesn't undo a deliberate disconnect; a reboot or an update still does (owner decision, 2026-12-02).
+     */
+    fun autoStart(why: AutoWhy, wanted: Boolean, running: Boolean, revoked: Boolean, otherVpn: Boolean): Boolean =
+        wanted && !running && !otherVpn && !(why == AutoWhy.OPENED && revoked)
+
     data class Plan(val start: Boolean, val tell: Boolean, val state: State)
 
     /**

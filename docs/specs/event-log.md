@@ -146,6 +146,7 @@ every battery sample, and when the diagnostics screen opens or an export runs.
 | `shot_text` | Screenshot checks started by adult words on screen (plan 17) |
 | `body_square_runs` | Body checks on the three screen squares, after a risky screen's whole-screen body check found no nudity |
 | `alert_batches`, `alert_lines`, `alert_collapsed` | Calls to `/v1/alerts` the server accepted, the lines in them (a backlog goes in several calls of at most 20), and repeats folded into one "(×N)" line |
+| `relay_queue_max`, `relay_wait_ms_max`, `relay_stale` | The longest the relay queue got and the longest a lookup waited in it (per window), and lookups dropped for having waited over 5 s |
 | `vpn_reader_exit` | The tunnel reader ended on its own |
 | `vpn_revive`, `vpn_revive_fail`, `vpn_still_off` | Starts of a missing filter attempted and refused by Android, and still-off reminders |
 | `shot_recheck`, `shot_recheck_gone` | Second looks at a held finding taken, and skipped because the app had left the front |

@@ -34,6 +34,15 @@ object VpnKeeper {
     }
 
     /**
+     * Every automatic start asks here first ([VpnRevive.autoStart]), so none of them takes the VPN slot from another
+     * app. `prepare` is asked by the caller only after this says yes.
+     */
+    fun mayAutoStart(context: Context, why: VpnRevive.AutoWhy): Boolean = VpnRevive.autoStart(
+        why, VpnWanted.get(context), DnsVpnService.isRunning, VpnWanted.revoked(context),
+        !DnsVpnService.isRunning && otherVpnActive(context),
+    )
+
+    /**
      * The order matters. `VpnService.prepare` is not only a question: for an app the owner approved before, Android
      * takes the VPN slot back from another app (unless that one is Always-on). So it is only asked once nothing else
      * rules a start out.

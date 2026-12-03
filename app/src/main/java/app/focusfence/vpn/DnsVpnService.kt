@@ -35,6 +35,7 @@ import app.focusfence.data.StatsStore
 import app.focusfence.data.StrictStore
 import app.focusfence.data.UsageStore
 import app.focusfence.dns.ReaderExit
+import app.focusfence.dns.RelayAge
 import app.focusfence.dns.AlwaysOnNudge
 import app.focusfence.dns.RestartGrace
 import app.focusfence.dns.StatsCodec
@@ -672,7 +673,16 @@ class DnsVpnService : VpnService() {
 
         // Not blocked (or unparseable): relay to a real resolver off the reader thread.
         val query = udp.copyPayload()
-        pool?.execute { forward(udp, query) }
+        val submitted = android.os.SystemClock.elapsedRealtime()
+        pool?.let { p ->
+            p.execute {
+                val waited = android.os.SystemClock.elapsedRealtime() - submitted
+                Monitor.perf.max("relay_wait_ms_max", waited)
+                if (RelayAge.stale(submitted, submitted + waited)) Monitor.perf.count("relay_stale")
+                else forward(udp, query)
+            }
+            (p as? java.util.concurrent.ThreadPoolExecutor)?.let { Monitor.perf.max("relay_queue_max", it.queue.size.toLong()) }
+        }
     }
 
     /**

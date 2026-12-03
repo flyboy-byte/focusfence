@@ -157,6 +157,12 @@ class PerfWindow(private val maxSamples: Int = 4096, private val startedAt: Long
         counts[key] = (counts[key] ?: 0L) + delta
     }
 
+    /** Keeps the largest [value] seen in the window. */
+    @Synchronized
+    fun max(key: String, value: Long) {
+        if (value > (counts[key] ?: 0L)) counts[key] = value
+    }
+
     @Synchronized
     fun latency(ms: Long) {
         if (latencyCount < maxSamples) latencies[latencyCount++] = ms
