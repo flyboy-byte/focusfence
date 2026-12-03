@@ -29,6 +29,7 @@ REMOVED = [
     (r"GroupSync", "plan 12's GroupSync", "plan 13"),
     (r"unlock code", "partner unlock codes", "plan 13"),
     (r"your own DNS|custom DNS|my own DNS", "a DNS resolver of the owner's own", "plan 19"),
+    (r"blurred to 48|blurred on the phone", "the extra blur on partner pictures (they are only shrunk)", "plan 20"),
     (r"classic layout", "the classic four-tab layout", "plan 19"),
 ]
 

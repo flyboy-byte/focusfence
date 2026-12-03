@@ -12,7 +12,7 @@ import org.json.JSONObject
 import java.io.File
 
 /**
- * Screenshots the owner chose to share (Phase 2, level B). Only the [ShotBlur] thumbnail is ever written here or
+ * Screenshots the owner chose to share (Phase 2, level B). Only the 48-pixel [ShotBlur] thumbnail is ever written here or
  * sent, never the original; [SyncWorker] seals each one with the report key and posts it as its own report slice, so
  * the server holds ciphertext only (D-023) and the partner's browser decrypts it next to the report.
  */

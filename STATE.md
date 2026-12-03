@@ -34,7 +34,7 @@ strict mode passes its tests but hasn't been field-tested. The repo went public 
 | App id | `app.focusfence.accountable` ("Focus Fence AC") — installs **alongside** the original `app.focusfence` |
 | Signing cert SHA-256 | `2ca769a523a0cf41bcba67abadc71c5abe5daddfeb130665f853c84476098671` |
 | Tests | about 350 app JVM unit tests + 62 server tests (incl. `PartnerFlowTest`); CI runs both on every push to `main` and every PR |
-| Latest release | `v3.3.0-accountable` (2026-11-30, code 63): the filter restarts itself, simpler screens, a clearer partner report ([`docs/releases/3.3.0.md`](docs/releases/3.3.0.md)). Earlier releases: [`CHANGELOG.md`](CHANGELOG.md). Server: `server-v2.3.0`, live since 2026-11-30, installed with the release `install.sh`. |
+| Latest release | `v3.4.1-accountable` (2026-12-02, code 65): patched YouTube gets the YouTube tier, Vanadium and Cromite address bars are read ([`docs/releases/3.4.1.md`](docs/releases/3.4.1.md)). Earlier releases: [`CHANGELOG.md`](CHANGELOG.md). Server: `server-v2.3.0`, live since 2026-11-30, installed with the release `install.sh`. |
 
 ## Verification levels
 
@@ -111,7 +111,7 @@ their data deleted; their history is in `docs/plans/` and [`CHANGELOG.md`](CHANG
 | 3.2.0: server front page for invite codes, **Open server page** under Partners | 🧪 | Live on the public server (checked from outside). The app button is untried. |
 | 3.2.0: front-screen state recorded with each picture, block-list sizes in the export header, `analyze_logs.py --shots` | 🧪 | The tool ran on an older export; the new fields haven't been recorded on a phone. |
 | Ask a partner (one tap asks for an OK) | 🧪 | |
-| Flagged screenshots to partners: automatic after a 10-minute note window, or owner-sent; blurred to 48 px at most, sealed | 🧪 | D-025, D-037, D-038. |
+| Flagged screenshots to partners: automatic after a 10-minute note window, or owner-sent; shrunk to 48 px at most, sealed | 🧪 | D-025, D-037, D-038. |
 | Removing a partner is guarded and logged, tells them, and starts a new report key | 🧪 | |
 | Hide chosen apps from reports; remove one person from a group | ❌ | |
 

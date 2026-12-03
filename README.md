@@ -68,7 +68,7 @@ it's for, the filter, screen checks, strict mode, and a partner.
 | 🧪 | **Encrypted report**, about 15 minutes fresh | Status, needs-attention, one timeline, day-by-day bars, app and site tables |
 | 🧪 | **Strict mode** | A wait, your own PIN, or a PIN a partner holds, before loosening anything |
 | 🧪 | **Ask a partner** | One tap asks for an OK instead of waiting out strict mode; any one partner can answer |
-| 🧪 | **Flagged screenshots to partners** | Automatic, blurred to 48 px at most, with a note from you |
+| 🧪 | **Flagged screenshots to partners** | Automatic, shrunk to 48 px at most, with a note from you |
 | 🧪 | **Crash and connection records** in the export | Why the app stopped, network switches, and how lookups, sync and updates failed. Stays on the phone |
 | 🧪 | **Explicit words on screen** | Optional; reads the apps you choose. Sees through `p0rn`, `p o r n` and fancy letters, knows phrases and written erotica. Clear hits alert partners (by app, the words stay in the report) and start a screenshot check; a page about quitting doesn't alert. Password and code fields are never read |
 | 🧪 | **Uninstall protection** | Removing the app takes an extra step, and partners are told |
@@ -90,7 +90,7 @@ Optional, and only in the apps you pick. Everything below runs on the phone; a c
                                       ▼
                 NudeNet: exposed body part? covered (lingerie, swimwear)?
                                       │
-   exposed ──────────────────────────►├─► partner flag: blurred picture,
+   exposed ──────────────────────────►├─► partner flag: tiny picture,
                                       │   after a 10-min note window
    covered on a risky picture ───────►┤
    covered or risky, next to ────────►┘
@@ -172,7 +172,7 @@ accessibility service, because DNS only sees the domain name. Architecture in de
 | The report key | Sealed on your phone to each partner device's own public key; the server relays it sealed |
 | Alerts ("filter turned off", "phone went silent") | Through the server, so it can notify partners. Never a site name |
 | Explicit words on screen | The words stay in the encrypted report; the alert says only which app ("Explicit words on screen in Chrome") |
-| Screenshots | Only flagged ones ([how](#screen-checks)), or one you send; blurred to 48 px, never the clear image |
+| Screenshots | Only flagged ones ([how](#screen-checks)), or one you send; shrunk to 48 px, never the clear image |
 | Password, PIN and code fields | Never read, even after "show password" |
 
 The server does see who partners whom (names, groups, and email addresses for email invites), the alert text, and when
