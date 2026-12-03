@@ -9,7 +9,7 @@ Branch `plan21-reliability`. **Read [`plans/21-reliability.md`](plans/21-reliabi
 in the 2026-12-02 proposal, where the branch deviates from it, and what remains. Draft notes:
 [`releases/NEXT.md`](releases/NEXT.md). Server deploys before or with the app. The second model's file is ignored by
 git (`tools/convert_marqo_model.py` rebuilds it; copy to `app/src/debug/assets/classifier/`). On release, rename
-`NEXT.md` to the version's notes. Don't boot emulators unless the owner asks.
+`NEXT.md` to the version's notes.
 
 ## Where it stands
 

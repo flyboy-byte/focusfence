@@ -21,7 +21,7 @@ missing. OPEN = not built.
 `tools/check.sh` and CI pass. An Android 15 emulator checked, for the filter only: upgrade from 3.4.1, a closed tunnel
 (found a restart timing bug, fixed), off/on, reboot; later Home and screen-check changes were never seen running.
 **No physical phone, partner device or browser, live server or real email provider.** The proposal's acceptance
-criteria that need those are all open. The owner doesn't use emulators: don't boot one unless asked.
+criteria that need those are all open.
 
 ## 1. Delivery and recovery findings
 
@@ -96,7 +96,7 @@ incident a week, with a recall floor) is **not agreed**.
 | Weak repeats are quiet **before** any evaluation | The proposal says measure first, then change what partners get. Misses are unmeasured | Ship as is, or revert to alerting until step 4 is done |
 | NudeNet post-processing changed outside a held-out comparison | Slightly changes what is detected; the bench reads it the same way, old saved scores don't | Keep, or revert (`fix(checks): read NudeNet's output as its reference does`) |
 | One branch, not five batches | Detection and reliability would ship together | Release together, or split detection out |
-| Verifier gate: at least 10 answered flags, drop half the wrong ones and no right ones | This plan's addition, not the proposal's. It depends on the owner's answers, which the owner doesn't want to rely on | Replace with the held-out comparison once there is a positive set; until then record only |
+| Verifier gate: at least 10 answered flags, drop half the wrong ones and no right ones | This plan's addition, not the proposal's. It needs review answers on real flags, which may never be enough | Replace with the held-out comparison once there is a positive set; until then record only |
 
 Unchanged on purpose: a reboot or update still restarts a filter that was disconnected from outside.
 
