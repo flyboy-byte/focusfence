@@ -94,6 +94,13 @@ models can be judged without running anything.
 third of the time. **Second: NudeNet 640m**, as a detector swap: it was the only candidate that caught swimwear today's
 rules miss.
 
+## Record-only second model (plan 21, 6d)
+
+Marqo `nsfw-image-detection-384` (Apache-2.0), 11 MB as float16 TFLite, built by `tools/convert_marqo_model.py`
+(2026-12-02: within 0.00015 of the ONNX original on 20 ordinary photos, no custom operators). It runs on candidates in
+debug builds only and changes nothing. Its file is not committed. Phone cost (p50/p95 `ver_ms`, `ver_cpu_us`, memory,
+battery): **not measured yet**.
+
 ## Labels and evaluation (frozen 2026-12-02, plan 21)
 
 Written before any verifier result on a phone, so it can't be bent to fit one. A change needs a dated reason here.

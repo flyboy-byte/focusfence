@@ -466,6 +466,24 @@ object ScreenCapture {
             verdict?.flagged == true -> Monitor.perf.count("flag_held")
         }
         val bodySummary = body?.let(app.focusfence.dns.BodyCheck::summary)
+        val srcBody = app.focusfence.dns.ImageRegions.sourceOf(bodyResult?.part,
+            listOf("whole" to wholeBody) + regions?.bodies.orEmpty().map { (i, b) -> "r$i" to b } +
+                squareBodies.mapIndexed { i, b -> "s$i" to b })
+        // Plan 21, 6d: a second opinion on candidates, recorded and nothing else. The screen, and the part the finding
+        // came from.
+        var ver: Double? = null
+        var verMs: Long? = null
+        if (why != null || (bodyResult != null && bodyResult.kind != app.focusfence.dns.BodyCheck.Kind.NONE)) {
+            val v0 = android.os.SystemClock.elapsedRealtime()
+            val part = srcBody?.let { name ->
+                val i = name.drop(1).toIntOrNull() ?: return@let null
+                if (name.startsWith("s")) squares.getOrNull(i) else regions?.picked?.getOrNull(i)
+            }
+            val crop = part?.let { runCatching { Bitmap.createBitmap(bitmap, it.left, it.top, it.width, it.height) }.getOrNull() }
+            ver = listOfNotNull(Verifier.score(context, bitmap), crop?.let { Verifier.score(context, it) }).maxOrNull()
+            if (crop != null && crop !== bitmap) crop.recycle()
+            if (ver != null) verMs = android.os.SystemClock.elapsedRealtime() - v0
+        }
         // D-037: a partner-level flag goes to partners on its own, blurred, after the owner's note window.
         var queued = false
         var shareId: String? = null
@@ -528,9 +546,9 @@ object ScreenCapture {
                 tierDrop = tierDrop.takeIf { it },
                 sameFrame = sameFrame,
                 srcRisk = verdict?.let { if (partVerdict != null) regions?.bestAt?.let { i -> "r$i" } else "whole" },
-                srcBody = app.focusfence.dns.ImageRegions.sourceOf(bodyResult?.part,
-                    listOf("whole" to wholeBody) + regions?.bodies.orEmpty().map { (i, b) -> "r$i" to b } +
-                        squareBodies.mapIndexed { i, b -> "s$i" to b }),
+                srcBody = srcBody,
+                ver = ver,
+                verMs = verMs,
             )
         )
         if (flagged) Monitor.perf.count("shot_flagged")
@@ -539,7 +557,7 @@ object ScreenCapture {
 
     private class RegionResult(
         val best: Classification.Verdict?, val bestScores: Map<String, Double>?, val body: Map<String, Double>?, val summary: String,
-        val bestAt: Int, val bodies: List<Pair<Int, Map<String, Double>?>>,
+        val bestAt: Int, val bodies: List<Pair<Int, Map<String, Double>?>>, val picked: List<app.focusfence.dns.ImageRegions.Box>,
     )
 
     /**
@@ -583,7 +601,7 @@ object ScreenCapture {
         val summary = "n=${picked.size},src=$src" +
             (b?.let { ",best=${it.label}:${"%.3f".format(java.util.Locale.ROOT, it.score)}@$bestAt" } ?: "") +
             (if (bodyRuns > 0) ",body=$bodyRuns" else "")
-        return RegionResult(b, bestScores, body, summary, bestAt, bodies)
+        return RegionResult(b, bestScores, body, summary, bestAt, bodies, picked)
     }
 
     private fun ensureClassifier(context: android.content.Context) {

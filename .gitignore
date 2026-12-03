@@ -24,3 +24,7 @@ release-kit/
 
 __pycache__/
 .bench/
+
+# Plan 21 6d: the record-only second model, built by tools/convert_marqo_model.py. Debug builds only, not committed
+# until its phone cost is measured.
+app/src/debug/assets/classifier/marqo_384_f16.tflite
