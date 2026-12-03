@@ -805,11 +805,13 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
             val form = call.receiveParameters()
             val level = app.focusfence.dns.AlertPrefs.Level.fromKey(form["level"]).key
             val quiet = form["quiet"] == "on"
+            // Only a page that showed the box can turn it off.
+            val fallback = if (form["fb_shown"] == "1") form["fallback"] == "on" else partner.emailFallback
             val zone = app.focusfence.dns.AlertPrefs.cleanZone(form["tz"])
             val from = app.focusfence.dns.AlertPrefs.hourOr(form["from"]?.toIntOrNull(), partner.quietFrom)
             val to = app.focusfence.dns.AlertPrefs.hourOr(form["to"]?.toIntOrNull(), partner.quietTo)
             store.updateDevice(device.id) { d ->
-                d.partners.firstOrNull { it.id == partner.id }?.apply { alertLevel = level; this.quiet = quiet; quietFrom = from; quietTo = to; if (zone != null) this.zone = zone }
+                d.partners.firstOrNull { it.id == partner.id }?.apply { alertLevel = level; emailFallback = fallback; this.quiet = quiet; quietFrom = from; quietTo = to; if (zone != null) this.zone = zone }
             }
             partnerJournal.info("prefs dev={} partner={} level={} quiet={}", device.id.take(8), partner.id.take(8), level, if (quiet) "$from-$to" else "off")
             call.respondRedirect("/p/$token?prefs=saved")

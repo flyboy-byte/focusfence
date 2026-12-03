@@ -61,6 +61,11 @@ object ReviewPolicy {
         else -> Reason.PICTURE_ONLY
     }
 
+    /** A card's scores once the owner has sent its picture by hand, so the card follows that share too. */
+    fun shared(scores: String, shareId: String): String =
+        (scores.split(',').filter { it.isNotEmpty() && !it.startsWith("$QUEUED=") && !it.startsWith("$SHARE=") } +
+            "$QUEUED=1" + "$SHARE=$shareId").joinToString(",")
+
     /** The queued share behind a card (plan 21); null when none, and on older cards. */
     fun shareId(scores: String): String? = scores.split(',').firstOrNull { it.startsWith("$SHARE=") }?.substringAfter('=')
 

@@ -267,6 +267,7 @@ object ScreenCapture {
     /** Which raw hits become partner flags; text capture feeds it adult-word sightings. */
     internal val flagPolicy = app.focusfence.dns.FlagPolicy()
     private val lastSuggestive = HashMap<String, Long>()
+    private const val OUTSIDE_SHARE = 0.02
     private const val SUGGESTIVE_EVERY_MS = 10 * 60_000L
 
     // Last scored screen, for skipping unchanged ones. Capture is serialized
@@ -281,6 +282,8 @@ object ScreenCapture {
     /** One continuing scene is told once; and when each app last got a "not sure" report line. */
     private val incidents = app.focusfence.dns.Incident()
     private val lastUncertain = HashMap<String, Long>()
+    private var lastUnchecked = 0L
+    private const val UNCHECKED_EVERY_MS = 60 * 60_000L
 
     private fun fingerprint(bitmap: Bitmap): Long {
         val small = Bitmap.createScaledBitmap(bitmap, app.focusfence.dns.ImageHash.W, app.focusfence.dns.ImageHash.H, true)
@@ -453,9 +456,18 @@ object ScreenCapture {
         val why = flagPolicy.decide(pkg, bodyResult, verdict?.score, judged, verdict?.flagged == true, now, tier)
         heldHash = if (why == app.focusfence.dns.FlagPolicy.RECHECK) hash else null
         // A weak match only seen twice goes to quiet review: a report line and a review card, no alert or picture.
-        val uncertain = app.focusfence.dns.Incident.uncertain(why)
-        val flagged = why != null && why != app.focusfence.dns.FlagPolicy.RECHECK && !uncertain
-        val continued = flagged && incidents.continues(pkg, hash, now)
+        val level = incidents.level(pkg, why, hash, now)
+        val uncertain = level == app.focusfence.dns.Incident.Level.QUIET
+        val continued = level == app.focusfence.dns.Incident.Level.SAME_SCENE
+        val flagged = continued || level == app.focusfence.dns.Incident.Level.ALERT
+        // The body check couldn't run on a risky screen: say so in the report, so it never passes for a clean one.
+        if (needBody && wholeBody == null) {
+            Monitor.perf.count("body_unavailable")
+            if (now - lastUnchecked >= UNCHECKED_EVERY_MS) {
+                lastUnchecked = now
+                EventLog.activity(LogEvents.service(now, "monitor", "body_unavailable", app.focusfence.UiUtil.appLabel(context, pkg)))
+            }
+        }
         if (uncertain && now - (lastUncertain[pkg] ?: 0L) >= SUGGESTIVE_EVERY_MS) {
             lastUncertain[pkg] = now
             EventLog.activity(LogEvents.service(now, "monitor", "uncertain", app.focusfence.UiUtil.appLabel(context, pkg)))
@@ -481,20 +493,27 @@ object ScreenCapture {
         val srcBody = app.focusfence.dns.ImageRegions.sourceOf(bodyResult?.part,
             listOf("whole" to wholeBody) + regions?.bodies.orEmpty().map { (i, b) -> "r$i" to b } +
                 squareBodies.mapIndexed { i, b -> "s$i" to b })
+        val srcBox = srcBody?.let { name ->
+            val i = name.drop(1).toIntOrNull() ?: return@let null
+            if (name.startsWith("s")) squares.getOrNull(i) else regions?.picked?.getOrNull(i)
+        }
         // Plan 21, 6d: a second opinion on candidates, recorded and nothing else. The screen, and the part the finding
         // came from.
         var ver: Double? = null
         var verMs: Long? = null
         if (why != null || (bodyResult != null && bodyResult.kind != app.focusfence.dns.BodyCheck.Kind.NONE)) {
             val v0 = android.os.SystemClock.elapsedRealtime()
-            val part = srcBody?.let { name ->
-                val i = name.drop(1).toIntOrNull() ?: return@let null
-                if (name.startsWith("s")) squares.getOrNull(i) else regions?.picked?.getOrNull(i)
-            }
-            val crop = part?.let { runCatching { Bitmap.createBitmap(bitmap, it.left, it.top, it.width, it.height) }.getOrNull() }
+            val crop = srcBox?.let { runCatching { Bitmap.createBitmap(bitmap, it.left, it.top, it.width, it.height) }.getOrNull() }
             ver = listOfNotNull(Verifier.score(context, bitmap), crop?.let { Verifier.score(context, it) }).maxOrNull()
             if (crop != null && crop !== bitmap) crop.recycle()
             if (ver != null) verMs = android.os.SystemClock.elapsedRealtime() - v0
+        }
+        // And a few screens that weren't candidates, so what the first two models miss can be measured too.
+        var outside: Boolean? = null
+        if (ver == null && Math.random() < OUTSIDE_SHARE) {
+            val v0 = android.os.SystemClock.elapsedRealtime()
+            ver = Verifier.score(context, bitmap)
+            if (ver != null) { verMs = android.os.SystemClock.elapsedRealtime() - v0; outside = true }
         }
         // D-037: a partner-level flag goes to partners on its own, blurred, after the owner's note window.
         var queued = false
@@ -503,7 +522,7 @@ object ScreenCapture {
             try {
                 val thumb = app.focusfence.sync.ShareQueue.thumbnail(bitmap)
                 val appName = app.focusfence.UiUtil.appLabel(context, pkg)
-                val told = app.focusfence.dns.FlagPolicy.partnerLabel(bodyResult, verdict.label, verdict.score)
+                val told = app.focusfence.dns.FlagPolicy.partnerLabel(bodyResult, verdict.label, verdict.score, why)
                 val id = app.focusfence.sync.ShareQueue.enqueue(context, thumb, now, appName, told.text, told.percent, "", auto = true)
                 queued = true
                 incidents.told(pkg, hash, now)
@@ -530,6 +549,8 @@ object ScreenCapture {
                 Monitor.perf.count("shot_review_fail")
             }
         }
+        val frameW = bitmap.width
+        val frameH = bitmap.height
         bitmap.recycle()
 
         EventLog.activity(
@@ -564,6 +585,8 @@ object ScreenCapture {
                 sameScene = continued.takeIf { it },
                 ver = ver,
                 verMs = verMs,
+                srcBox = srcBox?.let { "${it.left},${it.top},${it.width},${it.height}/${frameW}x$frameH" },
+                verOutside = outside,
             )
         )
         if (flagged) Monitor.perf.count("shot_flagged")

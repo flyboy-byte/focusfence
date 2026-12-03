@@ -254,7 +254,7 @@
     var box = el('div', null, 'card');
     box.appendChild(c);
     if (s.auto) box.appendChild(el('p', 'Sent automatically', 'tag'));
-    box.appendChild(el('p', String(s.app || 'An app') + ' · flagged ' + String(s.label || '') + ' ' + (+s.pct || 0) + '% · ' +
+    box.appendChild(el('p', String(s.app || 'An app') + ' · flagged ' + String(s.label || '') + (+s.pct ? ' ' + (+s.pct) + '%' : '') + ' · ' +
       new Date(+s.shot_t || +s.t || 0).toLocaleString(), 'muted'));
     if (s.note) box.appendChild(el('p', '“' + String(s.note).slice(0, 200) + '”'));
     return box;
@@ -308,6 +308,16 @@
     var items = alerts.map(function (a) { return { t: a.t, text: a.text, kind: alarming(a.text) ? 'alert' : 'good', exact: true }; })
       .concat(events.map(function (e) { return { t: e.t, text: e.text, kind: 'change', exact: false }; }))
       .sort(function (a, b) { return b.t - a.t; });
+    // A recovery says how long the filter had been off, so a gap reads as one.
+    var stoppedAt = 0;
+    items.slice().reverse().forEach(function (it) {
+      if (it.text.indexOf('Website filter stopped') === 0) stoppedAt = stoppedAt || it.t;
+      else if (it.text.indexOf('Website filter running again') === 0 && stoppedAt) {
+        var min = Math.max(1, Math.round((it.t - stoppedAt) / 60000));
+        it.text = short(it.text).replace(/\.$/, '') + ' (off for about ' + (min < 120 ? min + ' min' : Math.round(min / 60) + ' h') + ')';
+        stoppedAt = 0;
+      }
+    });
     var body = el('div');
     if (!items.length) body.appendChild(el('p', 'Nothing happened in this period.', 'muted'));
     // The same news again and again on one day is one line with a count and when it started.

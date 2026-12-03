@@ -170,7 +170,8 @@ details.card summary{cursor:pointer;font-weight:600}.app .webonly{display:none}
         append("<details class='card' id='settings'${if (openSettings) " open" else ""}><summary>Alert settings and devices</summary>")
         append("<h2>How alerts reach you</h2>")
         append("<p>" + when {
-            partner.devices.any { it.kind == Store.KIND_APP } && !emailsAlerts -> "As notifications in the Focus Fence app."
+            partner.devices.any { it.kind == Store.KIND_APP } && !emailsAlerts -> "As notifications in the Focus Fence app." +
+                (if (partner.email.isNotEmpty() && !partner.emailFallback) " Email backup is off: if the app can't show them, nothing else will." else "")
             emailsAlerts -> "By email to ${esc(mask(partner.email))}."
             else -> "They don't: you joined in a browser by code. Join in the Focus Fence app to get alerts."
         } + "</p>")
@@ -187,6 +188,10 @@ details.card summary{cursor:pointer;font-weight:600}.app .webonly{display:none}
         append("<label style='display:block'><input type='checkbox' name='quiet'${if (partner.quiet) " checked" else ""}> Quiet hours: nothing from " +
             hours("from", partner.quietFrom) + " to " + hours("to", partner.quietTo) + "; what came in meanwhile arrives together when they end</label>")
         append("<input type='hidden' name='tz' id='tz' value=''><div class='muted'>Your time zone: <span id='tzname'>${esc(partner.zone)}</span>. Important: the phone going silent, protection turned off, flagged screenshots, requests for your OK, and anything loosened.</div>")
+        if (partner.email.isNotEmpty() && partner.devices.any { it.kind == Store.KIND_APP }) {
+            append("<input type='hidden' name='fb_shown' value='1'><label style='display:block'><input type='checkbox' name='fallback'${if (partner.emailFallback) " checked" else ""}> " +
+                "Email me if the app can't show alerts or stops checking for ${Store.APP_QUIET_MS / 86_400_000} days</label>")
+        }
         append("<button>Save</button></form>")
         // Plan 13: every device that opens this report. The owner sees the same list.
         append("<h2>Your devices</h2><table>")

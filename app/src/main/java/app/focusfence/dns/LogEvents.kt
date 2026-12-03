@@ -177,6 +177,10 @@ object LogEvents {
         verMs: Long? = null,
         /** A flag that was the scene partners were already told about, so nothing new was sent. */
         sameScene: Boolean? = null,
+        /** The part of the frame [srcBody] looked at ("l,t,w,h/framew x frameh"), absent for the whole screen. */
+        srcBox: String? = null,
+        /** [ver] was taken on a screen that wasn't a candidate (a small random share). */
+        verOutside: Boolean? = null,
     ): Map<String, Any?> =
         linkedMapOf<String, Any?>("t" to t, "type" to TYPE_SHOT, "pkg" to pkg, "score" to score, "label" to label, "kept" to kept).apply {
             if (shotId != null) put("id", shotId)
@@ -207,6 +211,8 @@ object LogEvents {
             if (srcBody != null) put("src_body", srcBody)
             if (ver != null) put("ver", ver)
             if (verMs != null) put("ver_ms", verMs)
+            if (srcBox != null) put("src_box", srcBox)
+            if (verOutside != null) put("ver_outside", verOutside)
             if (sameScene != null) put("same_scene", sameScene)
         }
 

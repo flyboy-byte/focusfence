@@ -126,3 +126,19 @@ Written before any verifier result on a phone, so it can't be bent to fit one. A
 records the verifier; it may suppress only if on those it would drop at least half of the "wrong" ones and none of the
 "right" ones. With no "right" answers yet, it stays record-only.
 
+
+## Held-out comparison (2026-12-02)
+
+`tools/bench/compare.py` on the 2026-11-30 saved scores, held-out screens only (7615 ordinary, 137 swimwear, 662 beach).
+"Alert" is nudity at the sure bar; a held finding that only repeats counts as quiet. These scores read NudeNet the old
+way, and no explicit pictures are in the set, so **what any policy misses is unknown** and nothing here changes a rule.
+
+| Policy | Ordinary alert / quiet | Swimwear alert / quiet | Beach alert / quiet |
+|---|---|---|---|
+| Current | 15 / 167 | 0 / 44 | 0 / 4 |
+| Verifier only (candidates) | 63 / 0 | 24 / 0 | 0 / 0 |
+| Candidate and verifier | 6 / 17 | 0 / 13 | 0 / 0 |
+| Abstain on disagreement | 6 / 176 | 0 / 44 | 0 / 4 |
+
+Reading: abstaining would cut ordinary-picture alerts from 15 to 6 without hiding anything from review. The verifier on
+its own is worse than the current rules.

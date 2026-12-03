@@ -319,6 +319,11 @@ pre.codes{font:600 1.05em/1.7 ui-monospace,monospace;background:var(--bg);border
                         "<div class='card'><h2>Partner email</h2><p>${m.pending} waiting" +
                             (if (m.pending > 0) ", the oldest for ${Alerts.minutes(m.oldestPendingMs)}" else "") +
                             ". In the last 7 days: ${m.sent} accepted, <span class='${if (m.expired > 0) "bad" else "ok"}'>${m.expired} given up</span>.</p></div>"
+                    } +
+                    BackupCheck.check(store.dir).let { r ->
+                        "<div class='card'><h2>Data files</h2><p class='${if (r.bad.isEmpty()) "ok" else "bad"}'>" +
+                            (if (r.bad.isEmpty()) "All readable" else "${r.bad.size} can't be read: ${Web.esc(r.bad.take(5).joinToString())}") +
+                            ".</p><p class='mut'>${r.devices} phones, ${r.groups} groups, ${r.reports} report slices. Check a backup copy with <code>admin verify-backup &lt;folder&gt;</code>.</p></div>"
                     }
             }
         }

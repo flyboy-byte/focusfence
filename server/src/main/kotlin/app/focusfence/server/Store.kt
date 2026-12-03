@@ -61,6 +61,8 @@ class Store(private val root: File) {
         /** Plan 14: the member phone this pair reads from, and the groups that made it. Kept while any reason remains. */
         var memberDeviceId: String = "",
         var groupIds: List<String> = emptyList(),
+        /** Plan 21, R6: email when their app can't show alerts or stopped reading. Their own choice, on their page. */
+        var emailFallback: Boolean = true,
     ) {
         /** The owner chose this partner (an invite), not only a group. */
         val chosen: Boolean get() = inviteId.isNotEmpty()
@@ -79,7 +81,8 @@ class Store(private val root: File) {
          * Email alerts go out only when no app of theirs reads the alert feed: one path, never two (plan 12 §8). An app
          * that stopped reading for [APP_QUIET_MS] (uninstalled, signed out) hands alerts back to email.
          */
-        fun emailsAlerts(now: Long): Boolean = email.isNotEmpty() && devices.none { it.reads(now) }
+        fun emailsAlerts(now: Long): Boolean = email.isNotEmpty() && devices.none { it.reads(now) } &&
+            (emailFallback || devices.none { it.kind == KIND_APP })
     }
 
     @Serializable

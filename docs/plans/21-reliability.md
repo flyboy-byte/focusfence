@@ -30,17 +30,17 @@ criteria that need those are all open.
 | R1 | Email dropped without acceptance | DONE | Real provider refusal/throttle |
 | R2 | Automatic VPN starts disagree | DONE | Phone: other VPN, consent, revoked, reboot, update |
 | R3 | Feed ordered by clock | DONE | Two phones |
-| R4 | "Queued" shown as delivered | PARTIAL | No failed/expired state; a manual share doesn't update its card |
-| R5 | Same-app repeat counted as confirmation | PARTIAL | A repeat is now quiet; no replay of sequences measuring misses (see 4) |
-| R6 | Feed read taken as ability to notify | PARTIAL | No per-partner email-fallback choice (fallback is always on); phone check |
+| R4 | "Queued" shown as delivered | DONE | Phone. A removed partner isn't shown on the card |
+| R5 | Same-app repeat counted as confirmation | DONE | A repeat is quiet; sequences replayed in `SequenceTest`. Misses unmeasured |
+| R6 | Feed read taken as ability to notify | DONE | Phone; email fallback is now the partner's choice |
 | R7 | Screenshot retry duplicated | DONE | Timeout after commit on a real network |
 | R8 | Owner notices with one time lost | DONE | |
 | R9 | Only the last 20 alert lines sent | DONE | A 25-alert burst on phones |
 | R10 | Truncated feed looked complete | DONE | |
-| R11 | Pictures pushed out summaries | DONE | Counts are capped apart; no separate byte cap |
+| R11 | Pictures pushed out summaries | DONE | Counts capped apart; 64 KB a slice bounds the bytes |
 | R12 | Partner failures looked like success | DONE | Phone |
 | R13 | Dead tunnel reader left "running" | DONE | Phone |
-| R14 | Unbounded relay queue | PARTIAL | Stale work dropped and measured; **no bound, no load test** |
+| R14 | Unbounded relay queue | DONE | Bounded (12 + 256, oldest dropped), synthetic burst test; no phone p95 or memory figures |
 | R15 | Installer could skip rollback | DONE | A failed rollback isn't tested; run on the host |
 | R16 | SMTP capability mismatch | DONE | |
 | R17 | Checks and copy drifted | PARTIAL | **No Android integration suite** |
@@ -50,18 +50,18 @@ criteria that need those are all open.
 | Surface | Status | Missing |
 |---|---|---|
 | Home: filter, permissions, delivery, action needed | DONE | Seen on a phone |
-| Checks: reason, note-window countdown, delivery state, scores on request | DONE | As R4 |
+| Checks: reason, note-window countdown, delivery state, scores on request | DONE | Phone |
 | Partners: direction, key ready, channel health, last fetch | DONE | Two phones plus a browser |
-| Report: group repeats, show gaps and recovery | PARTIAL | Recovery isn't shown as its own thing; browser check |
-| Admin: backlog, failed jobs, mail capability, storage, restore check | PARTIAL | Restore check is a command (`admin verify-backup`), not on the page; no outage drill |
+| Report: group repeats, show gaps and recovery | DONE | Browser check |
+| Admin: backlog, failed jobs, mail capability, storage, restore check | DONE | The page checks the live data reads; a backup copy is `admin verify-backup`. No outage drill |
 
 ## 3. Detection (DETECTION.md)
 
 | Proposed flow | Status | Missing |
 |---|---|---|
-| 1. Candidates with region, crop, quality, model version; sample outside the gate | PARTIAL | Only the source name is recorded; no outside sampling |
+| 1. Candidates with region, crop, quality, model version; sample outside the gate | DONE | Crop and frame size recorded; 2% outside sample in debug builds. No separate quality measure |
 | 2. On-device verifier, bounded, records disagreement and unavailability | PARTIAL | Marqo records a score in debug builds only; file not committed; **phone cost unmeasured** |
-| 3. Explicit / ambiguous / ordinary / unavailable kept apart | PARTIAL | Only weak repeats and suggestive are separated |
+| 3. Explicit / ambiguous / ordinary / unavailable kept apart | PARTIAL | "Unchecked" and "words only" are named and reported; both still alert |
 | 4. One incident per continuing scene | DONE | Tuned on nothing real: picture closeness and 10/30 minutes are first values |
 | 5. Only confident explicit incidents alert | PARTIAL | A recent-words flag with no body finding, and the no-body-model rules, still alert |
 | 6. Deliver reliably | DONE | See 1 |
@@ -72,17 +72,17 @@ criteria that need those are all open.
 | NudeNet post-processing parity | DONE (no OpenCV parity test) |
 | Face boost and porn/hentai/sexy maximum blur distinctions | OPEN |
 | A second capture is not independent confirmation | DONE |
-| A missing verifier must not produce stronger certainty; text stays text evidence | OPEN |
+| A missing verifier must not produce stronger certainty; text stays text evidence | PARTIAL: labels say so and a report line records it; what alerts is unchanged |
 
 ## 4. Evaluation (the proposal's order)
 
 | Step | Status |
 |---|---|
 | Label policy and frozen held-out split | DONE ([`models.md`](../models.md), `bench.held_out`) |
-| Reproducible harness with sequences, repeated stills, model errors, unrelated text | OPEN |
+| Reproducible harness with sequences, repeated stills, model errors, unrelated text | DONE (`SequenceTest`, synthetic findings; no crop-edge or multi-region cases) |
 | Provenance and incident-state tests | DONE |
 | Record-only verifier with parity and phone resource measurements | PARTIAL: parity only |
-| Held-out comparison: current, verifier-only, candidate+verifier, abstain | OPEN |
+| Held-out comparison: current, verifier-only, candidate+verifier, abstain | DONE on saved ordinary and swimwear scores ([`models.md`](../models.md)); recall unknown |
 | Then a reviewed alert-policy change | See deviations |
 
 Metrics to report: unwanted urgent incidents per device-day, precision, recall on known positives (unknown until
@@ -105,6 +105,7 @@ Unchanged on purpose: a reboot or update still restarts a filter that was discon
 1. Owner: the three release choices above.
 2. Server first (deploy before or with the app), then the app: "Before a release" in
    [`partner-phone-test.md`](../partner-phone-test.md), two phones and a browser.
-3. R14 load test; R4 failed/expired state and manual-share cards; admin restore line.
-4. Android integration tests for restart and recovery (needs a device in CI: ask first).
-5. Detection: sequence harness; held-out comparison; "unavailable" and text-only handling; verifier phone cost.
+3. Android integration tests for restart and recovery (needs a device in CI: ask first).
+4. Detection that changes what alerts, only after phone figures and a positive set: words-only and unchecked flags,
+   face boost and the porn/hentai/sexy maximum, region provenance in the decision, the verifier. Phone cost of the
+   second model is unmeasured.

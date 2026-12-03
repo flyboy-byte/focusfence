@@ -186,7 +186,7 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
                 return now !in NETWORK_HEALTH
             }
             // Report-only for its first week (2026-11-25): in the report, never an instant alert.
-            if (comp == "monitor" && (state == "suggestive" || state == "uncertain")) return false
+            if (comp == "monitor" && (state == "suggestive" || state == "uncertain" || state == "body_unavailable")) return false
             // Stricter is routine; less strict goes out at once.
             if (comp == "monitor" && state == "sensitivity") return Sensitivity.loosened(f["detail"] as? String)
             return true
@@ -284,6 +284,9 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
                     "Possibly suggestive picture (covered body parts)" + ((f["detail"] as? String)?.takeIf { it.isNotBlank() }?.let { " in $it" } ?: "")
                 comp == "monitor" && state == "uncertain" ->
                     "A picture the checks weren't sure about" + ((f["detail"] as? String)?.takeIf { it.isNotBlank() }?.let { " in $it" } ?: "")
+                comp == "monitor" && state == "body_unavailable" ->
+                    "A risky screen couldn't be checked for nudity" + ((f["detail"] as? String)?.takeIf { it.isNotBlank() }?.let { " in $it" } ?: "")
+                comp == "partner" && state == "shot_expired" -> "A queued screenshot never reached the server"
                 comp == "block" && state == "repeated" -> {
                     val d = (f["detail"] as? String).orEmpty()
                     val cat = d.substringAfter("cat=", "").substringBefore(',')

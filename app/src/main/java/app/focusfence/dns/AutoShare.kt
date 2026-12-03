@@ -14,5 +14,6 @@ object AutoShare {
     fun isDue(sendAt: Long, now: Long): Boolean = now >= sendAt
 
     /** The partner's alert once it has gone: category and score, never the app's content. */
-    fun sentText(label: String, percent: Int): String = "$label $percent%, sent automatically"
+    fun sentText(label: String, percent: Int): String =
+        if (percent <= 0) "$label, sent automatically" else "$label $percent%, sent automatically"
 }

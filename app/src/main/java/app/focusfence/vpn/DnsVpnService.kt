@@ -494,7 +494,7 @@ class DnsVpnService : VpnService() {
         tunOut = FileOutputStream(fd.fileDescriptor)
         // Relays block on network I/O (up to a few seconds when an upstream is
         // dead), so a small pool backs the queue up and every lookup stalls.
-        pool = Executors.newFixedThreadPool(12)
+        pool = app.focusfence.dns.RelayPool.create { Monitor.perf.count("relay_dropped") }
         isRunning = true
         restartingUntil = 0L
         VpnWanted.set(this, true)

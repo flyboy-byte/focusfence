@@ -125,11 +125,17 @@ class FlagPolicy(private val windowMs: Long = WINDOW_MS) {
          * The body check's own finding names the flag when it found something: the first model's "porn" on a picture
          * where only covered parts were found says far more than was seen.
          */
-        fun partnerLabel(body: BodyCheck.Result?, label: String, score: Double): Label = when (body?.kind) {
+        fun partnerLabel(body: BodyCheck.Result?, label: String, score: Double, why: String? = null): Label = when (body?.kind) {
             BodyCheck.Kind.NUDITY -> Label(BodyCheck.words(body.part!!), Math.round(body.score * 100).toInt())
             BodyCheck.Kind.SUGGESTIVE -> Label("suggestive", Math.round(body.score * 100).toInt())
-            else -> Label(label, (score * 100).toInt())
+            // The body check looked and found nothing: what flagged it is the words, and they are what is claimed.
+            BodyCheck.Kind.NONE -> if (why == "context") Label(WORDS_LABEL, 0) else Label(label, (score * 100).toInt())
+            // It couldn't look at all: don't pass the first model's word off as a checked finding.
+            null -> Label("$UNCHECKED_LABEL ($label)", (score * 100).toInt())
         }
+
+        const val WORDS_LABEL = "explicit words on screen"
+        const val UNCHECKED_LABEL = "not checked for nudity"
 
         const val STRONG = 0.90
         const val CORROBORATED = 0.75

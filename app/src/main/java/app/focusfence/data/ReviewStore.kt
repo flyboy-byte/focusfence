@@ -35,6 +35,11 @@ object ReviewStore {
     }
 
     /** Newest first. */
+    /** Renames a card after a manual share: its metadata lives in the filename. */
+    fun markShared(file: File, e: ReviewPolicy.Entry, shareId: String) {
+        file.renameTo(File(file.parentFile, ReviewPolicy.fileName(e.copy(scores = ReviewPolicy.shared(e.scores, shareId)))))
+    }
+
     fun list(c: Context): List<Pair<ReviewPolicy.Entry, File>> {
         prune(c)
         val d = dir(c)

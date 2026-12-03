@@ -6,6 +6,18 @@ package app.focusfence.dns
  */
 class Incident(private val sameWithinMs: Long = WINDOW_MS, private val longestMs: Long = LONGEST_MS) {
 
+    /** What one capture's finding comes to. */
+    enum class Level { NOTHING, RECHECK, QUIET, SAME_SCENE, ALERT }
+
+    /** [why] is [FlagPolicy.decide]'s answer. Call [told] once an ALERT has actually been queued. */
+    fun level(pkg: String, why: String?, hash: Long?, now: Long): Level = when {
+        why == null -> Level.NOTHING
+        why == FlagPolicy.RECHECK -> Level.RECHECK
+        uncertain(why) -> Level.QUIET
+        continues(pkg, hash, now) -> Level.SAME_SCENE
+        else -> Level.ALERT
+    }
+
     private class Open(val hash: Long, val first: Long, var last: Long)
 
     private val open = HashMap<String, Open>()

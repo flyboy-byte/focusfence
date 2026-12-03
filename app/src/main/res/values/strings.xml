@@ -482,6 +482,8 @@
     <string name="review_status_same_scene">Same scene as one already sent. Nothing new went to partners.</string>
     <string name="review_status_uncertain">Not sure enough to alert. A line in your report, no picture.</string>
     <string name="review_status_window">Goes to partners in %1$d min. Answering here doesn\'t stop that.</string>
+    <string name="review_status_failed">Last try to send this failed. It will be tried again.</string>
+    <string name="review_status_expired">This never reached the server and was given up after 7 days.</string>
     <string name="review_status_waiting">Waiting for a connection to send it to partners.</string>
     <string name="review_status_sending">Sending to partners now.</string>
     <string name="review_status_on_server">On your partners\' report since %1$s.</string>
@@ -495,6 +497,7 @@
     <string name="auto_share_text">%1$s, %2$s %3$d%%. They get this tiny picture at %4$s. Add a note if it\'s a false alarm.</string>
     <string name="auto_share_add_note">Add a note</string>
     <string name="auto_share_note_hint">What was on screen?</string>
+    <string name="auto_share_text_plain">%1$s, %2$s. They get this tiny picture at %3$s. Add a note if it\'s a false alarm.</string>
     <string name="auto_share_noted">Note added. It goes with the picture at %1$s.</string>
     <string name="auto_share_no_note">No note added. It goes at %1$s.</string>
     <string name="auto_share_too_late">Already sent. Your note didn\'t go with it.</string>

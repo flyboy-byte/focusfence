@@ -146,6 +146,8 @@ class ReviewActivity : AppCompatActivity() {
         return when (state) {
             app.focusfence.dns.ShareState.State.NOTE_WINDOW -> getString(R.string.review_status_window, ((t - now) / 60_000 + 1).toInt())
             app.focusfence.dns.ShareState.State.WAITING -> getString(R.string.review_status_waiting)
+            app.focusfence.dns.ShareState.State.FAILED -> getString(R.string.review_status_failed)
+            app.focusfence.dns.ShareState.State.EXPIRED -> getString(R.string.review_status_expired)
             app.focusfence.dns.ShareState.State.SENDING -> getString(R.string.review_status_sending)
             app.focusfence.dns.ShareState.State.ON_SERVER ->
                 getString(R.string.review_status_on_server, DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(t)))
@@ -177,7 +179,9 @@ class ReviewActivity : AppCompatActivity() {
             .setView(box)
             .setPositiveButton(R.string.review_share_send) { _, _ ->
                 val (label, percent) = ReviewPolicy.title(e) ?: (e.label to e.percent)
-                app.focusfence.sync.ShareQueue.enqueue(this, thumb, e.t, UiUtil.appLabel(this, e.pkg), label, percent, note.text?.toString().orEmpty())
+                val id = app.focusfence.sync.ShareQueue.enqueue(this, thumb, e.t, UiUtil.appLabel(this, e.pkg), label, percent, note.text?.toString().orEmpty())
+                ReviewStore.markShared(file, e, id)
+                bind()
                 android.widget.Toast.makeText(this, R.string.review_share_sent, android.widget.Toast.LENGTH_LONG).show()
             }
             .setNegativeButton(android.R.string.cancel, null)

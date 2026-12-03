@@ -39,7 +39,8 @@ object AutoShareNotice {
             .setAllowGeneratedReplies(false)
             .build()
         val picture = ShareQueue.preview(thumb, 480)
-        val text = ctx.getString(R.string.auto_share_text, app, label, percent, time(ctx, sendAt))
+        val text = if (percent > 0) ctx.getString(R.string.auto_share_text, app, label, percent, time(ctx, sendAt))
+        else ctx.getString(R.string.auto_share_text_plain, app, label, time(ctx, sendAt))
         nm.notify(
             id.hashCode(),
             NotificationCompat.Builder(ctx, CHANNEL)

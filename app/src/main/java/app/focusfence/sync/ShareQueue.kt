@@ -95,17 +95,23 @@ object ShareQueue {
     fun state(ctx: Context, id: String, now: Long): Pair<ShareState.State, Long> {
         val json = File(dir(ctx), "$id.json")
         val sending = File(dir(ctx), "$id.sending")
-        val sentMs = ctx.getSharedPreferences(LEDGER, Context.MODE_PRIVATE).getLong(id, 0).takeIf { it > 0 }
+        val ledger = ctx.getSharedPreferences(LEDGER, Context.MODE_PRIVATE)
+        fun at(key: String) = ledger.getLong(key, 0).takeIf { it > 0 }
+        val sentMs = at(id)
         val sendAt = if (json.exists()) runCatching { JSONObject(json.readText()).optLong("send_at") }.getOrDefault(0) else 0L
         val file = if (sending.exists()) "sending" else if (json.exists()) "json" else null
-        val state = ShareState.of(file, sendAt, sentMs, now)
+        val failed = at(FAILED + id)
+        val state = ShareState.of(file, sendAt, sentMs, now, failed, at(EXPIRED + id))
         return state to (sentMs ?: sendAt)
     }
 
-    private fun remember(ctx: Context, id: String, now: Long) {
+    private const val FAILED = "failed:"
+    private const val EXPIRED = "expired:"
+
+    private fun remember(ctx: Context, key: String, now: Long) {
         val p = ctx.getSharedPreferences(LEDGER, Context.MODE_PRIVATE)
         val old = p.all.entries.sortedBy { it.value as? Long ?: 0 }.dropLast(LEDGER_KEEP - 1)
-        p.edit().apply { old.forEach { remove(it.key) }; putLong(id, now) }.apply()
+        p.edit().apply { old.forEach { remove(it.key) }; putLong(key, now) }.apply()
     }
 
     /** Called after an upload: an automatic share's partner alert goes now that the picture is there. */
@@ -131,13 +137,24 @@ object ShareQueue {
 
     /** An upload failed: put it back so notes can still be added until the next try. */
     fun release(ctx: Context, f: File) = synchronized(this) {
+        remember(ctx, FAILED + f.name.substringBeforeLast('.'), System.currentTimeMillis())
         if (f.name.endsWith(".sending")) f.renameTo(File(dir(ctx), f.name.removeSuffix(".sending") + ".json"))
     }
 
     fun pending(ctx: Context): List<File> = dir(ctx).listFiles { f -> f.name.endsWith(".json") || f.name.endsWith(".sending") }.orEmpty().sortedBy { it.name }
 
+    /** Gives up on a picture that has waited [ShareState.EXPIRE_MS], and says so in the report. */
+    private fun expire(ctx: Context, f: File, now: Long): Boolean {
+        val id = f.name.substringBeforeLast('.')
+        if (!ShareState.expired(id.substringBefore('-').toLongOrNull() ?: 0, now)) return false
+        synchronized(this) { f.delete(); sealedFile(f).delete() }
+        remember(ctx, EXPIRED + id, now)
+        EventLog.activity(LogEvents.service(now, "partner", "shot_expired", "never reached the server"), urgent = true)
+        return true
+    }
+
     /** The queued shares whose time has come (manual ones at once, automatic ones after the delay). */
-    fun due(ctx: Context, now: Long): List<File> = pending(ctx).filter { f ->
+    fun due(ctx: Context, now: Long): List<File> = pending(ctx).filterNot { expire(ctx, it, now) }.filter { f ->
         val sendAt = runCatching { JSONObject(f.readText()).optLong("send_at") }.getOrDefault(0)
         AutoShare.isDue(sendAt, now)
     }

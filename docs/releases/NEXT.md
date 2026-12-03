@@ -23,7 +23,13 @@ No protocol level change: old apps and old servers keep working.
 | A partner app with notifications off still stopped the email | Email goes; both sides are told |
 | Home mixed filter, checks and partner state | A row each, with its fix |
 | Some automatic filter starts could take another VPN's place | All check for one first |
-| Slow upstreams let old lookups queue up | Ones waiting over 5 s are dropped and counted |
+| Slow upstreams let old lookups queue up | The queue is bounded and ones waiting over 5 s are dropped, both counted |
+| A picture that kept failing to send said "waiting" for ever | It says the last try failed; given up after 7 days, with a report line |
+| A picture sent by hand didn't update its card | It does |
+| A flag from words alone was labelled with the first model's "porn" | "explicit words on screen". With no body check: "not checked for nudity" and a report line |
+| Email backup for a partner's app was always on | The partner can turn it off (server) |
+| A restarted filter didn't say how long it was off | The report does (server) |
+| No data check on the admin page | A "Data files" card (server) |
 | The installer could skip rollback | A failed restart or health check rolls back (server) |
 | NudeNet output counted every label on every box | The winning label per box, overlaps removed. **Changes what is detected**, slightly; its own commit if it should wait |
 | A weak match seen twice alerted with a picture | **A quiet report line and a review card.** Some real pictures that only score weakly are now quiet |
@@ -35,7 +41,7 @@ No protocol level change: old apps and old servers keep working.
 | Pictures were said to be "blurred" | Said to be shrunk to 48 px, which is what happens |
 
 New in exports: `src_risk`, `src_body`; `ver`, `ver_ms` (debug builds with the second model, record only);
-`relay_*`, `alert_*`, `vpn_reader_exit`. `tools/analyze_logs.py --repeats` lists repeat flags.
+`relay_*`, `alert_*`, `vpn_reader_exit`, `src_box`, `ver_outside`, `body_unavailable`. `tools/analyze_logs.py --repeats` lists repeat flags.
 
 ## Check on a phone
 

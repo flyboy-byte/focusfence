@@ -182,6 +182,6 @@ class FlagPolicyTest {
         assertEquals(FlagPolicy.Label("suggestive", 52), FlagPolicy.partnerLabel(covered, "porn", 0.8))
         val nude = BodyCheck.Result(BodyCheck.Kind.NUDITY, "BUTTOCKS_EXPOSED", 0.48)
         assertEquals(FlagPolicy.Label("buttocks exposed", 48), FlagPolicy.partnerLabel(nude, "porn", 0.8))
-        assertEquals(FlagPolicy.Label("porn", 95), FlagPolicy.partnerLabel(null, "porn", 0.95))
+        assertEquals(FlagPolicy.Label("not checked for nudity (porn)", 95), FlagPolicy.partnerLabel(null, "porn", 0.95))
     }
 }
