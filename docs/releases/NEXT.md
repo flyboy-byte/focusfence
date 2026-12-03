@@ -1,0 +1,46 @@
+# Next release (draft): plan 21, built 2026-12-02
+
+Not released. Unit and server tests only: **nothing here has been checked on a phone, a partner's browser or the live
+server.** Plan and reasons: [`plans/21-reliability.md`](../plans/21-reliability.md). **Deploy the server (2.4+) before
+or with the app**: the app sends an alert backlog in several calls, which the old server's email limit partly drops.
+No protocol level change: old apps and old servers keep working.
+
+## Changed
+
+| Before | After |
+|---|---|
+| Of more than 20 pending alert lines only the newest 20 were sent | All are, oldest first, repeats folded into "(×N)" |
+| Two owner notices with the same time: one was lost | Both show |
+| A tunnel reader that died left the filter "running" with no DNS | Recorded and restarted |
+| A partner report that couldn't be reached still counted as a good sync | Partners and Home say which part failed |
+| A refused or throttled partner email was dropped | Kept in an outbox, retried for 48 h; admin page shows the backlog (server) |
+| SMTP-only servers said email wasn't set up on the admin page | They send (server) |
+| Alerts were read by time, so some could be skipped | Read by number; a hole is said out loud |
+| A screenshot resent after a lost reply showed twice | Once |
+| Many screenshots pushed hours out of the report | Counted apart (server) |
+| A review card said "goes to partners" for good | It says: note window, waiting, sending, on the report since |
+| A partner app with notifications off still stopped the email | Email goes; both sides are told |
+| Home mixed filter, checks and partner state | A row each, with its fix |
+| Some automatic filter starts could take another VPN's place | All check for one first |
+| Slow upstreams let old lookups queue up | Ones waiting over 5 s are dropped and counted |
+| The installer could skip rollback | A failed restart or health check rolls back (server) |
+| NudeNet output counted every label on every box | The winning label per box, overlaps removed. **Changes what is detected**, slightly; its own commit if it should wait |
+| Pictures were said to be "blurred" | Said to be shrunk to 48 px, which is what happens |
+
+New in exports: `src_risk`, `src_body`; `ver`, `ver_ms` (debug builds with the second model, record only);
+`relay_*`, `alert_*`, `vpn_reader_exit`. `tools/analyze_logs.py --repeats` lists repeat flags.
+
+## Check on a phone
+
+Run "Before a release" in [`partner-phone-test.md`](../partner-phone-test.md), and:
+
+| What | Expect |
+|---|---|
+| Server upgrade | `/healthz` ok; admin Overview has "Partner email"; a test alert email arrives |
+| Debug build with the second model, a day of use | `ver_ms` p50/p95, `ver_cpu_us`, memory and battery: decide whether it ships |
+
+## Not done
+
+- Which repeat rule (plan 21, 6c): today's until it is decided from replayed cases.
+- The second model in release builds: waits for the phone cost. It holds nothing back until the gate in
+  [`models.md`](../models.md).

@@ -3,6 +3,15 @@
 Replaces the previous handoff. Read with `STATE.md` (status block), [`releases/3.3.0.md`](releases/3.3.0.md) (what
 changed and the phone checks) and [`models.md`](models.md) (which models ship and why, D-045).
 
+## Plan 21 built, not released (2026-12-02)
+
+Branch `plan21-reliability` (local, not pushed; on top of the review branch, PR #188): all of
+[`plans/21-reliability.md`](plans/21-reliability.md), one commit per item or pair. Draft notes:
+[`releases/NEXT.md`](releases/NEXT.md). Server changes need deploying before or with the app. Open: phone checks
+(`partner-phone-test.md` "Before a release"); which repeat rule (6c); the second model's phone cost (6d; its file is
+ignored by git, rebuild with `tools/convert_marqo_model.py`, copy to `app/src/debug/assets/classifier/`); the verifier
+gate's data (6f). On release: rename `NEXT.md` to the version's notes.
+
 ## Where it stands
 
 - **Live:** app `v3.4.1-accountable` (code 65) and `server-v2.3.0`. Screen checks as in 3.2.1 plus plan 20's site tiers

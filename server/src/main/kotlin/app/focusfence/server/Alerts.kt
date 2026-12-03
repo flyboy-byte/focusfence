@@ -83,6 +83,12 @@ class Alerts(private val store: Store, private val notifier: Notifier, private v
         for (jobs in groups.values) {
             val first = jobs.first()
             val ids = jobs.map { it.id }.toSet()
+            // Removed, or the phone deleted, since this was queued: nothing more goes to them. A notice (that they were
+            // removed) still does.
+            if (first.kind != "notice" && store.device(first.deviceId)?.partners?.none { it.id == first.partnerId } != false) {
+                store.outbox.drop(ids)
+                continue
+            }
             if (!mayEmail(first.to)) {
                 journal.info("email throttled partner={}", first.partnerId.take(8))
                 store.outbox.defer(ids, cfg.now() + cfg.emailMinIntervalMs)

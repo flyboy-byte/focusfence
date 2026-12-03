@@ -92,4 +92,25 @@ class OutboxTest {
         assertEquals(Outbox.MAX_PENDING, due.size)
         assertTrue("n" in due && "a0" !in due)
     }
+
+    @Test
+    fun aRemovedPartnerGetsNothingThatWasStillWaiting() = runBlocking {
+        setUp()
+        notifier.failEmails = true
+        alerts.toPartners(store.device(id)!!, "protection changed", listOf("Filter turned off"))
+        store.updateDevice(id) { it.partners = emptyList() }
+        notifier.failEmails = false
+        clock += 2 * 60_000
+        alerts.drain()
+        assertTrue(notifier.emails.isEmpty())
+        assertEquals(0, pending())
+    }
+
+    @Test
+    fun nothingPersonalStaysOnDiskOnceSent() = runBlocking {
+        setUp()
+        alerts.toPartners(store.device(id)!!, "protection changed", listOf("Filter turned off"))
+        val kept = File(dir, "outbox.json").readText()
+        assertTrue(listOf("test@example.invalid", "Filter turned off", "synthetic-token").none { it in kept }, kept)
+    }
 }

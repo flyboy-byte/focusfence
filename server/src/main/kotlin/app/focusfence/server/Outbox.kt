@@ -17,14 +17,14 @@ class Outbox(private val file: File) {
     @Serializable
     data class MailJob(
         val id: String = java.util.UUID.randomUUID().toString(),
-        val to: String,
-        val subject: String,
+        var to: String,
+        var subject: String,
         /** Alert lines, built into one message when sent; empty for mail with its own [html]. */
-        val lines: List<String> = emptyList(),
-        val html: String = "",
+        var lines: List<String> = emptyList(),
+        var html: String = "",
         /** "alert" (combined with others to the same partner), "held", "weekly" or "notice". */
         val kind: String,
-        val link: String = "",
+        var link: String = "",
         val deviceId: String = "",
         val partnerId: String = "",
         val createdMs: Long,
@@ -61,8 +61,7 @@ class Outbox(private val file: File) {
         // Full: the oldest alert gives way, never a removal or new-device notice.
         while (jobs.count { it.state == PENDING } > MAX_PENDING) {
             val victim = jobs.firstOrNull { it.state == PENDING && it.kind != "notice" } ?: break
-            victim.state = EXPIRED
-            victim.doneMs = job.createdMs
+            finish(victim, EXPIRED, job.createdMs)
         }
         save()
     }
@@ -71,17 +70,31 @@ class Outbox(private val file: File) {
     @Synchronized
     fun tidy(now: Long): List<MailJob> {
         val expired = jobs.filter { it.state == PENDING && now - it.createdMs > EXPIRE_MS }
-        expired.forEach { it.state = EXPIRED; it.doneMs = now }
+        // Copies for the journal, taken before the content goes.
+        val gone = expired.map { it.copy() }
+        expired.forEach { finish(it, EXPIRED, now) }
         val dropped = jobs.removeAll { it.state != PENDING && now - it.doneMs > KEEP_DONE_MS }
         if (expired.isNotEmpty() || dropped) save()
-        return expired.map { it.copy() }
+        return gone
+    }
+
+    /** A finished job keeps only what the counts need: no address, text or report link stays on disk. */
+    private fun finish(job: MailJob, state: String, now: Long) {
+        job.state = state; job.doneMs = now
+        job.to = ""; job.subject = ""; job.lines = emptyList(); job.html = ""; job.link = ""
+    }
+
+    /** Forgets jobs that must not be sent any more. */
+    @Synchronized
+    fun drop(ids: Set<String>) {
+        if (jobs.removeAll { it.id in ids }) save()
     }
 
     @Synchronized
     fun due(now: Long): List<MailJob> = jobs.filter { it.state == PENDING && it.nextTryMs <= now }.map { it.copy() }
 
     @Synchronized
-    fun markSent(ids: Set<String>, now: Long) = change(ids) { it.state = SENT; it.doneMs = now }
+    fun markSent(ids: Set<String>, now: Long) = change(ids) { finish(it, SENT, now) }
 
     @Synchronized
     fun markFailed(ids: Set<String>, now: Long) = change(ids) {

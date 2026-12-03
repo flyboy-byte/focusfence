@@ -1,6 +1,6 @@
 # Plan 21: make the app do what its design says, every time (2026-12-02)
 
-**Status:** ready to build (owner accepted the plan and its defaults 2026-12-02), not started. The 2026-12-02 review is the baseline for 3.4.1: [`reviews/2026-12-02/README.md`](../reviews/2026-12-02/README.md) (R1-R17) and
+**Status:** built 2026-12-02 on branch `plan21-reliability`, not released ([notes](../releases/NEXT.md)). Open: phone checks; 6c's rule; 6d's phone cost; 6f's data. The 2026-12-02 review is the baseline for 3.4.1: [`reviews/2026-12-02/README.md`](../reviews/2026-12-02/README.md) (R1-R17) and
 [`DETECTION.md`](../reviews/2026-12-02/DETECTION.md). Claude read the code for every item below at `20a623a`; line
 numbers are from that commit.
 **Baseline:** app 3.4.1 (code 65), server 2.3.0, `Protocol.LEVEL` 2.
