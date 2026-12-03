@@ -145,6 +145,9 @@ class Store(private val root: File) {
         var ownerNotices: List<AlertEntry> = emptyList(),
         /** Plan 12 §3: the owner's latest "ask a partner" request, open or answered. One at a time. */
         var unlockRequest: UnlockRequest? = null,
+        /** The next [AlertEntry.seq] for [alerts] and for [ownerNotices] (plan 21): order that no clock can upset. */
+        var nextSeq: Long = 1,
+        var nextNoticeSeq: Long = 1,
     )
 
     /** [state] as stored; [app.focusfence.dns.UnlockAsk.state] adds "lapsed". [by] is the answering partner's name. */
@@ -177,7 +180,11 @@ class Store(private val root: File) {
 
     /** [kind] tells the owner's phone what a notice is about ("left", "device", "joined", "reply"); free text otherwise. */
     @Serializable
-    data class AlertEntry(val t: Long, val text: String, val important: Boolean = true, val kind: String = "")
+    data class AlertEntry(
+        val t: Long, val text: String, val important: Boolean = true, val kind: String = "",
+        /** Position in its list, counting up for good; 0 on entries stored before there were numbers. */
+        val seq: Long = 0,
+    )
 
     private fun deviceFile(id: String) = File(root, "devices/$id.json")
     private fun recordsFile(id: String) = File(root, "devices/$id.activity.jsonl")
@@ -334,11 +341,20 @@ class Store(private val root: File) {
         silentSince
     }
 
+    /** Entries without a number get one in list order, then [new] ones. Returns them and the next free number. */
+    private fun numbered(old: List<AlertEntry>, new: List<AlertEntry>, next: Long): Pair<List<AlertEntry>, Long> {
+        var n = next
+        val all = (old + new).map { if (it.seq == 0L) it.copy(seq = n++) else it }
+        return all to n
+    }
+
     /** Keeps the newest [ALERTS_KEEP] within [ALERTS_MAX_AGE_MS]. */
     fun addAlerts(id: String, lines: List<String>, now: Long, minor: Set<Int> = emptySet()) {
         if (lines.isEmpty()) return
         updateDevice(id) { d ->
-            d.alerts = (d.alerts + lines.mapIndexed { i, l -> AlertEntry(now, l, i !in minor) }).filter { now - it.t <= ALERTS_MAX_AGE_MS }.takeLast(ALERTS_KEEP)
+            val (all, next) = numbered(d.alerts, lines.mapIndexed { i, l -> AlertEntry(now, l, i !in minor) }, d.nextSeq)
+            d.nextSeq = next
+            d.alerts = all.filter { now - it.t <= ALERTS_MAX_AGE_MS }.takeLast(ALERTS_KEEP)
         }
     }
 
@@ -361,7 +377,9 @@ class Store(private val root: File) {
     }
 
     fun addOwnerNotice(id: String, text: String, now: Long, kind: String = "") = updateDevice(id) { d ->
-        d.ownerNotices = (d.ownerNotices + AlertEntry(now, text, kind = kind)).filter { now - it.t <= ALERTS_MAX_AGE_MS }.takeLast(ALERTS_KEEP)
+        val (all, next) = numbered(d.ownerNotices, listOf(AlertEntry(now, text, kind = kind)), d.nextNoticeSeq)
+        d.nextNoticeSeq = next
+        d.ownerNotices = all.filter { now - it.t <= ALERTS_MAX_AGE_MS }.takeLast(ALERTS_KEEP)
     }
 
     @Serializable
@@ -369,12 +387,21 @@ class Store(private val root: File) {
 
     private fun reportsFile(id: String) = File(root, "devices/$id.reports.jsonl")
 
-    /** Stores one sealed report slice (ciphertext only, D-023), keeping the newest [REPORTS_KEEP] within [REPORTS_MAX_AGE_MS]. */
+    /**
+     * Stores one sealed report slice (ciphertext only, D-023). Hourly summaries and shared screenshots are counted apart,
+     * [SUMMARIES_KEEP] and [SHOTS_KEEP], so a burst of pictures can't push hours out of the report; both within
+     * [REPORTS_MAX_AGE_MS].
+     */
     fun saveReport(id: String, r: SealedReport, now: Long) = synchronized(lock(id)) {
+        val stored = readReports(id)
         // The phone re-sends the slice it's still filling (same `from`, later `to`) at every sync: replace, don't add.
-        // A shared screenshot is a zero-length slice (from == to) and is never replaced.
+        // A shared screenshot is a zero-length slice (from == to): the same one again (a lost reply) is already here.
         val open = r.to > r.from
-        val kept = (readReports(id).filterNot { open && it.from == r.from && it.to > it.from } + r).filter { now - it.to <= REPORTS_MAX_AGE_MS }.sortedBy { it.to }.takeLast(REPORTS_KEEP)
+        if (!open && stored.any { it.from == r.from && it.to == r.to && it.blob == r.blob }) return@synchronized
+        val all = (stored.filterNot { open && it.from == r.from && it.to > it.from } + r)
+            .filter { now - it.to <= REPORTS_MAX_AGE_MS }.sortedBy { it.to }
+        val (summaries, shots) = all.partition { it.to > it.from }
+        val kept = (summaries.takeLast(SUMMARIES_KEEP) + shots.takeLast(SHOTS_KEEP)).sortedBy { it.to }
         writeAtomic(reportsFile(id), kept.joinToString("") { json.encodeToString(SealedReport.serializer(), it) + "\n" })
     }
 
@@ -390,7 +417,8 @@ class Store(private val root: File) {
         File(root, "devices").listFiles { f -> f.name.contains(".activity.jsonl") }.orEmpty().count { it.delete() }
 
     companion object {
-        const val REPORTS_KEEP = 240
+        const val SUMMARIES_KEEP = 240
+        const val SHOTS_KEEP = 100
         const val ALERTS_KEEP = 100
         const val VIEW_EVERY_MS = 5 * 60_000L
         const val ALERTS_MAX_AGE_MS = 14L * 24 * 3_600_000

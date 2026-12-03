@@ -129,6 +129,10 @@ val serverVersion: String by lazy {
     /** Plan 12 §5: this partner's own choices, which their app applies in their phone's time zone. */
     val level: String = "all", val quiet: Boolean = false,
     val quietFrom: Int = app.focusfence.dns.AlertPrefs.QUIET_FROM_HOUR, val quietTo: Int = app.focusfence.dns.AlertPrefs.QUIET_TO_HOUR,
+    /** The oldest number still held (one past [lastSeq] when none are) and the newest ever given (plan 21). */
+    val oldestSeq: Long = 0, val lastSeq: Long = 0,
+    /** Alerts from since this partner joined have been dropped to make room. */
+    val truncated: Boolean = false,
 )
 @Serializable data class ReportData(val deviceId: String, val name: String, val online: Boolean, val lastSeenMs: Long, val reports: List<Store.SealedReport>, val ownerName: String = "")
 @Serializable data class HeartbeatRequest(
@@ -137,6 +141,8 @@ val serverVersion: String by lazy {
     val gap: String? = null, val gapSignature: String? = null,
     /** The newest owner notice the phone already has; only newer ones come back. Read cursor, not signed. */
     val noticesAfter: Long = 0,
+    /** Plan 21: as [noticesAfter], by number; used instead of it when sent. */
+    val noticesAfterSeq: Long? = null,
     /**
      * Plan 13: a short id of the report key the phone uses now. Not signed: a wrong one only makes the phone seal the
      * key again to its own partners' devices, which the server can't open.
@@ -596,7 +602,7 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
                 }
             }
             call.respond(HeartbeatResponse(
-                notices = d.ownerNotices.filter { it.t > req.noticesAfter },
+                notices = d.ownerNotices.filter { n -> req.noticesAfterSeq?.let { n.seq > it } ?: (n.t > req.noticesAfter) },
                 unlock = ask?.status(now),
                 seal = seal,
                 invitesOpen = d.invites.count { it.expiresMs > now },
@@ -738,11 +744,18 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
             val (device, partner) = store.partnerByToken(call.parameters["token"].orEmpty())
                 ?: return@get call.respond(HttpStatusCode.NotFound, ErrorResponse("not found"))
             val after = call.request.queryParameters["after"]?.toLongOrNull() ?: 0
+            val afterSeq = call.request.queryParameters["afterSeq"]?.toLongOrNull()
             call.response.headers.append("Cache-Control", "no-store")
             call.request.queryParameters["d"]?.let { store.markFeedRead(device.id, partner.id, it, cfg.now()) }
+            val rows = device.alerts.filter { a -> (afterSeq?.let { a.seq > it } ?: (a.t > after)) && a.t >= partner.linkedMs }
+            val lastSeq = device.nextSeq - 1
+            val oldest = device.alerts.firstOrNull { it.seq > 0 }
+            val oldestSeq = oldest?.seq ?: if (lastSeq > 0) lastSeq + 1 else 0
             call.respond(AlertFeed(cfg.now() - device.lastSeenMs <= cfg.staleMs, device.lastSeenMs, cfg.staleMs,
-                if (partner.ready) device.alerts.filter { it.t > after && it.t >= partner.linkedMs } else emptyList(),
-                partner.alertLevel, partner.quiet, partner.quietFrom, partner.quietTo))
+                if (partner.ready) rows else emptyList(),
+                partner.alertLevel, partner.quiet, partner.quietFrom, partner.quietTo,
+                if (partner.ready) oldestSeq else 0, if (partner.ready) lastSeq else 0,
+                partner.ready && oldestSeq > 1 && (oldest == null || oldest.t > partner.linkedMs)))
         }
 
         // Plan 13: another device of the same partner (a laptop browser, a new phone). The report link is the credential,

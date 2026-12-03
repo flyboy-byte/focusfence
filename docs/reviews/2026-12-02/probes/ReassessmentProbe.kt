@@ -13,13 +13,6 @@ import kotlin.test.assertTrue
 
 /** Historical baseline probes, not desired behavior. See the audit README before running or copying. */
 class ReassessmentProbe {
-    @Test fun separateAppendsAtSameTimeFallBehindCursor() {
-        val first = FeedCursor.read(listOf(1000L to "A"), 900) { it.first }
-        val next = FeedCursor.read(listOf(1000L to "A", 1000L to "B"), first.cursor) { it.first }
-        assertTrue(next.rows.isEmpty())
-        assertTrue(FeedCursor.read(listOf(999L to "new after clock rollback"), first.cursor) { it.first }.rows.isEmpty())
-    }
-
     @Test fun differentFindingInSameAppConfirmsHold() {
         val p = FlagPolicy()
         val a = BodyCheck.Result(BodyCheck.Kind.NUDITY, "BUTTOCKS_EXPOSED", 0.4)
@@ -32,31 +25,6 @@ class ReassessmentProbe {
         val p = FlagPolicy()
         p.noteStrongSignal("synthetic.app", 1000)
         assertEquals("context", p.decide("synthetic.app", BodyCheck.Result(BodyCheck.Kind.NONE), 0.4, 0.4, false, 2000))
-    }
-
-    @Test fun zeroLengthSlicesAreNotIdempotent() = runBlocking {
-        withStore { store, id, now ->
-            val shot = Store.SealedReport(now, now, now, "synthetic-ciphertext")
-            store.saveReport(id, shot, now)
-            store.saveReport(id, shot, now)
-            assertEquals(2, store.readReports(id).size)
-        }
-    }
-
-    @Test fun screenshotsConsumeHourlyHistoryCapacity() = runBlocking {
-        withStore { store, id, now ->
-            repeat(168) { i ->
-                val from = now - (168 - i) * HOUR
-                store.saveReport(id, Store.SealedReport(from, from, from + HOUR, "synthetic-hour"), now)
-            }
-            repeat(73) { i ->
-                val t = now + i
-                store.saveReport(id, Store.SealedReport(t, t, t, "synthetic-shot"), t)
-            }
-            val rows = store.readReports(id)
-            assertEquals(240, rows.size)
-            assertEquals(167, rows.count { it.to > it.from })
-        }
     }
 
     @Test fun feedReadSelectsAppWithoutNotificationCapabilityInput() {

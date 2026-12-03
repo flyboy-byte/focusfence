@@ -302,6 +302,8 @@
   }
 
   // Alerts (exact times, from the server) and setting changes (from the report, by slice) in one list, newest first.
+  // The server keeps a limited number of alerts: say so rather than let a short list look like a quiet week.
+  var truncated = false;
   function timeline(alerts, events) {
     var items = alerts.map(function (a) { return { t: a.t, text: a.text, kind: alarming(a.text) ? 'alert' : 'good', exact: true }; })
       .concat(events.map(function (e) { return { t: e.t, text: e.text, kind: 'change', exact: false }; }))
@@ -317,6 +319,7 @@
       row.appendChild(el('span', it.text));
       body.appendChild(row);
     });
+    if (truncated) body.appendChild(el('p', 'Older alerts are no longer kept on the server.', 'muted'));
     return body;
   }
 
@@ -499,7 +502,10 @@
     // Alerts are the plain lines partners are emailed (no key needed); a failure here must not hide the report.
     var alertsReq = fetch(base + '/alerts', { cache: 'no-store', credentials: 'omit' })
       .then(function (r) { return r.ok ? r.json() : { alerts: [] }; })
-      .then(function (a) { return (a.alerts || []).filter(function (x) { return x && typeof x.text === 'string' && +x.t > 0; }); })
+      .then(function (a) {
+        truncated = a.truncated === true;
+        return (a.alerts || []).filter(function (x) { return x && typeof x.text === 'string' && +x.t > 0; });
+      })
       .catch(function () { return []; });
     if (!window.crypto || !crypto.subtle || !window.indexedDB) {
       show([el('p', 'This browser cannot open encrypted reports. Open the link in Chrome, Firefox or Safari.', 'bad')]);
@@ -522,7 +528,14 @@
           }
           var digests = await open(keys, data.deviceId, reports);
           if (!digests.length) return dk === 'none' && !appMode ? notADevice() : waiting();
-          var shots = digests.filter(function (d) { return d.kind === 'shot'; });
+          // One picture once: versions up to 3.4.x could store a share twice when the server's reply was lost.
+          var seenShots = {};
+          var shots = digests.filter(function (d) {
+            if (d.kind !== 'shot') return false;
+            var key = d.t + '|' + d.shot_t;
+            if (seenShots[key]) return false;
+            return (seenShots[key] = true);
+          });
           render(digests.filter(function (d) { return d.kind !== 'shot'; }), shots, serverAlerts);
         });
     }).catch(function () { show([el('p', 'Could not load the report. Try again later.', 'bad')]); });
