@@ -324,6 +324,11 @@
     <string name="home_filter_other_vpn">Another VPN is on</string>
     <string name="home_filter_stopped">Stopped: tap to start</string>
     <string name="home_mon_no_a11y">Accessibility is off</string>
+    <string name="home_mon_service_stopped">Accessibility stopped: toggle it</string>
+    <string name="home_mon_unsupported">Screenshots need Android 11</string>
+    <string name="home_mon_no_apps">No apps chosen</string>
+    <string name="home_mon_failing">Screenshots are failing</string>
+    <string name="home_filter_permission">Needs permission: tap to allow</string>
     <string name="home_partners_error_since">Can\'t reach the server since %1$s</string>
     <string name="home_partners_report_down">A partner\'s report can\'t be reached</string>
     <string name="home_health_off">Off</string>

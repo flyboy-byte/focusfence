@@ -322,16 +322,31 @@ class HomeFragment : Fragment() {
 
         val shots = MonitorSettings.screenshotsEnabled(context)
         val text = MonitorSettings.textEnabled(context)
-        val blind = (shots || text) && !UiUtil.isUrlFilterEnabled(context)
+        val snap = app.focusfence.data.CaptureStats.snapshot(context)
+        val checks = app.focusfence.dns.HomeStatus.checks(
+            shots, text, app.focusfence.monitor.ScreenCapture.available, UiUtil.isUrlFilterEnabled(context),
+            app.focusfence.monitor.Monitor.a11yConnected,
+            MonitorSettings.watchMode(context) == app.focusfence.dns.WatchScope.Mode.ALL || MonitorSettings.watchedApps(context).isNotEmpty(),
+            // As on the Checks screen: failures at least as many as pictures taken.
+            snap.failed > 0 && snap.failed >= snap.taken,
+        )
         row(
-            R.string.home_row_monitoring, if (blind) Layer.ATTENTION else if (shots || text) Layer.ON else Layer.OFF,
+            R.string.home_row_monitoring,
+            when (checks) {
+                app.focusfence.dns.HomeStatus.Checks.ON -> Layer.ON
+                app.focusfence.dns.HomeStatus.Checks.OFF -> Layer.OFF
+                else -> Layer.ATTENTION
+            },
             getString(
-                when {
-                    blind -> R.string.home_mon_no_a11y
-                    shots && text -> R.string.home_mon_both
-                    shots -> R.string.home_mon_shots
-                    text -> R.string.home_mon_text
-                    else -> R.string.home_off
+                when (checks) {
+                    app.focusfence.dns.HomeStatus.Checks.OFF -> R.string.home_off
+                    app.focusfence.dns.HomeStatus.Checks.UNSUPPORTED -> R.string.home_mon_unsupported
+                    app.focusfence.dns.HomeStatus.Checks.NO_ACCESSIBILITY -> R.string.home_mon_no_a11y
+                    app.focusfence.dns.HomeStatus.Checks.SERVICE_STOPPED -> R.string.home_mon_service_stopped
+                    app.focusfence.dns.HomeStatus.Checks.NO_APPS -> R.string.home_mon_no_apps
+                    app.focusfence.dns.HomeStatus.Checks.FAILING -> R.string.home_mon_failing
+                    app.focusfence.dns.HomeStatus.Checks.ON ->
+                        if (shots && text) R.string.home_mon_both else if (shots) R.string.home_mon_shots else R.string.home_mon_text
                 }
             ),
             MonitoringActivity::class.java,
@@ -366,19 +381,23 @@ class HomeFragment : Fragment() {
     private fun filterRow(context: Context, row: (Int, Layer, String, Class<*>?, (() -> Unit)?) -> Unit) {
         val running = DnsVpnService.isRunning
         val health = DnsVpnService.health
-        val wanted = app.focusfence.vpn.VpnWanted.get(context)
-        // Never VpnService.prepare here: for an approved app it takes the VPN slot from another app.
-        val otherVpn = !running && app.focusfence.vpn.VpnKeeper.otherVpnActive(context)
-        val restarting = !running && android.os.SystemClock.elapsedRealtime() < DnsVpnService.restartingUntil
-        val state = when {
-            running && health == "ok" -> Layer.ON
-            running && health == "offline" -> Layer.OFF
-            running || wanted -> Layer.ATTENTION
-            else -> Layer.OFF
+        val filter = app.focusfence.dns.HomeStatus.filter(
+            running, android.os.SystemClock.elapsedRealtime() < DnsVpnService.restartingUntil,
+            !running && app.focusfence.vpn.VpnKeeper.otherVpnActive(context),
+            app.focusfence.vpn.VpnWanted.get(context), app.focusfence.vpn.VpnWanted.revoked(context),
+        ) { VpnService.prepare(context) != null }
+        val state = when (filter) {
+            app.focusfence.dns.HomeStatus.Filter.RUNNING -> when (health) {
+                "ok" -> Layer.ON
+                "offline" -> Layer.OFF
+                else -> Layer.ATTENTION
+            }
+            app.focusfence.dns.HomeStatus.Filter.OFF -> Layer.OFF
+            else -> Layer.ATTENTION
         }
         val value = getString(
-            when {
-                running -> when (health) {
+            when (filter) {
+                app.focusfence.dns.HomeStatus.Filter.RUNNING -> when (health) {
                     "ok" -> R.string.home_on
                     "offline" -> R.string.home_health_offline
                     "degraded" -> R.string.home_health_degraded
@@ -388,10 +407,11 @@ class HomeFragment : Fragment() {
                     "lockdown" -> R.string.home_health_lockdown
                     else -> R.string.home_health_off
                 }
-                restarting -> R.string.home_filter_restarting
-                otherVpn -> R.string.home_filter_other_vpn
-                wanted -> R.string.home_filter_stopped
-                else -> R.string.home_off
+                app.focusfence.dns.HomeStatus.Filter.RESTARTING -> R.string.home_filter_restarting
+                app.focusfence.dns.HomeStatus.Filter.OTHER_VPN -> R.string.home_filter_other_vpn
+                app.focusfence.dns.HomeStatus.Filter.NEEDS_PERMISSION -> R.string.home_filter_permission
+                app.focusfence.dns.HomeStatus.Filter.STOPPED -> R.string.home_filter_stopped
+                app.focusfence.dns.HomeStatus.Filter.OFF -> R.string.home_off
             }
         )
         row(R.string.home_row_filter, state, value, if (running) DiagnosticsActivity::class.java else null,

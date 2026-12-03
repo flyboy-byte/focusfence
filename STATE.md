@@ -51,6 +51,7 @@ without evidence.
 ### Filtering
 | Feature | Status | Notes |
 |---|---|---|
+| Plan 21: a dead tunnel reader is restarted; automatic starts check for another VPN first; lookups that waited over 5 s are dropped; Home has Filter, Screen checks and Partners rows | 🧪 | Not released. Emulator: restart, upgrade, off/on and reboot only. |
 | DNS server choice: Automatic, Cloudflare for Families or Quad9, falling back to Automatic | 🧪 | Settings → DNS server. Filtering happens before forwarding, so the choice never weakens blocking. Diag `fwd_chosen_failed` counts when the chosen resolver didn't answer and the fallback did. |
 | DNS-only VPN filter, relay via network DNS → DoH fallback | 📱 | **2026-11-20 (2.6.1): 0 failed of 1,544 forwards over 14 h; download speed normal with the VPN on (owner).** 2026-11-18 export: 2.0% forward failure (was 75.6% before the relay fix), median latency fine. v2.1.3+ runs with working internet. Fixed two broken relays (see Incidents). Blocking itself not re-checked on 2.1.3. |
 | Owner screenshot review (`dns/ReviewPolicy`, `data/ReviewStore`, `ReviewActivity`): flagged screenshots, and body-check matches the AI scores ≥ your % (default 50), are kept on the phone, marked queued for partners or not (D-044), viewable, answer logged as `rev` | 🧪 | Local only: `noBackupFilesDir` (excluded from backups), 720 px JPEG, deleted after 7 days or past 40, deleted when answered. Does not change partner evidence or reports. Diag: `shot_review_kept`, `shot_review_fail`; summary line "owner review". |
@@ -66,6 +67,7 @@ without evidence.
 ### Detection and logging (accountability record, local only)
 | Feature | Status | Notes |
 |---|---|---|
+| Plan 21: each shot record says which input scored; NudeNet is read as its reference does; a second model records on candidates (debug builds only) | 🧪 | Not released. Unit and conversion parity tests only. |
 | Activity log (dns, url, app, screen, enforce, svc, integ) + diag log (bat, perf, net, err, crash, exit) | 📱 | Exports read fine with `tools/analyze_logs.py`. Schema: `specs/event-log.md`. |
 | Integrity trail (VPN/a11y/usage access/Private DNS/admin changes, restarts, log clears) | 📱 | Seen in a real export. |
 | App-time timeline (UsageStats) | 🧪 | |
@@ -100,6 +102,7 @@ their data deleted; their history is in `docs/plans/` and [`CHANGELOG.md`](CHANG
 
 | Feature | Status | Notes |
 |---|---|---|
+| Plan 21: full alert backlog sent, numbered feeds with gaps said, email outbox, screenshots stored once, delivery state on review cards, email when a partner app can\'t notify, per-partner sync status | 🧪 | Not released. Unit and server tests only. |
 | Server (Kotlin/Ktor, flat files): enrollment, invites, groups, sealed report slices, alerts, weekly report, admin page | 📱 | `server-v2.3.0` at `ff.flyboybyte.com`; Docker Compose or tarball with `install.sh` (D-033). 62 tests in CI, including `PartnerFlowTest`. Not done: off-box backups, key attestation at enroll. |
 | Phone upload and heartbeat (WorkManager, about 15 min, hardware-backed P-256 key) | 📱 | `sync/SyncWorker`. Starts from enrollment, not old history. |
 | Partners by code, QR code or email invite; one key per device; report in the app or a browser | 📱 | Tried on two phones (3.0, 2026-11-26). |
