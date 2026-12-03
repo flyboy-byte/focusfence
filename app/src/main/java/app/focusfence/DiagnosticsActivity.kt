@@ -65,6 +65,10 @@ class DiagnosticsActivity : AppCompatActivity() {
         binding.exportButton.setOnClickListener { export(save = false) }
         binding.saveButton.setOnClickListener { export(save = true) }
         binding.clearButton.setOnClickListener { confirmClear() }
+        if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            binding.closeTunnelButton.visibility = android.view.View.VISIBLE
+            binding.closeTunnelButton.setOnClickListener { app.focusfence.vpn.DnsVpnService.closeTunnelForTest() }
+        }
         binding.usageAccessButton.setOnClickListener {
             startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
         }

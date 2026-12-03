@@ -103,7 +103,7 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
                             offSince = -1
                         }
                         "stop" -> if (f["detail"] != "restart") offFrom(t)
-                        "revoked", "destroyed", "establish_failed" -> offFrom(t)
+                        "revoked", "destroyed", "establish_failed", "reader_exit" -> offFrom(t)
                     }
                 }
                 if (f["comp"] == "vpn" && f["state"] == "health" && healthNow(f) in NETWORK_HEALTH) {

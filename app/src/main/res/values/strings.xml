@@ -184,6 +184,7 @@
     <string name="diag_usage_button">Usage access settings</string>
     <string name="diag_refresh">Refresh</string>
     <string name="diag_export">Export logs</string>
+    <string name="diag_close_tunnel">Close the tunnel (test)</string>
     <string name="diag_save">Save to Downloads</string>
     <string name="diag_saved">Saved to Downloads: %1$s. It holds your browsing history, so delete it once you\'ve sent it.</string>
     <string name="diag_save_failed">Couldn\'t save the file: %1$s</string>

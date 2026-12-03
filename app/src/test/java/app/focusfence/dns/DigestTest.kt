@@ -47,6 +47,14 @@ class DigestTest {
         assertEquals(9L, m["seq_last"])
     }
 
+    @Test
+    fun aDeadReaderCountsAsOffUntilTheNextStart() {
+        val d = Digest(0)
+        d.add(rec(1, 60_000, "type" to "svc", "comp" to "vpn", "state" to "reader_exit", "detail" to "eof"))
+        d.add(rec(2, 4 * 60_000, "type" to "svc", "comp" to "vpn", "state" to "start"))
+        assertEquals(3L, d.build(10 * 60_000)["off_min"])
+    }
+
     private fun filter(seq: Long, t: Long, value: String, was: String) =
         rec(seq, t, "type" to "integ", "key" to "vpn", "value" to value, "was" to was)
 

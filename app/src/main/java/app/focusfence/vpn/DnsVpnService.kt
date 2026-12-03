@@ -34,6 +34,7 @@ import app.focusfence.data.LogSettings
 import app.focusfence.data.StatsStore
 import app.focusfence.data.StrictStore
 import app.focusfence.data.UsageStore
+import app.focusfence.dns.ReaderExit
 import app.focusfence.dns.AlwaysOnNudge
 import app.focusfence.dns.RestartGrace
 import app.focusfence.dns.StatsCodec
@@ -161,6 +162,11 @@ class DnsVpnService : VpnService() {
         @Volatile
         private var instance: DnsVpnService? = null
 
+        /** Debug builds only (Diagnostics): closes the tunnel under the reader, to check it is noticed. */
+        fun closeTunnelForTest() {
+            runCatching { instance?.tunFd?.close() }
+        }
+
         /** From [Monitor]'s screen broadcasts (no receiver of our own). */
         fun onScreen(on: Boolean) {
             val svc = instance ?: return
@@ -223,6 +229,8 @@ class DnsVpnService : VpnService() {
 
     private var tunFd: ParcelFileDescriptor? = null
     private var readerThread: Thread? = null
+    /** Which start the current tunnel reader belongs to ([ReaderExit]). */
+    @Volatile private var readerGen = 0
     private var pool: ExecutorService? = null
     private var tunOut: FileOutputStream? = null
     private val tunWriteLock = Any()
@@ -519,7 +527,8 @@ class DnsVpnService : VpnService() {
         startForeground(NOTIFICATION_ID, buildNotification())
         refreshUnderlying(force = true)
 
-        readerThread = Thread({ readLoop(fd) }, "focusfence-tun-reader").also {
+        val gen = ++readerGen
+        readerThread = Thread({ readLoop(fd, gen) }, "focusfence-tun-reader").also {
             it.isDaemon = true
             it.start()
         }
@@ -558,7 +567,8 @@ class DnsVpnService : VpnService() {
         broadcastState()
     }
 
-    private fun readLoop(fd: ParcelFileDescriptor) {
+    private fun readLoop(fd: ParcelFileDescriptor, gen: Int) {
+        var why = "eof"
         val input = FileInputStream(fd.fileDescriptor)
         val buf = ByteArray(MTU)
         while (isRunning) {
@@ -570,6 +580,7 @@ class DnsVpnService : VpnService() {
                 if (isRunning) {
                     EventLog.diag(LogEvents.error(System.currentTimeMillis(), COMP, "tun_read", e.toString()))
                 }
+                why = e.javaClass.simpleName
                 break
             }
             if (n < 0) break
@@ -579,6 +590,19 @@ class DnsVpnService : VpnService() {
             handlePacket(buf.copyOf(n))
             Monitor.perf.count("dns_cpu_us", (android.os.Debug.threadCpuTimeNanos() - cpu0) / 1000)
         }
+        if (ReaderExit.decide(gen, readerGen, isRunning) == ReaderExit.Action.FAILED) {
+            android.os.Handler(android.os.Looper.getMainLooper()).post { onReaderFailed(gen, why) }
+        }
+    }
+
+    /** The tunnel stopped being read on its own: record it, take the tunnel down and let [VpnKeeper] start it again. */
+    private fun onReaderFailed(gen: Int, why: String) {
+        if (ReaderExit.decide(gen, readerGen, isRunning) != ReaderExit.Action.FAILED) return
+        EventLog.activity(LogEvents.service(System.currentTimeMillis(), COMP, "reader_exit", why), urgent = true)
+        Monitor.perf.count("vpn_reader_exit")
+        // The owner still wants the filter on: VpnWanted is left alone.
+        stopVpn()
+        VpnKeeper.check(this)
     }
 
     private fun handlePacket(packet: ByteArray) {

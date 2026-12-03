@@ -118,6 +118,15 @@
                 android:layout_marginTop="8dp"
                 android:text="@string/diag_save" />
 
+            <!-- Debug builds only (plan 21): checks a dead tunnel reader is noticed. -->
+            <Button
+                android:id="@+id/closeTunnelButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/diag_close_tunnel"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/storageText"
                 android:layout_width="match_parent"
