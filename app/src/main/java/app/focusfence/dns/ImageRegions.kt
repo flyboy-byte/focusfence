@@ -83,6 +83,16 @@ object ImageRegions {
         if (wholeChecked && found != BodyCheck.Kind.NUDITY) tiles(w, h) else emptyList()
 
     /** Body-part results from several crops: the highest score per part. */
+    /**
+     * Which input gave [part] its highest score (plan 21, 6a): "whole", "r0".."r2" for a picture checked on its own,
+     * "s0".."s2" for a screen square. Null when no input scored it. The first of equals wins.
+     */
+    fun sourceOf(part: String?, inputs: List<Pair<String, Map<String, Double>?>>): String? {
+        if (part == null) return null
+        return inputs.mapNotNull { (name, scores) -> scores?.get(part)?.let { name to it } }
+            .filter { it.second > 0 }.maxByOrNull { it.second }?.first
+    }
+
     fun mergeBody(a: Map<String, Double>?, b: Map<String, Double>?): Map<String, Double>? {
         if (a == null) return b
         if (b == null) return a

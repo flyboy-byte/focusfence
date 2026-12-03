@@ -407,11 +407,14 @@ object ScreenCapture {
         val squares = app.focusfence.dns.ImageRegions.bodySquares(bitmap.width, bitmap.height, wholeBody != null,
             app.focusfence.dns.ImageRegions.mergeBody(wholeBody, regions?.body)?.let(app.focusfence.dns.BodyCheck::classify)?.kind)
         var squareBody: Map<String, Double>? = null
+        val squareBodies = ArrayList<Map<String, Double>?>()
         for (sq in squares) {
             val crop = runCatching { Bitmap.createBitmap(bitmap, sq.left, sq.top, sq.width, sq.height) }.getOrNull() ?: continue
             try {
                 val b0 = android.os.SystemClock.elapsedRealtime()
-                squareBody = app.focusfence.dns.ImageRegions.mergeBody(squareBody, NudeDetector.detect(context, crop))
+                val found = NudeDetector.detect(context, crop)
+                squareBodies += found
+                squareBody = app.focusfence.dns.ImageRegions.mergeBody(squareBody, found)
                 Monitor.perf.count("body_square_runs")
                 Monitor.perf.count("body_ms", android.os.SystemClock.elapsedRealtime() - b0)
             } finally {
@@ -524,13 +527,20 @@ object ScreenCapture {
                 tier = tier.key,
                 tierDrop = tierDrop.takeIf { it },
                 sameFrame = sameFrame,
+                srcRisk = verdict?.let { if (partVerdict != null) regions?.bestAt?.let { i -> "r$i" } else "whole" },
+                srcBody = app.focusfence.dns.ImageRegions.sourceOf(bodyResult?.part,
+                    listOf("whole" to wholeBody) + regions?.bodies.orEmpty().map { (i, b) -> "r$i" to b } +
+                        squareBodies.mapIndexed { i, b -> "s$i" to b }),
             )
         )
         if (flagged) Monitor.perf.count("shot_flagged")
         app.focusfence.data.CaptureStats.recordShot(context, System.currentTimeMillis(), pkg, verdict?.label, verdict?.score, flagged)
     }
 
-    private class RegionResult(val best: Classification.Verdict?, val bestScores: Map<String, Double>?, val body: Map<String, Double>?, val summary: String)
+    private class RegionResult(
+        val best: Classification.Verdict?, val bestScores: Map<String, Double>?, val body: Map<String, Double>?, val summary: String,
+        val bestAt: Int, val bodies: List<Pair<Int, Map<String, Double>?>>,
+    )
 
     /**
      * Runs the first model on each region from [app.focusfence.dns.ImageRegions.pick], and NudeNet on any that is
@@ -547,6 +557,7 @@ object ScreenCapture {
         var bestScores: Map<String, Double>? = null
         var body: Map<String, Double>? = null
         var bodyRuns = 0
+        val bodies = ArrayList<Pair<Int, Map<String, Double>?>>()
         picked.forEachIndexed { i, b ->
             val crop = runCatching { Bitmap.createBitmap(bitmap, b.left, b.top, b.width, b.height) }.getOrNull() ?: return@forEachIndexed
             try {
@@ -557,7 +568,9 @@ object ScreenCapture {
                 if (v.flagged || v.score >= bodyFrom) {
                     bodyRuns++
                     Monitor.perf.count("region_body_runs")
-                    body = app.focusfence.dns.ImageRegions.mergeBody(body, NudeDetector.detect(context, crop))
+                    val found = NudeDetector.detect(context, crop)
+                    bodies += i to found
+                    body = app.focusfence.dns.ImageRegions.mergeBody(body, found)
                 }
             } finally {
                 if (crop !== bitmap) crop.recycle()
@@ -570,7 +583,7 @@ object ScreenCapture {
         val summary = "n=${picked.size},src=$src" +
             (b?.let { ",best=${it.label}:${"%.3f".format(java.util.Locale.ROOT, it.score)}@$bestAt" } ?: "") +
             (if (bodyRuns > 0) ",body=$bodyRuns" else "")
-        return RegionResult(b, bestScores, body, summary)
+        return RegionResult(b, bestScores, body, summary, bestAt, bodies)
     }
 
     private fun ensureClassifier(context: android.content.Context) {

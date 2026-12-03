@@ -169,6 +169,9 @@ object LogEvents {
         tier: String? = null,
         tierDrop: Boolean? = null,
         sameFrame: Boolean? = null,
+        /** Plan 21: which input gave the headline risk score and the deciding body finding ([ImageRegions.sourceOf]). */
+        srcRisk: String? = null,
+        srcBody: String? = null,
     ): Map<String, Any?> =
         linkedMapOf<String, Any?>("t" to t, "type" to TYPE_SHOT, "pkg" to pkg, "score" to score, "label" to label, "kept" to kept).apply {
             if (shotId != null) put("id", shotId)
@@ -195,6 +198,8 @@ object LogEvents {
             if (tier != null) put("tier", tier)
             if (tierDrop != null) put("tier_drop", tierDrop)
             if (sameFrame != null) put("same_frame", sameFrame)
+            if (srcRisk != null) put("src_risk", srcRisk)
+            if (srcBody != null) put("src_body", srcBody)
         }
 
     /** The owner's verdict on a reviewed screenshot; [shotT] is that capture's `t`. Feeds threshold tuning. */

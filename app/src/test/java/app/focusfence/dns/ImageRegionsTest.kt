@@ -78,4 +78,12 @@ class ImageRegionsTest {
         assertTrue(ImageRegions.bodySquares(1080, 2400, true, BodyCheck.Kind.NUDITY).isEmpty())
         assertTrue(ImageRegions.bodySquares(1080, 2400, false, null).isEmpty())
     }
+
+    @Test
+    fun theSourceOfAPartIsTheInputThatScoredItHighest() {
+        val inputs = listOf("whole" to mapOf("A" to 0.2), "r1" to mapOf("A" to 0.7, "B" to 0.1), "s0" to null)
+        org.junit.Assert.assertEquals("r1", ImageRegions.sourceOf("A", inputs))
+        org.junit.Assert.assertEquals(null, ImageRegions.sourceOf("C", inputs))
+        org.junit.Assert.assertEquals(null, ImageRegions.sourceOf(null, inputs))
+    }
 }
