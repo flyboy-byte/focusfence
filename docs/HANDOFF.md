@@ -26,6 +26,14 @@ about it, or prefers. No times, apps, page descriptions or alert counts from an 
 Ordinary changes go straight to `main` after `tools/check.sh`; PRs for server, protocol, encryption, updater, signing,
 workflows and big changes. Table and release steps: `AGENTS.md`.
 
+## Reliability reassessment (2026-12-02)
+
+[`reviews/2026-12-02/`](reviews/2026-12-02/) is a source-pinned implementation briefing with 17 findings and eight
+opt-in baseline probes. It adds no runtime fixes and does not replace the phone checks below. Start with email
+acknowledgement, owner-notice and outgoing-alert completeness, and consistent recovery; the briefing distinguishes
+confirmed behavior from device/load-test risks and product proposals. Historical probes intentionally describe the
+baseline's defects; normal CI excludes them. Validation and fix acceptance criteria are in the packet.
+
 ## Next, in order
 
 **3.4.1 released 2026-12-02** (coverage and battery fixes). **3.4.0 released 2026-12-01** (plan 20). First: the checks in [`releases/3.4.1.md`](releases/3.4.1.md), [`releases/3.4.0.md`](releases/3.4.0.md) and

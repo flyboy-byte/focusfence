@@ -11,6 +11,7 @@ is [`../CLAUDE.md`](../CLAUDE.md). Why things are the way they are: [`../DECISIO
 | [`plans/`](plans) | One file per piece of work, numbered. Current: 19 filter restart and cleanup (released in 3.3.0, except the key change groundwork), 18 second-look audit (scoped), 17 screen text and screenshots, 15 repo health, 13 partners, 14 groups, 16 outside API (parked), 11 F-Droid, 12 partner options. Older plans are dated history. |
 | [`specs/`](specs) | Formats and behaviour that code must match: `event-log.md` (the logs), `bundles.md` (block lists), `friction-tiers.md` (strict mode levels). `accountability-architecture.md` and `device-owner.md` are historical. |
 | [`site/`](site) | The public pages (privacy, limits, server), published to GitHub Pages. |
+| [`reviews/2026-12-02/`](reviews/2026-12-02/) | Code-grounded reliability reassessment: 17 findings, opt-in synthetic probes, acceptance criteria and implementation order. |
 | [`research/`](research) | Dated research notes; `ai-detection.md` and `ui-design.md` are still referred to. |
 | [`audits/`](audits) | The August 2026 outside research, checked against the code in `audits/findings.md`. History. |
 | [`releases/`](releases) | What a release changed, why, and how to check it, when a changelog line isn't enough. |

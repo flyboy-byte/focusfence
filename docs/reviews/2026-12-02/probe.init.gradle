@@ -1,0 +1,6 @@
+// Opt-in historical probes, deliberately excluded from ordinary CI and production sources.
+// Run from repository root; see README.md beside this file.
+gradle.projectsEvaluated {
+    rootProject.extensions.getByName('kotlin').sourceSets.getByName('test').kotlin.srcDir(
+        rootProject.file('../docs/reviews/2026-12-02/probes'))
+}
