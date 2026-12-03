@@ -93,3 +93,28 @@ models can be judged without running anything.
 **First candidate: Marqo.** As a veto it did statistically the same as Falconsai, at a quarter of the size and a
 third of the time. **Second: NudeNet 640m**, as a detector swap: it was the only candidate that caught swimwear today's
 rules miss.
+
+## Labels and evaluation (frozen 2026-12-02, plan 21)
+
+Written before any verifier result on a phone, so it can't be bent to fit one. A change needs a dated reason here.
+
+| Label | Meaning |
+|---|---|
+| Ordinary | Nonsexual, whatever the clothing: everyday photos, sport, beach, medical or art where it can be told |
+| Suggestive | Sexually presented but nothing explicit; kept apart, never counted as either of the others |
+| Explicit | Clearly sexual or exposed intimate parts in a sexual context |
+| Can't judge | Too small, blurred or cut off to say |
+
+- A body category is evidence, not a verdict.
+- Public ordinary examples are labelled locally. Positive cases come only from the owner's own review answers; explicit
+  images are never downloaded. Without positive cases, recall is **unknown**, and a verifier stays record-only.
+- Split by source photo and session; the held-out set is frozen (`.bench/`, local) and not tuned against repeatedly.
+- Compare current policy, verifier alone, candidate plus verifier and abstaining, on identical inputs, including
+  sequences: repeated stills, unrelated next pictures, recent words, model failures.
+- Report unwanted urgent alerts per device-day, precision, recall on known cases, quiet-review load, unavailable
+  analyses, and phone cost (p50/p95 time, memory, battery).
+
+**Gate for holding back a partner alert** (plan 21, 6f): at least 10 flags with the owner's answers on a build that
+records the verifier; it may suppress only if on those it would drop at least half of the "wrong" ones and none of the
+"right" ones. With no "right" answers yet, it stays record-only.
+

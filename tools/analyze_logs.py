@@ -302,6 +302,26 @@ def tiers(activity, bars):
         print("\n  !! flags answered real that a bar would drop: see the rows above marked DROP with answered=ok")
 
 
+def repeats(activity):
+    """
+    Plan 21, 6c: every flag whose reason was "repeat" (a held finding confirmed by a later one), with whether the second
+    look saw the same picture and what the owner answered, to choose the repeat rule from real cases.
+    """
+    answers = {r.get("shot_t"): r.get("verdict") for r in activity if r["type"] == "rev"}
+    shots = [r for r in activity if r["type"] == "shot" and r.get("why") == "repeat"]
+    print(f"== repeat flags: {len(shots)} ==")
+    count = collections.Counter()
+    for r in shots:
+        same = {True: "same picture", False: "different picture", None: "not recorded"}[r.get("same_frame")]
+        answer = answers.get(r.get("cap_t")) or "none"
+        count[(same, answer)] += 1
+        print(f"{ts(r['t'])}  {r.get('pkg')}  {same}  risk={r.get('score') or 0:.2f}  body={r.get('body')}  answered={answer}")
+    if count:
+        print()
+        for (same, answer), n in sorted(count.items()):
+            print(f"  {same:18} answered {answer:6} {n}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("export", help="export .zip or an unzipped directory")
@@ -311,6 +331,7 @@ def main():
     ap.add_argument("--shots", choices=("flagged", "risky"),
                     help="only show pictures with what was around them: flagged ones, or every risky one")
     ap.add_argument("--tiers", action="store_true", help="plan 20: replay the site tiers on every flag and held finding")
+    ap.add_argument("--repeats", action="store_true", help="plan 21: list repeat flags with their second look and answer")
     ap.add_argument("--bars", default="0.4,0.5,0.6", help="YouTube bars to compare (the app uses 0.5)")
     args = ap.parse_args()
 
@@ -328,6 +349,10 @@ def main():
     if args.tiers:
         bars = [float(x) for x in args.bars.split(",")]
         tiers(sorted(activity, key=lambda r: r["t"]), bars)
+        return 0
+
+    if args.repeats:
+        repeats(sorted(activity, key=lambda r: r["t"]))
         return 0
 
     if args.shots:
