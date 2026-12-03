@@ -33,4 +33,40 @@ class FeedCursorTest {
         assertEquals(listOf("later", "earlier"), r.rows.map { it.second })
         assertEquals(1200L, r.cursor)
     }
+
+    private data class Row(val seq: Long, val t: Long)
+    private fun seqRead(afterSeq: Long, afterT: Long, last: Long, vararg rows: Row) =
+        FeedCursor.readSeq(rows.toList(), afterSeq, afterT, last, { it.seq }, { it.t })
+
+    @Test
+    fun numbersDecideEvenForEqualOrEarlierTimes() {
+        val r = seqRead(2, 1000, 4, Row(3, 1000), Row(4, 900))
+        assertEquals(listOf(3L, 4L), r.rows.map { it.seq })
+        assertEquals(4L, r.cursor)
+    }
+
+    @Test
+    fun theFirstReadOnANumberingServerSwitchesOverFromTheTime() {
+        val r = seqRead(0, 1000, 7, Row(6, 1000), Row(7, 1100))
+        assertEquals(listOf(7L), r.rows.map { it.seq })
+        assertEquals(7L, r.cursor)
+    }
+
+    @Test
+    fun anOlderServerKeepsTheTimeRule() {
+        val r = seqRead(0, 1000, 0, Row(0, 1000), Row(0, 1100))
+        assertEquals(listOf(1100L), r.rows.map { it.t })
+        assertEquals(0L, r.cursor)
+    }
+
+    @Test
+    fun nothingNewKeepsTheCursor() = assertEquals(5L, seqRead(5, 1000, 5).cursor)
+
+    @Test
+    fun aGapIsAHoleBetweenWhatWasReadAndWhatIsLeft() {
+        assertEquals(true, FeedCursor.gap(5, 8))
+        assertEquals(false, FeedCursor.gap(5, 6))
+        assertEquals(false, FeedCursor.gap(0, 8))
+        assertEquals(false, FeedCursor.gap(5, 0))
+    }
 }

@@ -121,6 +121,7 @@ every battery sample, and when the diagnostics screen opens or an export runs.
 | `svc` | `comp=notify`, `state=channels`, `detail` (`enabled=…,partner_alerts=<importance>,…`) | Whether partner notifications can show, per category; written when it changes (0 = switched off in Android) |
 | `svc` | `comp=partner`, `state=feed_prefs`, `detail` (`Name: level=…,quiet=22-7`) | A partner's own alert choices as their server reports them; written when they change |
 | `svc` | `comp=partner`, `state=link_gone`, `detail` (name) | A report this phone sees no longer exists on its server (404): its owner removed this partner, or the server was reset. Counter `feed_gone` |
+| `svc` | `comp=partner`, `state=feed_gap`, `detail` (name) | The server had dropped alerts this phone never read |
 | `err` | `comp=seal`, `what` = `bad_key` or `http_<code>`, `detail` (device id prefix) | The owner's phone couldn't seal the report key to a partner device |
 | `err` | `comp=seen`, `what=open_key`, `detail` (exception) | This phone couldn't open the report key sealed to it |
 | `svc` | `comp=link`, `state=invite_opened` / `not_invite` | The app was opened from an invite page's "Open in the app" button. The link itself is never logged |

@@ -13,4 +13,19 @@ object FeedCursor {
         val fresh = rows.filter { time(it) > after }
         return Read(fresh, fresh.maxOfOrNull(time) ?: after)
     }
+
+    /**
+     * A server that numbers its rows (plan 21): the number decides, so a line stamped with an already read time, or
+     * after the server's clock stepped back, still arrives. [afterSeq] 0 means no number read yet: [afterT] decides
+     * once more. Rows without numbers mean an older server, and the time rule stands. [lastSeq] is the newest number the
+     * server has given (0 if it doesn't say). The returned cursor is a number, 0 for none.
+     */
+    fun <T> readSeq(rows: List<T>, afterSeq: Long, afterT: Long, lastSeq: Long, seq: (T) -> Long, time: (T) -> Long): Read<T> {
+        if (rows.isNotEmpty() && rows.none { seq(it) > 0 }) return Read(read(rows, afterT, time).rows, 0)
+        val fresh = rows.filter { if (afterSeq > 0) seq(it) > afterSeq else time(it) > afterT }
+        return Read(fresh, maxOf(afterSeq, lastSeq, rows.maxOfOrNull(seq) ?: 0))
+    }
+
+    /** Whether lines this phone never read were dropped by the server: its oldest is past the next one expected. */
+    fun gap(afterSeq: Long, oldestSeq: Long): Boolean = afterSeq > 0 && oldestSeq > afterSeq + 1
 }

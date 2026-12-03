@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import app.focusfence.data.EventLog
 import app.focusfence.dns.AutoShare
 import app.focusfence.dns.LogEvents
+import app.focusfence.dns.ShareSeal
 import app.focusfence.dns.ShotBlur
 import org.json.JSONObject
 import java.io.File
@@ -47,7 +48,8 @@ object ShareQueue {
             put("rgb", java.util.Base64.getEncoder().encodeToString(t.rgb))
             if (auto) { put("auto", true); put("send_at", sendAt) }
         }
-        val id = now.toString()
+        // Two shares in one millisecond must not write the same file.
+        val id = "$now-" + java.util.UUID.randomUUID().toString().take(4)
         File(dir(ctx), "$id.json").writeText(env.toString())
         if (auto) {
             EventLog.activity(LogEvents.service(now, "partner", "shot_auto_queued", "$label $percent%"), urgent = true)
@@ -70,10 +72,25 @@ object ShareQueue {
         tmp.renameTo(f)
     }
 
+    private fun sealedFile(f: File) = File(f.parentFile, f.name.substringBeforeLast('.') + ".sealed")
+
+    /** The bytes to send for [f]: sealed at its first attempt and kept until it is on the server ([ShareSeal]). */
+    fun sealed(f: File, keyId: String, seal: () -> String): ShareSeal.Sealed {
+        val kept = sealedFile(f)
+        val old = kept.takeIf { it.exists() }?.readText()
+        val s = ShareSeal.reuse(old, keyId, System.currentTimeMillis(), seal)
+        if (s.encode() != old) {
+            val tmp = File(f.parentFile, kept.name + ".tmp")
+            tmp.writeText(s.encode())
+            tmp.renameTo(kept)
+        }
+        return s
+    }
+
     /** Called after an upload: an automatic share's partner alert goes now that the picture is there. */
     fun sent(ctx: Context, f: File) {
         val env = runCatching { JSONObject(f.readText()) }.getOrNull()
-        synchronized(this) { f.delete() }
+        synchronized(this) { f.delete(); sealedFile(f).delete() }
         if (env?.optBoolean("auto") == true) {
             EventLog.activity(LogEvents.service(System.currentTimeMillis(), "partner", "shot_auto_sent",
                 AutoShare.sentText(env.optString("label"), env.optInt("pct"))), urgent = true)

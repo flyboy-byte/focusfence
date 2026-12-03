@@ -680,6 +680,7 @@
     <string name="seen_waiting_title">Waiting for %1$s\'s phone…</string>
     <string name="seen_waiting_body">You\'re in. %1$s\'s phone sends this phone the key to the report the next time it checks in, usually within a minute. You can close this: a notification says when it\'s ready.</string>
     <string name="acc_watch_unreachable">Can\'t reach %1$s since %2$s</string>
+    <string name="partner_feed_gap">Some older alerts from %1$s are no longer on the server</string>
     <string name="seen_gone_title">This report link no longer works</string>
     <string name="seen_gone_body">%1$s removed you, or their server was reset. Stop seeing it to clear it from your list.</string>
     <string name="report_stop_confirm">Stop seeing %1$s\'s report? They\'re told.</string>

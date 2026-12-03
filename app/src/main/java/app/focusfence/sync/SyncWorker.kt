@@ -147,9 +147,13 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
         val deviceId = SyncStore.deviceId(ctx) ?: return
         for (due in ShareQueue.due(ctx, System.currentTimeMillis()).take(5)) {
             val f = ShareQueue.claim(ctx, due)
-            val now = System.currentTimeMillis()
             val r = try {
-                val blob = app.focusfence.dns.ReportSeal.seal(SyncStore.reportKey(ctx), f.readBytes(), deviceId)
+                val key = SyncStore.reportKey(ctx)
+                val sealed = ShareQueue.sealed(f, app.focusfence.dns.ReportSeal.keyId(key)) {
+                    app.focusfence.dns.ReportSeal.seal(key, f.readBytes(), deviceId)
+                }
+                val now = sealed.t
+                val blob = sealed.blob
                 api.post("/v1/reports", JSONObject().apply {
                     put("deviceId", deviceId); put("t", now); put("from", now); put("to", now); put("blob", blob)
                     put("signature", DeviceKey.sign("report|$deviceId|$now|$now|$now|${sha256(blob)}".toByteArray()))
@@ -192,6 +196,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
             put("lastSeq", seq)
             put("signature", DeviceKey.sign("heartbeat|$deviceId|$now|$seq".toByteArray()))
             put("noticesAfter", SyncStore.ownerNoticeT(ctx))
+            SyncStore.ownerNoticeSeq(ctx).takeIf { it > 0 }?.let { put("noticesAfterSeq", it) }
             put("keyId", app.focusfence.dns.ReportSeal.keyId(SyncStore.reportKey(ctx)))
             // After a long gap, the phone's own account of it for partners ("no internet; protection stayed on").
             if (gap != null) {
@@ -323,7 +328,8 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
         if (arr == null) return
         // Every row is judged against the cursor the read started from: two notices can carry the same time.
         val rows = (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }.filter { it.optString("text").isNotBlank() }
-        val read = app.focusfence.dns.FeedCursor.read(rows, SyncStore.ownerNoticeT(ctx)) { it.optLong("t") }
+        val read = app.focusfence.dns.FeedCursor.readSeq(rows, SyncStore.ownerNoticeSeq(ctx), SyncStore.ownerNoticeT(ctx), 0,
+            { it.optLong("seq") }, { it.optLong("t") })
         for (n in read.rows) {
             val t = n.optLong("t")
             val text = n.optString("text").take(300)
@@ -332,7 +338,8 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
             EventLog.activity(LogEvents.service(t, "partner", state, text), urgent = true)
             notifyOwner(ctx, t, ctx.getString(R.string.owner_notice_title), text)
         }
-        SyncStore.setOwnerNoticeT(ctx, read.cursor)
+        SyncStore.setOwnerNoticeT(ctx, maxOf(SyncStore.ownerNoticeT(ctx), read.rows.maxOfOrNull { it.optLong("t") } ?: 0))
+        SyncStore.setOwnerNoticeSeq(ctx, read.cursor)
     }
 
     private fun notifyOwner(ctx: Context, t: Long, title: String, text: String) {
@@ -451,7 +458,8 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
         val perf = app.focusfence.monitor.Monitor.perf
         perf.count("feed_read")
         // `d` tells the server this device's app reads the feed, so this partner's alerts stop going by email too.
-        val r = runCatching { Api(start.server).get("/p/${start.token}/alerts?after=${start.serverAlertT}&d=${start.deviceId}") }.getOrNull()
+        val r = runCatching { Api(start.server).get("/p/${start.token}/alerts?after=${start.serverAlertT}&d=${start.deviceId}" +
+            (if (start.serverAlertSeq > 0) "&afterSeq=${start.serverAlertSeq}" else "")) }.getOrNull()
         val arr = r?.body?.optJSONArray("alerts")
         if (r?.code == 404) { perf.count("feed_gone"); EventLog.diag(LogEvents.service(now, "partner", "link_gone", start.owner.take(40))); return Feed(start, emptyList(), emptyList(), AlertPrefs.Prefs(), gone = true) }
         if (r == null || r.code != 200 || arr == null) {
@@ -466,7 +474,13 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
         logFeedPrefs(start, prefs)
         val other = ArrayList<String>()
         val rows = (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }.filter { it.optString("text").isNotBlank() }
-        val read = app.focusfence.dns.FeedCursor.read(rows, start.serverAlertT) { it.optLong("t") }
+        val read = app.focusfence.dns.FeedCursor.readSeq(rows, start.serverAlertSeq, start.serverAlertT, r.body?.optLong("lastSeq") ?: 0,
+            { it.optLong("seq") }, { it.optLong("t") })
+        if (app.focusfence.dns.FeedCursor.gap(start.serverAlertSeq, r.body?.optLong("oldestSeq") ?: 0)) {
+            // Said once per hole: the cursor moves past it below.
+            EventLog.diag(LogEvents.service(now, "partner", "feed_gap", start.owner.take(40)))
+            notify(applicationContext, start, applicationContext.getString(R.string.partner_feed_gap, start.owner), CH_OTHER)
+        }
         for (a in read.rows) {
             val t = a.optLong("t")
             val text = a.optString("text")
@@ -483,7 +497,8 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
             val line = "$t\t${text.replace('\n', ' ').replace('\t', ' ')}"
             w = w.copy(alerts = (w.alerts.lines().filter { it.isNotBlank() } + line).takeLast(50).joinToString("\n"))
         }
-        return Feed(w.copy(serverAlertT = read.cursor), lines, other, prefs)
+        val newest = maxOf(start.serverAlertT, read.rows.maxOfOrNull { it.optLong("t") } ?: 0)
+        return Feed(w.copy(serverAlertT = newest, serverAlertSeq = read.cursor), lines, other, prefs)
     }
 
     private fun feedPrefs(body: org.json.JSONObject?) = AlertPrefs.Prefs(

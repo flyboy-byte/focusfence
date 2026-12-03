@@ -80,7 +80,9 @@ object SyncStore {
     }
 
     fun setEnrolled(context: Context, deviceId: String?, startSeq: Long) {
-        prefs(context).edit().putString(KEY_DEVICE, deviceId).putLong(KEY_SEQ, startSeq).putString(KEY_HASH, "GENESIS").commit()
+        prefs(context).edit().putString(KEY_DEVICE, deviceId).putLong(KEY_SEQ, startSeq).putString(KEY_HASH, "GENESIS")
+            // A new device on the server numbers its notices from the start again.
+            .remove("owner_notice_seq").commit()
     }
 
     /**
@@ -130,6 +132,9 @@ object SyncStore {
     /** The newest owner notice (plan 12: a partner left) this phone has shown; the heartbeat asks only for newer ones. */
     fun ownerNoticeT(context: Context): Long = prefs(context).getLong("owner_notice_t", 0)
     fun setOwnerNoticeT(context: Context, t: Long) { prefs(context).edit().putLong("owner_notice_t", t).apply() }
+    /** Plan 21: the same by the server's numbering; 0 until it has given one. */
+    fun ownerNoticeSeq(context: Context): Long = prefs(context).getLong("owner_notice_seq", 0)
+    fun setOwnerNoticeSeq(context: Context, seq: Long) { prefs(context).edit().putLong("owner_notice_seq", seq).apply() }
     fun lastOk(context: Context): Long = prefs(context).getLong(KEY_OK, 0)
     fun lastError(context: Context): String? = prefs(context).getString(KEY_ERROR, null)
 
@@ -184,6 +189,8 @@ object SyncStore {
         val heldDay: Long = 0,
         /** Their server says this report link no longer exists (404): they removed you, or you left elsewhere. */
         val linkGone: Boolean = false,
+        /** The server's number of the newest alert read (plan 21); 0 with an older server. */
+        val serverAlertSeq: Long = 0,
         /** Plan 14: the group that made this pair (its name), empty for a partner invite. A group pair that's gone is forgotten. */
         val group: String = "",
     ) {
@@ -206,6 +213,7 @@ object SyncStore {
             held = m["held"] as? String ?: "",
             heldDay = m["held_day"] as? Long ?: 0,
             linkGone = m["link_gone"] == true,
+            serverAlertSeq = m["server_alert_seq"] as? Long ?: 0,
             group = m["group"] as? String ?: "",
         )
     }.sortedBy { it.addedMs }
@@ -219,6 +227,7 @@ object SyncStore {
                 "id" to s.id, "server" to s.server, "token" to s.token, "device" to s.deviceId, "wrapped" to s.wrappedKey,
                 "owner" to s.owner, "added" to s.addedMs, "report_key" to s.reportKey, "key_id" to s.keyId,
                 "server_alert_t" to s.serverAlertT, "alerts" to s.alerts, "held" to s.held, "held_day" to s.heldDay, "link_gone" to s.linkGone, "group" to s.group,
+                "server_alert_seq" to s.serverAlertSeq,
             )),
         ).commit()
     }
