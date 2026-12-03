@@ -310,19 +310,18 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
     /** Plan 12: what the server says the owner should know (a partner left). Logged, and one notification each. */
     private fun ownerNotices(ctx: Context, arr: org.json.JSONArray?) {
         if (arr == null) return
-        var last = SyncStore.ownerNoticeT(ctx)
-        for (i in 0 until arr.length()) {
-            val n = arr.optJSONObject(i) ?: continue
+        // Every row is judged against the cursor the read started from: two notices can carry the same time.
+        val rows = (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }.filter { it.optString("text").isNotBlank() }
+        val read = app.focusfence.dns.FeedCursor.read(rows, SyncStore.ownerNoticeT(ctx)) { it.optLong("t") }
+        for (n in read.rows) {
             val t = n.optLong("t")
-            val text = n.optString("text").takeIf { it.isNotBlank() }?.take(300) ?: continue
-            if (t <= last) continue
+            val text = n.optString("text").take(300)
             val kind = n.optString("kind")
             val state = when (kind) { "device" -> "device_removed"; "group_joined" -> "group_member_joined"; "group_left" -> "group_member_left"; else -> "partner_left" }
             EventLog.activity(LogEvents.service(t, "partner", state, text), urgent = true)
             notifyOwner(ctx, t, ctx.getString(R.string.owner_notice_title), text)
-            last = t
         }
-        SyncStore.setOwnerNoticeT(ctx, last)
+        SyncStore.setOwnerNoticeT(ctx, read.cursor)
     }
 
     private fun notifyOwner(ctx: Context, t: Long, title: String, text: String) {
@@ -333,7 +332,8 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         nm.notify(
-            (t % Int.MAX_VALUE).toInt(),
+            // Time and text: two notices of the same millisecond must not replace each other.
+            ((t xor text.hashCode().toLong()) % Int.MAX_VALUE).toInt(),
             NotificationCompat.Builder(ctx, CH_YOURS)
                 .setSmallIcon(R.drawable.ic_shield)
                 .setContentTitle(title)

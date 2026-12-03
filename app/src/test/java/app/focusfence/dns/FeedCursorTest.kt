@@ -14,6 +14,13 @@ class FeedCursorTest {
     }
 
     @Test
+    fun twoOwnerNoticesOfTheSameTimeBothShow() {
+        val r = read(0, 5L to "Sam left", 5L to "Alex removed a browser")
+        assertEquals(2, r.rows.size)
+        assertEquals(5L, r.cursor)
+    }
+
+    @Test
     fun linesAlreadyReadAreNotRepeated() {
         val r = read(1000, 1000L to "old", 1000L to "old too")
         assertEquals(emptyList<String>(), r.rows.map { it.second })
