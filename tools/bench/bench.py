@@ -7,6 +7,7 @@
 Ordinary photos only: captions mentioning children are left out and nothing explicit is fetched. Women in swimwear
 stand in for "should be caught". The rules in outcome() mirror dns/FlagPolicy and dns/BodyCheck: change them together.
 """
+import hashlib
 import collections, json, os, random, re, sys, urllib.request, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from multiprocessing import Pool
@@ -115,13 +116,33 @@ def body(img):
     o = run(nud, (np.asarray(sq, dtype=np.float32) / 255)[None])
     if o.shape[0] != 22:
         o = o.T
-    out = {}
-    for c, name in enumerate(NL):
-        a = int(o[4 + c].argmax()); bw, bh = float(o[2][a]), float(o[3][a])
-        if max(bw, bh) > 2:  # pixels of the 320 input, not 0..1
-            bw, bh = bw / 320, bh / 320
-        out[name] = (float(o[4 + c][a]), bw * bh * 320 * 320 / max(1.0, w * sc * h * sc))
+    # As dns/BodyCheck.detections (since plan 21): each anchor counts for its winning label only, and of boxes that
+    # overlap by more than 0.45 only the strongest stays.
+    scores = o[4:22]; win = scores.argmax(0); top = scores.max(0)
+    kept = []
+    for a in sorted(np.nonzero(top >= 0.10)[0], key=lambda a: -top[a]):
+        x, y, bw, bh = (float(o[r][a]) for r in range(4))
+        box = (x - bw / 2, y - bh / 2, x + bw / 2, y + bh / 2)
+        if all(overlap_share(box, k[2]) <= 0.45 for k in kept):
+            kept.append((int(win[a]), float(top[a]), box, bw, bh))
+    out = {name: (0.0, 0.0) for name in NL}
+    for c, value, _, bw, bh in kept:
+        if value > out[NL[c]][0]:
+            if max(bw, bh) > 2:  # pixels of the 320 input, not 0..1
+                bw, bh = bw / 320, bh / 320
+            out[NL[c]] = (value, bw * bh * 320 * 320 / max(1.0, w * sc * h * sc))
     return out
+
+def overlap_share(a, b):
+    """Intersection over union of two left, top, right, bottom boxes."""
+    w = min(a[2], b[2]) - max(a[0], b[0]); h = min(a[3], b[3]) - max(a[1], b[1])
+    if w <= 0 or h <= 0:
+        return 0.0
+    return w * h / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - w * h)
+
+def held_out(photo_id):
+    """The frozen test split (docs/models.md): a fifth of the photos by id. A screen is held out if any of its photos is."""
+    return hashlib.sha1(str(photo_id).encode()).digest()[0] % 5 == 0
 
 def merge(a, b):
     if a is None or b is None:

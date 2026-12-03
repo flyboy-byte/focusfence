@@ -14,6 +14,10 @@ About 7 minutes on a 16-thread laptop plus the download (about 250 MB of caption
 print the summary again from `results.json`. The flag rules in `outcome()` are copied by hand from `dns/FlagPolicy` and
 `dns/BodyCheck`: change them together. Resizing uses Pillow, so scores differ slightly from a phone's.
 
+`body()` reads NudeNet's output as the app has since plan 21. Scores saved before 2026-12-02 (the archives below, and
+the tables in `docs/models.md`) used each label's highest score over every box, so they aren't directly comparable.
+`held_out(photo_id)` is the frozen test split: don't tune on those photos.
+
 ## The model suite (`suite.py`)
 
 22,063 screens from 5,294 photos, every model scoring each screen once into `WORKDIR`, then rules compared offline.

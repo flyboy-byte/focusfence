@@ -115,7 +115,8 @@ Written before any verifier result on a phone, so it can't be bent to fit one. A
 - A body category is evidence, not a verdict.
 - Public ordinary examples are labelled locally. Positive cases come only from the owner's own review answers; explicit
   images are never downloaded. Without positive cases, recall is **unknown**, and a verifier stays record-only.
-- Split by source photo and session; the held-out set is frozen (`.bench/`, local) and not tuned against repeatedly.
+- Split by source photo and session. The held-out set is frozen as `held_out()` in `tools/bench/bench.py` (a fifth of
+  photos by id; a screen counts if any of its photos does) and is not tuned against.
 - Compare current policy, verifier alone, candidate plus verifier and abstaining, on identical inputs, including
   sequences: repeated stills, unrelated next pictures, recent words, model failures.
 - Report unwanted urgent alerts per device-day, precision, recall on known cases, quiet-review load, unavailable

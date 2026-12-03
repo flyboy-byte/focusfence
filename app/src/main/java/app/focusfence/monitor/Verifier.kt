@@ -25,7 +25,6 @@ object Verifier {
     private var interpreter: Interpreter? = null
     private var missing = false
     private val input by lazy { ByteBuffer.allocateDirect(4 * SIZE * SIZE * 3).order(ByteOrder.nativeOrder()) }
-    private val pixels by lazy { IntArray(SIZE * SIZE) }
     private val output = Array(1) { FloatArray(2) }
 
     /** The NSFW score of [bitmap], or null when there is no model or it fails. Call from the capture thread. */
@@ -36,10 +35,10 @@ object Verifier {
             val cpu0 = android.os.Debug.threadCpuTimeNanos()
             val c = VerifierInput.centerSquare(bitmap.width, bitmap.height)
             val square = Bitmap.createBitmap(bitmap, c.left, c.top, c.width, c.height)
-            val scaled = Bitmap.createScaledBitmap(square, SIZE, SIZE, true)
-            scaled.getPixels(pixels, 0, SIZE, 0, 0, SIZE, SIZE)
-            if (scaled !== square) scaled.recycle()
+            val source = IntArray(c.width * c.height)
+            square.getPixels(source, 0, c.width, 0, 0, c.width, c.height)
             if (square !== bitmap) square.recycle()
+            val pixels = VerifierInput.resize(source, c.width)
             input.clear()
             for (p in pixels) {
                 input.putFloat(VerifierInput.normalize((p shr 16) and 0xFF))
