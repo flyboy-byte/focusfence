@@ -144,6 +144,7 @@ every battery sample, and when the diagnostics screen opens or an export runs.
 | `a11y_ev` | Accessibility events delivered (the battery-relevant number) |
 | `shot_text` | Screenshot checks started by adult words on screen (plan 17) |
 | `body_square_runs` | Body checks on the three screen squares, after a risky screen's whole-screen body check found no nudity |
+| `alert_batches`, `alert_lines`, `alert_collapsed` | Calls to `/v1/alerts` the server accepted, the lines in them (a backlog goes in several calls of at most 20), and repeats folded into one "(×N)" line |
 | `vpn_revive`, `vpn_revive_fail`, `vpn_still_off` | Starts of a missing filter attempted and refused by Android, and still-off reminders |
 | `shot_recheck`, `shot_recheck_gone` | Second looks at a held finding taken, and skipped because the app had left the front |
 | `shot`, `shot_flagged`, `shot_fail`, `shot_decode_fail`, `shot_save_fail`, `shot_no_partner_key` | Screenshots captured / flagged / failures at each stage (`shot_save_fail` and `shot_no_partner_key` counted the encrypted copies removed after 3.1.8: no longer written, names stay reserved) |

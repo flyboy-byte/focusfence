@@ -562,33 +562,44 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
         internal fun serverAlerts(ctx: Context, api: Api, now: Long) {
             val deviceId = SyncStore.deviceId(ctx) ?: return
             val after = SyncStore.uploadedSeq(ctx)
-            val lines = ArrayList<String>()
-            val important = ArrayList<Boolean>()
+            val items = ArrayList<app.focusfence.dns.AlertBatch.Item>()
             var maxSeq = after
             EventLog.scan(EventLog.Channel.ACTIVITY, afterSeq = after) { line ->
                 val seq = EventLog.seqOf(line) ?: return@scan true
                 if (seq <= after) return@scan true
                 if (seq > maxSeq) maxSeq = seq
                 if (line.contains("\"type\":\"integ\"") || line.contains("\"type\":\"svc\"")) {
-                    LogJson.decode(line)?.let { f -> Digest.urgentText(f)?.let { lines += it; important += AlertPrefs.isImportant(f) } }
+                    LogJson.decode(line)?.let { f ->
+                        Digest.urgentText(f)?.let { items += app.focusfence.dns.AlertBatch.Item(seq, it, AlertPrefs.isImportant(f)) }
+                    }
                 }
                 true
             }
-            if (lines.isNotEmpty()) {
-                val sent = lines.takeLast(20)
-                val sentImportant = important.takeLast(20)
-                val joined = sent.joinToString("\n")
+            val batches = app.focusfence.dns.AlertBatch.plan(items, maxSeq)
+            if (batches.isEmpty()) {
+                if (maxSeq != after) SyncStore.setCursor(ctx, maxSeq, SyncStore.lastHash(ctx))
+                return
+            }
+            val perf = app.focusfence.monitor.Monitor.perf
+            perf.count("alert_collapsed", (items.size - batches.sumOf { it.lines.size }).toLong())
+            val sending = batches.take(app.focusfence.dns.AlertBatch.MAX_BATCHES)
+            for (batch in sending) {
+                val joined = batch.lines.joinToString("\n")
                 val r = api.post("/v1/alerts", JSONObject().apply {
                     put("deviceId", deviceId)
                     put("t", now)
-                    put("lines", org.json.JSONArray(sent))
+                    put("lines", org.json.JSONArray(batch.lines))
                     // Plan 12 §5: housekeeping lines, so partners who chose fewer alerts get them later or not at all.
-                    put("minor", org.json.JSONArray(sent.indices.filter { !sentImportant[it] }))
+                    put("minor", org.json.JSONArray(batch.minor.sorted()))
                     put("signature", DeviceKey.sign("alerts|$deviceId|$now|${sha256(joined)}".toByteArray()))
                 })
+                // The cursor stays at the last accepted call: what failed is sent again at the next sync.
                 if (r.code != 200) throw IllegalStateException("alerts HTTP ${r.code} ${r.body?.optString("error")}")
+                SyncStore.setCursor(ctx, batch.cursorAfter, SyncStore.lastHash(ctx))
+                perf.count("alert_batches")
+                perf.count("alert_lines", batch.lines.size.toLong())
             }
-            if (maxSeq != after) SyncStore.setCursor(ctx, maxSeq, SyncStore.lastHash(ctx))
+            if (batches.size > sending.size) Sync.kick(ctx)
         }
 
         internal fun sha256(s: String): String =
