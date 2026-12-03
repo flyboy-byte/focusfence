@@ -278,6 +278,9 @@ object ScreenCapture {
     private var lastScore: Double? = null
     /** The capture a held finding was seen on, to tell whether the second look saw the same picture. */
     private var heldHash: Long? = null
+    /** One continuing scene is told once; and when each app last got a "not sure" report line. */
+    private val incidents = app.focusfence.dns.Incident()
+    private val lastUncertain = HashMap<String, Long>()
 
     private fun fingerprint(bitmap: Bitmap): Long {
         val small = Bitmap.createScaledBitmap(bitmap, app.focusfence.dns.ImageHash.W, app.focusfence.dns.ImageHash.H, true)
@@ -449,7 +452,16 @@ object ScreenCapture {
         val sameFrame = if (wasHeld && hash != null) heldHash?.let { app.focusfence.dns.ImageHash.distance(it, hash) <= 5 } else null
         val why = flagPolicy.decide(pkg, bodyResult, verdict?.score, judged, verdict?.flagged == true, now, tier)
         heldHash = if (why == app.focusfence.dns.FlagPolicy.RECHECK) hash else null
-        val flagged = why != null && why != app.focusfence.dns.FlagPolicy.RECHECK
+        // A weak match only seen twice goes to quiet review: a report line and a review card, no alert or picture.
+        val uncertain = app.focusfence.dns.Incident.uncertain(why)
+        val flagged = why != null && why != app.focusfence.dns.FlagPolicy.RECHECK && !uncertain
+        val continued = flagged && incidents.continues(pkg, hash, now)
+        if (uncertain && now - (lastUncertain[pkg] ?: 0L) >= SUGGESTIVE_EVERY_MS) {
+            lastUncertain[pkg] = now
+            EventLog.activity(LogEvents.service(now, "monitor", "uncertain", app.focusfence.UiUtil.appLabel(context, pkg)))
+        }
+        if (uncertain) Monitor.perf.count("flag_uncertain")
+        if (continued) Monitor.perf.count("flag_same_scene")
         // A weak finding gets a second look at the same app shortly; FlagPolicy settles it then.
         if (why == app.focusfence.dns.FlagPolicy.RECHECK) {
             main.postDelayed({ recheck(pkg) }, app.focusfence.dns.FlagPolicy.RECHECK_MS)
@@ -487,13 +499,14 @@ object ScreenCapture {
         // D-037: a partner-level flag goes to partners on its own, blurred, after the owner's note window.
         var queued = false
         var shareId: String? = null
-        if (flagged && verdict != null && app.focusfence.sync.SyncStore.deviceId(context) != null) {
+        if (flagged && !continued && verdict != null && app.focusfence.sync.SyncStore.deviceId(context) != null) {
             try {
                 val thumb = app.focusfence.sync.ShareQueue.thumbnail(bitmap)
                 val appName = app.focusfence.UiUtil.appLabel(context, pkg)
                 val told = app.focusfence.dns.FlagPolicy.partnerLabel(bodyResult, verdict.label, verdict.score)
                 val id = app.focusfence.sync.ShareQueue.enqueue(context, thumb, now, appName, told.text, told.percent, "", auto = true)
                 queued = true
+                incidents.told(pkg, hash, now)
                 shareId = id
                 AutoShareNotice.post(context, id, thumb, appName, told.text, told.percent, AutoShareNotice.sendAt(id.substringBefore('-').toLong()))
                 Monitor.perf.count("shot_auto_queued")
@@ -504,12 +517,13 @@ object ScreenCapture {
         }
         // Owner-review copy, local only: what was flagged, and what the body check matched.
         if (verdict != null && app.focusfence.dns.ReviewPolicy.shouldKeep(
-                MonitorSettings.reviewEnabled(context), verdict.score, MonitorSettings.reviewPercent(context), flagged, bodyResult?.kind)
+                MonitorSettings.reviewEnabled(context), verdict.score, MonitorSettings.reviewPercent(context), flagged || uncertain, bodyResult?.kind)
         ) {
             try {
                 app.focusfence.data.ReviewStore.save(context, bitmap, now, pkg, verdict.label, verdict.score,
                     // The label scores shown under a headline are those of the same input: the screen, or the part of it.
-                    app.focusfence.dns.ReviewPolicy.cardScores(scores!!, if (partVerdict != null) regions?.bestScores else null, body, queued, flagged, shareId))
+                    app.focusfence.dns.ReviewPolicy.cardScores(scores!!, if (partVerdict != null) regions?.bestScores else null, body, queued, flagged, shareId,
+                        why?.takeIf { it != app.focusfence.dns.FlagPolicy.RECHECK }, continued))
                 Monitor.perf.count("shot_review_kept")
             } catch (e: Exception) {
                 Log.w(TAG, "save review shot", e)
@@ -547,6 +561,7 @@ object ScreenCapture {
                 sameFrame = sameFrame,
                 srcRisk = verdict?.let { if (partVerdict != null) regions?.bestAt?.let { i -> "r$i" } else "whole" },
                 srcBody = srcBody,
+                sameScene = continued.takeIf { it },
                 ver = ver,
                 verMs = verMs,
             )

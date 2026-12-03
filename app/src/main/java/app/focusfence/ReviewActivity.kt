@@ -95,14 +95,32 @@ class ReviewActivity : AppCompatActivity() {
         v.findViewById<TextView>(R.id.reviewMeta).text =
             if (title == null) getString(R.string.review_meta_plain, UiUtil.appLabel(this, e.pkg), time)
             else getString(R.string.review_meta, UiUtil.appLabel(this, e.pkg), title.first, title.second, time)
-        v.findViewById<TextView>(R.id.reviewScores).apply {
+        val scores = v.findViewById<TextView>(R.id.reviewScores).apply {
             text = ReviewPolicy.breakdown(e.scores)
-            visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+            visibility = View.GONE
+        }
+        // The reason in words first; the models' numbers only if asked for.
+        v.findViewById<TextView>(R.id.reviewReason).apply {
+            val reason = ReviewPolicy.reason(e.scores)
+            visibility = if (reason == null) View.GONE else View.VISIBLE
+            when (reason) {
+                ReviewPolicy.Reason.SURE_NUDITY -> setText(R.string.review_why_nudity)
+                ReviewPolicy.Reason.WORDS -> setText(R.string.review_why_words)
+                ReviewPolicy.Reason.SEEN_TWICE -> setText(R.string.review_why_twice)
+                ReviewPolicy.Reason.PICTURE_ONLY -> setText(R.string.review_why_picture)
+                null -> Unit
+            }
+        }
+        v.findViewById<Button>(R.id.reviewShowScores).apply {
+            visibility = if (scores.text.isEmpty()) View.GONE else View.VISIBLE
+            setOnClickListener { scores.visibility = View.VISIBLE; visibility = View.GONE }
         }
         val queued = ReviewPolicy.queued(e.scores)
         v.findViewById<TextView>(R.id.reviewStatus).apply {
             when (ReviewPolicy.status(e.scores)) {
                 ReviewPolicy.Status.QUEUED -> text = shareLine(ReviewPolicy.shareId(e.scores))
+                ReviewPolicy.Status.SAME_SCENE -> setText(R.string.review_status_same_scene)
+                ReviewPolicy.Status.UNCERTAIN -> setText(R.string.review_status_uncertain)
                 ReviewPolicy.Status.FLAGGED_NOT_SENT -> setText(R.string.review_status_flag_unsent)
                 ReviewPolicy.Status.NOT_FLAGGED -> setText(R.string.review_status_not_flagged)
                 // Older cards: whether they flagged wasn't recorded, only whether they were queued.

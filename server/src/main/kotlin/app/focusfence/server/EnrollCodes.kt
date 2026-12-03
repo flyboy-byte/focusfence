@@ -90,6 +90,14 @@ fun runAdmin(args: Array<String>, dataDir: File, now: Long, out: (String) -> Uni
         out("one-time sign-in link for $email (15 minutes, signs you straight in):\n  $base/admin/link/${AdminLinks.create(dataDir, email, now)}")
         return true
     }
+    if (args.size >= 2 && args[0] == "admin" && args[1] == "verify-backup") {
+        val folder = args.getOrNull(2) ?: return true.also { out("usage: admin verify-backup <folder>") }
+        val r = BackupCheck.check(File(folder))
+        out("${r.devices} phones, ${r.groups} groups, ${r.reports} report slices")
+        r.bad.forEach { out("unreadable: $it") }
+        out(if (r.ok) "this copy can be restored" else "NOT a usable backup")
+        return true
+    }
     if (args.size < 2 || args[0] != "admin" || args[1] != "codes") return false
     val codes = EnrollCodes(File(dataDir, "codes.json"))
     when (args.getOrNull(2)) {

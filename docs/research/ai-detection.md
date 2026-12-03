@@ -168,3 +168,11 @@ Instagram, Facebook and TikTok, and `SURE` (0.60) in games; suggestive doesn't f
 and with alert-level words in the app, the rules are unchanged. Judge the bars with `analyze_logs.py --tiers` on real
 exports (shot records carry `tier`, `tier_drop` and `same_frame` from 3.4.0): a dropped flag answered "real" is the
 cost and would lower a bar.
+
+## 2026-12-02: a weak repeat no longer alerts; one scene is told once
+
+Reason: the same model finding the same thing twice is not an independent confirmation
+([review](../reviews/2026-12-02/DETECTION.md)). A `repeat` finding is now quiet review (report line, card, no alert or
+picture). Sure nudity (`FlagPolicy.SURE`), explicit words just before, and the first model's rules when the body check
+can't run alert as before. **Cost, not measured:** real explicit pictures that only ever score weakly are now report
+lines, not alerts. This replaces plan 21's 6c ("today's rule until replayed").

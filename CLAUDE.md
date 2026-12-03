@@ -68,7 +68,7 @@ Three enforcement layers, each covering what the others cannot:
 Everything in `dns/` is deliberately free of Android types (`Blocklist`/`BlockRule`, `Dns`,
 `Packets`, `UrlFilter`, `UsageTracker`, `StrictLock`, `StatsCodec`, `HostsParser`, `ShotContext`, and the
 logging core `LogJson`, `LogEvents`, `Battery`, `AppTimeline`, `LogSummary`, and `Categories`, `Pin`, `Ecies`, `CapturePolicy`, `Classification`, `GuardPolicy`, `VpnHealth`, `BlockTriage`, `UpdateCheck`, `AppTime`,
-`CaptureStatus`, `BlockHistory`, `InviteLink`, `AutoShare`, `GapAccount`, `BodyCheck`, `RiskTerms`, `ImageRegions`, `SecretFields`, `Faults`, `RestartGrace`, `VpnRevive`, `FeedCursor`, `AlertGroup`, `SiteTier`, `AlertBatch`, `ReaderExit`, `SyncSteps`, `ShareSeal`, `ShareState`, `RelayAge`, `VerifierInput`, `HomeStatus`) so it can be
+`CaptureStatus`, `BlockHistory`, `InviteLink`, `AutoShare`, `GapAccount`, `BodyCheck`, `RiskTerms`, `ImageRegions`, `SecretFields`, `Faults`, `RestartGrace`, `VpnRevive`, `FeedCursor`, `AlertGroup`, `SiteTier`, `AlertBatch`, `ReaderExit`, `SyncSteps`, `ShareSeal`, `ShareState`, `RelayAge`, `VerifierInput`, `HomeStatus`, `Incident`) so it can be
 unit-tested on the JVM. Keep new decision logic there and let the service/UI supply clocks,
 timestamps and context. `data/` holds the Android-side SharedPreferences wrappers.
 
@@ -185,6 +185,9 @@ pictures face lower bars: body check from 0.25, a flag at 0.35 or when suggestiv
 Weak findings need more where nudity is moderated (plan 20, `dns/SiteTier`): the YouTube app and youtube.com (bar 0.50), Instagram, Facebook and TikTok (0.40), and games (only `SURE`); a browser is judged by the site in its address bar, read at most 3 minutes before the shot and since it came to the front, else today's rules. Below the bar a finding is neither held nor repeated, and suggestive doesn't flag there; words in context still lower the bar. Elsewhere nudity (`BodyCheck.CONFIRM` 0.30) is a flag. There is no sensitivity setting any more (D-044); `dns/Sensitivity`
 stays for older apps' records. The owner's review list (`dns/ReviewPolicy`) holds flags and body-check matches, and says
 which were queued for partners; a card that didn't flag has no label and says so, a flag is titled with what partners were told.
+
+Since 2026-12-02 (`dns/Incident`): a `repeat` finding (weak, seen twice) no longer flags: it is a quiet report line and a
+review card. A flag on the same scene already told (close picture, within 10 min, at most 30 min) sends nothing new.
 
 ### Screen text (plan 17)
 

@@ -474,6 +474,13 @@
     <string name="review_button">Review screenshots (%1$d)</string>
     <string name="review_switch">Keep a private copy for review</string>
     <string name="review_privacy">Only on this phone: not in backups, deleted after 7 days, and the clear image is never uploaded. Answering a card deletes it. You can choose to send a partner a 48-pixel copy.</string>
+    <string name="review_why_nudity">Why: nudity the check was sure about.</string>
+    <string name="review_why_words">Why: explicit words on screen just before.</string>
+    <string name="review_why_twice">Why: a weak match, seen twice.</string>
+    <string name="review_why_picture">Why: the picture model alone; the body check couldn\'t run.</string>
+    <string name="review_show_scores">Show scores</string>
+    <string name="review_status_same_scene">Same scene as one already sent. Nothing new went to partners.</string>
+    <string name="review_status_uncertain">Not sure enough to alert. A line in your report, no picture.</string>
     <string name="review_status_window">Goes to partners in %1$d min. Answering here doesn\'t stop that.</string>
     <string name="review_status_waiting">Waiting for a connection to send it to partners.</string>
     <string name="review_status_sending">Sending to partners now.</string>
@@ -698,6 +705,8 @@
     <string name="partner_feed_gap">Some older alerts from %1$s are no longer on the server</string>
     <string name="acc_partner_muted_email">%1$s\'s app can\'t show notifications, so alerts go by email</string>
     <string name="acc_partner_muted_none">%1$s won\'t be alerted: notifications are off on their phone</string>
+    <string name="acc_sees_yours">Sees your report, key sent</string>
+    <string name="acc_you_see_checked">You see theirs · checked %1$s</string>
     <string name="acc_notify_off_title">Alerts can\'t show on this phone</string>
     <string name="acc_notify_off_body">Notifications for partner alerts are off, so you won\'t hear about these reports.</string>
     <string name="acc_notify_off_open">Settings</string>

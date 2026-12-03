@@ -47,6 +47,19 @@ object ReviewPolicy {
     private const val QUEUED = "q"
     private const val FLAGGED = "f"
     private const val SHARE = "s"
+    private const val WHY = "w"
+    private const val SCENE = "c"
+
+    /** The plain reason a card is there (plan 21 follow-up); null on a card with no rule behind it, and on older ones. */
+    enum class Reason { SURE_NUDITY, WORDS, SEEN_TWICE, PICTURE_ONLY }
+
+    fun reason(scores: String): Reason? = when (scores.split(',').firstOrNull { it.startsWith("$WHY=") }?.substringAfter('=')) {
+        null -> null
+        "body" -> Reason.SURE_NUDITY
+        "context" -> Reason.WORDS
+        "repeat" -> Reason.SEEN_TWICE
+        else -> Reason.PICTURE_ONLY
+    }
 
     /** The queued share behind a card (plan 21); null when none, and on older cards. */
     fun shareId(scores: String): String? = scores.split(',').firstOrNull { it.startsWith("$SHARE=") }?.substringAfter('=')
@@ -59,6 +72,8 @@ object ReviewPolicy {
     fun cardScores(
         whole: Map<String, Double>, part: Map<String, Double>?, body: Map<String, Double>?, queued: Boolean, flagged: Boolean? = null,
         shareId: String? = null,
+        why: String? = null,
+        sameScene: Boolean = false,
     ): String =
         listOfNotNull(
             Signals.scoresCompact(part ?: whole),
@@ -67,6 +82,8 @@ object ReviewPolicy {
             flagged?.let { "$FLAGGED=${if (it) 1 else 0}" },
             body?.let(BodyCheck::compact),
             shareId?.let { "$SHARE=$it" },
+            why?.let { "$WHY=$it" },
+            if (sameScene) "$SCENE=1" else null,
         ).joinToString(",")
 
     private fun flag(scores: String, key: String): Boolean? =
@@ -79,13 +96,15 @@ object ReviewPolicy {
     fun flagged(scores: String): Boolean? = flag(scores, FLAGGED)
 
     /** What the card says about partners (plan 20): the first model's word on an unflagged card reads as a flag. */
-    enum class Status { QUEUED, FLAGGED_NOT_SENT, NOT_FLAGGED, UNKNOWN }
+    enum class Status { QUEUED, SAME_SCENE, FLAGGED_NOT_SENT, UNCERTAIN, NOT_FLAGGED, UNKNOWN }
 
     fun status(scores: String): Status {
         val q = queued(scores)
         val f = flagged(scores)
         return when {
             q == true -> Status.QUEUED
+            flag(scores, SCENE) == true -> Status.SAME_SCENE
+            reason(scores) == Reason.SEEN_TWICE && f == false -> Status.UNCERTAIN
             f == true -> Status.FLAGGED_NOT_SENT
             f == false -> Status.NOT_FLAGGED
             else -> Status.UNKNOWN // older card: whether it flagged wasn't recorded
@@ -99,7 +118,7 @@ object ReviewPolicy {
      */
     fun title(e: Entry): Pair<String, Int>? {
         val s = status(e.scores)
-        if (s == Status.NOT_FLAGGED) return null
+        if (s == Status.NOT_FLAGGED || s == Status.UNCERTAIN) return null
         if (s == Status.UNKNOWN) return e.label to e.percent
         val body = e.scores.split(',').firstOrNull { it.startsWith("body.") }?.split('=')
         val part = body?.getOrNull(0)?.removePrefix("body.")
@@ -119,7 +138,7 @@ object ReviewPolicy {
             p[0] to v
         }
         val (body, rest) = all.partition { it.first.startsWith("body.") }
-        val labels = rest.filter { it.first != FROM_PART && it.first != QUEUED && it.first != FLAGGED && it.first != SHARE }
+        val labels = rest.filter { it.first != FROM_PART && it.first != QUEUED && it.first != FLAGGED && it.first != SHARE && it.first != WHY && it.first != SCENE }
         val joined = labels.sortedByDescending { it.second }.joinToString(" · ") { "${it.first} ${Math.round(it.second * 100)}%" }
         val main = if (rest.any { it.first == FROM_PART } && joined.isNotEmpty()) "part of the screen: $joined" else joined
         val check = body.firstOrNull()?.let { (k, v) ->

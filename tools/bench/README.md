@@ -17,6 +17,7 @@ print the summary again from `results.json`. The flag rules in `outcome()` are c
 `body()` reads NudeNet's output as the app has since plan 21. Scores saved before 2026-12-02 (the archives below, and
 the tables in `docs/models.md`) used each label's highest score over every box, so they aren't directly comparable.
 `held_out(photo_id)` is the frozen test split: don't tune on those photos.
+Since 2026-12-02 what `outcome()` calls "held" no longer alerts when it only repeats (`dns/Incident`).
 
 ## The model suite (`suite.py`)
 

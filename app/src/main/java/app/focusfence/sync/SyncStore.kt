@@ -191,6 +191,8 @@ object SyncStore {
         val linkGone: Boolean = false,
         /** The server's number of the newest alert read (plan 21); 0 with an older server. */
         val serverAlertSeq: Long = 0,
+        /** When this phone last read the report's alerts successfully. */
+        val lastFetchMs: Long = 0,
         /** Plan 14: the group that made this pair (its name), empty for a partner invite. A group pair that's gone is forgotten. */
         val group: String = "",
     ) {
@@ -214,6 +216,7 @@ object SyncStore {
             heldDay = m["held_day"] as? Long ?: 0,
             linkGone = m["link_gone"] == true,
             serverAlertSeq = m["server_alert_seq"] as? Long ?: 0,
+            lastFetchMs = m["last_fetch"] as? Long ?: 0,
             group = m["group"] as? String ?: "",
         )
     }.sortedBy { it.addedMs }
@@ -227,7 +230,7 @@ object SyncStore {
                 "id" to s.id, "server" to s.server, "token" to s.token, "device" to s.deviceId, "wrapped" to s.wrappedKey,
                 "owner" to s.owner, "added" to s.addedMs, "report_key" to s.reportKey, "key_id" to s.keyId,
                 "server_alert_t" to s.serverAlertT, "alerts" to s.alerts, "held" to s.held, "held_day" to s.heldDay, "link_gone" to s.linkGone, "group" to s.group,
-                "server_alert_seq" to s.serverAlertSeq,
+                "server_alert_seq" to s.serverAlertSeq, "last_fetch" to s.lastFetchMs,
             )),
         ).commit()
     }

@@ -186,7 +186,7 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
                 return now !in NETWORK_HEALTH
             }
             // Report-only for its first week (2026-11-25): in the report, never an instant alert.
-            if (comp == "monitor" && state == "suggestive") return false
+            if (comp == "monitor" && (state == "suggestive" || state == "uncertain")) return false
             // Stricter is routine; less strict goes out at once.
             if (comp == "monitor" && state == "sensitivity") return Sensitivity.loosened(f["detail"] as? String)
             return true
@@ -282,6 +282,8 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
                 }
                 comp == "monitor" && state == "suggestive" ->
                     "Possibly suggestive picture (covered body parts)" + ((f["detail"] as? String)?.takeIf { it.isNotBlank() }?.let { " in $it" } ?: "")
+                comp == "monitor" && state == "uncertain" ->
+                    "A picture the checks weren't sure about" + ((f["detail"] as? String)?.takeIf { it.isNotBlank() }?.let { " in $it" } ?: "")
                 comp == "block" && state == "repeated" -> {
                     val d = (f["detail"] as? String).orEmpty()
                     val cat = d.substringAfter("cat=", "").substringBefore(',')

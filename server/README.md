@@ -165,3 +165,10 @@ of server time.
 - Flat files; backups are yours (copy the data directory or volume).
 - Join rate-limiting is per client IP, in memory; behind a reverse proxy it needs the real IP.
 - Report tokens are kept in the clear (so alert emails can link to the report).
+
+## Backups
+
+Everything is in the data folder (`FF_DATA_DIR`); copy it whole. Check a copy before relying on it:
+`focusfence-server admin verify-backup /path/to/copy`. It only reads. To restore, stop the service, put the copy where
+`FF_DATA_DIR` points, owned by the service user, and start it.
+

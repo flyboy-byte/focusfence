@@ -279,7 +279,7 @@ class AccountabilityFragment : Fragment() {
         }
         for (p in all.partners) {
             val sub = if (!p.ready) getString(R.string.acc_partner_waiting) else {
-                getString(when (p.alertsBy) { "app" -> R.string.acc_by_app; "email" -> R.string.acc_by_email; else -> R.string.acc_by_none }) +
+                getString(R.string.acc_sees_yours) + " · " + getString(when (p.alertsBy) { "app" -> R.string.acc_by_app; "email" -> R.string.acc_by_email; else -> R.string.acc_by_none }) +
                     (if (p.devices.size > 1) " · " + getString(R.string.acc_devices, p.devices.size) else "") + looked(p.lastViewMs)
             } + (if (p.groups.isNotEmpty()) " · " + p.groups.joinToString(", ") else "") + muted(p)
             c.addView(row(p.name, sub, getString(R.string.acc_details)) { partnerDetails(p) })
@@ -454,6 +454,7 @@ class AccountabilityFragment : Fragment() {
                     s.server.removePrefix("https://").trimEnd('/'), DateUtils.getRelativeTimeSpanString(down.atMs))
                 s.linkGone -> getString(R.string.acc_watch_gone)
                 s.reportKey.isEmpty() -> getString(R.string.seen_waiting_title, s.owner)
+                s.lastFetchMs > 0 -> getString(R.string.acc_you_see_checked, DateUtils.getRelativeTimeSpanString(s.lastFetchMs))
                 else -> getString(R.string.seen_ready_row)
             } + (if (s.group.isNotEmpty()) " · " + s.group else "")
             c.addView(row(s.owner, sub, getString(R.string.acc_open_report)) {

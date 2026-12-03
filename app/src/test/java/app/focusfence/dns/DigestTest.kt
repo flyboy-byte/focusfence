@@ -55,6 +55,13 @@ class DigestTest {
         assertEquals(3L, d.build(10 * 60_000)["off_min"])
     }
 
+    @Test
+    fun anUncertainPictureIsAReportLineNotAnAlert() {
+        val f = rec(1, 10, "type" to "svc", "comp" to "monitor", "state" to "uncertain", "detail" to "Example")
+        assertEquals("A picture the checks weren't sure about in Example", Digest.alertText(f))
+        assertNull(Digest.urgentText(f))
+    }
+
     private fun filter(seq: Long, t: Long, value: String, was: String) =
         rec(seq, t, "type" to "integ", "key" to "vpn", "value" to value, "was" to was)
 

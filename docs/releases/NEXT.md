@@ -26,6 +26,12 @@ No protocol level change: old apps and old servers keep working.
 | Slow upstreams let old lookups queue up | Ones waiting over 5 s are dropped and counted |
 | The installer could skip rollback | A failed restart or health check rolls back (server) |
 | NudeNet output counted every label on every box | The winning label per box, overlaps removed. **Changes what is detected**, slightly; its own commit if it should wait |
+| A weak match seen twice alerted with a picture | **A quiet report line and a review card.** Some real pictures that only score weakly are now quiet |
+| One scene could alert again and again | Told once while it lasts (up to 30 minutes) |
+| A review card showed raw scores | It says why in words; scores on request |
+| Partner rows didn't say who sees whom | They do, with the last successful check |
+| Repeated report lines and pictures were separate | Grouped (server) |
+| No way to check a server backup | `focusfence-server admin verify-backup <folder>` (server) |
 | Pictures were said to be "blurred" | Said to be shrunk to 48 px, which is what happens |
 
 New in exports: `src_risk`, `src_body`; `ver`, `ver_ms` (debug builds with the second model, record only);
@@ -42,6 +48,5 @@ Run "Before a release" in [`partner-phone-test.md`](../partner-phone-test.md), a
 
 ## Not done
 
-- Which repeat rule (plan 21, 6c): today's until it is decided from replayed cases.
 - The second model in release builds: waits for the phone cost. It holds nothing back until the gate in
   [`models.md`](../models.md).

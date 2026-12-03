@@ -434,7 +434,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
             if (feed.failed != null) failed = feed.failed
             else if (feed.gone) s = s.copy(linkGone = true)
             else {
-                s = feed.seen
+                s = feed.seen.copy(lastFetchMs = now)
                 // Plan 12: important and housekeeping alerts in their own notification categories, so each can be set apart.
                 if (feed.important.isNotEmpty()) notifyGrouped(ctx, s, feed.important, now)
                 if (feed.other.isNotEmpty()) notify(ctx, s, feed.other.joinToString("\n"), CH_OTHER)

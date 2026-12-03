@@ -310,13 +310,20 @@
       .sort(function (a, b) { return b.t - a.t; });
     var body = el('div');
     if (!items.length) body.appendChild(el('p', 'Nothing happened in this period.', 'muted'));
-    var lastDay = '';
+    // The same news again and again on one day is one line with a count and when it started.
+    var grouped = [];
     items.forEach(function (it) {
+      var prev = grouped[grouped.length - 1];
+      if (prev && prev.text === it.text && prev.kind === it.kind && dayName(prev.t) === dayName(it.t)) { prev.n++; prev.first = it.t; }
+      else grouped.push({ t: it.t, text: it.text, kind: it.kind, exact: it.exact, n: 1, first: it.t });
+    });
+    var lastDay = '';
+    grouped.forEach(function (it) {
       var day = dayName(it.t);
       if (day !== lastDay) { body.appendChild(el('p', day, 'day')); lastDay = day; }
       var row = el('div', null, 'ev ' + it.kind);
       row.appendChild(el('span', it.exact ? hm(it.t) : 'by ' + hm(it.t), 'evt'));
-      row.appendChild(el('span', it.text));
+      row.appendChild(el('span', it.n > 1 ? it.text + ' (' + it.n + ' times since ' + hm(it.first) + ')' : it.text));
       body.appendChild(row);
     });
     if (truncated) body.appendChild(el('p', 'Older alerts are no longer kept on the server.', 'muted'));
@@ -410,7 +417,17 @@
     } else if (state.tab === 1) {
       if (!shots.length) body.appendChild(el('p', 'No screenshots shared in this period.', 'muted'));
       else body.appendChild(el('p', 'Flagged screenshots go to you automatically about 10 minutes after the AI flags them; the owner can add a note but can\u2019t stop them. They are shrunk to 48 pixels on the phone on purpose: the clear image never leaves it. The AI is often wrong, so read the note before assuming the worst.', 'muted'));
-      shots.slice(0, 50).forEach(function (s) { var nd = shotNode(s); if (nd) body.appendChild(nd); });
+      // Pictures from one app within ten minutes of each other are one incident, under one heading.
+      var last = null;
+      shots.slice(0, 50).forEach(function (s) {
+        var nd = shotNode(s); if (!nd) return;
+        var t = +s.shot_t || +s.t || 0;
+        if (!last || last.app !== s.app || last.t - t > 600e3) {
+          body.appendChild(el('h2', String(s.app || 'Picture') + ', ' + dayName(t) + ' ' + hm(t)));
+        }
+        last = { app: s.app, t: t };
+        body.appendChild(nd);
+      });
     } else if (state.tab === 2) {
       body.appendChild(el('h2', 'App time')); body.appendChild(sortable('App', m.lists.apps_min, 'Minutes'));
       body.appendChild(el('h2', 'Browser sites')); body.appendChild(sortable('Site', m.lists.sites, 'Visits'));

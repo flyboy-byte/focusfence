@@ -175,6 +175,8 @@ object LogEvents {
         /** Plan 21, 6d: the second model's score on a candidate and how long it took; recorded only. */
         ver: Double? = null,
         verMs: Long? = null,
+        /** A flag that was the scene partners were already told about, so nothing new was sent. */
+        sameScene: Boolean? = null,
     ): Map<String, Any?> =
         linkedMapOf<String, Any?>("t" to t, "type" to TYPE_SHOT, "pkg" to pkg, "score" to score, "label" to label, "kept" to kept).apply {
             if (shotId != null) put("id", shotId)
@@ -205,6 +207,7 @@ object LogEvents {
             if (srcBody != null) put("src_body", srcBody)
             if (ver != null) put("ver", ver)
             if (verMs != null) put("ver_ms", verMs)
+            if (sameScene != null) put("same_scene", sameScene)
         }
 
     /** The owner's verdict on a reviewed screenshot; [shotT] is that capture's `t`. Feeds threshold tuning. */

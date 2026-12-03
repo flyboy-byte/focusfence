@@ -99,4 +99,16 @@ class ReviewPolicyTest {
         assertEquals(null, ReviewPolicy.shareId(ReviewPolicy.cardScores(whole, null, null, queued = true)))
         assertEquals(false, ReviewPolicy.breakdown(card).contains("1700"))
     }
+
+    @Test
+    fun aCardSaysWhyAndWhetherAnythingNewWasSent() {
+        val whole = mapOf("porn" to 0.9)
+        val quiet = ReviewPolicy.cardScores(whole, null, null, queued = false, flagged = false, why = "repeat")
+        assertEquals(ReviewPolicy.Status.UNCERTAIN, ReviewPolicy.status(quiet))
+        assertEquals(ReviewPolicy.Reason.SEEN_TWICE, ReviewPolicy.reason(quiet))
+        val again = ReviewPolicy.cardScores(whole, null, null, queued = false, flagged = true, why = "body", sameScene = true)
+        assertEquals(ReviewPolicy.Status.SAME_SCENE, ReviewPolicy.status(again))
+        assertEquals(ReviewPolicy.Reason.SURE_NUDITY, ReviewPolicy.reason(again))
+        assertEquals(false, ReviewPolicy.breakdown(again).contains("body"))
+    }
 }
