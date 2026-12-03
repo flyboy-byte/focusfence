@@ -273,6 +273,7 @@ class DiagnosticsActivity : AppCompatActivity() {
         "sync_last_ok" to SyncStore.lastOk(this),
         "sync_last_heartbeat" to SyncStore.lastHeartbeat(this),
         "sync_last_error" to SyncStore.lastError(this)?.let { Faults.scrub(it).take(200) },
+        "sync_steps" to SyncStore.steps(this).joinToString(",") { "${it.name.substringBefore(':')}=${it.outcome.name.lowercase()}" },
         "notifications" to NotificationManagerCompat.from(this).areNotificationsEnabled(),
     )
 

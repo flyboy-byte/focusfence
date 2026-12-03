@@ -433,8 +433,12 @@ class AccountabilityFragment : Fragment() {
             c.addView(note(getString(R.string.acc_none)))
             return
         }
+        val failing = app.focusfence.dns.SyncSteps.failedPartners(SyncStore.steps(requireContext()))
         for (s in seen) {
+            val down = failing[s.id]
             val sub = when {
+                !s.linkGone && down != null -> getString(R.string.acc_watch_unreachable,
+                    s.server.removePrefix("https://").trimEnd('/'), DateUtils.getRelativeTimeSpanString(down.atMs))
                 s.linkGone -> getString(R.string.acc_watch_gone)
                 s.reportKey.isEmpty() -> getString(R.string.seen_waiting_title, s.owner)
                 else -> getString(R.string.seen_ready_row)

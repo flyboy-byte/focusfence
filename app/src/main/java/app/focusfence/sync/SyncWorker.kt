@@ -18,6 +18,7 @@ import androidx.work.WorkerParameters
 import app.focusfence.PartnerReportActivity
 import app.focusfence.R
 import app.focusfence.data.EventLog
+import app.focusfence.dns.SyncSteps
 import app.focusfence.dns.AlertGroup
 import app.focusfence.dns.AlertPrefs
 import app.focusfence.dns.LogEvents
@@ -63,6 +64,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
             val api = Api(SyncStore.serverUrl(ctx))
             var error: String? = null
             var heartbeat = false
+            val steps = ArrayList<SyncSteps.Step>()
             if (SyncStore.deviceId(ctx) != null) {
                 // Independent steps: a server that predates D-023 (no /v1/reports) must not also stop the heartbeat,
                 // or partners would get a false "phone went silent".
@@ -74,20 +76,29 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
                     "alerts" to { serverAlerts(ctx, api, now) },
                     "report" to { serverReport(ctx, api, now) },
                 )) {
-                    try { step() } catch (e: Exception) { error = error ?: "server: ${e.javaClass.simpleName}: ${e.message}"; logStepError(name, e) }
+                    try {
+                        step()
+                        steps += SyncSteps.Step(name, SyncSteps.Outcome.OK, atMs = now)
+                    } catch (e: Exception) {
+                        error = error ?: "server: ${e.javaClass.simpleName}: ${e.message}"
+                        steps += SyncSteps.Step(name, SyncSteps.Outcome.FAILED, e.javaClass.simpleName, now)
+                        logStepError(name, e)
+                    }
                 }
             }
             for (seen in SyncStore.seen(ctx)) {
+                // Partner failures are kept per report: they don't make this phone's own connection look broken.
                 try {
-                    partnerSide(ctx, seen, now)
+                    partnerSide(ctx, seen, now)?.let { steps += it }
                 } catch (e: Exception) {
-                    error = error ?: "seen: ${e.javaClass.simpleName}: ${e.message}"
+                    steps += SyncSteps.Step(SyncSteps.partnerName(seen.id), SyncSteps.Outcome.FAILED, e.javaClass.simpleName, now)
                     logStepError("seen", e)
                 }
             }
             SyncStore.recordResult(ctx, now, error, heartbeat)
+            SyncStore.recordSteps(ctx, steps)
             app.focusfence.monitor.Monitor.perf.count("sync")
-            if (error != null) app.focusfence.monitor.Monitor.perf.count("sync_fail")
+            if (error != null || SyncSteps.failedPartners(steps).isNotEmpty()) app.focusfence.monitor.Monitor.perf.count("sync_fail")
             app.focusfence.monitor.Monitor.perf.count("sync_cpu_us", (android.os.Debug.threadCpuTimeNanos() - cpu0) / 1000)
             app.focusfence.monitor.Monitor.perf.count("sync_ms", android.os.SystemClock.elapsedRealtime() - wall0)
             notificationState(ctx)
@@ -378,7 +389,8 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
         return false
     }
 
-    private fun partnerSide(ctx: Context, start: SyncStore.Seen, now: Long) {
+    /** One report this phone reads: fetches its key and alerts, and says how that went. Null when it was forgotten. */
+    private fun partnerSide(ctx: Context, start: SyncStore.Seen, now: Long): SyncSteps.Step? {
         var s = start
         val api = Api(s.server)
         // This device's copy of the report key: until it arrives (the owner's phone seals it at its next check-in), and
@@ -387,7 +399,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
         when {
             k == null -> Unit
             // A group pair goes when someone leaves the group, and the group said so: forget it rather than show it as gone.
-            k.code == 404 && s.group.isNotEmpty() -> { SyncStore.removeSeen(ctx, s); EventLog.diag(LogEvents.service(now, "partner", "group_pair_gone", s.owner.take(40))); return }
+            k.code == 404 && s.group.isNotEmpty() -> { SyncStore.removeSeen(ctx, s); EventLog.diag(LogEvents.service(now, "partner", "group_pair_gone", s.owner.take(40))); return null }
             k.code == 404 -> if (!s.linkGone) { s = s.copy(linkGone = true); EventLog.diag(LogEvents.service(now, "partner", "link_gone", s.owner.take(40))) }
             k.code == 200 && k.body?.optBoolean("ready") == true && k.body.optString("keyId") != s.keyId -> {
                 val key = runCatching { PartnerKey.open(s.wrappedKey, k.body.optString("sealed")) }
@@ -405,10 +417,16 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
                 Sync.kickAfter(ctx, "key_${now / 60_000}", 60_000)
             }
         }
+        var failed: String? = when {
+            k == null -> "offline"
+            k.code != 200 && k.code != 404 -> "key HTTP ${k.code}"
+            else -> null
+        }
         if (!s.linkGone && s.reportKey.isNotEmpty()) {
             val feed = serverFeed(s, now)
-            if (feed?.gone == true) s = s.copy(linkGone = true)
-            else if (feed != null) {
+            if (feed.failed != null) failed = feed.failed
+            else if (feed.gone) s = s.copy(linkGone = true)
+            else {
                 s = feed.seen
                 // Plan 12: important and housekeeping alerts in their own notification categories, so each can be set apart.
                 if (feed.important.isNotEmpty()) notifyGrouped(ctx, s, feed.important, now)
@@ -417,20 +435,29 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
             }
         }
         if (s != start) SyncStore.saveSeen(ctx, s)
+        val outcome = when {
+            failed != null || s.linkGone -> SyncSteps.Outcome.FAILED
+            s.reportKey.isEmpty() -> SyncSteps.Outcome.WAITING
+            else -> SyncSteps.Outcome.OK
+        }
+        return SyncSteps.Step(SyncSteps.partnerName(s.id), outcome, failed ?: if (s.linkGone) "link gone" else "", now)
     }
 
     /** One read of a report's alert feed: the report moved on, what to notify now (by category), and their choices. */
-    private class Feed(val seen: SyncStore.Seen, val important: List<String>, val other: List<String>, val prefs: AlertPrefs.Prefs, val gone: Boolean = false)
+    private class Feed(val seen: SyncStore.Seen, val important: List<String>, val other: List<String>, val prefs: AlertPrefs.Prefs, val gone: Boolean = false, val failed: String? = null)
 
-    /** New lines from the feed (/p/{token}/alerts), or null when the server doesn't answer (offline): tried next time. */
-    private fun serverFeed(start: SyncStore.Seen, now: Long): Feed? {
+    /** New lines from the feed (/p/{token}/alerts). [Feed.failed] when the server doesn't answer: tried next time. */
+    private fun serverFeed(start: SyncStore.Seen, now: Long): Feed {
         val perf = app.focusfence.monitor.Monitor.perf
         perf.count("feed_read")
         // `d` tells the server this device's app reads the feed, so this partner's alerts stop going by email too.
         val r = runCatching { Api(start.server).get("/p/${start.token}/alerts?after=${start.serverAlertT}&d=${start.deviceId}") }.getOrNull()
         val arr = r?.body?.optJSONArray("alerts")
         if (r?.code == 404) { perf.count("feed_gone"); EventLog.diag(LogEvents.service(now, "partner", "link_gone", start.owner.take(40))); return Feed(start, emptyList(), emptyList(), AlertPrefs.Prefs(), gone = true) }
-        if (r == null || r.code != 200 || arr == null) { perf.count("feed_fail"); return null }
+        if (r == null || r.code != 200 || arr == null) {
+            perf.count("feed_fail")
+            return Feed(start, emptyList(), emptyList(), AlertPrefs.Prefs(), failed = if (r == null) "offline" else "feed HTTP ${r.code}")
+        }
         var w = start
         val lines = ArrayList<String>()
         // Plan 12 §5: this partner's own choices, in this phone's time zone (absent from an older server: everything).

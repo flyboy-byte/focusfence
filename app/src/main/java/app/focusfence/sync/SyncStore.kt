@@ -145,6 +145,15 @@ object SyncStore {
         }.apply()
     }
 
+    /** How each step of the last sync went ([app.focusfence.dns.SyncSteps]). */
+    fun steps(context: Context): List<app.focusfence.dns.SyncSteps.Step> =
+        app.focusfence.dns.SyncSteps.decode(prefs(context).getString("sync_steps", null))
+
+    fun recordSteps(context: Context, steps: List<app.focusfence.dns.SyncSteps.Step>) {
+        val kept = app.focusfence.dns.SyncSteps.carry(steps(context), steps)
+        prefs(context).edit().putString("sync_steps", app.focusfence.dns.SyncSteps.encode(kept)).apply()
+    }
+
     /** Anything configured that the worker should run for. */
     fun hasWork(context: Context): Boolean =
         (serverUrl(context).isNotBlank() && deviceId(context) != null) || seen(context).isNotEmpty()
