@@ -42,7 +42,7 @@ object VpnKeeper {
         VpnWanted.revoked(context) || otherVpnActive(context) || VpnService.prepare(context) != null
 
     /** Only meaningful while our filter isn't running: any VPN network then belongs to someone else. */
-    private fun otherVpnActive(context: Context): Boolean {
+    fun otherVpnActive(context: Context): Boolean {
         val cm = context.getSystemService(ConnectivityManager::class.java) ?: return false
         return cm.allNetworks.any { cm.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true }
     }

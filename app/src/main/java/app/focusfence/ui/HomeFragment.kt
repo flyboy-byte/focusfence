@@ -286,6 +286,9 @@ class HomeFragment : Fragment() {
             if (state == Layer.ON) on++
         }
 
+        // Filter, screen checks and partners are three separate things, each with its own state and way to fix it.
+        filterRow(context, ::row)
+
         val policies = CategoryStore.policies(context).values
         val bundlesOn = policies.count { it != Categories.Policy.OFF }
         val bundlesBlocking = policies.count { it == Categories.Policy.BLOCK }
@@ -297,16 +300,21 @@ class HomeFragment : Fragment() {
 
         val partners = partnerCount(context)
         val syncError = app.focusfence.sync.SyncStore.lastError(context) != null
+        val lastOk = app.focusfence.sync.SyncStore.lastOk(context)
+        val unreachable = app.focusfence.dns.SyncSteps.failedPartners(app.focusfence.sync.SyncStore.steps(context)).isNotEmpty()
         row(
             R.string.home_row_partners,
             when {
-                partners == 0 -> Layer.OFF
-                syncError -> Layer.ATTENTION
+                partners == 0 && !unreachable -> Layer.OFF
+                syncError || unreachable -> Layer.ATTENTION
                 else -> Layer.ON
             },
             when {
-                partners == 0 -> getString(R.string.home_off)
+                partners == 0 && !unreachable -> getString(R.string.home_off)
+                syncError && lastOk > 0 -> getString(R.string.home_partners_error_since,
+                    android.text.format.DateUtils.getRelativeTimeSpanString(lastOk, System.currentTimeMillis(), 60_000L).toString().lowercase())
                 syncError -> getString(R.string.home_partners_sync_error)
+                unreachable -> getString(R.string.home_partners_report_down)
                 else -> resources.getQuantityString(R.plurals.home_partners_short, partners, partners)
             },
             app.focusfence.AccountabilityActivity::class.java,
@@ -314,10 +322,12 @@ class HomeFragment : Fragment() {
 
         val shots = MonitorSettings.screenshotsEnabled(context)
         val text = MonitorSettings.textEnabled(context)
+        val blind = (shots || text) && !UiUtil.isUrlFilterEnabled(context)
         row(
-            R.string.home_row_monitoring, if (shots || text) Layer.ON else Layer.OFF,
+            R.string.home_row_monitoring, if (blind) Layer.ATTENTION else if (shots || text) Layer.ON else Layer.OFF,
             getString(
                 when {
+                    blind -> R.string.home_mon_no_a11y
                     shots && text -> R.string.home_mon_both
                     shots -> R.string.home_mon_shots
                     text -> R.string.home_mon_text
@@ -350,27 +360,42 @@ class HomeFragment : Fragment() {
             null,
         ) { if (!exempt) UiUtil.requestBatteryExemption(requireContext()) }
 
-        // Filter health only earns a row when something's wrong; "working" is what the hero already says.
-        val health = DnsVpnService.health
-        if (DnsVpnService.isRunning && health != "ok") {
-            row(
-                R.string.home_row_health, if (health == "offline") Layer.OFF else Layer.ATTENTION,
-                getString(
-                    when (health) {
-                        "offline" -> R.string.home_health_offline
-                        "degraded" -> R.string.home_health_degraded
-                        "upstream_down" -> R.string.home_health_down
-                        "silent" -> R.string.home_health_silent
-                        "bypassed" -> R.string.home_health_bypassed
-                        "lockdown" -> R.string.home_health_lockdown
-                        else -> R.string.home_health_off
-                    }
-                ),
-                DiagnosticsActivity::class.java,
-            )
-        }
-
         b.layersCount.text = getString(R.string.home_layers_count, on, total)
+    }
+
+    private fun filterRow(context: Context, row: (Int, Layer, String, Class<*>?, (() -> Unit)?) -> Unit) {
+        val running = DnsVpnService.isRunning
+        val health = DnsVpnService.health
+        val wanted = app.focusfence.vpn.VpnWanted.get(context)
+        // Never VpnService.prepare here: for an approved app it takes the VPN slot from another app.
+        val otherVpn = !running && app.focusfence.vpn.VpnKeeper.otherVpnActive(context)
+        val restarting = !running && android.os.SystemClock.elapsedRealtime() < DnsVpnService.restartingUntil
+        val state = when {
+            running && health == "ok" -> Layer.ON
+            running && health == "offline" -> Layer.OFF
+            running || wanted -> Layer.ATTENTION
+            else -> Layer.OFF
+        }
+        val value = getString(
+            when {
+                running -> when (health) {
+                    "ok" -> R.string.home_on
+                    "offline" -> R.string.home_health_offline
+                    "degraded" -> R.string.home_health_degraded
+                    "upstream_down" -> R.string.home_health_down
+                    "silent" -> R.string.home_health_silent
+                    "bypassed" -> R.string.home_health_bypassed
+                    "lockdown" -> R.string.home_health_lockdown
+                    else -> R.string.home_health_off
+                }
+                restarting -> R.string.home_filter_restarting
+                otherVpn -> R.string.home_filter_other_vpn
+                wanted -> R.string.home_filter_stopped
+                else -> R.string.home_off
+            }
+        )
+        row(R.string.home_row_filter, state, value, if (running) DiagnosticsActivity::class.java else null,
+            if (running) null else ({ requestVpn() }))
     }
 
     private fun refreshUpdateBanner() {
