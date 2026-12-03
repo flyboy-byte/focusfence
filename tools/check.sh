@@ -4,5 +4,7 @@
 set -e
 cd "$(dirname "$0")/.."
 python3 tools/check_docs.py
+python3 tools/check_release.py
+sh server/deploy/test_install.sh
 ./gradlew testDebugUnitTest assembleDebug lint
 ./gradlew -p server test

@@ -14,9 +14,10 @@
 set -eu
 
 NAME=${FF_SERVICE:-focusfence-server}
-PREFIX=/opt/$NAME
-CONF=/etc/$NAME
-UNIT=/etc/systemd/system/$NAME.service
+# FF_ROOT is for test_install.sh only: it puts these paths under a temporary directory.
+PREFIX=${FF_ROOT:-}/opt/$NAME
+CONF=${FF_ROOT:-}/etc/$NAME
+UNIT=${FF_ROOT:-}/etc/systemd/system/$NAME.service
 HERE=$(cd "$(dirname "$0")" && pwd)
 
 say() { printf '%s\n' "$*"; }
@@ -24,6 +25,8 @@ die() { printf 'install.sh: %s\n' "$*" >&2; exit 1; }
 
 [ "$(id -u)" = 0 ] || die "run as root (sudo)"
 command -v systemctl >/dev/null || die "systemd not found; use Docker Compose instead (README)"
+# Without a client an upgrade can't be checked, so it could never be rolled back.
+command -v curl >/dev/null || command -v wget >/dev/null || die "need curl or wget for the health check"
 
 port() {
     p=$(sed -n 's/^FF_PORT=//p' "$CONF/env" 2>/dev/null | tail -n 1 | tr -d '"'\''[:space:]')
@@ -36,11 +39,8 @@ healthy() {
     while [ $i -lt 30 ]; do
         if command -v curl >/dev/null; then
             body=$(curl -fsS -m 3 "$url" 2>/dev/null || true)
-        elif command -v wget >/dev/null; then
-            body=$(wget -qO- -T 3 "$url" 2>/dev/null || true)
         else
-            say "No curl or wget: skipping the health check. Check $url yourself."
-            return 0
+            body=$(wget -qO- -T 3 "$url" 2>/dev/null || true)
         fi
         [ "$body" = ok ] && return 0
         i=$((i + 1)); sleep 2
@@ -53,7 +53,7 @@ swap_back() {
     rm -rf "$PREFIX.failed"
     mv "$PREFIX" "$PREFIX.failed"
     mv "$PREFIX.prev" "$PREFIX"
-    systemctl restart "$NAME"
+    systemctl restart "$NAME" || die "the previous version does not start: journalctl -u $NAME -n 50"
 }
 
 if [ "${1:-}" = --rollback ]; then
@@ -108,8 +108,8 @@ if [ $first = yes ]; then
     exit 0
 fi
 
-systemctl restart "$NAME"
-if healthy; then
+# A restart that fails outright is a failed upgrade too: inside "if", set -e doesn't exit before the rollback.
+if systemctl restart "$NAME" && healthy; then
     say "Upgraded $NAME to $(cat "$PREFIX/VERSION" 2>/dev/null || echo 'this version'). Previous copy kept in $PREFIX.prev."
 else
     say "Health check failed after the upgrade; rolling back."

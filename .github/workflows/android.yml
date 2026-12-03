@@ -27,11 +27,21 @@ jobs:
       - name: Check docs for removed features
         run: python3 tools/check_docs.py
 
+      # Plan 21: the version, its notes, the changelog and STATE.md must name the same release.
+      - name: Check release metadata
+        run: python3 tools/check_release.py
+
+      - name: Test the server installer's rollback
+        run: sh server/deploy/test_install.sh
+
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest
 
       - name: Build debug APK
         run: ./gradlew assembleDebug
+
+      - name: Lint
+        run: ./gradlew lint
 
       # The classifier is copied out with AssetManager.openFd, which fails on a
       # compressed asset. Fail the build rather than ship an AI that can't load.
@@ -39,6 +49,7 @@ jobs:
         run: |
           unzip -v app/build/outputs/apk/debug/app-debug.apk | tee apk-list.txt | grep classifier/
           grep -E "Stored .*assets/classifier/nsfw_mobilenet_v2_f16.tflite" apk-list.txt
+          grep -E "Stored .*assets/classifier/nudenet_320n_f16.tflite" apk-list.txt
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
