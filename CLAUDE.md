@@ -181,13 +181,16 @@ are none and the whole screen scored ≥ 0.10), and the best crop result counts,
 whole screen to 224/320 px is invisible to both models. For the same reason a risky screen whose whole-screen body check
 found no nudity is body-checked again as three squares (`ImageRegions.bodySquares`): a photo filling the screen is never a
 region, and at whole-screen scale its body parts are a few pixels. For 3 minutes after alert-level words in an app (`FlagPolicy.inContext`), its
-pictures face lower bars: body check from 0.25, a flag at 0.35 or when suggestive. A woman in the picture adds 0.10 to that score (`BodyCheck.FEMALE_BOOST`).
+pictures face lower bars: body check from 0.25, a flag at 0.35 or when suggestive.
 Weak findings need more where nudity is moderated (plan 20, `dns/SiteTier`): the YouTube app and youtube.com (bar 0.50), Instagram, Facebook and TikTok (0.40), and games (only `SURE`); a browser is judged by the site in its address bar, read at most 3 minutes before the shot and since it came to the front, else today's rules. Below the bar a finding is neither held nor repeated, and suggestive doesn't flag there; words in context still lower the bar. Elsewhere nudity (`BodyCheck.CONFIRM` 0.30) is a flag. There is no sensitivity setting any more (D-044); `dns/Sensitivity`
 stays for older apps' records. The owner's review list (`dns/ReviewPolicy`) holds flags and body-check matches, and says
 which were queued for partners; a card that didn't flag has no label and says so, a flag is titled with what partners were told.
 
-Since 2026-12-02 (`dns/Incident`): a `repeat` finding (weak, seen twice) no longer flags: it is a quiet report line and a
-review card. A flag on the same scene already told (close picture, within 10 min, at most 30 min) sends nothing new.
+Since plan 21 (`dns/Incident.level`) these go to quiet review (a report line and a review card, no alert or picture): a
+`repeat` (weak, seen twice), a words-only picture with no body finding (the words alerted already), the first model's
+own rules when NudeNet can't run, and any finding the second model (`monitor/Verifier`, Marqo, run on candidates only)
+scores under `Incident.VERIFY` (0.80). A flag on the same scene already told (close picture, within 10 min, at most
+30 min) sends nothing new. The face boost is off (`FEMALE_BOOST` 0).
 
 ### Screen text (plan 17)
 

@@ -109,7 +109,7 @@ object ReviewPolicy {
         return when {
             q == true -> Status.QUEUED
             flag(scores, SCENE) == true -> Status.SAME_SCENE
-            reason(scores) == Reason.SEEN_TWICE && f == false -> Status.UNCERTAIN
+            reason(scores) != null && f == false -> Status.UNCERTAIN
             f == true -> Status.FLAGGED_NOT_SENT
             f == false -> Status.NOT_FLAGGED
             else -> Status.UNKNOWN // older card: whether it flagged wasn't recorded

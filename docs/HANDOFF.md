@@ -7,9 +7,8 @@ changed and the phone checks) and [`models.md`](models.md) (which models ship an
 
 Branch `plan21-reliability`. **Read [`plans/21-reliability.md`](plans/21-reliability.md) first**: status of every item
 in the 2026-12-02 proposal, where the branch deviates from it, and what remains. Draft notes:
-[`releases/NEXT.md`](releases/NEXT.md). Server deploys before or with the app. The second model's file is ignored by
-git (`tools/convert_marqo_model.py` rebuilds it; copy to `app/src/debug/assets/classifier/`). On release, rename
-`NEXT.md` to the version's notes. Latest additions (bounded relay queue, share failed/expired states,
+[`releases/NEXT.md`](releases/NEXT.md). Server deploys before or with the app. The second model ships in `assets/classifier/`.
+On release, rename `NEXT.md` to the version's notes. Latest additions (bounded relay queue, share failed/expired states,
 honest labels, `tools/bench/compare.py`, partner email-backup choice) were never run on a device or in a browser.
 
 ## Where it stands

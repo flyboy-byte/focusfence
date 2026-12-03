@@ -1,0 +1,3 @@
+marqo_384_f16.tflite is converted from Marqo/nsfw-image-detection-384 (https://huggingface.co/Marqo/nsfw-image-detection-384),
+licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
+Converted to TensorFlow Lite (float16) by tools/convert_marqo_model.py; weights are otherwise unchanged.

@@ -60,19 +60,19 @@ criteria that need those are all open.
 | Proposed flow | Status | Missing |
 |---|---|---|
 | 1. Candidates with region, crop, quality, model version; sample outside the gate | DONE | Crop and frame size recorded; 2% outside sample in debug builds. No separate quality measure |
-| 2. On-device verifier, bounded, records disagreement and unavailability | PARTIAL | Marqo records a score in debug builds only; file not committed; **phone cost unmeasured** |
-| 3. Explicit / ambiguous / ordinary / unavailable kept apart | PARTIAL | "Unchecked" and "words only" are named and reported; both still alert |
+| 2. On-device verifier, bounded, records disagreement and unavailability | DONE | Ships in all builds, candidates only; **phone cost unmeasured** |
+| 3. Explicit / ambiguous / ordinary / unavailable kept apart | DONE | Doubtful routes go to quiet review; "unchecked" has its own report line |
 | 4. One incident per continuing scene | DONE | Tuned on nothing real: picture closeness and 10/30 minutes are first values |
-| 5. Only confident explicit incidents alert | PARTIAL | A recent-words flag with no body finding, and the no-body-model rules, still alert |
+| 5. Only confident explicit incidents alert | DONE | Words-only, unchecked, repeat and second-model disagreement are quiet. Misses unmeasured |
 | 6. Deliver reliably | DONE | See 1 |
 
 | "Where the pipeline loses meaning" | Status |
 |---|---|
 | Keep region provenance through the decision | PARTIAL: recorded, decision still takes maxima across inputs |
 | NudeNet post-processing parity | DONE (no OpenCV parity test) |
-| Face boost and porn/hentai/sexy maximum blur distinctions | OPEN |
+| Face boost and porn/hentai/sexy maximum blur distinctions | PARTIAL: boost off; the maximum stays as the gate to the body check only (the label comes from the body check) |
 | A second capture is not independent confirmation | DONE |
-| A missing verifier must not produce stronger certainty; text stays text evidence | PARTIAL: labels say so and a report line records it; what alerts is unchanged |
+| A missing verifier must not produce stronger certainty; text stays text evidence | DONE |
 
 ## 4. Evaluation (the proposal's order)
 
@@ -81,7 +81,7 @@ criteria that need those are all open.
 | Label policy and frozen held-out split | DONE ([`models.md`](../models.md), `bench.held_out`) |
 | Reproducible harness with sequences, repeated stills, model errors, unrelated text | DONE (`SequenceTest`, synthetic findings; no crop-edge or multi-region cases) |
 | Provenance and incident-state tests | DONE |
-| Record-only verifier with parity and phone resource measurements | PARTIAL: parity only |
+| Record-only verifier with parity and phone resource measurements | Skipped to deciding: parity done, phone cost not measured |
 | Held-out comparison: current, verifier-only, candidate+verifier, abstain | DONE on saved ordinary and swimwear scores ([`models.md`](../models.md)); recall unknown |
 | Then a reviewed alert-policy change | See deviations |
 
@@ -93,6 +93,7 @@ incident a week, with a recall floor) is **not agreed**.
 
 | What | Why it matters | Choice before release |
 |---|---|---|
+| The second model decides (quiet on disagreement) before a phone measurement or positive set | Some real alerts may become quiet; cost on a phone unknown | Shipped by the owner's choice, 2026-12-02 |
 | Weak repeats are quiet **before** any evaluation | The proposal says measure first, then change what partners get. Misses are unmeasured | Ship as is, or revert to alerting until step 4 is done |
 | NudeNet post-processing changed outside a held-out comparison | Slightly changes what is detected; the bench reads it the same way, old saved scores don't | Keep, or revert (`fix(checks): read NudeNet's output as its reference does`) |
 | One branch, not five batches | Detection and reliability would ship together | Release together, or split detection out |
@@ -106,6 +107,4 @@ Unchanged on purpose: a reboot or update still restarts a filter that was discon
 2. Server first (deploy before or with the app), then the app: "Before a release" in
    [`partner-phone-test.md`](../partner-phone-test.md), two phones and a browser.
 3. Android integration tests for restart and recovery (needs a device in CI: ask first).
-4. Detection that changes what alerts, only after phone figures and a positive set: words-only and unchecked flags,
-   face boost and the porn/hentai/sexy maximum, region provenance in the decision, the verifier. Phone cost of the
-   second model is unmeasured.
+4. After release: read `ver_ms`, `flag_quiet_*` and review answers from the first export; region provenance in the decision.

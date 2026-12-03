@@ -50,6 +50,7 @@ jobs:
           unzip -v app/build/outputs/apk/debug/app-debug.apk | tee apk-list.txt | grep classifier/
           grep -E "Stored .*assets/classifier/nsfw_mobilenet_v2_f16.tflite" apk-list.txt
           grep -E "Stored .*assets/classifier/nudenet_320n_f16.tflite" apk-list.txt
+          grep -E "Stored .*assets/classifier/marqo_384_f16.tflite" apk-list.txt
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

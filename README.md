@@ -107,8 +107,9 @@ Optional, and only in the apps you pick. Everything below runs on the phone; a c
 - **Why two models:** the first one alone can call an ordinary face or bare skin "porn". A flag now needs the second
   one to find something.
 - **Context counts:** for 3 minutes after explicit words in an app, its pictures are looked at from 25% and flag from
-  35%, so covers and thumbnails on such a page are caught with the text. A woman in the picture adds a little to its
-  score; it never flags on its own.
+  35%, so covers and thumbnails on such a page are caught with the text.
+- **Doubtful findings stay quiet:** a second model checks each finding; if it disagrees, or the finding was only a weak
+  match seen twice, it goes to the owner's review list and the report instead of alerting partners.
 - **Measured on public photos:** model and score changes run on a bench of about 22,000 simulated phone screens made from
   ordinary public photos ([`tools/bench/`](tools/bench)), and must cut false flags without losing catches. Results and
   the candidates not adopted: [`docs/models.md`](docs/models.md).

@@ -11,11 +11,10 @@ import java.nio.ByteOrder
 import java.nio.channels.FileChannel
 
 /**
- * A second opinion on candidates, **recorded only** (plan 21, 6d): its score goes into the shot record and changes
- * nothing about flags, holds or what partners get. It may only ever do more after the gate in docs/models.md.
- *
- * The model (Marqo nsfw-image-detection-384, Apache-2.0; `tools/convert_marqo_model.py`) is in debug builds only until
- * its phone cost is measured. Without it every call returns null.
+ * A second opinion on candidates (plan 21): when it scores a finding under [app.focusfence.dns.Incident.VERIFY] the
+ * finding goes to quiet review instead of an alert. It runs only on candidates (a few a day), not on every capture.
+ * Model: Marqo nsfw-image-detection-384, Apache-2.0, built by `tools/convert_marqo_model.py`. If it can't load, every
+ * call returns null and the finding is decided as before.
  */
 object Verifier {
     private const val TAG = "FocusFenceVerifier"

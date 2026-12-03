@@ -72,7 +72,8 @@ object BodyCheck {
     const val FEMALE_AT = 0.40
 
     /** Added to a picture's risk score when a woman is in it (2026-11-27). Never alone a flag. */
-    const val FEMALE_BOOST = 0.10
+    /** Was 0.10 to 3.4.1. Off since plan 21: a woman in a picture is not evidence of anything (2026-12-02 proposal). */
+    const val FEMALE_BOOST = 0.0
 
     fun female(best: Map<String, Double>): Boolean = best.any { it.key in FEMALE && it.value >= FEMALE_AT }
 

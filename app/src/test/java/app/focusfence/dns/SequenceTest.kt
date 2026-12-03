@@ -19,10 +19,10 @@ class SequenceTest {
     private val nothing = BodyCheck.Result(BodyCheck.Kind.NONE, null, 0.0)
 
     private fun at(seconds: Int, body: BodyCheck.Result?, hash: Long? = 0L, score: Double = 0.5,
-                   tier: SiteTier.Tier = SiteTier.Tier.STANDARD, rawHit: Boolean = false): Level {
+                   tier: SiteTier.Tier = SiteTier.Tier.STANDARD, rawHit: Boolean = false, ver: Double? = null): Level {
         val now = 1_000_000L + seconds * 1_000L
         val why = policy.decide(app, body, score, score, rawHit, now, tier)
-        return incidents.level(app, why, hash, now).also { if (it == Level.ALERT) incidents.told(app, hash, now) }
+        return incidents.level(app, why, hash, now, body?.kind, ver).also { if (it == Level.ALERT) incidents.told(app, hash, now) }
     }
 
     @Test fun persistentWeakPictureNeverAlerts() {
@@ -64,18 +64,25 @@ class SequenceTest {
         assertEquals(Level.RECHECK, at(4, weak))
     }
 
-    /** Words just read flag a picture with no body finding: kept, and labelled as words, until it is evaluated. */
-    @Test fun recentWordsFlagUntilTheyExpire() {
+    /** Words just read: a picture with no body finding is quiet (the words alerted already); one with nudity alerts. */
+    @Test fun recentWordsAloneAreQuiet() {
         policy.noteStrongSignal(app, 1_000_000L)
-        assertEquals(Level.ALERT, at(10, nothing, score = 0.4))
+        assertEquals(Level.QUIET, at(10, nothing, score = 0.4))
+        assertEquals(Level.ALERT, at(20, weak, hash = -1L, score = 0.4))
         assertEquals(FlagPolicy.WORDS_LABEL, FlagPolicy.partnerLabel(nothing, "porn", 0.4, "context").text)
         assertEquals(Level.NOTHING, at(181, nothing, hash = -1L, score = 0.4))
     }
 
-    /** With no body model the older first-model rules still alert; the label says nudity was not checked. */
-    @Test fun missingBodyModelAlertsButSaysUnchecked() {
-        assertEquals(Level.ALERT, at(0, null, score = 0.95, rawHit = true))
+    /** With no body model nothing alerts on the first model's word: unchecked is not more certain. */
+    @Test fun missingBodyModelIsQuiet() {
+        assertEquals(Level.QUIET, at(0, null, score = 0.95, rawHit = true))
         assertEquals("${FlagPolicy.UNCHECKED_LABEL} (porn)", FlagPolicy.partnerLabel(null, "porn", 0.95, "strong").text)
+    }
+
+    @Test fun secondModelDisagreeingMakesItQuiet() {
+        assertEquals(Level.QUIET, at(0, sure, ver = 0.2))
+        assertEquals(Level.ALERT, at(10, sure, hash = -1L, ver = 0.9))
+        assertEquals(Level.ALERT, at(20, sure, hash = 1L shl 40, ver = null))
     }
 
     @Test fun wordsLabelCarriesNoPercentage() {

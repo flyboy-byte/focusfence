@@ -31,8 +31,13 @@ class IncidentTest {
     }
 
     @Test
-    fun onlyAWeakRepeatIsUncertain() {
-        assertTrue(Incident.uncertain("repeat"))
-        for (why in listOf("body", "context", "strong", "persistent", "corroborated", null)) assertFalse(Incident.uncertain(why))
+    fun doubtfulRoutesAreUncertain() {
+        for (why in listOf("repeat", "strong", "persistent", "corroborated")) assertTrue(Incident.uncertain(why))
+        assertTrue(Incident.uncertain("context", BodyCheck.Kind.NONE))
+        assertTrue(Incident.uncertain("context", null))
+        assertFalse(Incident.uncertain("context", BodyCheck.Kind.NUDITY))
+        assertFalse(Incident.uncertain("context", BodyCheck.Kind.SUGGESTIVE))
+        assertFalse(Incident.uncertain("body", BodyCheck.Kind.NUDITY))
+        assertFalse(Incident.uncertain(null))
     }
 }

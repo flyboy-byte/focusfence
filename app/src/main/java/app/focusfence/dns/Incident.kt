@@ -10,10 +10,11 @@ class Incident(private val sameWithinMs: Long = WINDOW_MS, private val longestMs
     enum class Level { NOTHING, RECHECK, QUIET, SAME_SCENE, ALERT }
 
     /** [why] is [FlagPolicy.decide]'s answer. Call [told] once an ALERT has actually been queued. */
-    fun level(pkg: String, why: String?, hash: Long?, now: Long): Level = when {
+    fun level(pkg: String, why: String?, hash: Long?, now: Long, body: BodyCheck.Kind? = null, ver: Double? = null): Level = when {
         why == null -> Level.NOTHING
         why == FlagPolicy.RECHECK -> Level.RECHECK
-        uncertain(why) -> Level.QUIET
+        uncertain(why, body) -> Level.QUIET
+        ver != null && ver < VERIFY -> Level.QUIET
         continues(pkg, hash, now) -> Level.SAME_SCENE
         else -> Level.ALERT
     }
@@ -47,11 +48,22 @@ class Incident(private val sameWithinMs: Long = WINDOW_MS, private val longestMs
         const val LONGEST_MS = 30 * 60_000L
         private const val SAME_PICTURE = 10
 
+        /** The second model's NSFW score below which it disagrees (the 2026-12-02 held-out comparison). */
+        const val VERIFY = 0.80
+
         /**
-         * Findings that go to quiet review instead of an alert: a weak match that was only seen twice ("repeat"). The
-         * same model repeating itself is not a second opinion. Sure nudity, explicit words just before, and the first
-         * model's own rules when the body check can't run still alert.
+         * Findings that go to quiet review instead of an alert (2026-12-02 proposal, flow 3 and 5):
+         *  - a weak match only seen twice ("repeat"): the same model repeating itself is not a second opinion;
+         *  - a picture flagged by recent words with no body finding: the words already alerted on their own;
+         *  - the first model's own rules when the body check couldn't run: unchecked is not more certain.
+         * Sure nudity, and nudity or covered parts right after explicit words, still alert unless the second model
+         * disagrees ([VERIFY]).
          */
-        fun uncertain(why: String?): Boolean = why == "repeat"
+        fun uncertain(why: String?, body: BodyCheck.Kind? = null): Boolean = when (why) {
+            "repeat" -> true
+            "context" -> body == null || body == BodyCheck.Kind.NONE
+            "strong", "persistent", "corroborated" -> true
+            else -> false
+        }
     }
 }

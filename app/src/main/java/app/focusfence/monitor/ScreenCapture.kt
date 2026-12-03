@@ -455,8 +455,35 @@ object ScreenCapture {
         val sameFrame = if (wasHeld && hash != null) heldHash?.let { app.focusfence.dns.ImageHash.distance(it, hash) <= 5 } else null
         val why = flagPolicy.decide(pkg, bodyResult, verdict?.score, judged, verdict?.flagged == true, now, tier)
         heldHash = if (why == app.focusfence.dns.FlagPolicy.RECHECK) hash else null
+        val bodySummary = body?.let(app.focusfence.dns.BodyCheck::summary)
+        val srcBody = app.focusfence.dns.ImageRegions.sourceOf(bodyResult?.part,
+            listOf("whole" to wholeBody) + regions?.bodies.orEmpty().map { (i, b) -> "r$i" to b } +
+                squareBodies.mapIndexed { i, b -> "s$i" to b })
+        val srcBox = srcBody?.let { name ->
+            val i = name.drop(1).toIntOrNull() ?: return@let null
+            if (name.startsWith("s")) squares.getOrNull(i) else regions?.picked?.getOrNull(i)
+        }
+        // A second opinion on candidates, before the decision: the screen, and the part the finding came from. When it
+        // disagrees, the finding goes to quiet review instead of an alert (Incident.level).
+        var ver: Double? = null
+        var verMs: Long? = null
+        if (why != null || (bodyResult != null && bodyResult.kind != app.focusfence.dns.BodyCheck.Kind.NONE)) {
+            val v0 = android.os.SystemClock.elapsedRealtime()
+            val crop = srcBox?.let { runCatching { Bitmap.createBitmap(bitmap, it.left, it.top, it.width, it.height) }.getOrNull() }
+            ver = listOfNotNull(Verifier.score(context, bitmap), crop?.let { Verifier.score(context, it) }).maxOrNull()
+            if (crop != null && crop !== bitmap) crop.recycle()
+            if (ver != null) verMs = android.os.SystemClock.elapsedRealtime() - v0
+        }
+        // And a few screens that weren't candidates, so what the first two models miss can be measured too.
+        var outside: Boolean? = null
+        if (ver == null && (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && Math.random() < OUTSIDE_SHARE) {
+            val v0 = android.os.SystemClock.elapsedRealtime()
+            ver = Verifier.score(context, bitmap)
+            if (ver != null) { verMs = android.os.SystemClock.elapsedRealtime() - v0; outside = true }
+        }
         // A weak match only seen twice goes to quiet review: a report line and a review card, no alert or picture.
-        val level = incidents.level(pkg, why, hash, now)
+        val level = incidents.level(pkg, why, hash, now, bodyResult?.kind, ver)
+        if (level == app.focusfence.dns.Incident.Level.QUIET && why != "repeat") Monitor.perf.count("flag_quiet_$why")
         val uncertain = level == app.focusfence.dns.Incident.Level.QUIET
         val continued = level == app.focusfence.dns.Incident.Level.SAME_SCENE
         val flagged = continued || level == app.focusfence.dns.Incident.Level.ALERT
@@ -488,32 +515,6 @@ object ScreenCapture {
         when {
             why != null -> Monitor.perf.count("flag_$why")
             verdict?.flagged == true -> Monitor.perf.count("flag_held")
-        }
-        val bodySummary = body?.let(app.focusfence.dns.BodyCheck::summary)
-        val srcBody = app.focusfence.dns.ImageRegions.sourceOf(bodyResult?.part,
-            listOf("whole" to wholeBody) + regions?.bodies.orEmpty().map { (i, b) -> "r$i" to b } +
-                squareBodies.mapIndexed { i, b -> "s$i" to b })
-        val srcBox = srcBody?.let { name ->
-            val i = name.drop(1).toIntOrNull() ?: return@let null
-            if (name.startsWith("s")) squares.getOrNull(i) else regions?.picked?.getOrNull(i)
-        }
-        // Plan 21, 6d: a second opinion on candidates, recorded and nothing else. The screen, and the part the finding
-        // came from.
-        var ver: Double? = null
-        var verMs: Long? = null
-        if (why != null || (bodyResult != null && bodyResult.kind != app.focusfence.dns.BodyCheck.Kind.NONE)) {
-            val v0 = android.os.SystemClock.elapsedRealtime()
-            val crop = srcBox?.let { runCatching { Bitmap.createBitmap(bitmap, it.left, it.top, it.width, it.height) }.getOrNull() }
-            ver = listOfNotNull(Verifier.score(context, bitmap), crop?.let { Verifier.score(context, it) }).maxOrNull()
-            if (crop != null && crop !== bitmap) crop.recycle()
-            if (ver != null) verMs = android.os.SystemClock.elapsedRealtime() - v0
-        }
-        // And a few screens that weren't candidates, so what the first two models miss can be measured too.
-        var outside: Boolean? = null
-        if (ver == null && Math.random() < OUTSIDE_SHARE) {
-            val v0 = android.os.SystemClock.elapsedRealtime()
-            ver = Verifier.score(context, bitmap)
-            if (ver != null) { verMs = android.os.SystemClock.elapsedRealtime() - v0; outside = true }
         }
         // D-037: a partner-level flag goes to partners on its own, blurred, after the owner's note window.
         var queued = false

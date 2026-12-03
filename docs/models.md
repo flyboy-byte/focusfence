@@ -127,6 +127,12 @@ records the verifier; it may suppress only if on those it would drop at least ha
 "right" ones. With no "right" answers yet, it stays record-only.
 
 
+## In use since plan 21
+
+The second model (Marqo, `marqo_384_f16.tflite`, Apache-2.0) ships and decides: a finding it scores under 0.80 goes to
+quiet review instead of an alert. Chosen on the comparison below before a phone measurement or any positive set, so
+what it hides from partners is unmeasured; watch `flag_quiet_*`, `ver_ms` and review answers.
+
 ## Held-out comparison (2026-12-02)
 
 `tools/bench/compare.py` on the 2026-11-30 saved scores, held-out screens only (7615 ordinary, 137 swimwear, 662 beach).
