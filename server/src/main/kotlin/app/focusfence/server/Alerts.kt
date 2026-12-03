@@ -1,5 +1,6 @@
 package app.focusfence.server
 
+import kotlinx.coroutines.sync.withLock
 import app.focusfence.dns.Digest
 import app.focusfence.dns.LogJson
 
@@ -54,23 +55,53 @@ class Alerts(private val store: Store, private val notifier: Notifier, private v
                 d.partners.firstOrNull { it.id == partner.id }?.let { it.held = (it.held + hold.map { l -> Store.AlertEntry(now, l) }).takeLast(HELD_KEEP) }
             }
             val sendNow = lines.filterIndexed { i, _ -> routes[i] == app.focusfence.dns.AlertPrefs.Route.NOW }
-            if (sendNow.isNotEmpty()) sendLines(partner, subject, sendNow)
+            if (sendNow.isNotEmpty()) queue(device.id, partner, subject, sendNow, "alert")
             journal.info("alert dev={} partner={} now={} held={} skipped={}", device.id.take(8), partner.id.take(8),
                 sendNow.size, hold.size, lines.size - sendNow.size - hold.size)
         }
+        drain()
     }
 
-    private suspend fun sendLines(p: Store.Partner, subject: String, lines: List<String>) {
-        val html = "<p>${Web.esc(subject)}</p><ul>" +
-            lines.joinToString("") { "<li>${Web.esc(it)}</li>" } +
-            "</ul><p><a href=\"${link(p)}\">Open the report</a>. It opens in a browser you joined from, or offers to add this one.</p>"
-        if (mayEmail(p.email)) notifier.email(p.email, "Focus Fence: $subject", html)
-        else journal.info("email throttled partner={}", p.id.take(8))
+    /** Puts one message for [p] in the outbox; [drain] sends it. */
+    private fun queue(deviceId: String, p: Store.Partner, subject: String, lines: List<String>, kind: String) {
+        store.outbox.add(Outbox.MailJob(to = p.email, subject = subject, lines = lines, kind = kind, link = link(p),
+            deviceId = deviceId, partnerId = p.id, createdMs = cfg.now()))
+    }
+
+    private fun html(subject: String, lines: List<String>, link: String) = "<p>${Web.esc(subject)}</p><ul>" +
+        lines.joinToString("") { "<li>${Web.esc(it)}</li>" } +
+        "</ul><p><a href=\"$link\">Open the report</a>. It opens in a browser you joined from, or offers to add this one.</p>"
+
+    /**
+     * Sends what is due. Alerts waiting for the same partner go as one message, so a burst (a phone coming back with a
+     * backlog) isn't cut down by the per-address limit. A job leaves the outbox's pending state only on acceptance.
+     */
+    suspend fun drain() = store.outbox.sending.withLock {
+        for (job in store.outbox.tidy(cfg.now())) journal.warn("email expired kind={} partner={}", job.kind, job.partnerId.take(8))
+        val groups = store.outbox.due(cfg.now())
+            .groupBy { if (it.kind == "alert") "alert|${it.to}|${it.deviceId}|${it.partnerId}" else it.id }
+        for (jobs in groups.values) {
+            val first = jobs.first()
+            val ids = jobs.map { it.id }.toSet()
+            if (!mayEmail(first.to)) {
+                journal.info("email throttled partner={}", first.partnerId.take(8))
+                store.outbox.defer(ids, cfg.now() + cfg.emailMinIntervalMs)
+                continue
+            }
+            val lines = jobs.flatMap { it.lines }
+            val subject = if (jobs.size == 1) first.subject else "${lines.size} alerts"
+            val body = if (lines.isEmpty()) first.html else html(subject, lines, first.link)
+            val accepted = runCatching { notifier.email(first.to, "Focus Fence: $subject", body) }.getOrDefault(false)
+            if (accepted) store.outbox.markSent(ids, cfg.now()) else store.outbox.markFailed(ids, cfg.now())
+        }
     }
 
     /** One partner, now, whatever their alert choices: being removed, or a device added in their name. */
     suspend fun emailOne(p: Store.Partner, subject: String, lines: List<String>) {
-        if (p.email.isNotEmpty()) sendLines(p, subject, lines)
+        if (p.email.isEmpty()) return
+        // The address is kept in the job: this still goes after the partner's record is deleted.
+        queue("", p, subject, lines, "notice")
+        drain()
     }
 
     /** Plan 12 §5: what each partner was holding goes out together, once a day at 7 their time, never inside quiet hours. */
@@ -81,9 +112,12 @@ class Alerts(private val store: Store, private val notifier: Notifier, private v
             val day = app.focusfence.dns.AlertPrefs.day(prefs, now)
             if (!app.focusfence.dns.AlertPrefs.flushDue(prefs, app.focusfence.dns.AlertPrefs.hour(prefs, now), day, p.lastFlushDay, true)) continue
             val lines = p.held.map { "${Web.time(it.t)}: ${it.text}" }
-            store.updateDevice(d.id) { dev -> dev.partners.firstOrNull { it.id == p.id }?.apply { held = emptyList(); lastFlushDay = day } }
-            journal.info("held sent dev={} partner={} n={}", d.id.take(8), p.id.take(8), lines.size)
-            if (p.emailsAlerts(now)) sendLines(p, "${lines.size} alert${if (lines.size == 1) "" else "s"} held for you", lines)
+            // The job is on disk before the held lines are cleared.
+            store.updateDevice(d.id) { dev ->
+                if (p.emailsAlerts(now)) queue(d.id, p, "${lines.size} alert${if (lines.size == 1) "" else "s"} held for you", lines, "held")
+                dev.partners.firstOrNull { it.id == p.id }?.apply { held = emptyList(); lastFlushDay = day }
+            }
+            journal.info("held queued dev={} partner={} n={}", d.id.take(8), p.id.take(8), lines.size)
         }
     }
 
@@ -117,17 +151,19 @@ class Alerts(private val store: Store, private val notifier: Notifier, private v
                 )
             }
             if (now - d.lastReportMs >= cfg.reportEveryMs) {
-                store.updateDevice(d.id) { it.lastReportMs = now }
                 // D-023: the server can't read the report, so the email is only a pointer to it.
                 for (p in d.partners.filter { it.ready && it.emailsAlerts(now) }) {
-                    if (mayEmail(p.email)) notifier.email(
-                        p.email, "Focus Fence: weekly report",
-                        "<p>This week's Focus Fence report is ready. It is end-to-end encrypted, so it opens in your browser, " +
+                    store.outbox.add(Outbox.MailJob(
+                        to = p.email, subject = "weekly report", kind = "weekly", deviceId = d.id, partnerId = p.id, createdMs = now,
+                        html = "<p>This week's Focus Fence report is ready. It is end-to-end encrypted, so it opens in your browser, " +
                             "not in this email.</p><p><a href=\"${link(p)}\">Open the report</a>.</p>",
-                    )
+                    ))
                 }
+                store.updateDevice(d.id) { it.lastReportMs = now }
             }
         }
+        // Retries, and mail our own rate limit put off.
+        drain()
     }
 
     companion object {

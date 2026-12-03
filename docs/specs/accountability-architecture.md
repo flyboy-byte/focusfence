@@ -185,7 +185,9 @@ before forgetting the key (and their app flags the silence if that post fails).
 
 ### Notification channels
 
-- **Email** (Resend): weekly report, alerts, invite confirmation.
+- **Email** (Resend or SMTP): weekly report, alerts, invite confirmation. Alerts, held messages, weekly reports and
+  removal notices wait in an outbox until the provider accepts them (retries for 48 h, then counted as given up on the
+  admin page). Mail is at least once, never silently dropped: a crash right after acceptance can send one twice.
 - **SMS** (Twilio or Telnyx behind one `Notifier` interface): alerts only, opt-in on the join form
   or report page, confirmed with a 6-digit code (carrier consent), throttled to one per partner
   per 10 min. Weekly reports stay email.

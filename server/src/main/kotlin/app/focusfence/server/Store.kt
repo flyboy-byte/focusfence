@@ -25,6 +25,9 @@ class Store(private val root: File) {
         File(root, "groups").mkdirs()
     }
 
+    /** Mail waiting to be sent; one per data directory, shared by everything that sends. */
+    val outbox = Outbox(File(root, "outbox.json"))
+
     /**
      * Plan 13: one kind of partner, a person with one or more devices (their app, or a browser). Each device made its own
      * key pair; the owner's phone seals the report key to each device's public key ([PartnerDevice.sealed]), so the

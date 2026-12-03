@@ -13,38 +13,6 @@ import kotlin.test.assertTrue
 
 /** Historical baseline probes, not desired behavior. See the audit README before running or copying. */
 class ReassessmentProbe {
-    @Test fun failedHeldEmailLosesPendingState() = runBlocking {
-        withStore { store, id, now ->
-            store.updateDevice(id) { d -> d.partners = listOf(partner(now).copy(
-                held = listOf(Store.AlertEntry(now - 1_000, "Synthetic status change")))) }
-            var attempts = 0
-            val notifier = object : Notifier {
-                override suspend fun email(to: String, subject: String, html: String): Boolean { attempts++; return false }
-            }
-            val alerts = Alerts(store, notifier, Config("https://example.invalid", now = { now }))
-            alerts.sweep()
-            assertEquals(1, attempts)
-            assertTrue(store.device(id)!!.partners.single().held.isEmpty())
-            alerts.sweep()
-            assertEquals(1, attempts, "failed mail is not pending for another attempt")
-        }
-    }
-
-    @Test fun failedWeeklyEmailAdvancesSchedule() = runBlocking {
-        withStore { store, id, now ->
-            store.updateDevice(id) { it.partners = listOf(partner(now)); it.lastReportMs = now - 8 * DAY }
-            var attempts = 0
-            val notifier = object : Notifier {
-                override suspend fun email(to: String, subject: String, html: String): Boolean { attempts++; return false }
-            }
-            val alerts = Alerts(store, notifier, Config("https://example.invalid", now = { now }))
-            alerts.sweep()
-            assertEquals(now, store.device(id)!!.lastReportMs)
-            alerts.sweep()
-            assertEquals(1, attempts)
-        }
-    }
-
     @Test fun separateAppendsAtSameTimeFallBehindCursor() {
         val first = FeedCursor.read(listOf(1000L to "A"), 900) { it.first }
         val next = FeedCursor.read(listOf(1000L to "A", 1000L to "B"), first.cursor) { it.first }

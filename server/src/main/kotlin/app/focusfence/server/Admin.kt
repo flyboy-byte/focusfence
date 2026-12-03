@@ -314,7 +314,12 @@ pre.codes{font:600 1.05em/1.7 ui-monospace,monospace;background:var(--bg);border
                     "<div class='card'><div class='mut'>Silent phones</div><div class='big ${if (silent > 0) "bad" else "ok"}'>$silent</div><div class='mut'>no check-in for ${Alerts.minutes(cfg.staleMs)}</div></div></div>" +
                     "<div class='card'><h2>Enrollment</h2><p>${if (cfg.enrollToken == null && live == 0 && codes.list().isEmpty()) "<span class='bad'>Open: anyone who finds this server can enroll a phone.</span>" else "Closed: a code is needed."} " +
                     "$live live code(s)${if (cfg.enrollToken != null) " plus the bootstrap code" else ""}. <a href='/admin/codes'>People and codes</a></p></div>" +
-                    "<div class='card'><h2>Server</h2><p class='mut'>Up for ${ago(startedMs).removeSuffix(" ago")} · public URL ${Web.esc(cfg.publicUrl)} · alerts after ${Alerts.minutes(cfg.staleMs)} of silence · email: ${if (cfg.adminEmails.isNotEmpty()) "${cfg.adminEmails.size} admin(s)" else ""} · invite emails capped at ${cfg.inviteEmailDailyCap}/day</p></div>"
+                    "<div class='card'><h2>Server</h2><p class='mut'>Up for ${ago(startedMs).removeSuffix(" ago")} · public URL ${Web.esc(cfg.publicUrl)} · alerts after ${Alerts.minutes(cfg.staleMs)} of silence · email: ${if (cfg.adminEmails.isNotEmpty()) "${cfg.adminEmails.size} admin(s)" else ""} · invite emails capped at ${cfg.inviteEmailDailyCap}/day</p></div>" +
+                    store.outbox.stats(now).let { m ->
+                        "<div class='card'><h2>Partner email</h2><p>${m.pending} waiting" +
+                            (if (m.pending > 0) ", the oldest for ${Alerts.minutes(m.oldestPendingMs)}" else "") +
+                            ". In the last 7 days: ${m.sent} accepted, <span class='${if (m.expired > 0) "bad" else "ok"}'>${m.expired} given up</span>.</p></div>"
+                    }
             }
         }
         return shell(s, tab, body)

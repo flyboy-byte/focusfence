@@ -1,0 +1,95 @@
+package app.focusfence.server
+
+import kotlinx.coroutines.runBlocking
+import java.io.File
+import java.nio.file.Files
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class OutboxTest {
+    private var clock = 1_800_000_000_000L
+    private val dir: File = Files.createTempDirectory("ff-outbox").toFile()
+    private val store = Store(dir)
+    private val notifier = FakeNotifier()
+    private val alerts = Alerts(store, notifier, Config("https://ff.test", now = { clock }))
+    private val id = store.createDevice("synthetic-key", clock).id
+
+    private fun partner(held: List<Store.AlertEntry> = emptyList()) = Store.Partner(
+        "p", "Example", "synthetic-token-of-enough-length", clock, email = "test@example.invalid",
+        devices = listOf(Store.PartnerDevice("pd", Store.KIND_WEB, "Browser", "k", clock, sealed = "s")), held = held,
+    )
+
+    private fun setUp(p: Store.Partner = partner()) = store.updateDevice(id) { it.partners = listOf(p) }
+    private fun pending() = store.outbox.stats(clock).pending
+
+    @Test
+    fun aRefusedHeldMessageIsRetried() = runBlocking {
+        setUp(partner(listOf(Store.AlertEntry(clock - 1000, "Synthetic change"))))
+        notifier.failEmails = true
+        alerts.sweep()
+        assertTrue(notifier.emails.isEmpty())
+        assertEquals(1, pending())
+        notifier.failEmails = false
+        clock += 2 * 60_000
+        store.updateDevice(id) { it.lastSeenMs = clock }
+        alerts.sweep()
+        assertTrue(notifier.emails.single().third.contains("Synthetic change"))
+        assertEquals(0, pending())
+    }
+
+    @Test
+    fun aRefusedWeeklyMessageIsRetried() = runBlocking {
+        setUp()
+        store.updateDevice(id) { it.lastReportMs = clock - 8L * 24 * 3_600_000 }
+        notifier.failEmails = true
+        alerts.sweep()
+        notifier.failEmails = false
+        clock += 2 * 60_000
+        store.updateDevice(id) { it.lastSeenMs = clock }
+        alerts.sweep()
+        assertEquals(1, notifier.emails.count { it.second.contains("weekly") })
+    }
+
+    @Test
+    fun pendingMailSurvivesARestart() = runBlocking {
+        setUp()
+        notifier.failEmails = true
+        alerts.toPartners(store.device(id)!!, "protection changed", listOf("Filter turned off"))
+        assertEquals(1, Outbox(File(dir, "outbox.json")).stats(clock).pending)
+    }
+
+    @Test
+    fun alertsPutOffByTheRateLimitGoTogetherAndAreNotCountedAsTries() = runBlocking {
+        setUp()
+        alerts.toPartners(store.device(id)!!, "protection changed", listOf("one"))
+        for (line in listOf("two", "three", "four")) alerts.toPartners(store.device(id)!!, "protection changed", listOf(line))
+        assertEquals(1, notifier.emails.size)
+        assertTrue(store.outbox.due(clock + 120_000).all { it.attempts == 0 })
+        clock += 2 * 60_000
+        alerts.drain()
+        assertEquals(2, notifier.emails.size)
+        val second = notifier.emails.last().third
+        assertTrue(listOf("two", "three", "four").all { second.contains("<li>$it</li>") }, second)
+    }
+
+    @Test
+    fun mailTooOldToMatterExpiresVisibly() = runBlocking {
+        setUp()
+        notifier.failEmails = true
+        alerts.toPartners(store.device(id)!!, "protection changed", listOf("Filter turned off"))
+        clock += Outbox.EXPIRE_MS + 1
+        alerts.drain()
+        assertEquals(0 to 1, store.outbox.stats(clock).let { it.pending to it.expired })
+    }
+
+    @Test
+    fun aFullOutboxDropsTheOldestAlertNeverANotice() {
+        val box = store.outbox
+        box.add(Outbox.MailJob(id = "n", to = "a@example.invalid", subject = "s", kind = "notice", createdMs = clock))
+        repeat(Outbox.MAX_PENDING) { box.add(Outbox.MailJob(id = "a$it", to = "a@example.invalid", subject = "s", kind = "alert", createdMs = clock)) }
+        val due = box.due(clock).map { it.id }.toSet()
+        assertEquals(Outbox.MAX_PENDING, due.size)
+        assertTrue("n" in due && "a0" !in due)
+    }
+}

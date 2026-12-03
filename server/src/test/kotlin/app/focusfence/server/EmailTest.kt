@@ -57,4 +57,10 @@ class EmailTest {
         val n = LiveNotifier(null, "ff@example.com") { env[it] }
         assertTrue(!runBlocking { n.email("sam@example.com", "x", "y") })
     }
+
+    @Test
+    fun anSmtpOnlyServerCanSendEmail() {
+        assertTrue(LiveNotifier(null, "ff@example.com") { mapOf("FF_SMTP_HOST" to "127.0.0.1")[it] }.emailAvailable)
+        assertTrue(!LiveNotifier(null, "ff@example.com") { null }.emailAvailable)
+    }
 }

@@ -169,6 +169,11 @@ private fun Store.UnlockRequest.status(now: Long) =
 fun main(args: Array<String>) {
     val env: (String) -> String? = { System.getenv(it) }
     val trusted = TrustedProxies.parse(env("FF_TRUSTED_PROXIES"))
+    val notifier = LiveNotifier(
+        resendKey = env("RESEND_API_KEY"),
+        mailFrom = env("FF_MAIL_FROM") ?: "accountability@localhost",
+        env = env,
+    )
     val cfg = Config(
         publicUrl = (env("FF_PUBLIC_URL") ?: "http://localhost:8080").trimEnd('/'),
         androidPackage = env("FF_ANDROID_PACKAGE")?.trim()?.takeIf { it.matches(Regex("[A-Za-z0-9_.]{3,100}")) } ?: Web.DEFAULT_PACKAGE,
@@ -177,7 +182,8 @@ fun main(args: Array<String>) {
         enrollToken = env("FF_ENROLL_TOKEN")?.takeIf { it.isNotBlank() },
         appUrl = env("FF_APP_URL")?.takeIf { it.startsWith("https://") } ?: "https://github.com/flyboy-byte/focusfence/releases/latest",
         adminEmails = env("FF_ADMIN_EMAILS").orEmpty().split(",").map { it.trim() }.filter { it.contains("@") },
-        emailConfigured = !env("RESEND_API_KEY").isNullOrBlank(),
+        // One answer for mail sending and the admin page: SMTP counts too.
+        emailConfigured = notifier.emailAvailable,
         maxDevices = (env("FF_MAX_DEVICES") ?: "100").toInt(),
         maxDataBytes = (env("FF_MAX_DATA_MB") ?: "2048").toLong() * 1024 * 1024,
     )
@@ -185,11 +191,6 @@ fun main(args: Array<String>) {
     val store = Store(File(env("FF_DATA_DIR") ?: "data"))
     store.purgeLegacyRecords().takeIf { it > 0 }?.let { println("D-023: deleted $it readable activity record files from earlier versions") }
     store.migrateToV2().takeIf { it > 0 }?.let { println("plan 13: cleared old partner data from $it devices (partners re-join with the new invites)") }
-    val notifier = LiveNotifier(
-        resendKey = env("RESEND_API_KEY"),
-        mailFrom = env("FF_MAIL_FROM") ?: "accountability@localhost",
-        env = env,
-    )
     val alerts = Alerts(store, notifier, cfg)
     thread(isDaemon = true, name = "sweep") {
         while (true) {
