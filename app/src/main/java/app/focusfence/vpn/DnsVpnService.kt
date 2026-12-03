@@ -128,6 +128,7 @@ class DnsVpnService : VpnService() {
         private const val UDP_TIMEOUT_MS = 1500
         /** How long a looked-up underlying network + its DNS servers is trusted. */
         private const val UNDERLYING_TTL_MS = 15_000L
+        private val READER_RESTART_MS = longArrayOf(3_000, 15_000)
         /** Ad/tracker blocks are stable — let clients cache them for an hour. */
         private const val AD_BLOCK_TTL_SECONDS = 3600
         /** User rules change with schedules/budgets — keep their cache short. */
@@ -603,7 +604,11 @@ class DnsVpnService : VpnService() {
         Monitor.perf.count("vpn_reader_exit")
         // The owner still wants the filter on: VpnWanted is left alone.
         stopVpn()
-        VpnKeeper.check(this)
+        // Not at once: Android still lists the tunnel just closed, which reads as another VPN and rules a start out
+        // (seen on an emulator, 2026-12-02). The second look covers a slow teardown.
+        val app = applicationContext
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        for (delay in READER_RESTART_MS) main.postDelayed({ VpnKeeper.check(app) }, delay)
     }
 
     private fun handlePacket(packet: ByteArray) {

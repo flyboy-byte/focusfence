@@ -1,7 +1,8 @@
 # Next release (draft): plan 21, built 2026-12-02
 
-Not released. Unit and server tests only: **nothing here has been checked on a phone, a partner's browser or the live
-server.** Plan and reasons: [`plans/21-reliability.md`](../plans/21-reliability.md). **Deploy the server (2.4+) before
+Not released. Unit and server tests, plus an Android 15 emulator for the filter only: upgrade from 3.4.1 restarts it, a
+closed tunnel is restarted (this found and fixed a timing bug), off and on, and a reboot. **Nothing was checked on a
+phone, a partner's browser or the live server; screen checks, partners and the second model were not run.** Plan and reasons: [`plans/21-reliability.md`](../plans/21-reliability.md). **Deploy the server (2.4+) before
 or with the app**: the app sends an alert backlog in several calls, which the old server's email limit partly drops.
 No protocol level change: old apps and old servers keep working.
 
