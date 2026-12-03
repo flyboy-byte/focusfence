@@ -81,4 +81,19 @@ class BodyCheckTest {
         // Never a nudity finding on its own.
         org.junit.Assert.assertEquals(BodyCheck.Kind.NONE, BodyCheck.classify(woman).kind)
     }
+
+    @Test
+    fun anAnchorCountsOnlyForItsWinningLabel() {
+        val out = output(Triple("FEMALE_BREAST_COVERED", 0, 0.8f), Triple("FEMALE_BREAST_EXPOSED", 0, 0.5f))
+        assertEquals(0.0, BodyCheck.best(out, anchors).getValue("FEMALE_BREAST_EXPOSED"), 1e-6)
+        assertEquals(0.5, BodyCheck.bestRaw(out, anchors).getValue("FEMALE_BREAST_EXPOSED"), 1e-6)
+    }
+
+    @Test
+    fun ofOverlappingBoxesOnlyTheStrongestStays() {
+        val out = output(Triple("BUTTOCKS_EXPOSED", 0, 0.9f), Triple("BUTTOCKS_COVERED", 1, 0.6f), Triple("FACE_FEMALE", 2, 0.5f))
+        fun box(anchor: Int, x: Float) { out[anchor] = x; out[anchors + anchor] = 50f; out[2 * anchors + anchor] = 40f; out[3 * anchors + anchor] = 40f }
+        box(0, 50f); box(1, 52f); box(2, 200f)
+        assertEquals(listOf("BUTTOCKS_EXPOSED", "FACE_FEMALE"), BodyCheck.detections(out, anchors).map { it.label })
+    }
 }
