@@ -319,7 +319,7 @@
       }
     });
     var body = el('div');
-    if (!items.length) body.appendChild(el('p', 'Nothing happened in this period.', 'muted'));
+    if (!items.length) body.appendChild(el('p', 'No events in the available records for this period.', 'muted'));
     // The same news again and again on one day is one line with a count and when it started.
     var grouped = [];
     items.forEach(function (it) {
@@ -332,7 +332,7 @@
       var day = dayName(it.t);
       if (day !== lastDay) { body.appendChild(el('p', day, 'day')); lastDay = day; }
       var row = el('div', null, 'ev ' + it.kind);
-      row.appendChild(el('span', it.exact ? hm(it.t) : 'by ' + hm(it.t), 'evt'));
+      row.appendChild(el('span', it.exact ? 'Alert · ' + hm(it.t) : 'Summary · by ' + hm(it.t), 'evt'));
       row.appendChild(el('span', it.n > 1 ? it.text + ' (' + it.n + ' times since ' + hm(it.first) + ')' : it.text));
       body.appendChild(row);
     });
