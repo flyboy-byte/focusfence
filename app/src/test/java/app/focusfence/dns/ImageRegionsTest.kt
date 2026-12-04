@@ -86,4 +86,13 @@ class ImageRegionsTest {
         org.junit.Assert.assertEquals(null, ImageRegions.sourceOf("C", inputs))
         org.junit.Assert.assertEquals(null, ImageRegions.sourceOf(null, inputs))
     }
+
+    @Test fun riskIsPairedWithTheInputTheFindingCameFrom() {
+        val regions = listOf(0.2, 0.9)
+        org.junit.Assert.assertEquals(0.2, ImageRegions.pairedRisk("r0", 0.5, regions, 0.9)!!, 1e-9)
+        org.junit.Assert.assertEquals(0.5, ImageRegions.pairedRisk("whole", 0.5, regions, 0.9)!!, 1e-9)
+        org.junit.Assert.assertEquals(0.5, ImageRegions.pairedRisk("s2", 0.5, regions, 0.9)!!, 1e-9)
+        org.junit.Assert.assertEquals(0.9, ImageRegions.pairedRisk(null, 0.5, regions, 0.9)!!, 1e-9)
+        org.junit.Assert.assertEquals(0.9, ImageRegions.pairedRisk("r7", 0.5, regions, 0.9)!!, 1e-9)
+    }
 }

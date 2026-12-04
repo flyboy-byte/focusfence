@@ -442,7 +442,12 @@ object ScreenCapture {
         val suggestive = bodyResult?.kind == app.focusfence.dns.BodyCheck.Kind.SUGGESTIVE
         // A woman in the picture rates it a little higher for the context bar (BodyCheck.FEMALE_BOOST).
         if (body != null && app.focusfence.dns.BodyCheck.female(body)) Monitor.perf.count("body_female")
-        val judged = verdict?.let { app.focusfence.dns.BodyCheck.judged(it.score, body) }
+        val srcBody = app.focusfence.dns.ImageRegions.sourceOf(bodyResult?.part,
+            listOf("whole" to wholeBody) + regions?.bodies.orEmpty().map { (i, b) -> "r$i" to b } +
+                squareBodies.mapIndexed { i, b -> "s$i" to b })
+        // The score paired with the input the finding came from (not the highest anywhere), judged for context.
+        val pairedScore = app.focusfence.dns.ImageRegions.pairedRisk(srcBody, wholeVerdict?.score, regions?.scores.orEmpty(), verdict?.score)
+        val judged = pairedScore?.let { app.focusfence.dns.BodyCheck.judged(it, body) }
         val wasHeld = flagPolicy.holding(pkg, now)
         val appGroup = group(context, pkg)
         val site = if (appGroup == app.focusfence.dns.WatchScope.Group.BROWSERS)
@@ -456,9 +461,6 @@ object ScreenCapture {
         val why = flagPolicy.decide(pkg, bodyResult, verdict?.score, judged, verdict?.flagged == true, now, tier)
         heldHash = if (why == app.focusfence.dns.FlagPolicy.RECHECK) hash else null
         val bodySummary = body?.let(app.focusfence.dns.BodyCheck::summary)
-        val srcBody = app.focusfence.dns.ImageRegions.sourceOf(bodyResult?.part,
-            listOf("whole" to wholeBody) + regions?.bodies.orEmpty().map { (i, b) -> "r$i" to b } +
-                squareBodies.mapIndexed { i, b -> "s$i" to b })
         val srcBox = srcBody?.let { name ->
             val i = name.drop(1).toIntOrNull() ?: return@let null
             if (name.startsWith("s")) squares.getOrNull(i) else regions?.picked?.getOrNull(i)
@@ -597,6 +599,7 @@ object ScreenCapture {
     private class RegionResult(
         val best: Classification.Verdict?, val bestScores: Map<String, Double>?, val body: Map<String, Double>?, val summary: String,
         val bestAt: Int, val bodies: List<Pair<Int, Map<String, Double>?>>, val picked: List<app.focusfence.dns.ImageRegions.Box>,
+        val scores: List<Double?>,
     )
 
     /**
@@ -615,12 +618,14 @@ object ScreenCapture {
         var body: Map<String, Double>? = null
         var bodyRuns = 0
         val bodies = ArrayList<Pair<Int, Map<String, Double>?>>()
+        val scores = MutableList<Double?>(picked.size) { null }
         picked.forEachIndexed { i, b ->
             val crop = runCatching { Bitmap.createBitmap(bitmap, b.left, b.top, b.width, b.height) }.getOrNull() ?: return@forEachIndexed
             try {
                 val s = classifier.classify(crop) ?: return@forEachIndexed
                 val v = Classification.riskVerdict(s, threshold) ?: return@forEachIndexed
                 Monitor.perf.count("region_runs")
+                scores[i] = v.score
                 if (best == null || v.score > best!!.score) { best = v; bestAt = i; bestScores = s }
                 if (v.flagged || v.score >= bodyFrom) {
                     bodyRuns++
@@ -640,7 +645,7 @@ object ScreenCapture {
         val summary = "n=${picked.size},src=$src" +
             (b?.let { ",best=${it.label}:${"%.3f".format(java.util.Locale.ROOT, it.score)}@$bestAt" } ?: "") +
             (if (bodyRuns > 0) ",body=$bodyRuns" else "")
-        return RegionResult(b, bestScores, body, summary, bestAt, bodies, picked)
+        return RegionResult(b, bestScores, body, summary, bestAt, bodies, picked, scores)
     }
 
     private fun ensureClassifier(context: android.content.Context) {

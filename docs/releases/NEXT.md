@@ -34,6 +34,9 @@ No protocol level change: old apps and old servers keep working.
 | NudeNet output counted every label on every box | The winning label per box, overlaps removed. **Changes what is detected**, slightly; its own commit if it should wait |
 | Any first-model finding could alert | A second model checks each one; if it disagrees, quiet review. Words-only pictures and unchecked ones are quiet too; the words still alert on their own |
 | A woman in the picture raised its score | No longer |
+| The bar after explicit words used the screen's highest score | It uses the score of the picture the body finding came from |
+| A box clipped at the picture's edge could be counted differently from NudeNet's own code | Matches it, tested against the reference |
+| A card on the server didn't say when no partner could open it | It does |
 | A weak match seen twice alerted with a picture | **A quiet report line and a review card.** Some real pictures that only score weakly are now quiet |
 | One scene could alert again and again | Told once while it lasts (up to 30 minutes) |
 | A review card showed raw scores | It says why in words; scores on request |

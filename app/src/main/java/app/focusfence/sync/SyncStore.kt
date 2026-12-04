@@ -135,6 +135,10 @@ object SyncStore {
     /** Plan 21: the same by the server's numbering; 0 until it has given one. */
     fun ownerNoticeSeq(context: Context): Long = prefs(context).getLong("owner_notice_seq", 0)
     fun setOwnerNoticeSeq(context: Context, seq: Long) { prefs(context).edit().putLong("owner_notice_seq", seq).apply() }
+    /** How many partners the server listed at the last look (Partners tab); -1 before any. For review cards. */
+    fun partnerCount(context: Context): Int = prefs(context).getInt("partner_count", -1)
+    fun setPartnerCount(context: Context, n: Int) { prefs(context).edit().putInt("partner_count", n).apply() }
+
     fun lastOk(context: Context): Long = prefs(context).getLong(KEY_OK, 0)
     fun lastError(context: Context): String? = prefs(context).getString(KEY_ERROR, null)
 

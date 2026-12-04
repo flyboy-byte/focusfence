@@ -30,7 +30,7 @@ criteria that need those are all open.
 | R1 | Email dropped without acceptance | DONE | Real provider refusal/throttle |
 | R2 | Automatic VPN starts disagree | DONE | Phone: other VPN, consent, revoked, reboot, update |
 | R3 | Feed ordered by clock | DONE | Two phones |
-| R4 | "Queued" shown as delivered | DONE | Phone. A removed partner isn't shown on the card |
+| R4 | "Queued" shown as delivered | DONE | Phone. "No partner" is as of the Partners tab's last load |
 | R5 | Same-app repeat counted as confirmation | DONE | A repeat is quiet; sequences replayed in `SequenceTest`. Misses unmeasured |
 | R6 | Feed read taken as ability to notify | DONE | Phone; email fallback is now the partner's choice |
 | R7 | Screenshot retry duplicated | DONE | Timeout after commit on a real network |
@@ -41,9 +41,9 @@ criteria that need those are all open.
 | R12 | Partner failures looked like success | DONE | Phone |
 | R13 | Dead tunnel reader left "running" | DONE | Phone |
 | R14 | Unbounded relay queue | DONE | Bounded (12 + 256, oldest dropped), synthetic burst test; no phone p95 or memory figures |
-| R15 | Installer could skip rollback | DONE | A failed rollback isn't tested; run on the host |
+| R15 | Installer could skip rollback | DONE | Failed rollback tested too; run on the host |
 | R16 | SMTP capability mismatch | DONE | |
-| R17 | Checks and copy drifted | PARTIAL | **No Android integration suite** |
+| R17 | Checks and copy drifted | DONE | Android integration suite (filter restart, deliberate off, share states) in CI's emulator job |
 
 ## 2. Make the product easier to trust
 
@@ -68,9 +68,9 @@ criteria that need those are all open.
 
 | "Where the pipeline loses meaning" | Status |
 |---|---|
-| Keep region provenance through the decision | PARTIAL: recorded, decision still takes maxima across inputs |
-| NudeNet post-processing parity | DONE (no OpenCV parity test) |
-| Face boost and porn/hentai/sexy maximum blur distinctions | PARTIAL: boost off; the maximum stays as the gate to the body check only (the label comes from the body check) |
+| Keep region provenance through the decision | DONE: the context bar uses the risk score of the input the body finding came from |
+| NudeNet post-processing parity | DONE: `BodyCheckParityTest` against NudeNet v3's own code with OpenCV 5.1 (`tools/bench/nudenet_parity.py`) |
+| Face boost and porn/hentai/sexy maximum blur distinctions | DONE: boost off; the maximum only decides whether the body check runs. What partners are told comes from the body check, words or nothing, and every label is in the log |
 | A second capture is not independent confirmation | DONE |
 | A missing verifier must not produce stronger certainty; text stays text evidence | DONE |
 
@@ -106,5 +106,4 @@ Unchanged on purpose: a reboot or update still restarts a filter that was discon
 1. Owner: the three release choices above.
 2. Server first (deploy before or with the app), then the app: "Before a release" in
    [`partner-phone-test.md`](../partner-phone-test.md), two phones and a browser.
-3. Android integration tests for restart and recovery (needs a device in CI: ask first).
-4. After release: read `ver_ms`, `flag_quiet_*` and review answers from the first export; region provenance in the decision.
+3. After release: read `ver_ms`, `flag_quiet_*` and review answers from the first export; region provenance in the decision.

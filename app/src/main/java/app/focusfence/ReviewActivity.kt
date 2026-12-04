@@ -150,7 +150,9 @@ class ReviewActivity : AppCompatActivity() {
             app.focusfence.dns.ShareState.State.EXPIRED -> getString(R.string.review_status_expired)
             app.focusfence.dns.ShareState.State.SENDING -> getString(R.string.review_status_sending)
             app.focusfence.dns.ShareState.State.ON_SERVER ->
-                getString(R.string.review_status_on_server, DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(t)))
+                getString(R.string.review_status_on_server, DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(t))) +
+                    // Removed partners can't open it: say so rather than imply someone will see it.
+                    if (app.focusfence.sync.SyncStore.partnerCount(this) == 0) " " + getString(R.string.review_status_no_partners) else ""
             app.focusfence.dns.ShareState.State.UNKNOWN -> getString(R.string.review_status_unrecorded)
         }
     }

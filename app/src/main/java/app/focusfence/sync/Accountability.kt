@@ -198,6 +198,7 @@ object Accountability {
         check(r.code == 200) { "Couldn't load partners (HTTP ${r.code})." }
         val arr = r.body?.optJSONArray("partners")
         val inv = r.body?.optJSONArray("invites")
+        SyncStore.setPartnerCount(ctx, arr?.length() ?: 0)
         return Partners(
             (0 until (arr?.length() ?: 0)).map { i ->
                 val p = arr!!.getJSONObject(i)

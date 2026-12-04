@@ -482,6 +482,7 @@
     <string name="review_status_same_scene">Same scene as one already sent. Nothing new went to partners.</string>
     <string name="review_status_uncertain">Not sure enough to alert. A line in your report, no picture.</string>
     <string name="review_status_window">Goes to partners in %1$d min. Answering here doesn\'t stop that.</string>
+    <string name="review_status_no_partners">No partner can open the report now.</string>
     <string name="review_status_failed">Last try to send this failed. It will be tried again.</string>
     <string name="review_status_expired">This never reached the server and was given up after 7 days.</string>
     <string name="review_status_waiting">Waiting for a connection to send it to partners.</string>

@@ -87,13 +87,15 @@ object BodyCheck {
     /** Below this an anchor is not a candidate: under what the logs record ([ShotContext.parts]). */
     private const val CANDIDATE = 0.10f
     private const val OVERLAP = 0.45f
+    /** NudeNet 320n's input side, in model pixels. */
+    const val INPUT_SIZE = 320f
 
     /**
      * NudeNet's own post-processing (plan 21, 6b): each anchor counts only for its winning label, and of boxes that
      * overlap by more than [OVERLAP] only the strongest stays, whatever its label. [out] is laid out
      * [4 + labels][anchors], the first four rows being centre x, centre y, width and height.
      */
-    fun detections(out: FloatArray, anchors: Int): List<Detection> {
+    fun detections(out: FloatArray, anchors: Int, size: Float = INPUT_SIZE): List<Detection> {
         require(out.size >= (4 + LABELS.size) * anchors) { "output too small" }
         val candidates = ArrayList<Detection>()
         for (a in 0 until anchors) {
@@ -102,7 +104,10 @@ object BodyCheck {
             for (c in LABELS.indices) if (out[(4 + c) * anchors + a] > top) { top = out[(4 + c) * anchors + a]; win = c }
             if (win < 0 || top < CANDIDATE) continue
             val x = out[a]; val y = out[anchors + a]; val w = out[2 * anchors + a]; val h = out[3 * anchors + a]
-            candidates += Detection(LABELS[win], top.toDouble(), floatArrayOf(x - w / 2, y - h / 2, x + w / 2, y + h / 2))
+            // Clipped to the picture, as the reference does before its overlap test.
+            val l = (x - w / 2).coerceIn(0f, size); val t = (y - h / 2).coerceIn(0f, size)
+            val r = minOf(l + w, size); val b = minOf(t + h, size)
+            candidates += Detection(LABELS[win], top.toDouble(), floatArrayOf(l, t, r, b))
         }
         val kept = ArrayList<Detection>()
         for (d in candidates.sortedByDescending { it.score }) if (kept.none { overlap(it.box, d.box) > OVERLAP }) kept += d
@@ -110,6 +115,9 @@ object BodyCheck {
     }
 
     private fun overlap(a: FloatArray, b: FloatArray): Float {
+        // OpenCV's rule, for parity: two empty boxes (clipped off the picture) count as the same box.
+        val areas = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1])
+        if (areas <= 1.1920929e-7f) return 1f
         val w = minOf(a[2], b[2]) - maxOf(a[0], b[0])
         val h = minOf(a[3], b[3]) - maxOf(a[1], b[1])
         if (w <= 0 || h <= 0) return 0f

@@ -58,6 +58,42 @@ jobs:
           name: focus-fence-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
 
+  # Plan 21, R17: the filter's lifecycle and share states on a real Android, in an emulator on CI's machine.
+  android-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Integration tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: ./gradlew connectedDebugAndroidTest
+
+      - name: Upload report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-integration-report
+          path: app/build/reports/androidTests/
+
   # The accountability backend prototype. It compiles the phone's pure dns/ code
   # too, so this also proves that code stays free of Android types.
   server:

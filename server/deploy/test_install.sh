@@ -19,7 +19,7 @@ stub sleep 'exit 0'
 stub java 'exit 0'
 # The restart fails while the version file named in FF_BAD_RESTART is the live one.
 stub systemctl '[ "$1" = restart ] && [ "$(cat "$FF_ROOT/opt/focusfence-server/VERSION")" = "${FF_BAD_RESTART:-}" ] && exit 1; exit 0'
-stub curl '[ "$(cat "$FF_ROOT/opt/focusfence-server/VERSION")" = "${FF_BAD_HEALTH:-}" ] && exit 22; printf ok'
+stub curl 'case " ${FF_BAD_HEALTH:-} " in *" $(cat "$FF_ROOT/opt/focusfence-server/VERSION") "*) exit 22;; esac; printf ok'
 
 setup() {
     rm -rf "$TMP/root"
@@ -39,6 +39,12 @@ unset FF_BAD_RESTART
 
 setup; FF_BAD_HEALTH=new; export FF_BAD_HEALTH; if run; then fail "a failed health check reported success"; fi
 [ "$(live)" = old ] || fail "a failed health check was not rolled back"
+unset FF_BAD_HEALTH
+
+# The rollback itself is unhealthy: fail loudly, and the old copy is still the one in place.
+setup; FF_BAD_HEALTH="new old"; export FF_BAD_HEALTH; if run; then fail "a failed rollback reported success"; fi
+grep -q 'rollback also unhealthy' "$TMP/out" || fail "a failed rollback wasn't reported"
+[ "$(live)" = old ] || fail "a failed rollback left the new version in place"
 unset FF_BAD_HEALTH
 
 # No curl or wget: refuse before touching anything. Only the tools the script needs up to that check are on PATH.

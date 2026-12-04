@@ -93,6 +93,18 @@ object ImageRegions {
             .filter { it.second > 0 }.maxByOrNull { it.second }?.first
     }
 
+    /**
+     * Plan 21 (DETECTION.md, "preserve region provenance"): the first model's score for the same input the body finding
+     * came from ([src] from [sourceOf]), not the highest anywhere on screen. Screen squares have no score of their own:
+     * they are parts of the [whole] screen. With no finding, the highest ([fallback]).
+     */
+    fun pairedRisk(src: String?, whole: Double?, regionScores: List<Double?>, fallback: Double?): Double? = when {
+        src == null -> fallback
+        src == "whole" || src.startsWith("s") -> whole ?: fallback
+        src.startsWith("r") -> src.drop(1).toIntOrNull()?.let { regionScores.getOrNull(it) } ?: fallback
+        else -> fallback
+    }
+
     fun mergeBody(a: Map<String, Double>?, b: Map<String, Double>?): Map<String, Double>? {
         if (a == null) return b
         if (b == null) return a

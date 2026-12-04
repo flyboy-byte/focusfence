@@ -8,6 +8,8 @@ class BodyCheckTest {
     private val anchors = 5
     private fun output(vararg hits: Triple<String, Int, Float>): FloatArray {
         val out = FloatArray((4 + BodyCheck.LABELS.size) * anchors)
+        // Each anchor its own small box, apart from the others, so overlap removal leaves them all.
+        for (a in 0 until anchors) { out[a] = 30f + 60f * a; out[anchors + a] = 50f; out[2 * anchors + a] = 40f; out[3 * anchors + a] = 40f }
         for ((label, anchor, score) in hits) out[(4 + BodyCheck.LABELS.indexOf(label)) * anchors + anchor] = score
         return out
     }
