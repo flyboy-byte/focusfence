@@ -155,6 +155,10 @@ class Store(private val root: File) {
         /** The next [AlertEntry.seq] for [alerts] and for [ownerNotices] (plan 21): order that no clock can upset. */
         var nextSeq: Long = 1,
         var nextNoticeSeq: Long = 1,
+        // Latest ordered phone upload. Mail is staged in the same file as its feed entries.
+        var alertCursor: Long = 0,
+        var alertFingerprint: String = "",
+        var stagedAlertMail: List<Outbox.MailJob> = emptyList(),
     )
 
     /** [state] as stored; [app.focusfence.dns.UnlockAsk.state] adds "lapsed". [by] is the answering partner's name. */
@@ -358,11 +362,13 @@ class Store(private val root: File) {
     /** Keeps the newest [ALERTS_KEEP] within [ALERTS_MAX_AGE_MS]. */
     fun addAlerts(id: String, lines: List<String>, now: Long, minor: Set<Int> = emptySet()) {
         if (lines.isEmpty()) return
-        updateDevice(id) { d ->
-            val (all, next) = numbered(d.alerts, lines.mapIndexed { i, l -> AlertEntry(now, l, i !in minor) }, d.nextSeq)
-            d.nextSeq = next
-            d.alerts = all.filter { now - it.t <= ALERTS_MAX_AGE_MS }.takeLast(ALERTS_KEEP)
-        }
+        updateDevice(id) { d -> appendAlertEntries(d, lines, now, minor) }
+    }
+
+    internal fun appendAlertEntries(d: Device, lines: List<String>, now: Long, minor: Set<Int>) {
+        val (all, next) = numbered(d.alerts, lines.mapIndexed { i, l -> AlertEntry(now, l, i !in minor) }, d.nextSeq)
+        d.nextSeq = next
+        d.alerts = all.filter { now - it.t <= ALERTS_MAX_AGE_MS }.takeLast(ALERTS_KEEP)
     }
 
 

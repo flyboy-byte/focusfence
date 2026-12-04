@@ -59,13 +59,30 @@ class Outbox(private val file: File) {
 
     @Synchronized
     fun add(job: MailJob) {
-        jobs.add(job)
-        // Full: the oldest alert gives way, never a removal or new-device notice.
-        while (jobs.count { it.state == PENDING } > MAX_PENDING) {
-            val victim = jobs.firstOrNull { it.state == PENDING && it.kind != "notice" } ?: break
-            finish(victim, EXPIRED, job.createdMs)
+        addAndSave(job)
+    }
+
+    /** A device write may still reference this job after it was delivered or canceled. */
+    @Synchronized
+    fun addOnce(job: MailJob) {
+        if (jobs.none { it.id == job.id }) addAndSave(job)
+    }
+
+    private fun addAndSave(job: MailJob) {
+        val before = jobs
+        jobs = before.map { it.copy() }.toMutableList()
+        try {
+            jobs.add(job)
+            // Full: the oldest alert gives way, never a removal or new-device notice.
+            while (jobs.count { it.state == PENDING } > MAX_PENDING) {
+                val victim = jobs.firstOrNull { it.state == PENDING && it.kind != "notice" } ?: break
+                finish(victim, EXPIRED, job.createdMs)
+            }
+            save()
+        } catch (e: Exception) {
+            jobs = before
+            throw e
         }
-        save()
     }
 
     /** Expires what is too old (returned, for the journal) and forgets finished jobs after a week. */
@@ -89,7 +106,13 @@ class Outbox(private val file: File) {
     /** Forgets jobs that must not be sent any more. */
     @Synchronized
     fun drop(ids: Set<String>) {
-        if (jobs.removeAll { it.id in ids }) save()
+        var changed = false
+        val removed = jobs.removeAll { it.id in ids && !it.id.startsWith("alert:") }
+        for (job in jobs.filter { it.id in ids && it.state == PENDING }) {
+            finish(job, CANCELED, job.createdMs)
+            changed = true
+        }
+        if (changed || removed) save()
     }
 
     @Synchronized
@@ -124,6 +147,7 @@ class Outbox(private val file: File) {
     }
 
     companion object {
+        const val CANCELED = "canceled"
         const val PENDING = "pending"
         const val SENT = "sent"
         const val EXPIRED = "expired"

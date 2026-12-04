@@ -25,6 +25,7 @@ import app.focusfence.dns.LogEvents
 import app.focusfence.dns.B64
 import app.focusfence.dns.Digest
 import app.focusfence.dns.LogJson
+import app.focusfence.dns.AlertBatch
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
@@ -618,8 +619,16 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
          */
         internal fun serverAlerts(ctx: Context, api: Api, now: Long) {
             val deviceId = SyncStore.deviceId(ctx) ?: return
+            val perf = app.focusfence.monitor.Monitor.perf
+            var remaining = AlertBatch.MAX_BATCHES
+            SyncStore.pendingAlert(ctx, deviceId)?.let { pending ->
+                // Re-commit before sending in case an earlier SharedPreferences disk write failed.
+                SyncStore.stageAlert(ctx, deviceId, pending)
+                sendAlert(ctx, api, deviceId, pending, now)
+                remaining--
+            }
             val after = SyncStore.uploadedSeq(ctx)
-            val items = ArrayList<app.focusfence.dns.AlertBatch.Item>()
+            val items = ArrayList<AlertBatch.Item>()
             var maxSeq = after
             EventLog.scan(EventLog.Channel.ACTIVITY, afterSeq = after) { line ->
                 val seq = EventLog.seqOf(line) ?: return@scan true
@@ -627,36 +636,46 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
                 if (seq > maxSeq) maxSeq = seq
                 if (line.contains("\"type\":\"integ\"") || line.contains("\"type\":\"svc\"")) {
                     LogJson.decode(line)?.let { f ->
-                        Digest.urgentText(f)?.let { items += app.focusfence.dns.AlertBatch.Item(seq, it, AlertPrefs.isImportant(f)) }
+                        Digest.urgentText(f)?.let { items += AlertBatch.Item(seq, it, AlertPrefs.isImportant(f)) }
                     }
                 }
                 true
             }
-            val batches = app.focusfence.dns.AlertBatch.plan(items, maxSeq)
+            val batches = AlertBatch.plan(items, maxSeq)
             if (batches.isEmpty()) {
                 if (maxSeq != after) SyncStore.setCursor(ctx, maxSeq, SyncStore.lastHash(ctx))
                 return
             }
-            val perf = app.focusfence.monitor.Monitor.perf
             perf.count("alert_collapsed", (items.size - batches.sumOf { it.lines.size }).toLong())
-            val sending = batches.take(app.focusfence.dns.AlertBatch.MAX_BATCHES)
+            val sending = batches.take(remaining)
             for (batch in sending) {
-                val joined = batch.lines.joinToString("\n")
-                val r = api.post("/v1/alerts", JSONObject().apply {
-                    put("deviceId", deviceId)
-                    put("t", now)
-                    put("lines", org.json.JSONArray(batch.lines))
-                    // Plan 12 §5: housekeeping lines, so partners who chose fewer alerts get them later or not at all.
-                    put("minor", org.json.JSONArray(batch.minor.sorted()))
-                    put("signature", DeviceKey.sign("alerts|$deviceId|$now|${sha256(joined)}".toByteArray()))
-                })
-                // The cursor stays at the last accepted call: what failed is sent again at the next sync.
-                if (r.code != 200) throw IllegalStateException("alerts HTTP ${r.code} ${r.body?.optString("error")}")
-                SyncStore.setCursor(ctx, batch.cursorAfter, SyncStore.lastHash(ctx))
-                perf.count("alert_batches")
-                perf.count("alert_lines", batch.lines.size.toLong())
+                SyncStore.stageAlert(ctx, deviceId, batch)
+                sendAlert(ctx, api, deviceId, batch, now)
             }
             if (batches.size > sending.size) Sync.kick(ctx)
+        }
+
+        private fun sendAlert(ctx: Context, api: Api, deviceId: String, batch: AlertBatch.Batch, now: Long) {
+            val body = JSONObject().apply {
+                put("deviceId", deviceId)
+                put("t", now)
+                put("lines", org.json.JSONArray(batch.lines))
+                put("minor", org.json.JSONArray(batch.minor.sorted()))
+            }
+            body.put("cursor", batch.cursorAfter)
+            body.put("signature", DeviceKey.sign("alert_batch|$deviceId|$now|${sha256(AlertBatch.payload(batch))}".toByteArray()))
+            var response = api.post("/v1/alert-batches", body)
+            // Only a confirmed older server can fall back to the legacy endpoint.
+            if (response.code == 404 && response.serverLevel == 2) {
+                body.remove("cursor")
+                val legacyHash = sha256(batch.lines.joinToString("\n"))
+                body.put("signature", DeviceKey.sign("alerts|$deviceId|$now|$legacyHash".toByteArray()))
+                response = api.post("/v1/alerts", body)
+            }
+            if (response.code != 200) throw IllegalStateException("alerts HTTP ${response.code} ${response.body?.optString("error")}")
+            SyncStore.acceptAlert(ctx, deviceId, batch.cursorAfter)
+            app.focusfence.monitor.Monitor.perf.count("alert_batches")
+            app.focusfence.monitor.Monitor.perf.count("alert_lines", batch.lines.size.toLong())
         }
 
         internal fun sha256(s: String): String =

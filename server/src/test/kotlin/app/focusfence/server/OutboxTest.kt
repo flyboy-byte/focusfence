@@ -1,10 +1,14 @@
 package app.focusfence.server
 
+import app.focusfence.dns.AlertBatch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class OutboxTest {
@@ -170,6 +174,34 @@ class OutboxTest {
 
         assertTrue(notifier.emails.isEmpty())
         assertEquals(0, pending())
+    }
+
+    @Test
+    fun aReceiptRecoversMailAfterAWriteFailureAndConcurrentReplay() = runBlocking {
+        setUp()
+        notifier.failEmails = true
+        val batch = AlertBatch.Batch(listOf("Synthetic change"), emptySet(), 42)
+        val blockedTemp = File(dir, "outbox.json.tmp")
+        assertTrue(blockedTemp.mkdir())
+        assertFailsWith<java.io.IOException> { alerts.receiveBatch(id, batch, "payload") }
+        assertEquals(listOf(1L), store.device(id)!!.alerts.map { it.seq })
+        assertEquals(1, store.device(id)!!.stagedAlertMail.size)
+        assertEquals(0, pending())
+        assertTrue(blockedTemp.delete())
+
+        val reopened = Store(dir)
+        val restarted = Alerts(reopened, notifier, Config("https://ff.test", now = { clock }))
+        val retries = List(2) { async(Dispatchers.Default) { restarted.receiveBatch(id, batch, "payload") } }
+        assertEquals(List(2) { Alerts.Receipt.ACCEPTED }, retries.map { it.await() })
+        assertEquals(listOf(1L), reopened.device(id)!!.alerts.map { it.seq })
+        assertEquals(0, reopened.device(id)!!.stagedAlertMail.size)
+        assertEquals(1, reopened.outbox.stats(clock).pending)
+
+        notifier.failEmails = false
+        clock += 120_000
+        restarted.sweep()
+        assertEquals(1, notifier.emails.size)
+        assertEquals(0, reopened.outbox.stats(clock).pending)
     }
 
     @Test

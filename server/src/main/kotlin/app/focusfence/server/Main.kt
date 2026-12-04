@@ -115,6 +115,7 @@ class Config(
 @Serializable data class ReportRequest(val deviceId: String, val t: Long, val from: Long, val to: Long, val blob: String, val signature: String)
 /** [minor]: indices of housekeeping lines (plan 12 §5). Unsigned: getting it wrong only changes when a partner hears. */
 @Serializable data class AlertsRequest(val deviceId: String, val t: Long, val lines: List<String>, val signature: String, val minor: List<Int> = emptyList())
+@Serializable data class AlertBatchRequest(val deviceId: String, val t: Long, val cursor: Long, val lines: List<String>, val minor: List<Int>, val signature: String)
 @Serializable data class VersionResponse(val protocol: Int, val oldestApp: Int, val server: String)
 /** The release this server was built from (the tarball's VERSION file), or "dev". */
 val serverVersion: String by lazy {
@@ -291,7 +292,10 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
     // D-041: every response says which protocol levels this server speaks, so an app can tell its owner which side
     // needs updating instead of failing in odd ways. Plan 13: below Protocol.OLDEST the API refuses outright.
     intercept(io.ktor.server.application.ApplicationCallPipeline.Plugins) {
-        call.response.headers.append(app.focusfence.dns.Protocol.HEADER_SERVER, app.focusfence.dns.Protocol.LEVEL.toString())
+        val requested = call.request.headers[app.focusfence.dns.Protocol.HEADER_APP]?.toIntOrNull()
+        // A level 2 client still sees its negotiated protocol. /v1/version reports server capability.
+        val advertised = if (requested == 2) 2 else app.focusfence.dns.Protocol.LEVEL
+        call.response.headers.append(app.focusfence.dns.Protocol.HEADER_SERVER, advertised.toString())
         call.response.headers.append(app.focusfence.dns.Protocol.HEADER_SERVER_OLDEST, app.focusfence.dns.Protocol.OLDEST.toString())
         val path = call.request.local.uri.substringBefore('?')
         if (path.startsWith("/v1/") && path != "/v1/version") {
@@ -648,6 +652,23 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
             if (!signedOk(device, "alerts", req.t, Integrity.sha256(req.lines.take(20).joinToString("\n")), req.signature)) return@post call.unauthorized()
             if (lines.isNotEmpty()) alerts.toPartners(device, "protection changed", lines, kept.indices.filter { kept[it].second }.toSet())
             call.respond(OkResponse())
+        }
+
+        post("/v1/alert-batches") {
+            val req = call.receive<AlertBatchRequest>()
+            val device = store.device(req.deviceId) ?: return@post call.unknownDevice()
+            val batch = app.focusfence.dns.AlertBatch.Batch(req.lines, req.minor.toSet(), req.cursor)
+            if (req.cursor <= 0 || req.lines.size !in 1..app.focusfence.dns.AlertBatch.MAX_LINES ||
+                req.minor.size > req.lines.size || req.minor.any { it !in req.lines.indices }) {
+                return@post call.respond(HttpStatusCode.BadRequest, ErrorResponse("invalid alert batch"))
+            }
+            val fingerprint = Integrity.sha256(app.focusfence.dns.AlertBatch.payload(batch))
+            if (!signedOk(device, "alert_batch", req.t, fingerprint, req.signature)) return@post call.unauthorized()
+            when (alerts.receiveBatch(device.id, batch, fingerprint)) {
+                Alerts.Receipt.ACCEPTED -> call.respond(OkResponse())
+                Alerts.Receipt.CONFLICT -> call.respond(HttpStatusCode.Conflict, ErrorResponse("alert cursor already used"))
+                Alerts.Receipt.UNKNOWN_DEVICE -> call.unknownDevice()
+            }
         }
 
         // ---- the partner's side -----------------------------------------------

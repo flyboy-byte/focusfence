@@ -177,6 +177,16 @@ started while a message was waiting, the outbox holds it until those hours end o
 Important only suppresses housekeeping still waiting in the outbox. Older entries without saved priority
 keep their original delivery behavior. Account notices, such as the notice of a partner removal, follow their own delivery rules.
 
+### Alert receipts
+
+Protocol 3 phones save one pending batch locally before sending it. The server records the phone's
+ordered cursor with the numbered partner-feed entries, held lines, and pending mail. Retrying a batch
+after a lost response resumes pending delivery without adding another feed event. Distinct cursors
+can carry the same text. Mail still uses the provider's at-least-once delivery semantics.
+
+Deploy the server before the Android update to enable durable receipts. Protocol 2 clients and servers
+can still exchange alerts on the existing path, where a lost response can produce a duplicate.
+
 ## Backups
 
 Everything is in the data folder (`FF_DATA_DIR`); copy it whole. Check a copy before relying on it:

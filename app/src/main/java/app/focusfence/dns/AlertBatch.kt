@@ -11,6 +11,13 @@ object AlertBatch {
     /** One call: its lines, which of them are housekeeping, and the cursor to save once the server accepted it. */
     data class Batch(val lines: List<String>, val minor: Set<Int>, val cursorAfter: Long)
 
+    /** Signed payload includes line boundaries, delivery priority and the durable cursor. */
+    fun payload(batch: Batch): String = buildString {
+        append(batch.cursorAfter).append('|')
+        append(batch.minor.sorted().joinToString(",")).append('|')
+        for (line in batch.lines) append(line.length).append(':').append(line)
+    }
+
     /** The server's per-call cap (`POST /v1/alerts`). */
     const val MAX_LINES = 20
     /** Calls per sync; the rest goes at the next pass, which is asked for at once. */
