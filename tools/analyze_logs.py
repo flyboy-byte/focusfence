@@ -4,7 +4,8 @@
     python3 tools/analyze_logs.py focusfence-logs-20261114-1830.zip
     python3 tools/analyze_logs.py export.zip --since 2026-11-14 --csv out/
     python3 tools/analyze_logs.py export.zip --shots flagged   # each flag with the screen, address and lookups
-    python3 tools/analyze_logs.py export.zip --tiers           # plan 20: what the site tiers keep and drop
+    python3 tools/analyze_logs.py export.zip --tiers           # plan 20
+    python3 tools/analyze_logs.py export.zip --detection-scorecard --since 2026-12-04T09:00:00Z
 
 Prints the same figures as the on-phone diagnostics report, plus what only
 makes sense off-device: per-hour activity, protection-coverage gaps, battery
@@ -20,6 +21,7 @@ import csv
 import datetime as dt
 import io
 import json
+import math
 import os
 import statistics
 import sys
@@ -322,10 +324,75 @@ def repeats(activity):
             print(f"  {same:18} answered {answer:6} {n}")
 
 
+def detection_scorecard(activity, diag, since=None, until=None):
+    """Counts only. Activity, local policy, and queue records are different observations."""
+    shots = [r for r in activity if r.get("type") == "shot"]
+    by_capture = collections.Counter(
+        (r["cap_t"], r.get("pkg")) for r in shots if isinstance(r.get("cap_t"), int)
+    )
+    reviews = sorted(
+        (r for r in activity if r.get("type") == "rev" and r.get("verdict") in ("ok", "wrong")),
+        key=lambda r: (r["t"], r.get("seq") or 0),
+    )
+    answers = {(r.get("shot_t"), r.get("pkg")): r["verdict"] for r in reviews}
+    matched = [answer for key, answer in answers.items() if by_capture[key] == 1]
+    timings = sorted(r["ver_ms"] for r in shots if type(r.get("ver_ms")) is int and r["ver_ms"] >= 0)
+
+    windows = [
+        r for r in diag
+        if r.get("type") == "perf" and type(r.get("win")) is int and r["win"] > 0
+        and (since is None or r["t"] > since)
+        and (until is None or r["t"] - r["win"] < until)
+    ]
+    full = [r for r in windows if (since is None or r["t"] - r["win"] >= since)
+            and (until is None or r["t"] <= until)]
+    counters = (
+        "shot_req", "shot_fail", "shot_scope_skipped", "shot_scope_discarded", "shot_decode_fail",
+        "shot_auto_queued", "shot_auto_fail", "shot_cpu_us", "ver_cpu_us",
+    )
+
+    return {
+        "activity_records": len(activity),
+        "capture_records": len(shots),
+        "scored_capture_records": sum(isinstance(r.get("score"), (int, float)) for r in shots),
+        "unchanged_capture_records": sum(r.get("same") is True for r in shots),
+        "new_flag_records": sum(r.get("flagged") is True and r.get("same_scene") is not True for r in shots),
+        "continued_flag_records": sum(r.get("same_scene") is True for r in shots),
+        "recheck_records": sum(r.get("why") == "recheck" for r in shots),
+        "verifier_unavailable_records": sum(r.get("ver_unavailable") is True for r in shots),
+        "owner_reviews": {
+            "matched_wrong": matched.count("wrong"),
+            "matched_ok": matched.count("ok"),
+            "unmatched_or_ambiguous": len(answers) - len(matched),
+        },
+        "verification_wall_ms": {
+            "samples": len(timings),
+            "p50": timings[math.ceil(len(timings) * 0.50) - 1] if timings else None,
+            "p95": timings[math.ceil(len(timings) * 0.95) - 1] if timings else None,
+        },
+        "diagnostic_windows": {
+            "included": len(full),
+            "crossing_cutoff": len(windows) - len(full),
+            "window_ms": sum(r["win"] for r in full),
+            "counters": {k: sum(r.get(k, 0) for r in full if type(r.get(k, 0)) is int)
+                         for k in counters} if full else None,
+        },
+    }
+
+
+def timestamp_arg(value):
+    try:
+        return int(dt.datetime.fromisoformat(value).timestamp() * 1000)
+    except (ValueError, OverflowError, OSError) as e:
+        raise argparse.ArgumentTypeError("use an ISO date or timestamp") from e
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("export", help="export .zip or an unzipped directory")
-    ap.add_argument("--since", help="ignore records before this date (YYYY-MM-DD)")
+    ap.add_argument("--since", type=timestamp_arg, help="include records from this ISO date or timestamp")
+    ap.add_argument("--until", type=timestamp_arg, help="include records before this ISO date or timestamp")
+    ap.add_argument("--detection-scorecard", action="store_true", help="write only detection counts and timing as JSON")
     ap.add_argument("--top", type=int, default=15)
     ap.add_argument("--csv", metavar="DIR", help="also write one CSV per record type")
     ap.add_argument("--shots", choices=("flagged", "risky"),
@@ -341,10 +408,20 @@ def main():
         print(f"error: {e}", file=sys.stderr)
         return 2
 
-    if args.since:
-        cut = int(dt.datetime.strptime(args.since, "%Y-%m-%d").timestamp() * 1000)
-        activity = [r for r in activity if r["t"] >= cut]
-        diag = [r for r in diag if r["t"] >= cut]
+    if args.since is not None and args.until is not None and args.since >= args.until:
+        ap.error("--until must be later than --since")
+
+    def in_range(record):
+        return ((args.since is None or record["t"] >= args.since)
+                and (args.until is None or record["t"] < args.until))
+
+    activity = [r for r in activity if in_range(r)]
+    if args.detection_scorecard:
+        scorecard = detection_scorecard(activity, diag, args.since, args.until)
+        scorecard["malformed_json_lines_in_export"] = meta["_bad_lines"]
+        print(json.dumps(scorecard, indent=2))
+        return 0
+    diag = [r for r in diag if in_range(r)]
 
     if args.tiers:
         bars = [float(x) for x in args.bars.split(",")]
