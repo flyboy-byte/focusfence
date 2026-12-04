@@ -100,7 +100,7 @@ class DnsVpnService : VpnService() {
             private set
 
         private const val VPN4_ADDRESS = "10.111.222.1"
-        private const val VPN4_DNS = "10.111.222.3"
+        internal const val VPN4_DNS = "10.111.222.3"
         private const val VPN6_ADDRESS = "fd66:f0cf:0:1::1"
         private const val VPN6_DNS = "fd66:f0cf:0:1::53"
 
@@ -169,6 +169,14 @@ class DnsVpnService : VpnService() {
             runCatching { instance?.tunFd?.close() }
         }
 
+        /** Inject a read error after traffic reaches the real tunnel reader in a debuggable build. */
+        internal fun failReaderOnNextPacketForTest(): Boolean {
+            val svc = instance ?: return false
+            if (svc.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE == 0) return false
+            svc.failReaderOnNextPacket = true
+            return true
+        }
+
         /** From [Monitor]'s screen broadcasts (no receiver of our own). */
         fun onScreen(on: Boolean) {
             val svc = instance ?: return
@@ -231,6 +239,7 @@ class DnsVpnService : VpnService() {
 
     private var tunFd: ParcelFileDescriptor? = null
     private var readerThread: Thread? = null
+    @Volatile private var failReaderOnNextPacket = false
     /** Which start the current tunnel reader belongs to ([ReaderExit]). */
     @Volatile private var readerGen = 0
     private var pool: ExecutorService? = null
@@ -575,7 +584,12 @@ class DnsVpnService : VpnService() {
         val buf = ByteArray(MTU)
         while (isRunning) {
             val n = try {
-                input.read(buf)
+                val count = input.read(buf)
+                if (count > 0 && failReaderOnNextPacket) {
+                    failReaderOnNextPacket = false
+                    throw IOException("Test reader failure")
+                }
+                count
             } catch (e: IOException) {
                 // Expected when stopVpn() closes the fd; anything else is a
                 // silent end of filtering and must be visible.

@@ -12,6 +12,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.InetAddress
 
 /**
  * Plan 21 (R2, R13, R17): the filter's lifecycle on a real Android. VPN consent is granted with appops, as a person
@@ -50,11 +53,22 @@ class VpnRecoveryTest {
     }
 
     @Test fun aDeadTunnelIsNoticedAndRestarted() {
-        DnsVpnService.closeTunnelForTest()
-        // A blocked read only fails once something arrives, as it would on a phone in use: make a lookup or two.
-        val traffic = Thread { repeat(5) { runCatching { java.net.InetAddress.getByName("example$it.com") }; Thread.sleep(300) } }
-        traffic.start()
-        assertTrue("dead tunnel left running", waitFor(15_000) { !DnsVpnService.isRunning })
+        var armed = false
+        inst.runOnMainSync { armed = DnsVpnService.failReaderOnNextPacketForTest() }
+        assertTrue("filter reader was not ready for fault injection", armed)
+        // Reach the test tunnel directly. A system lookup can be cached or use a different network during setup.
+        val target = InetAddress.getByName(DnsVpnService.VPN4_DNS)
+        val data = byteArrayOf(0)
+        val packet = DatagramPacket(data, data.size, target, 53)
+        DatagramSocket().use { socket ->
+            assertTrue("dead tunnel left running", waitFor(15_000) {
+                if (!DnsVpnService.isRunning) true
+                else {
+                    runCatching { socket.send(packet) }
+                    false
+                }
+            })
+        }
         assertTrue("owner's choice lost", VpnWanted.get(ctx))
         assertTrue("not restarted", waitFor(40_000) { DnsVpnService.isRunning })
     }
