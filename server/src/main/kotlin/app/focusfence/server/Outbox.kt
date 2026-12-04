@@ -32,6 +32,8 @@ class Outbox(private val file: File) {
         var nextTryMs: Long = createdMs,
         var state: String = PENDING,
         var doneMs: Long = 0,
+        /** Indices of housekeeping lines. Jobs already on disk did not record importance. */
+        var minor: Set<Int> = emptySet(),
     )
 
     data class Stats(val pending: Int, val oldestPendingMs: Long, val sent: Int, val expired: Int)
@@ -81,7 +83,7 @@ class Outbox(private val file: File) {
     /** A finished job keeps only what the counts need: no address, text or report link stays on disk. */
     private fun finish(job: MailJob, state: String, now: Long) {
         job.state = state; job.doneMs = now
-        job.to = ""; job.subject = ""; job.lines = emptyList(); job.html = ""; job.link = ""
+        job.to = ""; job.subject = ""; job.lines = emptyList(); job.minor = emptySet(); job.html = ""; job.link = ""
     }
 
     /** Forgets jobs that must not be sent any more. */
