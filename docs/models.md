@@ -41,6 +41,30 @@ screens are made from public COCO photos.
 - **Limits:** the screens are synthetic, and the second look and the explicit-words window are not simulated. Photo
   resizing differs slightly from a phone's. With 22 setups tried against one rule, a narrow pass can be luck.
 
+## Detection change scorecard
+
+Run `./gradlew testDebugUnitTest --tests '*DetectionPolicyReplayTest'` to replay
+[synthetic detector outputs](../app/src/test/resources/detection_policy_cases.jsonl). The fixtures cover a rejected
+crop where the whole screen scores high, the reverse case, a missing verifier, and a weak finding that repeats.
+They check policy routing to review or alert. They contain no real screenshots or private logs and cannot measure
+the models' accuracy on phone input. When a real case can be reduced to policy inputs, add such a fixture with a
+stable ID and its intended result.
+
+Use the same labeled cases, APK/model versions, Android versions, app set, and sensitivity settings before and
+after a change. Record both counts and denominators. Mark evidence as unavailable when a scenario was not run.
+
+| Stage | Record for each change | Evidence |
+| --- | --- | --- |
+| Coverage | Observed, unsupported, refused, and missed expected observations by app and Android version | Phone session on each affected tier |
+| Classification | False flags on observed benign cases and misses on observed labeled positives | Pinned image benchmark or consented local evaluation |
+| Alert policy | Quiet reviews, rechecks, and partner alerts by expected outcome | Synthetic replay and record-only phone comparison |
+| Delivery | Time from phone event to partner observation, plus missing or duplicate deliveries | Two phones, including screen-off and recovery |
+| Device cost | Capture CPU time, model time, attempts, and battery over a comparable session | Diagnostic counts and the [battery baseline](benchmarks/) |
+
+For a new detector, keep the alert path in record-only evaluation until the affected apps show an improvement
+against the baseline and the phone cost is measured. A coverage failure stays a coverage result when calculating
+classification accuracy.
+
 ## Results (2026-11-30, 22,063 screens from 5,294 photos)
 
 With today's rules, 2.30% of ordinary screens are flagged (0.60% for the random-photo group), and 34.9% of swimwear
