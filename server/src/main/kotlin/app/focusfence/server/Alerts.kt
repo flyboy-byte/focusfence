@@ -1,6 +1,7 @@
 package app.focusfence.server
 
 import kotlinx.coroutines.sync.withLock
+import app.focusfence.dns.AlertPrefs
 import app.focusfence.dns.Digest
 import app.focusfence.dns.LogJson
 
@@ -83,11 +84,20 @@ class Alerts(private val store: Store, private val notifier: Notifier, private v
         for (jobs in groups.values) {
             val first = jobs.first()
             val ids = jobs.map { it.id }.toSet()
-            // Removed, or the phone deleted, since this was queued: nothing more goes to them. A notice (that they were
-            // removed) still does.
-            if (first.kind != "notice" && store.device(first.deviceId)?.partners?.none { it.id == first.partnerId } != false) {
-                store.outbox.drop(ids)
-                continue
+            // Recheck who may get this mail at send time. Account notices keep their own delivery rules.
+            if (first.kind != "notice") {
+                val now = cfg.now()
+                val partner = store.device(first.deviceId)?.partners?.firstOrNull { it.id == first.partnerId }
+                if (partner == null || !partner.ready || partner.email != first.to || !partner.emailsAlerts(now)) {
+                    store.outbox.drop(ids)
+                    journal.info("queued email canceled kind={} partner={}", first.kind, first.partnerId.take(8))
+                    continue
+                }
+                val prefs = partner.prefs()
+                if (prefs.quiet && AlertPrefs.inQuiet(prefs, AlertPrefs.hour(prefs, now))) {
+                    store.outbox.defer(ids, now + 60_000L)
+                    continue
+                }
             }
             if (!mayEmail(first.to)) {
                 journal.info("email throttled partner={}", first.partnerId.take(8))
