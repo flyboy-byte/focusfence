@@ -49,6 +49,7 @@ object ReviewPolicy {
     private const val SHARE = "s"
     private const val WHY = "w"
     private const val SCENE = "c"
+    private const val SECOND = "v"
 
     /** The plain reason a card is there (plan 21 follow-up); null on a card with no rule behind it, and on older ones. */
     enum class Reason { SURE_NUDITY, WORDS, SEEN_TWICE, PICTURE_ONLY }
@@ -66,6 +67,12 @@ object ReviewPolicy {
         (scores.split(',').filter { it.isNotEmpty() && !it.startsWith("$QUEUED=") && !it.startsWith("$SHARE=") } +
             "$QUEUED=1" + "$SHARE=$shareId").joinToString(",")
 
+    /** Why the second model held a finding back from partners (plan 21): it disagreed, or couldn't score it. */
+    enum class Second(val key: String) { DISAGREED("no"), UNAVAILABLE("none") }
+
+    fun second(scores: String): Second? =
+        scores.split(',').firstOrNull { it.startsWith("$SECOND=") }?.substringAfter('=').let { k -> Second.values().firstOrNull { it.key == k } }
+
     /** The queued share behind a card (plan 21); null when none, and on older cards. */
     fun shareId(scores: String): String? = scores.split(',').firstOrNull { it.startsWith("$SHARE=") }?.substringAfter('=')
 
@@ -79,6 +86,7 @@ object ReviewPolicy {
         shareId: String? = null,
         why: String? = null,
         sameScene: Boolean = false,
+        second: Second? = null,
     ): String =
         listOfNotNull(
             Signals.scoresCompact(part ?: whole),
@@ -89,6 +97,7 @@ object ReviewPolicy {
             shareId?.let { "$SHARE=$it" },
             why?.let { "$WHY=$it" },
             if (sameScene) "$SCENE=1" else null,
+            second?.let { "$SECOND=${it.key}" },
         ).joinToString(",")
 
     private fun flag(scores: String, key: String): Boolean? =
@@ -143,7 +152,7 @@ object ReviewPolicy {
             p[0] to v
         }
         val (body, rest) = all.partition { it.first.startsWith("body.") }
-        val labels = rest.filter { it.first != FROM_PART && it.first != QUEUED && it.first != FLAGGED && it.first != SHARE && it.first != WHY && it.first != SCENE }
+        val labels = rest.filter { it.first != FROM_PART && it.first != QUEUED && it.first != FLAGGED && it.first != SHARE && it.first != WHY && it.first != SCENE && it.first != SECOND }
         val joined = labels.sortedByDescending { it.second }.joinToString(" · ") { "${it.first} ${Math.round(it.second * 100)}%" }
         val main = if (rest.any { it.first == FROM_PART } && joined.isNotEmpty()) "part of the screen: $joined" else joined
         val check = body.firstOrNull()?.let { (k, v) ->

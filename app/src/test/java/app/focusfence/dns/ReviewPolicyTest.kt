@@ -111,4 +111,13 @@ class ReviewPolicyTest {
         assertEquals(ReviewPolicy.Reason.SURE_NUDITY, ReviewPolicy.reason(again))
         assertEquals(false, ReviewPolicy.breakdown(again).contains("body"))
     }
+
+    @Test fun aCardHeldBackByTheSecondCheckSaysWhy() {
+        val held = ReviewPolicy.cardScores(mapOf("porn" to 0.8), null, null, queued = false, flagged = false, why = "body",
+            second = ReviewPolicy.Second.DISAGREED)
+        org.junit.Assert.assertEquals(ReviewPolicy.Second.DISAGREED, ReviewPolicy.second(held))
+        org.junit.Assert.assertEquals(ReviewPolicy.Status.UNCERTAIN, ReviewPolicy.status(held))
+        org.junit.Assert.assertFalse(ReviewPolicy.breakdown(held).contains("v "))
+        org.junit.Assert.assertNull(ReviewPolicy.second(ReviewPolicy.cardScores(mapOf("porn" to 0.8), null, null, false, false, why = "repeat")))
+    }
 }

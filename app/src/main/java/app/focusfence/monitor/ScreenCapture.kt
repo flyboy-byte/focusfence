@@ -316,6 +316,7 @@ object ScreenCapture {
     private val incidents = app.focusfence.dns.Incident()
     private val lastUncertain = HashMap<String, Long>()
     private var lastUnchecked = 0L
+    private var lastUnverified = 0L
     private const val UNCHECKED_EVERY_MS = 60 * 60_000L
 
     private fun fingerprint(bitmap: Bitmap): Long {
@@ -538,7 +539,14 @@ object ScreenCapture {
         if (body != null && app.focusfence.dns.BodyCheck.female(body)) Monitor.perf.count("body_female")
         // A weak match only seen twice goes to quiet review: a report line and a review card, no alert or picture.
         val verifierUnavailable = hasBody && (why == "body" || why == "context") && ver == null
-        if (verifierUnavailable) Monitor.perf.count("flag_verifier_unavailable")
+        if (verifierUnavailable) {
+            Monitor.perf.count("flag_verifier_unavailable")
+            // Pictures it can't double-check don't alert: never a silent gap, so the report says so (hourly at most).
+            if (now - lastUnverified >= UNCHECKED_EVERY_MS) {
+                lastUnverified = now
+                EventLog.activity(LogEvents.service(now, "monitor", "verifier_unavailable", app.focusfence.UiUtil.appLabel(context, pkg)))
+            }
+        }
         val level = incidents.level(pkg, why, hash, now, bodyResult?.kind, ver)
         if (level == app.focusfence.dns.Incident.Level.QUIET && why != "repeat") Monitor.perf.count("flag_quiet_$why")
         val uncertain = level == app.focusfence.dns.Incident.Level.QUIET
@@ -601,7 +609,12 @@ object ScreenCapture {
                 app.focusfence.data.ReviewStore.save(context, bitmap, now, pkg, verdict.label, verdict.score,
                     // The label scores shown under a headline are those of the same input: the screen, or the part of it.
                     app.focusfence.dns.ReviewPolicy.cardScores(scores!!, if (partVerdict != null) regions?.bestScores else null, body, queued, flagged, shareId,
-                        why?.takeIf { it != app.focusfence.dns.FlagPolicy.RECHECK }, continued))
+                        why?.takeIf { it != app.focusfence.dns.FlagPolicy.RECHECK }, continued,
+                        second = when {
+                            !uncertain || app.focusfence.dns.Incident.uncertain(why, bodyResult?.kind) -> null
+                            ver == null -> app.focusfence.dns.ReviewPolicy.Second.UNAVAILABLE
+                            else -> app.focusfence.dns.ReviewPolicy.Second.DISAGREED
+                        }))
                 Monitor.perf.count("shot_review_kept")
             } catch (e: Exception) {
                 Log.w(TAG, "save review shot", e)

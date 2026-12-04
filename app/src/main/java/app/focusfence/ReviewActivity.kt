@@ -110,6 +110,12 @@ class ReviewActivity : AppCompatActivity() {
                 ReviewPolicy.Reason.PICTURE_ONLY -> setText(R.string.review_why_picture)
                 null -> Unit
             }
+            // Held back by the second model: say so, so "sure" above doesn't contradict "not sent" below.
+            when (ReviewPolicy.second(e.scores)) {
+                ReviewPolicy.Second.DISAGREED -> append("\n" + getString(R.string.review_second_disagreed))
+                ReviewPolicy.Second.UNAVAILABLE -> append("\n" + getString(R.string.review_second_unavailable))
+                null -> Unit
+            }
         }
         v.findViewById<Button>(R.id.reviewShowScores).apply {
             visibility = if (scores.text.isEmpty()) View.GONE else View.VISIBLE
