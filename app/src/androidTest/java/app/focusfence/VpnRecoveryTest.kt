@@ -51,7 +51,10 @@ class VpnRecoveryTest {
 
     @Test fun aDeadTunnelIsNoticedAndRestarted() {
         DnsVpnService.closeTunnelForTest()
-        assertTrue("dead tunnel left running", waitFor(10_000) { !DnsVpnService.isRunning })
+        // A blocked read only fails once something arrives, as it would on a phone in use: make a lookup or two.
+        val traffic = Thread { repeat(5) { runCatching { java.net.InetAddress.getByName("example$it.com") }; Thread.sleep(300) } }
+        traffic.start()
+        assertTrue("dead tunnel left running", waitFor(15_000) { !DnsVpnService.isRunning })
         assertTrue("owner's choice lost", VpnWanted.get(ctx))
         assertTrue("not restarted", waitFor(40_000) { DnsVpnService.isRunning })
     }
