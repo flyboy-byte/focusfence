@@ -73,7 +73,10 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
                     // Shares before alerts: an automatic share logs its partner alert once uploaded, and that alert
                     // should go in this same pass.
                     "shares" to { serverShares(ctx, api) },
-                    "alerts" to { serverAlerts(ctx, api, now) },
+                    "alerts" to {
+                        EventLog.flushBlocking()
+                        serverAlerts(ctx, api, System.currentTimeMillis())
+                    },
                     "report" to { serverReport(ctx, api, now) },
                 )) {
                     try {
@@ -145,26 +148,30 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
     /** Owner-chosen blurred screenshots (Phase 2 level B), each sealed like a report and sent as its own slice. */
     private fun serverShares(ctx: Context, api: Api) {
         val deviceId = SyncStore.deviceId(ctx) ?: return
+        var failure: Exception? = null
         for (due in ShareQueue.due(ctx, System.currentTimeMillis()).take(5)) {
-            val f = ShareQueue.claim(ctx, due)
-            val r = try {
+            val f = ShareQueue.claim(ctx, due) ?: continue
+            try {
                 val key = SyncStore.reportKey(ctx)
                 val sealed = ShareQueue.sealed(f, app.focusfence.dns.ReportSeal.keyId(key)) {
                     app.focusfence.dns.ReportSeal.seal(key, f.readBytes(), deviceId)
                 }
-                val now = sealed.t
+                val now = System.currentTimeMillis()
+                val reportTime = sealed.t
                 val blob = sealed.blob
-                api.post("/v1/reports", JSONObject().apply {
-                    put("deviceId", deviceId); put("t", now); put("from", now); put("to", now); put("blob", blob)
-                    put("signature", DeviceKey.sign("report|$deviceId|$now|$now|$now|${sha256(blob)}".toByteArray()))
+                val r = api.post("/v1/reports", JSONObject().apply {
+                    put("deviceId", deviceId); put("t", now); put("from", reportTime); put("to", reportTime); put("blob", blob)
+                    put("signature", DeviceKey.sign("report|$deviceId|$now|$reportTime|$reportTime|${sha256(blob)}".toByteArray()))
                 })
+                if (r.code != 200) throw IllegalStateException("share HTTP ${r.code}")
             } catch (e: Exception) {
                 ShareQueue.release(ctx, f)
-                throw e
+                if (failure == null) failure = e
+                continue
             }
-            if (r.code != 200) { ShareQueue.release(ctx, f); throw IllegalStateException("share HTTP ${r.code}") }
             ShareQueue.sent(ctx, f)
         }
+        failure?.let { throw it }
     }
 
     /** A failed sync step goes into the diag log (it used to reach only Settings' "last error"). */

@@ -14,7 +14,7 @@ import java.nio.channels.FileChannel
  * A second opinion on candidates (plan 21): when it scores a finding under [app.focusfence.dns.Incident.VERIFY] the
  * finding goes to quiet review instead of an alert. It runs only on candidates (a few a day), not on every capture.
  * Model: Marqo nsfw-image-detection-384, Apache-2.0, built by `tools/convert_marqo_model.py`. If it can't load, every
- * call returns null and the finding is decided as before.
+ * call returns null and the finding stays in quiet review.
  */
 object Verifier {
     private const val TAG = "FocusFenceVerifier"
@@ -48,7 +48,9 @@ object Verifier {
             model.run(input, output)
             Monitor.perf.count("ver_runs")
             Monitor.perf.count("ver_cpu_us", (android.os.Debug.threadCpuTimeNanos() - cpu0) / 1000)
-            output[0][0].toDouble()
+            VerifierInput.probability(output[0][0], output[0][1]).also {
+                if (it == null) Monitor.perf.count("ver_fail")
+            }
         } catch (e: Throwable) {
             Log.w(TAG, "verifier failed", e)
             Monitor.perf.count("ver_fail")
@@ -65,6 +67,7 @@ object Verifier {
                 }
             }.also { interpreter = it }
         } catch (e: Throwable) {
+            Monitor.perf.count("ver_load_fail")
             missing = true
             null
         }

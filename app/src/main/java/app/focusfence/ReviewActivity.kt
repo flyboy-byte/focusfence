@@ -119,7 +119,11 @@ class ReviewActivity : AppCompatActivity() {
         v.findViewById<TextView>(R.id.reviewStatus).apply {
             when (ReviewPolicy.status(e.scores)) {
                 ReviewPolicy.Status.QUEUED -> text = shareLine(ReviewPolicy.shareId(e.scores))
-                ReviewPolicy.Status.SAME_SCENE -> setText(R.string.review_status_same_scene)
+                ReviewPolicy.Status.SAME_SCENE -> {
+                    val id = ReviewPolicy.shareId(e.scores)
+                    text = getString(R.string.review_status_same_scene) +
+                        if (id == null) "" else " " + shareLine(id)
+                }
                 ReviewPolicy.Status.UNCERTAIN -> setText(R.string.review_status_uncertain)
                 ReviewPolicy.Status.FLAGGED_NOT_SENT -> setText(R.string.review_status_flag_unsent)
                 ReviewPolicy.Status.NOT_FLAGGED -> setText(R.string.review_status_not_flagged)

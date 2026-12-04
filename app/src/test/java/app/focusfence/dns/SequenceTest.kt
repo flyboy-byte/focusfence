@@ -19,7 +19,7 @@ class SequenceTest {
     private val nothing = BodyCheck.Result(BodyCheck.Kind.NONE, null, 0.0)
 
     private fun at(seconds: Int, body: BodyCheck.Result?, hash: Long? = 0L, score: Double = 0.5,
-                   tier: SiteTier.Tier = SiteTier.Tier.STANDARD, rawHit: Boolean = false, ver: Double? = null): Level {
+                   tier: SiteTier.Tier = SiteTier.Tier.STANDARD, rawHit: Boolean = false, ver: Double? = 0.95): Level {
         val now = 1_000_000L + seconds * 1_000L
         val why = policy.decide(app, body, score, score, rawHit, now, tier)
         return incidents.level(app, why, hash, now, body?.kind, ver).also { if (it == Level.ALERT) incidents.told(app, hash, now) }
@@ -82,7 +82,7 @@ class SequenceTest {
     @Test fun secondModelDisagreeingMakesItQuiet() {
         assertEquals(Level.QUIET, at(0, sure, ver = 0.2))
         assertEquals(Level.ALERT, at(10, sure, hash = -1L, ver = 0.9))
-        assertEquals(Level.ALERT, at(20, sure, hash = 1L shl 40, ver = null))
+        assertEquals(Level.QUIET, at(20, sure, hash = 1L shl 40, ver = null))
     }
 
     @Test fun wordsLabelCarriesNoPercentage() {

@@ -177,6 +177,8 @@ object LogEvents {
         verMs: Long? = null,
         /** A flag that was the scene partners were already told about, so nothing new was sent. */
         sameScene: Boolean? = null,
+        verWhole: Double? = null,
+        verUnavailable: Boolean? = null,
         /** The part of the frame [srcBody] looked at ("l,t,w,h/framew x frameh"), absent for the whole screen. */
         srcBox: String? = null,
         /** [ver] was taken on a screen that wasn't a candidate (a small random share). */
@@ -214,6 +216,8 @@ object LogEvents {
             if (srcBox != null) put("src_box", srcBox)
             if (verOutside != null) put("ver_outside", verOutside)
             if (sameScene != null) put("same_scene", sameScene)
+            if (verWhole != null) put("ver_whole", verWhole)
+            if (verUnavailable != null) put("ver_unavailable", verUnavailable)
         }
 
     /** The owner's verdict on a reviewed screenshot; [shotT] is that capture's `t`. Feeds threshold tuning. */

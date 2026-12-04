@@ -133,6 +133,11 @@ The second model (Marqo, `marqo_384_f16.tflite`, Apache-2.0) ships and decides: 
 quiet review instead of an alert. Chosen on the comparison below before a phone measurement or any positive set, so
 what it hides from partners is unmeasured; watch `flag_quiet_*`, `ver_ms` and review answers.
 
+The follow-up uses the softmax probability from both shipped logits. A crop finding uses its own crop
+probability. The full-screen score is diagnostic for crop findings. Failed inference or missing crop evidence
+routes to quiet review. This changes the shipped decision path, so the historical comparison below cannot be
+used as a measurement of the corrected pipeline.
+
 ## Held-out comparison (2026-12-02)
 
 `tools/bench/compare.py` on the 2026-11-30 saved scores, held-out screens only (7615 ordinary, 137 swimwear, 662 beach).

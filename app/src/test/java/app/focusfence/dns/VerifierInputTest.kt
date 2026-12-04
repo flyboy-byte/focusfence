@@ -14,6 +14,13 @@ class VerifierInputTest {
         assertEquals(1f, VerifierInput.normalize(255), 1e-6f)
     }
 
+    @Test
+    fun thresholdUsesBothLogits() {
+        assertEquals(0.779, requireNotNull(VerifierInput.probability(0.813f, -0.446f)), 0.001)
+        assertEquals(0.5, requireNotNull(VerifierInput.probability(3f, 3f)), 1e-6)
+        assertEquals(null, VerifierInput.probability(Float.NaN, 0f))
+    }
+
     private fun pattern(side: Int) = IntArray(side * side) {
         val x = it % side
         val y = it / side

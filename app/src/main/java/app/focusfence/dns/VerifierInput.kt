@@ -18,6 +18,12 @@ object VerifierInput {
 
     fun normalize(channel: Int): Float = (channel / 255f - 0.5f) / 0.5f
 
+    /** Marqo emits two logits, NSFW first. Compare their normalized probability to the policy threshold. */
+    fun probability(nsfw: Float, normal: Float): Double? {
+        if (!nsfw.isFinite() || !normal.isFinite()) return null
+        return 1.0 / (1.0 + kotlin.math.exp(normal.toDouble() - nsfw.toDouble()))
+    }
+
     /**
      * [pixels] (ARGB, [side] square) resized to [SIZE] square with Pillow's antialiased bicubic filter (a = -0.5),
      * one pass across and one down. Returns ARGB.

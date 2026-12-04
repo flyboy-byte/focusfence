@@ -479,7 +479,7 @@
     <string name="review_why_twice">Why: a weak match, seen twice.</string>
     <string name="review_why_picture">Why: the picture model alone; the body check couldn\'t run.</string>
     <string name="review_show_scores">Show scores</string>
-    <string name="review_status_same_scene">Same scene as one already sent. Nothing new went to partners.</string>
+    <string name="review_status_same_scene">Same scene. No additional picture was queued.</string>
     <string name="review_status_uncertain">Not sure enough to alert. A line in your report, no picture.</string>
     <string name="review_status_window">Goes to partners in %1$d min. Answering here doesn\'t stop that.</string>
     <string name="review_status_no_partners">No partner can open the report now.</string>
@@ -501,12 +501,12 @@
     <string name="auto_share_text_plain">%1$s, %2$s. They get this tiny picture at %3$s. Add a note if it\'s a false alarm.</string>
     <string name="auto_share_noted">Note added. It goes with the picture at %1$s.</string>
     <string name="auto_share_no_note">No note added. It goes at %1$s.</string>
-    <string name="auto_share_too_late">Already sent. Your note didn\'t go with it.</string>
+    <string name="auto_share_too_late">This picture can no longer be edited. Your note wasn\'t added.</string>
     <string name="review_share_title">Send this, shrunk</string>
     <string name="review_share_body">Your partners get exactly this tiny picture, with the app, the AI\'s label and anything you add. It\'s end-to-end encrypted: the server can\'t see it. The clear screenshot never leaves the phone.</string>
     <string name="review_share_note">Add a note (optional)</string>
     <string name="review_share_send">Send</string>
-    <string name="review_share_sent">Queued. Your partners see it in your report and get an alert.</string>
+    <string name="review_share_sent">Picture queued for upload.</string>
     <string name="review_share_no_server">Add an email or web partner first (Accountability partners).</string>
     <string name="review_percent_button">Body-check matches from %1$d%% risk ›</string>
     <string name="review_percent_title">Keep body-check matches the AI scores at least…</string>

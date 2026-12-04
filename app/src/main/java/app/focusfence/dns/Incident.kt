@@ -9,17 +9,17 @@ class Incident(private val sameWithinMs: Long = WINDOW_MS, private val longestMs
     /** What one capture's finding comes to. */
     enum class Level { NOTHING, RECHECK, QUIET, SAME_SCENE, ALERT }
 
-    /** [why] is [FlagPolicy.decide]'s answer. Call [told] once an ALERT has actually been queued. */
+    /** [why] is [FlagPolicy.decide]'s answer. Call [told] once an ALERT has been queued. */
     fun level(pkg: String, why: String?, hash: Long?, now: Long, body: BodyCheck.Kind? = null, ver: Double? = null): Level = when {
         why == null -> Level.NOTHING
         why == FlagPolicy.RECHECK -> Level.RECHECK
         uncertain(why, body) -> Level.QUIET
-        ver != null && ver < VERIFY -> Level.QUIET
+        ver == null || !ver.isFinite() || ver < VERIFY -> Level.QUIET
         continues(pkg, hash, now) -> Level.SAME_SCENE
         else -> Level.ALERT
     }
 
-    private class Open(val hash: Long, val first: Long, var last: Long)
+    private class Open(val hash: Long, val first: Long, var last: Long, val shareId: String?)
 
     private val open = HashMap<String, Open>()
 
@@ -37,10 +37,13 @@ class Incident(private val sameWithinMs: Long = WINDOW_MS, private val longestMs
         return true
     }
 
-    /** A partner was told about [hash] in [pkg]. */
     @Synchronized
-    fun told(pkg: String, hash: Long?, now: Long) {
-        if (hash == null) open.remove(pkg) else open[pkg] = Open(hash, now, now)
+    fun shareId(pkg: String): String? = open[pkg]?.shareId
+
+    /** The picture for this scene has been queued. Its delivery state is tracked by [shareId]. */
+    @Synchronized
+    fun told(pkg: String, hash: Long?, now: Long, shareId: String? = null) {
+        if (hash == null) open.remove(pkg) else open[pkg] = Open(hash, now, now, shareId)
     }
 
     companion object {
@@ -56,8 +59,7 @@ class Incident(private val sameWithinMs: Long = WINDOW_MS, private val longestMs
          *  - a weak match only seen twice ("repeat"): the same model repeating itself is not a second opinion;
          *  - a picture flagged by recent words with no body finding: the words already alerted on their own;
          *  - the first model's own rules when the body check couldn't run: unchecked is not more certain.
-         * Sure nudity, and nudity or covered parts right after explicit words, still alert unless the second model
-         * disagrees ([VERIFY]).
+         * Sure nudity, and nudity or covered parts right after explicit words, alert with a verifier score at [VERIFY].
          */
         fun uncertain(why: String?, body: BodyCheck.Kind? = null): Boolean = when (why) {
             "repeat" -> true

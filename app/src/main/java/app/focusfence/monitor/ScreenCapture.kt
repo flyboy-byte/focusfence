@@ -12,6 +12,8 @@ import app.focusfence.data.MonitorSettings
 import app.focusfence.dns.CapturePolicy
 import app.focusfence.dns.Classification
 import app.focusfence.dns.LogEvents
+import app.focusfence.dns.WatchScope
+import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -36,6 +38,8 @@ object ScreenCapture {
         Thread(r, "focusfence-capture").apply { isDaemon = true }
     }
     private val inFlight = AtomicBoolean(false)
+    private val captureGeneration = AtomicLong()
+    @Volatile private var alwaysSkip: Set<String> = emptySet()
 
     @Volatile private var nextDueAt = 0L
     @Volatile private var lastForeground: String? = null
@@ -47,6 +51,8 @@ object ScreenCapture {
 
     /** Reload the classifier (model may have been added/removed). Call on settings change. */
     fun refresh(context: android.content.Context) {
+        alwaysSkip = AppCatalog.alwaysSkip(context)
+        captureGeneration.incrementAndGet()
         worker.execute {
             classifier.close()
             classifier = Classifiers.load(context)
@@ -58,7 +64,7 @@ object ScreenCapture {
     @Volatile private var foregroundWatched = false
     /** Unchanged captures in a row in this app (CapturePolicy.backoff); written on main and the capture worker. */
     @Volatile private var sameStreak = 0
-    private var service: AccessibilityService? = null
+    @Volatile private var service: AccessibilityService? = null
 
     /**
      * Captures run on a timer while a watched app is in front and the screen is
@@ -83,6 +89,7 @@ object ScreenCapture {
     fun onForeground(service: AccessibilityService, pkg: String, watched: Boolean) {
         this.service = service
         val changed = pkg != lastForeground
+        if (changed) captureGeneration.incrementAndGet()
         lastForeground = pkg
         foregroundWatched = watched && MonitorSettings.screenshotsEnabled(service)
         if (!foregroundWatched) {
@@ -126,6 +133,7 @@ object ScreenCapture {
     @Volatile private var front: Pair<String, String>? = null
 
     fun onWindow(pkg: String, className: CharSequence?) {
+        captureGeneration.incrementAndGet()
         app.focusfence.dns.ShotContext.window(className?.toString())?.let { front = pkg to it }
     }
 
@@ -136,6 +144,7 @@ object ScreenCapture {
 
     /** The accessibility service is going away: stop the timer and let go of it, so a dead service isn't kept or used. */
     fun onServiceGone() {
+        captureGeneration.incrementAndGet()
         main.removeCallbacks(tick)
         foregroundWatched = false
         service = null
@@ -172,16 +181,29 @@ object ScreenCapture {
     }
     private var lastTextShotAt = 0L
 
-    /** The second look for a held finding ([app.focusfence.dns.FlagPolicy.RECHECK]), if the app is still in front. */
-    private fun recheck(pkg: String) {
+    private fun captureScope(svc: AccessibilityService, pkg: String): CapturePolicy.Window? {
+        val generation = captureGeneration.get()
+        if (service !== svc || !foregroundWatched || lastForeground != pkg || !MonitorSettings.screenshotsEnabled(svc)) return null
+        if (!WatchScope.watches(pkg, MonitorSettings.watchMode(svc), MonitorSettings.watchedApps(svc),
+                MonitorSettings.excludedApps(svc), alwaysSkip)) return null
+        if (svc.getSystemService(android.os.PowerManager::class.java)?.isInteractive != true) return null
+        val window = runCatching {
+            val root = svc.rootInActiveWindow ?: return null
+            CapturePolicy.window(pkg, root.packageName?.toString(), root.windowId, generation)
+        }.getOrNull()
+        return window?.takeIf { captureGeneration.get() == generation }
+    }
+
+    /** The recheck belongs to the window and capture settings that produced the held finding. */
+    private fun recheck(pkg: String, scope: CapturePolicy.Window) {
         val svc = service ?: return
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
-        if (!foregroundWatched || lastForeground != pkg) {
+        if (captureScope(svc, pkg) != scope) {
             Monitor.perf.count("shot_recheck_gone")
             return
         }
         Monitor.perf.count("shot_recheck")
-        capture(svc, pkg, RECHECK_TRIGGER)
+        capture(svc, pkg, RECHECK_TRIGGER, scope)
     }
     private const val RECHECK_TRIGGER = "recheck"
     private const val TEXT_SHOT_GAP_MS = 15_000L
@@ -224,7 +246,12 @@ object ScreenCapture {
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
-    private fun capture(service: AccessibilityService, pkg: String, trigger: String) {
+    private fun capture(service: AccessibilityService, pkg: String, trigger: String, expected: CapturePolicy.Window? = null) {
+        val scope = captureScope(service, pkg)
+        if (scope == null || (expected != null && expected != scope)) {
+            Monitor.perf.count("shot_scope_skipped")
+            return
+        }
         if (!inFlight.compareAndSet(false, true)) {
             Monitor.perf.count("shot_busy")
             return
@@ -236,7 +263,12 @@ object ScreenCapture {
         if (group(service, pkg) == app.focusfence.dns.WatchScope.Group.BROWSERS) {
             (service as? app.focusfence.accessibility.UrlFilterService)?.addressHostNow(pkg)?.let { onAddress(pkg, it) }
         }
-        requestScreenshot(service, pkg, trigger, boxes)
+        if (captureScope(service, pkg) != scope) {
+            Monitor.perf.count("shot_scope_skipped")
+            inFlight.set(false)
+            return
+        }
+        requestScreenshot(service, pkg, trigger, boxes, scope)
     }
 
     /**
@@ -294,12 +326,17 @@ object ScreenCapture {
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
-    private fun requestScreenshot(service: AccessibilityService, pkg: String, trigger: String, boxes: List<app.focusfence.dns.ImageRegions.Box>) {
+    private fun requestScreenshot(service: AccessibilityService, pkg: String, trigger: String, boxes: List<app.focusfence.dns.ImageRegions.Box>, scope: CapturePolicy.Window) {
         try {
             service.takeScreenshot(Display.DEFAULT_DISPLAY, worker, object : AccessibilityService.TakeScreenshotCallback {
                 override fun onSuccess(result: AccessibilityService.ScreenshotResult) {
                     try {
-                        process(service, pkg, result, trigger, boxes)
+                        if (captureScope(service, pkg) == scope) {
+                            process(service, pkg, result, trigger, boxes, scope)
+                        } else {
+                            result.hardwareBuffer.close()
+                            Monitor.perf.count("shot_scope_discarded")
+                        }
                     } finally {
                         inFlight.set(false)
                     }
@@ -330,19 +367,19 @@ object ScreenCapture {
 
     /** Runs on the capture worker. */
     @RequiresApi(Build.VERSION_CODES.R)
-    private fun process(context: android.content.Context, pkg: String, result: AccessibilityService.ScreenshotResult, trigger: String, boxes: List<app.focusfence.dns.ImageRegions.Box>) {
+    private fun process(context: AccessibilityService, pkg: String, result: AccessibilityService.ScreenshotResult, trigger: String, boxes: List<app.focusfence.dns.ImageRegions.Box>, scope: CapturePolicy.Window) {
         // CPU attribution: this whole pipeline (copy, scale, AI, encrypt) runs on
         // the capture worker thread, so thread CPU time is exactly its cost.
         val cpu0 = android.os.Debug.threadCpuTimeNanos()
         try {
-            processInner(context, pkg, result, trigger, boxes)
+            processInner(context, pkg, result, trigger, boxes, scope)
         } finally {
             Monitor.perf.count("shot_cpu_us", (android.os.Debug.threadCpuTimeNanos() - cpu0) / 1000)
         }
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
-    private fun processInner(context: android.content.Context, pkg: String, result: AccessibilityService.ScreenshotResult, trigger: String, boxes: List<app.focusfence.dns.ImageRegions.Box>) {
+    private fun processInner(context: AccessibilityService, pkg: String, result: AccessibilityService.ScreenshotResult, trigger: String, boxes: List<app.focusfence.dns.ImageRegions.Box>, scope: CapturePolicy.Window) {
         val bitmap = hardwareToSoftware(result) ?: run {
             Monitor.perf.count("shot_decode_fail")
             return
@@ -413,13 +450,13 @@ object ScreenCapture {
         val squares = app.focusfence.dns.ImageRegions.bodySquares(bitmap.width, bitmap.height, wholeBody != null,
             app.focusfence.dns.ImageRegions.mergeBody(wholeBody, regions?.body)?.let(app.focusfence.dns.BodyCheck::classify)?.kind)
         var squareBody: Map<String, Double>? = null
-        val squareBodies = ArrayList<Map<String, Double>?>()
-        for (sq in squares) {
+        val squareBodies = ArrayList<Pair<Int, Map<String, Double>?>>()
+        for ((i, sq) in squares.withIndex()) {
             val crop = runCatching { Bitmap.createBitmap(bitmap, sq.left, sq.top, sq.width, sq.height) }.getOrNull() ?: continue
             try {
                 val b0 = android.os.SystemClock.elapsedRealtime()
                 val found = NudeDetector.detect(context, crop)
-                squareBodies += found
+                squareBodies += i to found
                 squareBody = app.focusfence.dns.ImageRegions.mergeBody(squareBody, found)
                 Monitor.perf.count("body_square_runs")
                 Monitor.perf.count("body_ms", android.os.SystemClock.elapsedRealtime() - b0)
@@ -429,22 +466,15 @@ object ScreenCapture {
         }
         val partBody = app.focusfence.dns.ImageRegions.mergeBody(regions?.body, squareBody)
         val body = app.focusfence.dns.ImageRegions.mergeBody(wholeBody, partBody)
-        val bodyResult = body?.let(app.focusfence.dns.BodyCheck::classify)
-        // Covered intimate parts: always a line in the partner report; a flag too when FlagPolicy.decide says so.
-        // One line per app per SUGGESTIVE_EVERY_MS: scrolling one page changes every capture and would fill the report.
-        if (bodyResult?.kind == app.focusfence.dns.BodyCheck.Kind.SUGGESTIVE) {
-            Monitor.perf.count("body_suggestive")
-            if (now - (lastSuggestive[pkg] ?: 0L) >= SUGGESTIVE_EVERY_MS) {
-                lastSuggestive[pkg] = now
-                EventLog.activity(LogEvents.service(now, "monitor", "suggestive", app.focusfence.UiUtil.appLabel(context, pkg)))
-            }
+        if (captureScope(context, pkg) != scope) {
+            bitmap.recycle()
+            Monitor.perf.count("shot_scope_discarded")
+            return
         }
-        val suggestive = bodyResult?.kind == app.focusfence.dns.BodyCheck.Kind.SUGGESTIVE
-        // A woman in the picture rates it a little higher for the context bar (BodyCheck.FEMALE_BOOST).
-        if (body != null && app.focusfence.dns.BodyCheck.female(body)) Monitor.perf.count("body_female")
+        val bodyResult = body?.let(app.focusfence.dns.BodyCheck::classify)
         val srcBody = app.focusfence.dns.ImageRegions.sourceOf(bodyResult?.part,
             listOf("whole" to wholeBody) + regions?.bodies.orEmpty().map { (i, b) -> "r$i" to b } +
-                squareBodies.mapIndexed { i, b -> "s$i" to b })
+                squareBodies.map { (i, b) -> "s$i" to b })
         // The score paired with the input the finding came from (not the highest anywhere), judged for context.
         val pairedScore = app.focusfence.dns.ImageRegions.pairedRisk(srcBody, wholeVerdict?.score, regions?.scores.orEmpty(), verdict?.score)
         val judged = pairedScore?.let { app.focusfence.dns.BodyCheck.judged(it, body) }
@@ -456,34 +486,57 @@ object ScreenCapture {
         // Recorded so exports show what each tier dropped (plan 20); in context the usual lower bars still apply.
         val tierDrop = !inContext && app.focusfence.dns.SiteTier.discounts(tier, bodyResult)
         if (tierDrop) Monitor.perf.count("flag_tier_drop_${tier.key}")
-        // Did the second look see the same picture? A video scene lasting a few seconds is not a second sighting.
-        val sameFrame = if (wasHeld && hash != null) heldHash?.let { app.focusfence.dns.ImageHash.distance(it, hash) <= 5 } else null
-        val why = flagPolicy.decide(pkg, bodyResult, verdict?.score, judged, verdict?.flagged == true, now, tier)
-        heldHash = if (why == app.focusfence.dns.FlagPolicy.RECHECK) hash else null
         val bodySummary = body?.let(app.focusfence.dns.BodyCheck::summary)
         val srcBox = srcBody?.let { name ->
             val i = name.drop(1).toIntOrNull() ?: return@let null
             if (name.startsWith("s")) squares.getOrNull(i) else regions?.picked?.getOrNull(i)
         }
-        // A second opinion on candidates, before the decision: the screen, and the part the finding came from. When it
-        // disagrees, the finding goes to quiet review instead of an alert (Incident.level).
+        val hasBody = bodyResult != null && bodyResult.kind != app.focusfence.dns.BodyCheck.Kind.NONE
+        // Verify the input that supplied the body finding. Whole-screen scores on crop findings are diagnostic only.
         var ver: Double? = null
+        var wholeVer: Double? = null
         var verMs: Long? = null
-        if (why != null || (bodyResult != null && bodyResult.kind != app.focusfence.dns.BodyCheck.Kind.NONE)) {
-            val v0 = android.os.SystemClock.elapsedRealtime()
-            val crop = srcBox?.let { runCatching { Bitmap.createBitmap(bitmap, it.left, it.top, it.width, it.height) }.getOrNull() }
-            ver = listOfNotNull(Verifier.score(context, bitmap), crop?.let { Verifier.score(context, it) }).maxOrNull()
-            if (crop != null && crop !== bitmap) crop.recycle()
-            if (ver != null) verMs = android.os.SystemClock.elapsedRealtime() - v0
-        }
-        // And a few screens that weren't candidates, so what the first two models miss can be measured too.
         var outside: Boolean? = null
-        if (ver == null && (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && Math.random() < OUTSIDE_SHARE) {
+        if (hasBody) {
             val v0 = android.os.SystemClock.elapsedRealtime()
-            ver = Verifier.score(context, bitmap)
-            if (ver != null) { verMs = android.os.SystemClock.elapsedRealtime() - v0; outside = true }
+            wholeVer = Verifier.score(context, bitmap)
+            ver = if (srcBody == "whole") wholeVer else srcBox?.let { box ->
+                val crop = runCatching { Bitmap.createBitmap(bitmap, box.left, box.top, box.width, box.height) }.getOrNull()
+                crop?.let {
+                    try { Verifier.score(context, it) } finally { if (it !== bitmap) it.recycle() }
+                }
+            }
+            verMs = android.os.SystemClock.elapsedRealtime() - v0
+        } else if ((context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && Math.random() < OUTSIDE_SHARE) {
+            val v0 = android.os.SystemClock.elapsedRealtime()
+            wholeVer = Verifier.score(context, bitmap)
+            if (wholeVer != null) {
+                verMs = android.os.SystemClock.elapsedRealtime() - v0
+                outside = true
+            }
         }
+        if (captureScope(context, pkg) != scope) {
+            bitmap.recycle()
+            Monitor.perf.count("shot_scope_discarded")
+            return
+        }
+        // Did the second look see the same picture? A video scene lasting a few seconds is not a second sighting.
+        val sameFrame = if (wasHeld && hash != null) heldHash?.let { app.focusfence.dns.ImageHash.distance(it, hash) <= 5 } else null
+        val why = flagPolicy.decide(pkg, bodyResult, verdict?.score, judged, verdict?.flagged == true, now, tier)
+        heldHash = if (why == app.focusfence.dns.FlagPolicy.RECHECK) hash else null
+        // Covered intimate parts: always a line in the partner report; a flag too when FlagPolicy.decide says so.
+        // One line per app per SUGGESTIVE_EVERY_MS: scrolling one page changes every capture and would fill the report.
+        if (bodyResult?.kind == app.focusfence.dns.BodyCheck.Kind.SUGGESTIVE) {
+            Monitor.perf.count("body_suggestive")
+            if (now - (lastSuggestive[pkg] ?: 0L) >= SUGGESTIVE_EVERY_MS) {
+                lastSuggestive[pkg] = now
+                EventLog.activity(LogEvents.service(now, "monitor", "suggestive", app.focusfence.UiUtil.appLabel(context, pkg)))
+            }
+        }
+        if (body != null && app.focusfence.dns.BodyCheck.female(body)) Monitor.perf.count("body_female")
         // A weak match only seen twice goes to quiet review: a report line and a review card, no alert or picture.
+        val verifierUnavailable = hasBody && (why == "body" || why == "context") && ver == null
+        if (verifierUnavailable) Monitor.perf.count("flag_verifier_unavailable")
         val level = incidents.level(pkg, why, hash, now, bodyResult?.kind, ver)
         if (level == app.focusfence.dns.Incident.Level.QUIET && why != "repeat") Monitor.perf.count("flag_quiet_$why")
         val uncertain = level == app.focusfence.dns.Incident.Level.QUIET
@@ -503,9 +556,10 @@ object ScreenCapture {
         }
         if (uncertain) Monitor.perf.count("flag_uncertain")
         if (continued) Monitor.perf.count("flag_same_scene")
+        if (level == app.focusfence.dns.Incident.Level.ALERT) Monitor.perf.count("flag_incident")
         // A weak finding gets a second look at the same app shortly; FlagPolicy settles it then.
         if (why == app.focusfence.dns.FlagPolicy.RECHECK) {
-            main.postDelayed({ recheck(pkg) }, app.focusfence.dns.FlagPolicy.RECHECK_MS)
+            main.postDelayed({ recheck(pkg, scope) }, app.focusfence.dns.FlagPolicy.RECHECK_MS)
         }
         // Plan 17: a risky picture makes text capture read this app deeper and more often for a while.
         if (flagged || (verdict?.score ?: 0.0) >= app.focusfence.dns.BodyCheck.CHECK_FROM ||
@@ -520,7 +574,7 @@ object ScreenCapture {
         }
         // D-037: a partner-level flag goes to partners on its own, blurred, after the owner's note window.
         var queued = false
-        var shareId: String? = null
+        var shareId = if (continued) incidents.shareId(pkg) else null
         if (flagged && !continued && verdict != null && app.focusfence.sync.SyncStore.deviceId(context) != null) {
             try {
                 val thumb = app.focusfence.sync.ShareQueue.thumbnail(bitmap)
@@ -528,7 +582,7 @@ object ScreenCapture {
                 val told = app.focusfence.dns.FlagPolicy.partnerLabel(bodyResult, verdict.label, verdict.score, why)
                 val id = app.focusfence.sync.ShareQueue.enqueue(context, thumb, now, appName, told.text, told.percent, "", auto = true)
                 queued = true
-                incidents.told(pkg, hash, now)
+                incidents.told(pkg, hash, now, id)
                 shareId = id
                 AutoShareNotice.post(context, id, thumb, appName, told.text, told.percent, AutoShareNotice.sendAt(id.substringBefore('-').toLong()))
                 Monitor.perf.count("shot_auto_queued")
@@ -586,7 +640,9 @@ object ScreenCapture {
                 srcRisk = verdict?.let { if (partVerdict != null) regions?.bestAt?.let { i -> "r$i" } else "whole" },
                 srcBody = srcBody,
                 sameScene = continued.takeIf { it },
-                ver = ver,
+                ver = if (outside == true) wholeVer else ver,
+                verWhole = wholeVer?.takeIf { hasBody && srcBody != "whole" },
+                verUnavailable = verifierUnavailable.takeIf { it },
                 verMs = verMs,
                 srcBox = srcBox?.let { "${it.left},${it.top},${it.width},${it.height}/${frameW}x$frameH" },
                 verOutside = outside,

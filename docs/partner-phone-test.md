@@ -35,3 +35,12 @@ About 15 minutes with the owner's phone and a partner's. Record in the release n
 | Airplane mode on the owner's phone for 20 minutes, then off | Waiting alerts and pictures arrive once |
 | Turn off the network on the partner's phone | Partners shows "Can't reach … since …" there |
 
+### Screen checks and picture delivery
+
+- In chosen-app mode, leave a watched app during a recheck, switch windows while a capture is pending, and turn
+  capture off while another recheck is pending. Check that the discarded frames create neither review cards nor
+  partner shares. Verify that normal and recheck captures still work while the same watched window stays active.
+- Check a manual share and an automatic share on two devices. The partner sees the alert after the server has
+  accepted the picture. A picture appears in the browser report even when there is no activity summary.
+- Check a repeated scene. The report counts one flagged incident. The review cards for later captures show the
+  original share’s delivery state, and the diagnostics still count each capture.

@@ -254,7 +254,7 @@
     var box = el('div', null, 'card');
     box.appendChild(c);
     if (s.auto) box.appendChild(el('p', 'Sent automatically', 'tag'));
-    box.appendChild(el('p', String(s.app || 'An app') + ' · flagged ' + String(s.label || '') + (+s.pct ? ' ' + (+s.pct) + '%' : '') + ' · ' +
+    box.appendChild(el('p', String(s.app || 'An app') + (s.auto ? ' · flagged ' : ' · shared ') + String(s.label || '') + (+s.pct ? ' ' + (+s.pct) + '%' : '') + ' · ' +
       new Date(+s.shot_t || +s.t || 0).toLocaleString(), 'muted'));
     if (s.note) box.appendChild(el('p', '“' + String(s.note).slice(0, 200) + '”'));
     return box;
@@ -371,7 +371,7 @@
     var range = seg(RANGES.map(function (r) { return r[0]; }), state.range, function (i) { state.range = i; render(allDigests, allShots, allAlerts); });
     shots.sort(function (a, b) { return (+b.shot_t || +b.t || 0) - (+a.shot_t || +a.t || 0); });
     var out = [];
-    if (!digests.length) {
+    if (!digests.length && !shots.length) {
       out.push(range);
       out.push(el('p', 'No report data in this period.', 'muted'));
       if (alerts.length) out.push(timeline(alerts, []));
@@ -392,12 +392,13 @@
       items.push([g.n > 1 ? g.text + ' \u00d7 ' + g.n + ', last ' + when : when + ': ' + g.text, 'bad']);
     });
     if (m.flagged > 0 && !shots.length) items.push([m.flagged + ' flagged screenshot' + (m.flagged === 1 ? '' : 's') + ', none shared in this period.', '']);
-    if (!items.length) attn.appendChild(el('p', 'Nothing. Protection was on the whole time.', 'ok'));
+    if (!digests.length) attn.appendChild(el('p', 'No activity summary is available in this period.', 'muted'));
+    else if (!items.length) attn.appendChild(el('p', 'Nothing. Protection was on the whole time.', 'ok'));
     items.forEach(function (x) { attn.appendChild(el('p', x[0], x[1])); });
     out.push(attn);
     // What a partner most needs to see is not left behind a tab.
     if (shots.length) {
-      out.push(el('h2', 'Flagged pictures'));
+      out.push(el('h2', 'Shared pictures'));
       var thumbs = el('div', null, 'thumbs');
       shots.slice(0, 3).forEach(function (s) { var nd = shotNode(s); if (nd) thumbs.appendChild(nd); });
       out.push(thumbs);
@@ -408,10 +409,10 @@
       }
     }
     var stats = el('div', null, 'stats');
-    [['Alerts', alerts.filter(function (a) { return alarming(a.text); }).length], ['Changes', m.events.length], ['Blocked', m.blocked], ['Flagged', m.flagged]].forEach(function (s) {
+    [['Alerts', alerts.filter(function (a) { return alarming(a.text); }).length], ['Changes', m.events.length], ['Blocked', m.blocked], ['Flagged incidents', m.flagged], ['Pictures available', shots.length]].forEach(function (s) {
       var c = el('div', null, 'stat'); c.appendChild(el('b', s[1])); c.appendChild(el('span', s[0], 'muted')); stats.appendChild(c);
     });
-    out.push(stats);
+    if (digests.length) out.push(stats);
     if (m.net > 0) out.push(el('p', 'Bad network ' + m.net + (m.net === 1 ? ' time' : ' times') + '. That is the phone\u2019s connection, not the filter being off.', 'muted'));
     if (m.to) out.push(el('p', 'Latest data ' + ago(m.to) + ' (' + hm(m.to) + '). New data arrives about every 15 minutes; alerts come at once.', 'muted'));
     out.push(range);
@@ -427,7 +428,7 @@
     } else if (state.tab === 1) {
       if (!shots.length) body.appendChild(el('p', 'No screenshots shared in this period.', 'muted'));
       else body.appendChild(el('p', 'Flagged screenshots go to you automatically about 10 minutes after the AI flags them; the owner can add a note but can\u2019t stop them. They are shrunk to 48 pixels on the phone on purpose: the clear image never leaves it. The AI is often wrong, so read the note before assuming the worst.', 'muted'));
-      // Pictures from one app within ten minutes of each other are one incident, under one heading.
+      // Group nearby pictures for display. The phone counts actual incidents separately.
       var last = null;
       shots.slice(0, 50).forEach(function (s) {
         var nd = shotNode(s); if (!nd) return;
