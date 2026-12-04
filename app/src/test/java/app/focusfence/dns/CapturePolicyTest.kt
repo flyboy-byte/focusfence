@@ -7,6 +7,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CapturePolicyTest {
+    @Test
+    fun captureScopeChangesWhenTheWindowOrGenerationChanges() {
+        val original = CapturePolicy.window("test.app", "test.app", 4, 1)
+        assertEquals(CapturePolicy.Window(1, 4), original)
+        assertEquals(null, CapturePolicy.window("test.app", "other.app", 5, 1))
+        assertEquals(null, CapturePolicy.window("test.app", null, null, 1))
+        assertEquals(false, original == CapturePolicy.window("test.app", "test.app", 5, 1))
+        assertEquals(false, original == CapturePolicy.window("test.app", "test.app", 4, 2))
+    }
+
 
     @Test fun intervalStaysWithinBoundsAndCentersOnTarget() {
         val lo = CapturePolicy.nextDueAt(0, Level.STANDARD, 0.0)

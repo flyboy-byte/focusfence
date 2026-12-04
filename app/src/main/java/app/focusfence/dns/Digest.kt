@@ -93,8 +93,8 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
                 }
             }
             LogEvents.TYPE_ENFORCE -> enforcements++
-            // "flagged" is the decision; "kept" only said a copy was also saved under a pasted key (up to 3.1.8).
-            LogEvents.TYPE_SHOT -> if (f["flagged"] == true) flaggedShots++
+            // Continued captures are diagnostic evidence for the incident that was already counted.
+            LogEvents.TYPE_SHOT -> if (f["flagged"] == true && f["same_scene"] != true) flaggedShots++
             LogEvents.TYPE_SERVICE -> {
                 if (f["comp"] == "vpn") {
                     when (f["state"]) {
@@ -186,6 +186,7 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
                 return now !in NETWORK_HEALTH
             }
             // Report-only for its first week (2026-11-25): in the report, never an instant alert.
+            if (comp == "partner" && state == "shot_shared") return false
             if (comp == "monitor" && (state == "suggestive" || state == "uncertain" || state == "body_unavailable")) return false
             // Stricter is routine; less strict goes out at once.
             if (comp == "monitor" && state == "sensitivity") return Sensitivity.loosened(f["detail"] as? String)
@@ -317,6 +318,8 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
                 comp == "partner" && state == "shot_auto_sent" ->
                     SHOT_ALERT + detail(f) + ". Open the report to see it."
                 comp == "partner" && state == "shot_shared" ->
+                    "A screenshot was queued for sharing" + detail(f)
+                comp == "partner" && state == "shot_manual_sent" ->
                     "Shared a blurred screenshot with you" + detail(f) + ". Open the report to see it."
                 else -> null
             }

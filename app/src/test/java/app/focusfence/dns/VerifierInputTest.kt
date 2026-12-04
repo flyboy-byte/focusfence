@@ -14,6 +14,25 @@ class VerifierInputTest {
         assertEquals(1f, VerifierInput.normalize(255), 1e-6f)
     }
 
+    @Test
+    fun thresholdUsesBothLogits() {
+        assertEquals(0.779, requireNotNull(VerifierInput.probability(0.813f, -0.446f)), 0.001)
+        assertEquals(0.5, requireNotNull(VerifierInput.probability(3f, 3f)), 1e-6)
+        assertEquals(null, VerifierInput.probability(Float.NaN, 0f))
+    }
+
+    @Test
+    fun onlyTheBodyFindingsInputCanConfirmIt() {
+        val incident = Incident()
+        fun level(source: String, crop: Double?) = incident.level(
+            "test.app", "body", null, 1, BodyCheck.Kind.NUDITY,
+            VerifierInput.decidingScore(source, whole = 0.95, crop = crop),
+        )
+        assertEquals(Incident.Level.QUIET, level("r0", 0.2))
+        assertEquals(Incident.Level.QUIET, level("s0", null))
+        assertEquals(Incident.Level.ALERT, level("whole", 0.2))
+    }
+
     private fun pattern(side: Int) = IntArray(side * side) {
         val x = it % side
         val y = it / side

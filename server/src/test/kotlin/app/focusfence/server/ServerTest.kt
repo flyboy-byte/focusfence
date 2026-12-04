@@ -779,6 +779,22 @@ class ServerTest {
     }
 
     @Test
+    fun aScreenshotRetryUsesFreshAuthenticationAndRetainsItsReportIdentity() = run { http ->
+        val id = http.enroll()
+        val first = clock
+        val blob = "sealed-screenshot"
+        assertEquals(HttpStatusCode.OK, http.postReport(id, blob, first, first).status)
+        clock += 11 * 60_000
+        val staleSignature = sign(Integrity.requestMessage("report", id, first, "$first|$first|${Integrity.sha256(blob)}"))
+        val stale = ReportRequest(id, first, first, first, blob, staleSignature)
+        assertEquals(HttpStatusCode.Unauthorized,
+            http.postJson("/v1/reports", json.encodeToString(ReportRequest.serializer(), stale)).status)
+        assertEquals(HttpStatusCode.OK, http.postReport(id, blob, first, first).status)
+        assertEquals(1, store.readReports(id).size)
+        assertEquals(first, store.readReports(id).single().from)
+    }
+
+    @Test
     fun legacyReadableRecordsArePurged() {
         val f = java.io.File(store.dir, "devices/abc.activity.jsonl").apply { writeText("{}\n") }
         java.io.File(store.dir, "devices/abc.activity.jsonl.1").writeText("{}\n")

@@ -14,6 +14,12 @@ package app.focusfence.dns
  */
 object CapturePolicy {
 
+    data class Window(val generation: Long, val id: Int)
+
+    /** A capture can only be attributed to an active window in the requested app. */
+    fun window(requested: String, active: String?, id: Int?, generation: Long): Window? =
+        if (active == requested && id != null && id >= 0) Window(generation, id) else null
+
     /** targetMs = mean gap between captures; minMs = hard floor (also the API's own rate limit guard). */
     enum class Level(val targetMs: Long, val minMs: Long) {
         LOW(4 * 60_000, 2 * 60_000),

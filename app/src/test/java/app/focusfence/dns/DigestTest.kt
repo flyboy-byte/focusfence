@@ -6,6 +6,23 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DigestTest {
+    @Test
+    fun continuedCapturesDoNotInflateIncidentCounts() {
+        val digest = Digest(1)
+        digest.add(LogEvents.shot(2, "test.app", .9, "test", false, null, "model", flagged = true))
+        repeat(5) {
+            digest.add(LogEvents.shot(3L + it, "test.app", .9, "test", false, null, "model", flagged = true, sameScene = true))
+        }
+        assertEquals(1L, digest.build(20)["flagged_shots"])
+    }
+
+    @Test
+    fun manualShareAlertsOnlyAfterUpload() {
+        assertEquals(null, Digest.urgentText(LogEvents.service(1, "partner", "shot_shared", "test")))
+        assertEquals("Shared a blurred screenshot with you (test). Open the report to see it.",
+            Digest.urgentText(LogEvents.service(2, "partner", "shot_manual_sent", "test")))
+    }
+
 
     private fun rec(seq: Long, t: Long, vararg kv: Pair<String, Any?>): Map<String, Any?> =
         linkedMapOf<String, Any?>("seq" to seq, "t" to t).apply { putAll(kv) }
@@ -189,7 +206,7 @@ class DigestTest {
             Digest.alertText(mapOf("type" to "svc", "comp" to "vpn", "state" to "health", "detail" to "lockdown,was=ok")),
         )
         assertNull(Digest.alertText(mapOf("type" to "svc", "comp" to "vpn", "state" to "health", "detail" to "ok,was=degraded")))
-        assertEquals("Shared a blurred screenshot with you (porn 71%). Open the report to see it.", Digest.alertText(mapOf("type" to "svc", "comp" to "partner", "state" to "shot_shared", "detail" to "porn 71%")))
+        assertEquals("Shared a blurred screenshot with you (porn 71%). Open the report to see it.", Digest.alertText(mapOf("type" to "svc", "comp" to "partner", "state" to "shot_manual_sent", "detail" to "porn 71%")))
         assertEquals("Activity log cleared", Digest.alertText(mapOf("type" to "svc", "comp" to "log", "state" to "cleared")))
         assertEquals("Strict mode: unlock requested (wait_min=10)", Digest.alertText(mapOf("type" to "svc", "comp" to "strict", "state" to "unlock_requested", "detail" to "wait_min=10")))
         assertEquals("Strict mode: unlocked with a code (partner_code)", Digest.alertText(mapOf("type" to "svc", "comp" to "strict", "state" to "unlocked", "detail" to "partner_code")))

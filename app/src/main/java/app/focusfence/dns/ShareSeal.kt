@@ -1,7 +1,7 @@
 package app.focusfence.dns
 
 /**
- * A shared screenshot is sealed once and every attempt sends the same bytes and time, so a server that stored it and
+ * A shared screenshot is sealed once and every attempt sends the same ciphertext and report time with fresh request authentication, so a server that stored it and
  * lost its reply sees the retry as the same picture (plan 21, R7). A new report key seals again: partners left after a
  * key change must not be able to open it.
  */

@@ -56,16 +56,15 @@ object ShareQueue {
             EventLog.activity(LogEvents.service(now, "partner", "shot_auto_queued", "$label $percent%"), urgent = true)
             Sync.kickAfter(ctx, id, AutoShare.DELAY_MS)
         } else {
-            EventLog.activity(LogEvents.service(now, "partner", "shot_shared", "$label $percent%"), urgent = true)
             Sync.kick(ctx)
         }
         return id
     }
 
-    /** Adds the owner's note to a queued automatic share. False if it has already gone. */
+    /** Adds an owner note before the first upload attempt freezes the payload. */
     fun addNote(ctx: Context, id: String, note: String): Boolean = synchronized(this) {
         val f = File(dir(ctx), "$id.json")
-        if (!f.exists()) return false
+        if (!f.exists() || sealedFile(f).exists()) return false
         val env = runCatching { JSONObject(f.readText()) }.getOrNull() ?: return false
         env.put("note", note.take(200))
         val tmp = File(dir(ctx), "$id.tmp")
@@ -83,7 +82,7 @@ object ShareQueue {
         if (s.encode() != old) {
             val tmp = File(f.parentFile, kept.name + ".tmp")
             tmp.writeText(s.encode())
-            tmp.renameTo(kept)
+            check(tmp.renameTo(kept)) { "Could not persist the sealed share" }
         }
         return s
     }
@@ -119,9 +118,13 @@ object ShareQueue {
         val env = runCatching { JSONObject(f.readText()) }.getOrNull()
         remember(ctx, f.name.substringBeforeLast('.'), System.currentTimeMillis())
         synchronized(this) { f.delete(); sealedFile(f).delete() }
-        if (env?.optBoolean("auto") == true) {
-            EventLog.activity(LogEvents.service(System.currentTimeMillis(), "partner", "shot_auto_sent",
-                AutoShare.sentText(env.optString("label"), env.optInt("pct"))), urgent = true)
+        if (env != null) {
+            val auto = env.optBoolean("auto")
+            val label = env.optString("label")
+            val percent = env.optInt("pct")
+            val state = if (auto) "shot_auto_sent" else "shot_manual_sent"
+            val detail = if (auto) AutoShare.sentText(label, percent) else "$label $percent%"
+            EventLog.activity(LogEvents.service(System.currentTimeMillis(), "partner", state, detail), urgent = true)
         }
     }
 
@@ -129,10 +132,10 @@ object ShareQueue {
      * Marks a due share as being uploaded, so a note arriving mid-upload is refused ("already sent") rather than
      * accepted and lost. A file left `.sending` by a crash is picked up again by [due]; only one sync runs at a time.
      */
-    fun claim(ctx: Context, f: File): File = synchronized(this) {
+    fun claim(ctx: Context, f: File): File? = synchronized(this) {
         if (f.name.endsWith(".sending")) return f
         val to = File(dir(ctx), f.name.removeSuffix(".json") + ".sending")
-        if (f.renameTo(to)) to else f
+        if (f.renameTo(to)) to else null
     }
 
     /** An upload failed: put it back so notes can still be added until the next try. */
@@ -154,8 +157,11 @@ object ShareQueue {
     }
 
     /** The queued shares whose time has come (manual ones at once, automatic ones after the delay). */
-    fun due(ctx: Context, now: Long): List<File> = pending(ctx).filterNot { expire(ctx, it, now) }.filter { f ->
-        val sendAt = runCatching { JSONObject(f.readText()).optLong("send_at") }.getOrDefault(0)
-        AutoShare.isDue(sendAt, now)
+    fun due(ctx: Context, now: Long): List<File> {
+        val ledger = ctx.getSharedPreferences(LEDGER, Context.MODE_PRIVATE)
+        return pending(ctx).filterNot { expire(ctx, it, now) }.filter { f ->
+            val sendAt = runCatching { JSONObject(f.readText()).optLong("send_at") }.getOrDefault(0)
+            AutoShare.isDue(sendAt, now)
+        }.sortedBy { ledger.getLong(FAILED + it.name.substringBeforeLast('.'), 0L) }
     }
 }
