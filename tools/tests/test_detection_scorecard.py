@@ -31,6 +31,7 @@ class DetectionScorecardTest(unittest.TestCase):
              "score": .8, "ver_ms": 22, "win": "private-title"},
             {"type": "shot", "t": 1300, "cap_t": 1290, "pkg": "private-app", "flagged": True,
              "same_scene": True, "ver_ms": 60},
+            {"type": "shot", "t": 1400, "score": .8, "same": True},
             {"type": "rev", "t": 1500, "shot_t": 1190, "pkg": "private-app", "verdict": "ok"},
             {"type": "rev", "t": 1600, "shot_t": 1190, "pkg": "private-app", "verdict": "wrong"},
             {"type": "rev", "t": 1700, "shot_t": 1190, "pkg": "private-other-app", "verdict": "ok"},
@@ -47,6 +48,8 @@ class DetectionScorecardTest(unittest.TestCase):
                                  "--until", "1970-01-01T00:00:03Z")
         self.assertEqual(result["new_flag_records"], 1)
         self.assertEqual(result["continued_flag_records"], 1)
+        self.assertEqual(result["scored_capture_records"], 1)
+        self.assertEqual(result["unchanged_capture_records"], 1)
         self.assertEqual(result["owner_reviews"], {"matched_wrong": 1, "matched_ok": 0, "unmatched_or_ambiguous": 1})
         self.assertEqual(result["verification_wall_ms"], {"samples": 2, "p50": 22, "p95": 60})
         self.assertEqual(result["diagnostic_windows"]["included"], 2)

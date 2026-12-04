@@ -348,13 +348,16 @@ def detection_scorecard(activity, diag, since=None, until=None):
             and (until is None or r["t"] <= until)]
     counters = (
         "shot_req", "shot_fail", "shot_scope_skipped", "shot_scope_discarded", "shot_decode_fail",
-        "shot_auto_queued", "shot_auto_fail", "shot_cpu_us", "ver_cpu_us",
+        "shot_auto_queued", "shot_auto_fail", "shot_cpu_us", "shot_review_kept", "flag_uncertain",
+        "ver_runs", "ver_fail", "ver_load_fail", "ver_cpu_us",
     )
 
     return {
         "activity_records": len(activity),
         "capture_records": len(shots),
-        "scored_capture_records": sum(isinstance(r.get("score"), (int, float)) for r in shots),
+        "scored_capture_records": sum(
+            isinstance(r.get("score"), (int, float)) and r.get("same") is not True for r in shots
+        ),
         "unchanged_capture_records": sum(r.get("same") is True for r in shots),
         "new_flag_records": sum(r.get("flagged") is True and r.get("same_scene") is not True for r in shots),
         "continued_flag_records": sum(r.get("same_scene") is True for r in shots),
