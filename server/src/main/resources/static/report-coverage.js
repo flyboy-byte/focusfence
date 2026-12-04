@@ -4,6 +4,9 @@
   function reportCoverage(slices, start, now, status) {
     if (status.online === false) return { state: 'silent', reasons: ['The phone missed its check-in window. Recent activity may be missing.'] };
     var reasons = [];
+    if ((status.unreadable || []).some(function (item) { return !Number.isFinite(item.to) || item.to >= start; })) {
+      reasons.push('Some encrypted report items could not be opened.');
+    }
     if (!status.alertsAvailable) reasons.push('Alerts are temporarily unavailable.');
     else if (status.truncated) reasons.push('Some older alerts are outside the server’s retained history.');
 

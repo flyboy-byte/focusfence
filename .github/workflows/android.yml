@@ -112,7 +112,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Test partner report coverage
-        run: node --test server/src/test/js/report-coverage.test.cjs
+        run: node --test server/src/test/js/*.test.cjs
 
       - name: Build and test server
         run: ./gradlew -p server test --stacktrace
