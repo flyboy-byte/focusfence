@@ -20,6 +20,14 @@ object CapturePolicy {
     fun window(requested: String, active: String?, id: Int?, generation: Long): Window? =
         if (active == requested && id != null && id >= 0) Window(generation, id) else null
 
+    /** Translate accessibility bounds to the window image when both coordinate spaces agree. */
+    fun windowRegions(window: ImageRegions.Box?, width: Int, height: Int, boxes: List<ImageRegions.Box>): List<ImageRegions.Box> {
+        if (window == null || window.width != width || window.height != height) return emptyList()
+        return boxes.map { box ->
+            ImageRegions.Box(box.left - window.left, box.top - window.top, box.right - window.left, box.bottom - window.top)
+        }
+    }
+
     /** targetMs = mean gap between captures; minMs = hard floor (also the API's own rate limit guard). */
     enum class Level(val targetMs: Long, val minMs: Long) {
         LOW(4 * 60_000, 2 * 60_000),

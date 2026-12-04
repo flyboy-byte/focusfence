@@ -35,7 +35,7 @@ object CaptureStatus {
     data class Status(val level: Level, val text: String)
 
     fun describe(i: Inputs, now: Long, ago: (Long) -> String): Status {
-        if (!i.supported) return Status(Level.BLOCKED, "Screenshots need Android 11 or newer.")
+        if (!i.supported) return Status(Level.BLOCKED, "Screenshots need Android 14 or newer.")
         if (!i.screenshotsOn) return Status(Level.OFF, "Screenshots are off.")
         if (!i.accessibilityOn) return Status(Level.BLOCKED, "Not capturing: turn on Focus Fence's accessibility service (Settings → Accessibility).")
         if (!i.watchAll && i.watchedApps == 0) return Status(Level.BLOCKED, "Not capturing: choose at least one app to watch.")

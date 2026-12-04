@@ -5,13 +5,13 @@ import android.graphics.Bitmap
 import android.hardware.HardwareBuffer
 import android.os.Build
 import android.util.Log
-import android.view.Display
 import androidx.annotation.RequiresApi
 import app.focusfence.data.EventLog
 import app.focusfence.data.MonitorSettings
 import app.focusfence.dns.CapturePolicy
 import app.focusfence.dns.Classification
 import app.focusfence.dns.LogEvents
+import app.focusfence.dns.ImageRegions
 import app.focusfence.dns.WatchScope
 import app.focusfence.dns.VerifierInput
 import java.util.concurrent.atomic.AtomicLong
@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  *
  * Capture only ever happens when the owner has enabled it, only inside apps the
  * owner chose to watch, and only while the [CaptureIndicator] notification is
- * showing. `takeScreenshot` needs API 30+; on older devices screenshot capture
+ * showing. Window-only capture needs Android 14 (API 34); on older devices screenshot capture
  * is simply unavailable (text capture still works).
  *
  * Timing is the pure [CapturePolicy]; all image work runs on a background
@@ -48,7 +48,7 @@ object ScreenCapture {
     @Volatile private var classifier: Classifier = NullClassifier
     @Volatile private var classifierLoadedFor: String? = null
 
-    val available: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+    val available: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
 
     /** Reload the classifier (model may have been added/removed). Call on settings change. */
     fun refresh(context: android.content.Context) {
@@ -74,7 +74,7 @@ object ScreenCapture {
      * screen (seen on the owner's phone). The timer exists only in that state:
      * no watched app in front, or screen off, means nothing is scheduled.
      */
-    private val tick = Runnable { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) onTimer() }
+    private val tick = Runnable { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) onTimer() }
 
     /** Screen back on: resume the timer if a watched app is still in front. */
     fun onScreenOn() {
@@ -86,7 +86,7 @@ object ScreenCapture {
      * events, keyboard and status bar already filtered out) and whether capture
      * watches it.
      */
-    @RequiresApi(Build.VERSION_CODES.R)
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
     fun onForeground(service: AccessibilityService, pkg: String, watched: Boolean) {
         this.service = service
         val changed = pkg != lastForeground
@@ -152,7 +152,7 @@ object ScreenCapture {
     }
 
     /** A watched app's window changed (scrolling, new content): capture now if due. */
-    @RequiresApi(Build.VERSION_CODES.R)
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
     fun onWatchedWindow(service: AccessibilityService, pkg: String) {
         if (pkg != lastForeground || !foregroundWatched) return
         if (!MonitorSettings.screenshotsEnabled(service)) return
@@ -170,7 +170,7 @@ object ScreenCapture {
      * of at the next random time, so a picture next to the words isn't scrolled away first. Only where screenshots
      * already run for that app, and not more than once per [TEXT_SHOT_GAP_MS].
      */
-    @RequiresApi(Build.VERSION_CODES.R)
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
     fun onRiskyText(service: AccessibilityService, pkg: String) {
         if (pkg != lastForeground || !foregroundWatched) return
         if (!MonitorSettings.screenshotsEnabled(service)) return
@@ -198,7 +198,7 @@ object ScreenCapture {
     /** The recheck belongs to the window and capture settings that produced the held finding. */
     private fun recheck(pkg: String, scope: CapturePolicy.Window) {
         val svc = service ?: return
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return
         if (captureScope(svc, pkg) != scope) {
             Monitor.perf.count("shot_recheck_gone")
             return
@@ -209,7 +209,7 @@ object ScreenCapture {
     private const val RECHECK_TRIGGER = "recheck"
     private const val TEXT_SHOT_GAP_MS = 15_000L
 
-    @RequiresApi(Build.VERSION_CODES.R)
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
     private fun onTimer() {
         val svc = service ?: return
         val pkg = lastForeground ?: return
@@ -246,7 +246,7 @@ object ScreenCapture {
         main.postDelayed(tick, delay)
     }
 
-    @RequiresApi(Build.VERSION_CODES.R)
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
     private fun capture(service: AccessibilityService, pkg: String, trigger: String, expected: CapturePolicy.Window? = null) {
         val scope = captureScope(service, pkg)
         if (scope == null || (expected != null && expected != scope)) {
@@ -259,7 +259,15 @@ object ScreenCapture {
         }
         nextDueAt = hotCap(pkg, CapturePolicy.nextDueAt(System.currentTimeMillis(), MonitorSettings.level(service), Math.random(), sameStreak))
         Monitor.perf.count("shot_req")
-        val boxes = runCatching { pictureBoxes(service) }.getOrDefault(emptyList())
+        val window = runCatching {
+            val bounds = android.graphics.Rect()
+            service.rootInActiveWindow?.window?.let {
+                if (it.id != scope.id) return@let null
+                it.getBoundsInScreen(bounds)
+                ImageRegions.Box(bounds.left, bounds.top, bounds.right, bounds.bottom)
+            }
+        }.getOrNull()
+        val boxes = if (window == null) emptyList() else runCatching { pictureBoxes(service) }.getOrDefault(emptyList())
         // Plan 20: a browser's site decides its tier; read the address bar now, it may be gone by the next poll.
         if (group(service, pkg) == app.focusfence.dns.WatchScope.Group.BROWSERS) {
             (service as? app.focusfence.accessibility.UrlFilterService)?.addressHostNow(pkg)?.let { onAddress(pkg, it) }
@@ -269,7 +277,7 @@ object ScreenCapture {
             inFlight.set(false)
             return
         }
-        requestScreenshot(service, pkg, trigger, boxes, scope)
+        requestScreenshot(service, pkg, trigger, boxes, scope, window)
     }
 
     /**
@@ -327,14 +335,14 @@ object ScreenCapture {
         return app.focusfence.dns.ImageHash.dHash(IntArray(px.size) { app.focusfence.dns.ImageHash.luma(px[it]) })
     }
 
-    @RequiresApi(Build.VERSION_CODES.R)
-    private fun requestScreenshot(service: AccessibilityService, pkg: String, trigger: String, boxes: List<app.focusfence.dns.ImageRegions.Box>, scope: CapturePolicy.Window) {
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun requestScreenshot(service: AccessibilityService, pkg: String, trigger: String, boxes: List<ImageRegions.Box>, scope: CapturePolicy.Window, window: ImageRegions.Box?) {
         try {
-            service.takeScreenshot(Display.DEFAULT_DISPLAY, worker, object : AccessibilityService.TakeScreenshotCallback {
+            service.takeScreenshotOfWindow(scope.id, worker, object : AccessibilityService.TakeScreenshotCallback {
                 override fun onSuccess(result: AccessibilityService.ScreenshotResult) {
                     try {
                         if (captureScope(service, pkg) == scope) {
-                            process(service, pkg, result, trigger, boxes, scope)
+                            process(service, pkg, result, trigger, boxes, scope, window)
                         } else {
                             result.hardwareBuffer.close()
                             Monitor.perf.count("shot_scope_discarded")
@@ -368,20 +376,20 @@ object ScreenCapture {
     }
 
     /** Runs on the capture worker. */
-    @RequiresApi(Build.VERSION_CODES.R)
-    private fun process(context: AccessibilityService, pkg: String, result: AccessibilityService.ScreenshotResult, trigger: String, boxes: List<app.focusfence.dns.ImageRegions.Box>, scope: CapturePolicy.Window) {
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun process(context: AccessibilityService, pkg: String, result: AccessibilityService.ScreenshotResult, trigger: String, boxes: List<ImageRegions.Box>, scope: CapturePolicy.Window, window: ImageRegions.Box?) {
         // CPU attribution: this whole pipeline (copy, scale, AI, encrypt) runs on
         // the capture worker thread, so thread CPU time is exactly its cost.
         val cpu0 = android.os.Debug.threadCpuTimeNanos()
         try {
-            processInner(context, pkg, result, trigger, boxes, scope)
+            processInner(context, pkg, result, trigger, boxes, scope, window)
         } finally {
             Monitor.perf.count("shot_cpu_us", (android.os.Debug.threadCpuTimeNanos() - cpu0) / 1000)
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.R)
-    private fun processInner(context: AccessibilityService, pkg: String, result: AccessibilityService.ScreenshotResult, trigger: String, boxes: List<app.focusfence.dns.ImageRegions.Box>, scope: CapturePolicy.Window) {
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun processInner(context: AccessibilityService, pkg: String, result: AccessibilityService.ScreenshotResult, trigger: String, boxes: List<ImageRegions.Box>, scope: CapturePolicy.Window, window: ImageRegions.Box?) {
         val bitmap = hardwareToSoftware(result) ?: run {
             Monitor.perf.count("shot_decode_fail")
             return
@@ -418,7 +426,7 @@ object ScreenCapture {
         // Plan 17: right after alert-level words in this app, pictures face lower bars (FlagPolicy.inContext).
         val inContext = flagPolicy.inContext(pkg, now)
         val bodyFrom = if (inContext) app.focusfence.dns.FlagPolicy.CONTEXT_CHECK_FROM else app.focusfence.dns.BodyCheck.CHECK_FROM
-        val regions = if (scores != null) checkRegions(context, bitmap, boxes, wholeVerdict?.score ?: 0.0, bodyFrom) else null
+        val regions = if (scores != null) checkRegions(context, bitmap, CapturePolicy.windowRegions(window, bitmap.width, bitmap.height, boxes), wholeVerdict?.score ?: 0.0, bodyFrom) else null
         val partVerdict = regions?.best?.takeIf { it.score > (wholeVerdict?.score ?: 0.0) }
         val verdict = partVerdict ?: wholeVerdict
         sameStreak = 0
@@ -726,7 +734,7 @@ object ScreenCapture {
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.R)
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
     private fun hardwareToSoftware(result: AccessibilityService.ScreenshotResult): Bitmap? {
         var hardware: Bitmap? = null
         return try {

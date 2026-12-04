@@ -44,3 +44,11 @@ About 15 minutes with the owner's phone and a partner's. Record in the release n
   accepted the picture. A picture appears in the browser report even when there is no activity summary.
 - Check a repeated scene. The report counts one flagged incident. The review cards for later captures show the
   original share’s delivery state, and the diagnostics still count each capture.
+
+
+### Window capture isolation
+
+On Android 14 or newer, put a watched app beside an unwatched app with a visible synthetic marker in split screen.
+Keep the watched app active. Check that a saved review image contains only the watched window. Repeat with
+picture-in-picture and a visible notification. Verify ordinary picture-region checks still work in the watched
+window. On Android 11 through 13, confirm that screenshot capture is unavailable and text checks still run.

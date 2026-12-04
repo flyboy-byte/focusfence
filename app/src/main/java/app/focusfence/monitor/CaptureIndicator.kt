@@ -27,20 +27,20 @@ object CaptureIndicator {
 
     fun refresh(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
-        if (MonitorSettings.anyCaptureEnabled(context)) show(context, manager) else manager.cancel(NOTIFICATION_ID)
+        val shots = ScreenCapture.available && MonitorSettings.screenshotsEnabled(context)
+        val text = MonitorSettings.textEnabled(context)
+        if (shots || text) show(context, manager, shots, text) else manager.cancel(NOTIFICATION_ID)
     }
 
     fun clear(context: Context) {
         context.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
     }
 
-    private fun show(context: Context, manager: NotificationManager) {
+    private fun show(context: Context, manager: NotificationManager, shots: Boolean, text: Boolean) {
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL, context.getString(R.string.capture_channel), NotificationManager.IMPORTANCE_LOW)
                 .apply { description = context.getString(R.string.capture_channel_desc) }
         )
-        val shots = MonitorSettings.screenshotsEnabled(context)
-        val text = MonitorSettings.textEnabled(context)
         val what = when {
             shots && text -> context.getString(R.string.capture_active_both)
             shots -> context.getString(R.string.capture_active_shots)

@@ -89,9 +89,8 @@ to choose.
 
 ## 4. Screenshots and classifier
 
-- Capture: `AccessibilityService.takeScreenshot` (API 30+) first. MediaProjection only if that
-  proves insufficient. Sampling stays sparse and randomized while a watched app is in the
-  foreground.
+- Capture: `AccessibilityService.takeScreenshotOfWindow` (Android 14+). Screen checks sample the watched
+  window. Text checks are available independently.
 - Inference runs on-device (TFLite), with a downscaled copy of the frame and the original
   discarded immediately. Output is a `shot` record holding a score vector and the model version.
 - Retention mode **Decision**:
