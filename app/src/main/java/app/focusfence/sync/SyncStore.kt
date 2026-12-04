@@ -2,7 +2,10 @@ package app.focusfence.sync
 
 import android.content.Context
 import android.content.SharedPreferences
+import app.focusfence.dns.AlertBatch
 import app.focusfence.dns.LogJson
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * Sync state, in its own prefs file: it changes on every upload, and keeping it
@@ -28,6 +31,7 @@ object SyncStore {
     private const val KEY_ENROLL = "enroll_code"
     private const val KEY_DEVICE = "device_id"
     private const val KEY_SEQ = "uploaded_seq"
+    private const val KEY_PENDING_ALERT = "pending_alert_batch"
     private const val KEY_HASH = "last_hash"
     private const val KEY_HEARTBEAT = "last_heartbeat"
     private const val KEY_OK = "last_ok"
@@ -75,14 +79,16 @@ object SyncStore {
         return app.focusfence.dns.Protocol.check(app.focusfence.dns.Protocol.LEVEL, app.focusfence.dns.Protocol.OLDEST, level, oldest)
     }
 
+    @Synchronized
     fun clearEnrollment(context: Context) {
-        prefs(context).edit().remove(KEY_DEVICE).commit()
+        prefs(context).edit().remove(KEY_DEVICE).remove(KEY_PENDING_ALERT).commit()
     }
 
+    @Synchronized
     fun setEnrolled(context: Context, deviceId: String?, startSeq: Long) {
         prefs(context).edit().putString(KEY_DEVICE, deviceId).putLong(KEY_SEQ, startSeq).putString(KEY_HASH, "GENESIS")
             // A new device on the server numbers its notices from the start again.
-            .remove("owner_notice_seq").commit()
+            .remove("owner_notice_seq").remove(KEY_PENDING_ALERT).commit()
     }
 
     /**
@@ -125,6 +131,35 @@ object SyncStore {
 
     fun setCursor(context: Context, seq: Long, hash: String) {
         prefs(context).edit().putLong(KEY_SEQ, seq).putString(KEY_HASH, hash).commit()
+    }
+
+    fun pendingAlert(context: Context, deviceId: String): AlertBatch.Batch? {
+        val json = prefs(context).getString(KEY_PENDING_ALERT, null)?.let(::JSONObject) ?: return null
+        if (json.getString("deviceId") != deviceId) return null
+        val lines = json.getJSONArray("lines")
+        val minor = json.getJSONArray("minor")
+        return AlertBatch.Batch(List(lines.length()) { lines.getString(it) },
+            List(minor.length()) { minor.getInt(it) }.toSet(), json.getLong("cursor"))
+    }
+
+    @Synchronized
+    fun stageAlert(context: Context, deviceId: String, batch: AlertBatch.Batch) {
+        val p = prefs(context)
+        check(p.getString(KEY_DEVICE, null) == deviceId) { "Enrollment changed" }
+        val json = JSONObject().apply {
+            put("deviceId", deviceId)
+            put("cursor", batch.cursorAfter)
+            put("lines", JSONArray(batch.lines))
+            put("minor", JSONArray(batch.minor.sorted()))
+        }
+        check(p.edit().putString(KEY_PENDING_ALERT, json.toString()).commit()) { "Could not store pending alert" }
+    }
+
+    @Synchronized
+    fun acceptAlert(context: Context, deviceId: String, cursor: Long) {
+        val p = prefs(context)
+        check(p.getString(KEY_DEVICE, null) == deviceId) { "Enrollment changed" }
+        check(p.edit().putLong(KEY_SEQ, cursor).remove(KEY_PENDING_ALERT).commit()) { "Could not store alert cursor" }
     }
 
     fun lastHeartbeat(context: Context): Long = prefs(context).getLong(KEY_HEARTBEAT, 0)

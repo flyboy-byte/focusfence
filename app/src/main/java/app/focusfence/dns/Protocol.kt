@@ -11,7 +11,7 @@ package app.focusfence.dns
  * adding the new level's suite and keeping the old ones passing until they fall out of the window.
  */
 object Protocol {
-    const val LEVEL = 2
+    const val LEVEL = 3
     const val WINDOW = 2
     /**
      * Below this, nothing is served: level 2 is plan 13's partner rebuild, a deliberate clean cut made while production

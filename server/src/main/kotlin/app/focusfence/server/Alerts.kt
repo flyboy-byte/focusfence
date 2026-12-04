@@ -1,6 +1,7 @@
 package app.focusfence.server
 
 import kotlinx.coroutines.sync.withLock
+import app.focusfence.dns.AlertBatch
 import app.focusfence.dns.AlertPrefs
 import app.focusfence.dns.Digest
 import app.focusfence.dns.LogJson
@@ -64,12 +65,68 @@ class Alerts(private val store: Store, private val notifier: Notifier, private v
         drain()
     }
 
+    enum class Receipt { ACCEPTED, CONFLICT, UNKNOWN_DEVICE }
+
+    /**
+     * Record the feed and its delivery work in one device write. A retry can resume moving staged mail
+     * into the outbox, where its deterministic IDs survive a crash between the two file writes.
+     */
+    suspend fun receiveBatch(deviceId: String, batch: AlertBatch.Batch, fingerprint: String): Receipt {
+        val result = synchronized(store.lock(deviceId)) {
+            val device = store.device(deviceId) ?: return Receipt.UNKNOWN_DEVICE
+            if (batch.cursorAfter == device.alertCursor && fingerprint != device.alertFingerprint) {
+                return Receipt.CONFLICT
+            }
+            val now = cfg.now()
+            moveStagedMail(device, now)
+            if (batch.cursorAfter <= device.alertCursor) return@synchronized Receipt.ACCEPTED
+
+            val entries = batch.lines.mapIndexedNotNull { i, line ->
+                line.filterNot { it.isISOControl() }.take(300).takeIf { it.isNotBlank() }
+                    ?.let { Store.AlertEntry(now, it, important = i !in batch.minor) }
+            }
+            if (entries.isNotEmpty()) {
+                store.appendAlertEntries(device, entries.map { it.text }, now,
+                    entries.indices.filter { !entries[it].important }.toSet())
+                device.stagedAlertMail = device.partners.filter { it.ready && it.emailsAlerts(now) }.mapNotNull { partner ->
+                    val prefs = partner.prefs()
+                    val hour = AlertPrefs.hour(prefs, now)
+                    val routed = entries.groupBy { AlertPrefs.route(prefs, it.important, hour) }
+                    partner.held = (partner.held + routed[AlertPrefs.Route.HOLD].orEmpty()).takeLast(HELD_KEEP)
+                    val immediate = routed[AlertPrefs.Route.NOW].orEmpty()
+                    if (immediate.isEmpty()) null else mailJob(device.id, partner, "protection changed", immediate, "alert",
+                        id = "alert:${device.id}:${batch.cursorAfter}:${partner.id}")
+                }
+            }
+            device.alertCursor = batch.cursorAfter
+            device.alertFingerprint = fingerprint
+            store.saveDevice(device)
+            moveStagedMail(device, now)
+            Receipt.ACCEPTED
+        }
+        drain()
+        return result
+    }
+
+    /** Called with the device lock. Leave staged mail on disk until its outbox write succeeded. */
+    private fun moveStagedMail(device: Store.Device, now: Long) {
+        if (device.stagedAlertMail.isEmpty()) return
+        device.stagedAlertMail.filter { now - it.createdMs <= Outbox.EXPIRE_MS }.forEach(store.outbox::addOnce)
+        device.stagedAlertMail = emptyList()
+        store.saveDevice(device)
+    }
+
     /** Puts one message for [p] in the outbox; [drain] sends it. */
     private fun queue(deviceId: String, p: Store.Partner, subject: String, entries: List<Store.AlertEntry>, kind: String) {
+        store.outbox.add(mailJob(deviceId, p, subject, entries, kind))
+    }
+
+    private fun mailJob(deviceId: String, p: Store.Partner, subject: String, entries: List<Store.AlertEntry>, kind: String,
+                        id: String = java.util.UUID.randomUUID().toString()): Outbox.MailJob {
         val lines = entries.map { it.text }
         val minor = entries.indices.filterTo(mutableSetOf()) { !entries[it].important }
-        store.outbox.add(Outbox.MailJob(to = p.email, subject = subject, lines = lines, kind = kind, link = link(p),
-            deviceId = deviceId, partnerId = p.id, createdMs = cfg.now(), minor = minor))
+        return Outbox.MailJob(id = id, to = p.email, subject = subject, lines = lines, kind = kind, link = link(p),
+            deviceId = deviceId, partnerId = p.id, createdMs = cfg.now(), minor = minor)
     }
 
     private fun html(subject: String, lines: List<String>, link: String) = "<p>${Web.esc(subject)}</p><ul>" +
@@ -172,6 +229,9 @@ class Alerts(private val store: Store, private val notifier: Notifier, private v
     suspend fun sweep() {
         val now = cfg.now()
         for (d in store.allDevices()) {
+            if (d.stagedAlertMail.isNotEmpty()) synchronized(store.lock(d.id)) {
+                store.device(d.id)?.let { moveStagedMail(it, now) }
+            }
             flushHeld(d, now)
             if (d.partners.none { it.ready }) continue
             // The dead man's switch: the phone checks in about every 15 minutes (measured 2026-11-25), so silence past

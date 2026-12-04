@@ -12,7 +12,7 @@ import java.net.URL
  */
 class Api(private val base: String) {
 
-    class Response(val code: Int, val body: JSONObject?)
+    class Response(val code: Int, val body: JSONObject?, val serverLevel: Int? = null)
 
     companion object {
         /** Set once at app start (FocusFenceApp): records the protocol levels of the server that answered. */
@@ -65,7 +65,7 @@ class Api(private val base: String) {
             val stream = if (code in 200..299) conn.inputStream else conn.errorStream
             val text = stream?.use { it.readBytes().toString(Charsets.UTF_8) }.orEmpty()
             val json = runCatching { if (text.isBlank()) null else JSONObject(text) }.getOrNull()
-            return Response(code, json)
+            return Response(code, json, level)
         } finally {
             // Unlike the DoH relay (which keeps one connection hot), sync runs a few
             // times an hour; releasing the socket is the right trade here.
