@@ -1,6 +1,8 @@
 package app.focusfence
 
+import android.content.ComponentName
 import android.content.Intent
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -24,32 +26,46 @@ import java.net.InetAddress
 class VpnRecoveryTest {
     private val inst = InstrumentationRegistry.getInstrumentation()
     private val ctx = inst.targetContext
+    private val service = ComponentName(ctx, DnsVpnService::class.java)
 
     /** Runs [cmd] as the shell user and waits for it: the output has to be read to the end or it may not finish. */
     private fun shell(cmd: String): String =
         android.os.ParcelFileDescriptor.AutoCloseInputStream(inst.uiAutomation.executeShellCommand(cmd)).use { it.readBytes().decodeToString() }
 
     private fun waitFor(ms: Long, what: () -> Boolean): Boolean {
-        val end = System.currentTimeMillis() + ms
-        while (System.currentTimeMillis() < end) { if (what()) return true; Thread.sleep(200) }
+        val end = SystemClock.elapsedRealtime() + ms
+        while (SystemClock.elapsedRealtime() < end) { if (what()) return true; Thread.sleep(200) }
         return what()
     }
 
     private fun send(action: String) = ContextCompat.startForegroundService(ctx, Intent(ctx, DnsVpnService::class.java).setAction(action))
 
+    private fun serviceState() = shell("dumpsys activity services ${ctx.packageName}")
+
+    private fun awaitServiceTeardown() {
+        // The service clears isRunning before releasing the tunnel and calling stopSelf().
+        // A subsequent test must wait for Android to remove the service record as well.
+        val stopped = waitFor(15_000) {
+            !DnsVpnService.isRunning && serviceState().let { state ->
+                service.flattenToShortString() !in state && service.flattenToString() !in state
+            }
+        }
+        assertTrue(if (stopped) "" else "Filter service did not finish teardown: " + serviceState().take(1_000), stopped)
+    }
+
     @Before fun grant() {
         shell("appops set ${ctx.packageName} ACTIVATE_VPN allow")
         shell("pm grant ${ctx.packageName} android.permission.POST_NOTIFICATIONS")
-        assertTrue("VPN consent not granted: " + shell("appops get ${ctx.packageName} ACTIVATE_VPN"),
-            waitFor(5_000) { android.net.VpnService.prepare(ctx) == null })
+        val prepared = waitFor(5_000) { android.net.VpnService.prepare(ctx) == null }
+        assertTrue(if (prepared) "" else "VPN consent not granted: " + shell("appops get ${ctx.packageName} ACTIVATE_VPN"), prepared)
         send(DnsVpnService.ACTION_START)
-        assertTrue("filter didn't start: " + shell("dumpsys activity services ${ctx.packageName}").take(400),
-            waitFor(20_000) { DnsVpnService.isRunning })
+        val started = waitFor(20_000) { DnsVpnService.isRunning }
+        assertTrue(if (started) "" else "Filter did not start: " + serviceState().take(1_000), started)
     }
 
     @After fun stop() {
         if (DnsVpnService.isRunning) send(DnsVpnService.ACTION_STOP)
-        waitFor(10_000) { !DnsVpnService.isRunning }
+        awaitServiceTeardown()
     }
 
     @Test fun aDeadTunnelIsNoticedAndRestarted() {
@@ -75,7 +91,7 @@ class VpnRecoveryTest {
 
     @Test fun turnedOffStaysOff() {
         send(DnsVpnService.ACTION_STOP)
-        assertTrue(waitFor(10_000) { !DnsVpnService.isRunning })
+        awaitServiceTeardown()
         assertFalse(VpnWanted.get(ctx))
         app.focusfence.vpn.VpnKeeper.check(ctx)
         Thread.sleep(5_000)
