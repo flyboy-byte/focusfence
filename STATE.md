@@ -2,7 +2,7 @@
 
 > **What comes next, in order:** [`docs/HANDOFF.md`](docs/HANDOFF.md) → Next. Plans: [`docs/plans/`](docs/plans); docs index: [`docs/README.md`](docs/README.md).
 
-> **Where it stands (2026-12-03): app 3.5.0, server 2.4.0 live.** 3.5.0 (plan 21): alerts and email are never dropped or doubled, a dead filter restarts, doubtful picture findings (weak repeats, words only, unchecked, or the second model disagreeing) go to quiet review instead of alerting ([`docs/releases/3.5.0.md`](docs/releases/3.5.0.md)); **not checked on a phone yet**. 3.4.1: patched YouTube builds get the YouTube tier, Vanadium and Cromite address bars are read, the first model reuses its buffers ([`docs/releases/3.4.1.md`](docs/releases/3.4.1.md)). 3.4.0: Weak body-check matches need more on YouTube,
+> **Where it stands (2026-12-04): app 3.5.1, server 2.4.1 live.** 3.5.1: fixes from Codex's audit of 3.5.0, chiefly the second model's score read as a probability and screenshots tied to the app in front ([`docs/releases/3.5.1.md`](docs/releases/3.5.1.md)). 3.5.0 (plan 21): alerts and email are never dropped or doubled, a dead filter restarts, doubtful picture findings (weak repeats, words only, unchecked, or the second model disagreeing) go to quiet review instead of alerting ([`docs/releases/3.5.0.md`](docs/releases/3.5.0.md)); **not checked on a phone yet**. 3.4.1: patched YouTube builds get the YouTube tier, Vanadium and Cromite address bars are read, the first model reuses its buffers ([`docs/releases/3.4.1.md`](docs/releases/3.4.1.md)). 3.4.0: Weak body-check matches need more on YouTube,
 > Instagram, Facebook, TikTok and in games; review cards say whether anything was sent; the partner picture lost its
 > extra blur ([`docs/releases/3.4.0.md`](docs/releases/3.4.0.md), plan 20). **3.4.1, 3.4.0 and 3.3.0 not checked on a phone
 > yet; 3.2.0 and 3.2.1 only in part.** **Next:** the phone checks in the 3.4.1, 3.4.0 and 3.3.0 notes, real use and exports
@@ -34,7 +34,7 @@ strict mode passes its tests but hasn't been field-tested. The repo went public 
 | App id | `app.focusfence.accountable` ("Focus Fence AC") — installs **alongside** the original `app.focusfence` |
 | Signing cert SHA-256 | `2ca769a523a0cf41bcba67abadc71c5abe5daddfeb130665f853c84476098671` |
 | Tests | about 350 app JVM unit tests + 62 server tests (incl. `PartnerFlowTest`); CI runs both on every push to `main` and every PR |
-| Latest release | `v3.5.0-accountable` (2026-12-03, code 66): plan 21, reliability and detection ([`docs/releases/3.5.0.md`](docs/releases/3.5.0.md)). Earlier releases: [`CHANGELOG.md`](CHANGELOG.md). Server: `server-v2.4.0`, live since 2026-12-03, installed with the release `install.sh`. |
+| Latest release | `v3.5.1-accountable` (2026-12-04, code 67): fixes from Codex's audit ([`docs/releases/3.5.1.md`](docs/releases/3.5.1.md)); before it `v3.5.0` (2026-12-03, code 66): plan 21, reliability and detection ([`docs/releases/3.5.0.md`](docs/releases/3.5.0.md)). Earlier releases: [`CHANGELOG.md`](CHANGELOG.md). Server: `server-v2.4.1`, live since 2026-12-04, installed with the release `install.sh`. |
 
 ## Verification levels
 
@@ -103,7 +103,7 @@ their data deleted; their history is in `docs/plans/` and [`CHANGELOG.md`](CHANG
 | Feature | Status | Notes |
 |---|---|---|
 | Plan 21: full alert backlog sent, numbered feeds with gaps said, email outbox, screenshots stored once, delivery state on review cards, email when a partner app can\'t notify, per-partner sync status | 🧪 | Not released. Unit and server tests only. |
-| Server (Kotlin/Ktor, flat files): enrollment, invites, groups, sealed report slices, alerts, weekly report, admin page | 📱 | `server-v2.4.0` at `ff.flyboybyte.com`; Docker Compose or tarball with `install.sh` (D-033). 62 tests in CI, including `PartnerFlowTest`. Not done: off-box backups, key attestation at enroll. |
+| Server (Kotlin/Ktor, flat files): enrollment, invites, groups, sealed report slices, alerts, weekly report, admin page | 📱 | `server-v2.4.1` at `ff.flyboybyte.com`; Docker Compose or tarball with `install.sh` (D-033). 62 tests in CI, including `PartnerFlowTest`. Not done: off-box backups, key attestation at enroll. |
 | Phone upload and heartbeat (WorkManager, about 15 min, hardware-backed P-256 key) | 📱 | `sync/SyncWorker`. Starts from enrollment, not old history. |
 | Partners by code, QR code or email invite; one key per device; report in the app or a browser | 📱 | Tried on two phones (3.0, 2026-11-26). |
 | Groups of up to 6, everyone sees everyone (plan 14, 3.1) | 📱 | Tried on two phones. |
