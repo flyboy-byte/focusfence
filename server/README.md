@@ -187,3 +187,15 @@ Before serving traffic from an older copy, reconcile partner and device removals
 made after the backup. The copy contains the access records from its snapshot. For a production restore, stop the
 service, place the reconciled copy at `FF_DATA_DIR` with service-user ownership, and start the service.
 
+
+On a server with the restore access preflight, run
+`focusfence-server admin verify-restore-access <staged-restore> <current-authority>` before enabling traffic.
+Supply independent copies of the staged restore and the latest authoritative data directory from the same
+deployment. Stop writes while taking the authoritative copy. The command reads both directories, prints
+only categories and counts, and exits with `1` for unreadable data or access that could be restored.
+Exit `0` means the staged grants are within the supplied copy. Freshness and provenance of the copy
+remain the operator's responsibility. With no trustworthy post-backup authority, keep the restored
+instance isolated.
+
+Keep mail disabled while inspecting restored outbox jobs and held notifications. Review the service's
+deployment configuration separately, including bootstrap enrollment and administrator allowlists.

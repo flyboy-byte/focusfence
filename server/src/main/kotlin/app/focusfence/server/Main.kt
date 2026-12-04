@@ -178,6 +178,11 @@ fun main(args: Array<String>) {
         if (status != 0) kotlin.system.exitProcess(status)
         return
     }
+    if (args.getOrNull(0) == "admin" && args.getOrNull(1) == "verify-restore-access") {
+        val status = RestoreAccessCheck.command(args.drop(2), System.currentTimeMillis(), ::println)
+        if (status != 0) kotlin.system.exitProcess(status)
+        return
+    }
     val env: (String) -> String? = { System.getenv(it) }
     val trusted = TrustedProxies.parse(env("FF_TRUSTED_PROXIES"))
     val notifier = LiveNotifier(
