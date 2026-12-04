@@ -46,16 +46,17 @@ class Alerts(private val store: Store, private val notifier: Notifier, private v
         val now = cfg.now()
         // Partners' apps poll this (/p/{token}/alerts) and apply their own choices; email goes out below.
         store.addAlerts(device.id, lines, now, minor)
+        val entries = lines.mapIndexed { i, line -> Store.AlertEntry(now, line, important = i !in minor) }
         for (partner in device.partners) {
             if (!partner.ready || !partner.emailsAlerts(now)) continue
             val prefs = partner.prefs()
-            val hour = app.focusfence.dns.AlertPrefs.hour(prefs, now)
-            val routes = lines.indices.map { app.focusfence.dns.AlertPrefs.route(prefs, it !in minor, hour) }
-            val hold = lines.filterIndexed { i, _ -> routes[i] == app.focusfence.dns.AlertPrefs.Route.HOLD }
+            val hour = AlertPrefs.hour(prefs, now)
+            val routed = entries.groupBy { AlertPrefs.route(prefs, it.important, hour) }
+            val hold = routed[AlertPrefs.Route.HOLD].orEmpty()
             if (hold.isNotEmpty()) store.updateDevice(device.id) { d ->
-                d.partners.firstOrNull { it.id == partner.id }?.let { it.held = (it.held + hold.map { l -> Store.AlertEntry(now, l) }).takeLast(HELD_KEEP) }
+                d.partners.firstOrNull { it.id == partner.id }?.let { it.held = (it.held + hold).takeLast(HELD_KEEP) }
             }
-            val sendNow = lines.filterIndexed { i, _ -> routes[i] == app.focusfence.dns.AlertPrefs.Route.NOW }
+            val sendNow = routed[AlertPrefs.Route.NOW].orEmpty()
             if (sendNow.isNotEmpty()) queue(device.id, partner, subject, sendNow, "alert")
             journal.info("alert dev={} partner={} now={} held={} skipped={}", device.id.take(8), partner.id.take(8),
                 sendNow.size, hold.size, lines.size - sendNow.size - hold.size)
@@ -64,9 +65,11 @@ class Alerts(private val store: Store, private val notifier: Notifier, private v
     }
 
     /** Puts one message for [p] in the outbox; [drain] sends it. */
-    private fun queue(deviceId: String, p: Store.Partner, subject: String, lines: List<String>, kind: String) {
+    private fun queue(deviceId: String, p: Store.Partner, subject: String, entries: List<Store.AlertEntry>, kind: String) {
+        val lines = entries.map { it.text }
+        val minor = entries.indices.filterTo(mutableSetOf()) { !entries[it].important }
         store.outbox.add(Outbox.MailJob(to = p.email, subject = subject, lines = lines, kind = kind, link = link(p),
-            deviceId = deviceId, partnerId = p.id, createdMs = cfg.now()))
+            deviceId = deviceId, partnerId = p.id, createdMs = cfg.now(), minor = minor))
     }
 
     private fun html(subject: String, lines: List<String>, link: String) = "<p>${Web.esc(subject)}</p><ul>" +
@@ -84,6 +87,7 @@ class Alerts(private val store: Store, private val notifier: Notifier, private v
         for (jobs in groups.values) {
             val first = jobs.first()
             val ids = jobs.map { it.id }.toSet()
+            var importantOnly = false
             // Recheck who may get this mail at send time. Account notices keep their own delivery rules.
             if (first.kind != "notice") {
                 val now = cfg.now()
@@ -94,18 +98,29 @@ class Alerts(private val store: Store, private val notifier: Notifier, private v
                     continue
                 }
                 val prefs = partner.prefs()
+                importantOnly = prefs.level == AlertPrefs.Level.IMPORTANT
                 if (prefs.quiet && AlertPrefs.inQuiet(prefs, AlertPrefs.hour(prefs, now))) {
                     store.outbox.defer(ids, now + 60_000L)
                     continue
                 }
+            }
+            val lines = jobs.flatMap { job ->
+                if (importantOnly) job.lines.filterIndexed { i, _ -> i !in job.minor } else job.lines
+            }
+            if (lines.isEmpty() && first.html.isEmpty() && first.kind in setOf("alert", "held")) {
+                store.outbox.drop(ids)
+                continue
             }
             if (!mayEmail(first.to)) {
                 journal.info("email throttled partner={}", first.partnerId.take(8))
                 store.outbox.defer(ids, cfg.now() + cfg.emailMinIntervalMs)
                 continue
             }
-            val lines = jobs.flatMap { it.lines }
-            val subject = if (jobs.size == 1) first.subject else "${lines.size} alerts"
+            val subject = when {
+                first.kind == "held" -> heldSubject(lines.size)
+                jobs.size == 1 -> first.subject
+                else -> "${lines.size} alerts"
+            }
             val body = if (lines.isEmpty()) first.html else html(subject, lines, first.link)
             val accepted = runCatching { notifier.email(first.to, "Focus Fence: $subject", body) }.getOrDefault(false)
             if (accepted) store.outbox.markSent(ids, cfg.now()) else store.outbox.markFailed(ids, cfg.now())
@@ -116,9 +131,11 @@ class Alerts(private val store: Store, private val notifier: Notifier, private v
     suspend fun emailOne(p: Store.Partner, subject: String, lines: List<String>) {
         if (p.email.isEmpty()) return
         // The address is kept in the job: this still goes after the partner's record is deleted.
-        queue("", p, subject, lines, "notice")
+        queue("", p, subject, lines.map { Store.AlertEntry(cfg.now(), it) }, "notice")
         drain()
     }
+
+    private fun heldSubject(count: Int) = "$count alert${if (count == 1) "" else "s"} held for you"
 
     /** Plan 12 §5: what each partner was holding goes out together, once a day at 7 their time, never inside quiet hours. */
     private suspend fun flushHeld(d: Store.Device, now: Long) {
@@ -127,13 +144,13 @@ class Alerts(private val store: Store, private val notifier: Notifier, private v
             val prefs = p.prefs()
             val day = app.focusfence.dns.AlertPrefs.day(prefs, now)
             if (!app.focusfence.dns.AlertPrefs.flushDue(prefs, app.focusfence.dns.AlertPrefs.hour(prefs, now), day, p.lastFlushDay, true)) continue
-            val lines = p.held.map { "${Web.time(it.t)}: ${it.text}" }
+            val entries = p.held.map { it.copy(text = "${Web.time(it.t)}: ${it.text}") }
             // The job is on disk before the held lines are cleared.
             store.updateDevice(d.id) { dev ->
-                if (p.emailsAlerts(now)) queue(d.id, p, "${lines.size} alert${if (lines.size == 1) "" else "s"} held for you", lines, "held")
+                if (p.emailsAlerts(now)) queue(d.id, p, heldSubject(entries.size), entries, "held")
                 dev.partners.firstOrNull { it.id == p.id }?.apply { held = emptyList(); lastFlushDay = day }
             }
-            journal.info("held queued dev={} partner={} n={}", d.id.take(8), p.id.take(8), lines.size)
+            journal.info("held queued dev={} partner={} n={}", d.id.take(8), p.id.take(8), entries.size)
         }
     }
 

@@ -174,7 +174,8 @@ of server time.
 
 Pending partner emails recheck the recipient and current email-backup settings before sending. If quiet hours
 started while a message was waiting, the outbox holds it until those hours end or the message expires.
-Account notices, such as the notice of a partner removal, follow their own delivery rules.
+Important only suppresses housekeeping still waiting in the outbox. Older entries without saved priority
+keep their original delivery behavior. Account notices, such as the notice of a partner removal, follow their own delivery rules.
 
 ## Backups
 

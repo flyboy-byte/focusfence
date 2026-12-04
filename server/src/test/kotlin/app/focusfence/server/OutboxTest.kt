@@ -132,6 +132,47 @@ class OutboxTest {
     }
 
     @Test
+    fun importantOnlyFiltersQueuedLinesAfterRestart() = runBlocking {
+        setUp()
+        notifier.failEmails = true
+        alerts.toPartners(store.device(id)!!, "protection changed",
+            listOf("Synthetic housekeeping", "Synthetic important change"), minor = setOf(0))
+        assertEquals(1, pending())
+        store.updateDevice(id) { it.partners.single().alertLevel = "important" }
+
+        notifier.failEmails = false
+        clock += 2 * 60_000L
+        val reopened = Store(dir)
+        Alerts(reopened, notifier, Config("https://ff.test", now = { clock })).drain()
+
+        val body = notifier.emails.single().third
+        assertTrue("Synthetic important change" in body)
+        assertTrue("Synthetic housekeeping" !in body)
+        assertEquals(0, reopened.outbox.stats(clock).pending)
+        assertEquals(2, reopened.device(id)!!.alerts.size)
+    }
+
+    @Test
+    fun importantOnlyCancelsQueuedDailyHousekeeping() = runBlocking {
+        setUp(partner().apply { alertLevel = "daily" })
+        notifier.failEmails = true
+        alerts.toPartners(store.device(id)!!, "phone is back", listOf("Synthetic housekeeping"), minor = setOf(0))
+        assertEquals(false, store.device(id)!!.partners.single().held.single().important)
+        clock = (clock / 86_400_000L + 1) * 86_400_000L + 8 * 3_600_000L
+        store.updateDevice(id) { it.lastSeenMs = clock }
+        alerts.sweep()
+        assertEquals(1, pending())
+
+        store.updateDevice(id) { it.partners.single().alertLevel = "important" }
+        notifier.failEmails = false
+        clock += 2 * 60_000L
+        alerts.drain()
+
+        assertTrue(notifier.emails.isEmpty())
+        assertEquals(0, pending())
+    }
+
+    @Test
     fun aQueuedAlertWaitsWhenQuietHoursNowApply() = runBlocking {
         setUp()
         notifier.failEmails = true
