@@ -21,7 +21,7 @@ object Web {
     /** [script] names a page for `/static/report.js` (D-023); pages without it carry no script. */
     fun page(title: String, body: String, script: String? = null): String = """<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)}</title>${if (script == "report") "<script src=\"/static/report-coverage.js\" defer></script>" else ""}${if (script != null) "<script src=\"/static/report.js\" defer></script>" else ""}
+<title>${esc(title)}</title>${if (script == "report") "<script src=\"/static/report-coverage.js\" defer></script><script src=\"/static/report-reader.js\" defer></script>" else ""}${if (script != null) "<script src=\"/static/report.js\" defer></script>" else ""}
 <style>
 body{font-family:system-ui,sans-serif;max-width:680px;margin:0 auto;padding:16px;color:#1b1b1f;background:#fbfbfe;line-height:1.45}
 h1{font-size:1.4em;margin:.4em 0 .2em}h2{font-size:1.05em;margin:1.4em 0 .5em}.card h2{margin-top:.2em}

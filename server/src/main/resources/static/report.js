@@ -352,7 +352,7 @@
   }
 
   var state = { range: 1, tab: 0 };
-  var reportStatus = { online: seen ? seen.getAttribute('data-online') === '1' : null, alertsAvailable: false, truncated: false };
+  var reportStatus = { online: seen ? seen.getAttribute('data-online') === '1' : null, alertsAvailable: false, truncated: false, unreadable: [] };
 
   function coverageCard(digests, cut, now) {
     var coverage = window.reportCoverage(digests, cut, now, reportStatus);
@@ -463,28 +463,6 @@
     show(out);
   }
 
-  async function open(keys, deviceId, reports) {
-    var aad = new TextEncoder().encode('ff-report|' + deviceId);
-    var imported = [];
-    for (var i = 0; i < keys.length; i++) {
-      try { imported.push(await crypto.subtle.importKey('raw', b64u(keys[i]), 'AES-GCM', false, ['decrypt'])); } catch (e) {}
-    }
-    var good = null, digests = [];
-    for (var r = 0; r < reports.length; r++) {
-      var raw = b64u(reports[r].blob);
-      var tryKeys = good ? [good] : imported;
-      for (var j = 0; j < tryKeys.length; j++) {
-        try {
-          var plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12), additionalData: aad }, tryKeys[j], raw.slice(12));
-          digests.push(JSON.parse(new TextDecoder().decode(plain)));
-          good = tryKeys[j];
-          break;
-        } catch (e) {}
-      }
-    }
-    return digests;
-  }
-
   var base = location.pathname.replace(/\/$/, '');
   var token = base.split('/').pop();
   // The Focus Fence app opens this page with its own copy of the key after '#' (never sent to a server), and app=1:
@@ -570,8 +548,10 @@
             render([], [], serverAlerts);
             return;
           }
-          var digests = await open(keys, data.deviceId, reports);
-          if (!digests.length) return dk === 'none' && !appMode ? notADevice() : waiting();
+          var readable = await window.readReport(crypto.subtle, keys, data.deviceId, reports);
+          reportStatus.unreadable = readable.unreadable;
+          var digests = readable.items;
+          if (!digests.length && dk === 'none' && !appMode) return notADevice();
           // One picture once: versions up to 3.4.x could store a share twice when the server's reply was lost.
           var seenShots = {};
           var shots = digests.filter(function (d) {
