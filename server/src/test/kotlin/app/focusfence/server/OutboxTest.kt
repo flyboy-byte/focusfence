@@ -157,6 +157,25 @@ class OutboxTest {
     }
 
     @Test
+    fun dailyHoldsWaitingHousekeeping() = runBlocking {
+        setUp()
+        notifier.failEmails = true
+        alerts.toPartners(store.device(id)!!, "protection changed",
+            listOf("Synthetic housekeeping", "Synthetic important change"), minor = setOf(0))
+        store.updateDevice(id) { it.partners.single().alertLevel = "daily" }
+
+        notifier.failEmails = false
+        clock += 2 * 60_000L
+        alerts.drain()
+
+        val body = notifier.emails.single().third
+        assertTrue("Synthetic important change" in body)
+        assertTrue("Synthetic housekeeping" !in body)
+        assertEquals(listOf("Synthetic housekeeping"), store.device(id)!!.partners.single().held.map { it.text })
+        assertEquals(0, pending())
+    }
+
+    @Test
     fun importantOnlyCancelsQueuedDailyHousekeeping() = runBlocking {
         setUp(partner().apply { alertLevel = "daily" })
         notifier.failEmails = true

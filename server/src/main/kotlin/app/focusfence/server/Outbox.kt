@@ -115,6 +115,13 @@ class Outbox(private val file: File) {
         if (changed || removed) save()
     }
 
+    /** Takes the housekeeping lines out of waiting jobs, once they are held for the daily message. */
+    @Synchronized
+    fun removeMinor(ids: Set<String>) = change(ids) {
+        it.lines = it.lines.filterIndexed { i, _ -> i !in it.minor }
+        it.minor = emptySet()
+    }
+
     @Synchronized
     fun due(now: Long): List<MailJob> = jobs.filter { it.state == PENDING && it.nextTryMs <= now }.map { it.copy() }
 

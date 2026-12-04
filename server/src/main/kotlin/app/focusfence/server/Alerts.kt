@@ -141,9 +141,10 @@ class Alerts(private val store: Store, private val notifier: Notifier, private v
         for (job in store.outbox.tidy(cfg.now())) journal.warn("email expired kind={} partner={}", job.kind, job.partnerId.take(8))
         val groups = store.outbox.due(cfg.now())
             .groupBy { if (it.kind == "alert") "alert|${it.to}|${it.deviceId}|${it.partnerId}" else it.id }
-        for (jobs in groups.values) {
+        for (group in groups.values) {
+            var jobs = group
             val first = jobs.first()
-            val ids = jobs.map { it.id }.toSet()
+            var ids = jobs.map { it.id }.toSet()
             var importantOnly = false
             // Recheck who may get this mail at send time. Account notices keep their own delivery rules.
             if (first.kind != "notice") {
@@ -159,6 +160,22 @@ class Alerts(private val store: Store, private val notifier: Notifier, private v
                 if (prefs.quiet && AlertPrefs.inQuiet(prefs, AlertPrefs.hour(prefs, now))) {
                     store.outbox.defer(ids, now + 60_000L)
                     continue
+                }
+                // Switched to Daily while mail was waiting: its housekeeping joins the daily message instead.
+                if (first.kind == "alert" && prefs.level == AlertPrefs.Level.DAILY && jobs.any { it.minor.isNotEmpty() }) {
+                    val minor = jobs.flatMap { job ->
+                        job.lines.filterIndexed { i, _ -> i in job.minor }.map { Store.AlertEntry(job.createdMs, it, important = false) }
+                    }
+                    store.updateDevice(first.deviceId) { d ->
+                        d.partners.firstOrNull { it.id == first.partnerId }?.let { it.held = (it.held + minor).takeLast(HELD_KEEP) }
+                    }
+                    store.outbox.removeMinor(ids)
+                    // What is left of these jobs goes on the next pass.
+                    jobs.filter { it.lines.size == it.minor.size }.map { it.id }.toSet().let { if (it.isNotEmpty()) store.outbox.drop(it) }
+                    jobs = jobs.filter { it.lines.size > it.minor.size }
+                        .map { job -> job.copy(lines = job.lines.filterIndexed { i, _ -> i !in job.minor }, minor = emptySet()) }
+                    if (jobs.isEmpty()) continue
+                    ids = jobs.map { it.id }.toSet()
                 }
             }
             val lines = jobs.flatMap { job ->
