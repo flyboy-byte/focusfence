@@ -27,5 +27,12 @@ class BackupCheckTest {
     }
 
     @Test
+    fun anUnreadableEnrollmentCodeStoreMakesTheCopyUnusable() {
+        Store(dir).createDevice("synthetic-key", now)
+        File(dir, "codes.json").writeText("{truncated")
+        assertEquals(listOf("codes.json"), BackupCheck.check(dir).bad)
+    }
+
+    @Test
     fun anEmptyFolderIsNotABackup() = assertFalse(BackupCheck.check(dir).ok)
 }

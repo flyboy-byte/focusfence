@@ -25,6 +25,7 @@ import java.util.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -790,6 +791,26 @@ class ServerTest {
         http.enroll()
         val spki = Base64.getEncoder().encodeToString(keys.public.encoded)
         assertEquals(HttpStatusCode.InsufficientStorage, http.postJson("/v1/enroll", """{"publicKeySpki":"$spki"}""").status)
+    }
+
+    @Test
+    fun unreadableEnrollmentCodesDoNotOpenEnrollmentOrGetOverwritten() = run { http ->
+        val codesFile = java.io.File(store.dir, "codes.json")
+        val codes = EnrollCodes(codesFile)
+        codes.create("existing", clock)
+        val original = codesFile.readText()
+        val damaged = "{truncated"
+        codesFile.writeText(damaged)
+
+        val spki = Base64.getEncoder().encodeToString(keys.public.encoded)
+        val request = """{"publicKeySpki":"$spki"}"""
+        assertEquals(HttpStatusCode.ServiceUnavailable, http.postJson("/v1/enroll", request).status)
+        assertEquals(0, store.deviceCount())
+        assertFailsWith<EnrollCodes.Unavailable> { codes.create("another", clock) }
+        assertEquals(damaged, codesFile.readText())
+
+        codesFile.writeText(original)
+        assertEquals(HttpStatusCode.Unauthorized, http.postJson("/v1/enroll", request).status)
     }
 
     @Test

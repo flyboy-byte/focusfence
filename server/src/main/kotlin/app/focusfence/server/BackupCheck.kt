@@ -34,6 +34,8 @@ object BackupCheck {
         File(root, "outbox.json").takeIf { it.exists() }?.let { f ->
             read(f) { json.decodeFromString(ListSerializer(Outbox.MailJob.serializer()), it) }
         }
+        runCatching { EnrollCodes(File(root, "codes.json")).list() }
+            .onFailure { bad += "codes.json" }
         return Result(devices, groups, reports, bad.sorted())
     }
 }
