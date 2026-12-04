@@ -21,6 +21,18 @@ class VerifierInputTest {
         assertEquals(null, VerifierInput.probability(Float.NaN, 0f))
     }
 
+    @Test
+    fun onlyTheBodyFindingsInputCanConfirmIt() {
+        val incident = Incident()
+        fun level(source: String, crop: Double?) = incident.level(
+            "test.app", "body", null, 1, BodyCheck.Kind.NUDITY,
+            VerifierInput.decidingScore(source, whole = 0.95, crop = crop),
+        )
+        assertEquals(Incident.Level.QUIET, level("r0", 0.2))
+        assertEquals(Incident.Level.QUIET, level("s0", null))
+        assertEquals(Incident.Level.ALERT, level("whole", 0.2))
+    }
+
     private fun pattern(side: Int) = IntArray(side * side) {
         val x = it % side
         val y = it / side

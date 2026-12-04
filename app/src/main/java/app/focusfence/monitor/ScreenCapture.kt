@@ -13,6 +13,7 @@ import app.focusfence.dns.CapturePolicy
 import app.focusfence.dns.Classification
 import app.focusfence.dns.LogEvents
 import app.focusfence.dns.WatchScope
+import app.focusfence.dns.VerifierInput
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -500,12 +501,13 @@ object ScreenCapture {
         if (hasBody) {
             val v0 = android.os.SystemClock.elapsedRealtime()
             wholeVer = Verifier.score(context, bitmap)
-            ver = if (srcBody == "whole") wholeVer else srcBox?.let { box ->
+            val cropVer = srcBox?.let { box ->
                 val crop = runCatching { Bitmap.createBitmap(bitmap, box.left, box.top, box.width, box.height) }.getOrNull()
                 crop?.let {
                     try { Verifier.score(context, it) } finally { if (it !== bitmap) it.recycle() }
                 }
             }
+            ver = VerifierInput.decidingScore(srcBody, wholeVer, cropVer)
             verMs = android.os.SystemClock.elapsedRealtime() - v0
         } else if ((context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && Math.random() < OUTSIDE_SHARE) {
             val v0 = android.os.SystemClock.elapsedRealtime()

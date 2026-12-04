@@ -172,17 +172,17 @@ object LogEvents {
         /** Plan 21: which input gave the headline risk score and the deciding body finding ([ImageRegions.sourceOf]). */
         srcRisk: String? = null,
         srcBody: String? = null,
-        /** Plan 21, 6d: the second model's score on a candidate and how long it took; recorded only. */
+        /** Plan 21, 6d: the verifier's deciding score and how long inference took. */
         ver: Double? = null,
         verMs: Long? = null,
-        /** A flag that was the scene partners were already told about, so nothing new was sent. */
+        /** A flag from an incident whose picture was already queued. */
         sameScene: Boolean? = null,
-        verWhole: Double? = null,
-        verUnavailable: Boolean? = null,
         /** The part of the frame [srcBody] looked at ("l,t,w,h/framew x frameh"), absent for the whole screen. */
         srcBox: String? = null,
         /** [ver] was taken on a screen that wasn't a candidate (a small random share). */
         verOutside: Boolean? = null,
+        verWhole: Double? = null,
+        verUnavailable: Boolean? = null,
     ): Map<String, Any?> =
         linkedMapOf<String, Any?>("t" to t, "type" to TYPE_SHOT, "pkg" to pkg, "score" to score, "label" to label, "kept" to kept).apply {
             if (shotId != null) put("id", shotId)
@@ -215,9 +215,9 @@ object LogEvents {
             if (verMs != null) put("ver_ms", verMs)
             if (srcBox != null) put("src_box", srcBox)
             if (verOutside != null) put("ver_outside", verOutside)
-            if (sameScene != null) put("same_scene", sameScene)
             if (verWhole != null) put("ver_whole", verWhole)
             if (verUnavailable != null) put("ver_unavailable", verUnavailable)
+            if (sameScene != null) put("same_scene", sameScene)
         }
 
     /** The owner's verdict on a reviewed screenshot; [shotT] is that capture's `t`. Feeds threshold tuning. */
