@@ -1,4 +1,4 @@
-# Handoff (2026-12-04): 3.5.1 released (server 2.4.1)
+# Handoff (2026-12-04): 3.6.0 released (server 2.5.0)
 
 Replaces the previous handoff. Read with `STATE.md` (status block), [`releases/3.3.0.md`](releases/3.3.0.md) (what
 changed and the phone checks) and [`models.md`](models.md) (which models ship and why, D-045).
@@ -13,7 +13,7 @@ honest labels, `tools/bench/compare.py`, partner email-backup choice) were never
 
 ## Where it stands
 
-- **Live:** app `v3.5.1-accountable` (code 67) and `server-v2.4.1`: Codex's audit fixes (#190-#194) on 3.5.0 ([`releases/3.5.1.md`](releases/3.5.1.md)). 3.5.0 was plan 21. Before that 3.4.1: Screen checks as in 3.2.1 plus plan 20's site tiers
+- **Live:** app `v3.6.0-accountable` (code 68) and `server-v2.5.0` (protocol 3): [`releases/3.6.0.md`](releases/3.6.0.md), not checked on a phone. PR #195 (window-only screenshots, Android 14+) is not merged. Before that 3.5.1: Codex's audit fixes (#190-#194) on 3.5.0 ([`releases/3.5.1.md`](releases/3.5.1.md)). 3.5.0 was plan 21. Before that 3.4.1: Screen checks as in 3.2.1 plus plan 20's site tiers
   ([`releases/3.4.0.md`](releases/3.4.0.md), fixes in [`releases/3.4.1.md`](releases/3.4.1.md)); bars are starting values in `dns/SiteTier`, judged with `analyze_logs.py --tiers`.
 - **Public server:** warns of silence after 4 hours (`FF_STALE_MINUTES=240` in `/etc/ffbackend/env`; set 60 to undo,
   then restart `ffbackend`). Turning off uninstall protection still alerts at once when the phone is online.
