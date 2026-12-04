@@ -170,6 +170,12 @@ of server time.
 - Join rate-limiting is per client IP, in memory; behind a reverse proxy it needs the real IP.
 - Report tokens are kept in the clear (so alert emails can link to the report).
 
+## Queued email
+
+Pending partner emails recheck the recipient and current email-backup settings before sending. If quiet hours
+started while a message was waiting, the outbox holds it until those hours end or the message expires.
+Account notices, such as the notice of a partner removal, follow their own delivery rules.
+
 ## Backups
 
 Everything is in the data folder (`FF_DATA_DIR`); copy it whole. Check a copy before relying on it:

@@ -113,4 +113,44 @@ class OutboxTest {
         val kept = File(dir, "outbox.json").readText()
         assertTrue(listOf("test@example.invalid", "Filter turned off", "synthetic-token").none { it in kept }, kept)
     }
+
+    @Test
+    fun turningOffEmailBackupCancelsPendingMailForAnAppPartner() = runBlocking {
+        val browser = partner()
+        setUp(browser.copy(devices = browser.devices + Store.PartnerDevice(
+            "app", Store.KIND_APP, "Phone", "k", clock, canNotify = false,
+        )))
+        notifier.failEmails = true
+        alerts.toPartners(store.device(id)!!, "protection changed", listOf("Synthetic event"))
+        assertEquals(1, pending())
+        store.updateDevice(id) { it.partners.single().emailFallback = false }
+        notifier.failEmails = false
+        clock += 2 * 60_000
+        alerts.drain()
+        assertTrue(notifier.emails.isEmpty())
+        assertEquals(0, pending())
+    }
+
+    @Test
+    fun aQueuedAlertWaitsWhenQuietHoursNowApply() = runBlocking {
+        setUp()
+        notifier.failEmails = true
+        alerts.toPartners(store.device(id)!!, "protection changed", listOf("Synthetic event"))
+        clock += 2 * 60_000
+        store.updateDevice(id) { d ->
+            d.partners.single().apply {
+                quietFrom = app.focusfence.dns.AlertPrefs.hour(prefs(), clock)
+                quietTo = (quietFrom + 1) % 24
+                quiet = true
+            }
+        }
+        notifier.failEmails = false
+        alerts.drain()
+        assertTrue(notifier.emails.isEmpty())
+        assertEquals(1, pending())
+        clock += 3_600_000
+        alerts.drain()
+        assertEquals(1, notifier.emails.size)
+        assertEquals(0, pending())
+    }
 }
