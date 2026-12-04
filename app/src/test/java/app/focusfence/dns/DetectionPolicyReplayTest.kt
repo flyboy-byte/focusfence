@@ -18,14 +18,15 @@ class DetectionPolicyReplayTest {
     }
 
     private fun replay(row: Map<String, Any?>): String {
-        if (!(row.getValue("coverage") as Boolean)) return "UNOBSERVED"
+        val pkg = "synthetic.app"
+        val id = (row["active_window"] as? Number)?.toInt()
+        if (CapturePolicy.window(pkg, active = pkg, id = id, generation = 0) == null) return "UNOBSERVED"
 
         val risk = (row.getValue("risk") as Number).toDouble()
         val body = BodyCheck.Result(
             BodyCheck.Kind.valueOf(row.getValue("body") as String),
             score = (row["body_score"] as? Number)?.toDouble() ?: 0.0,
         )
-        val pkg = "synthetic.app"
         val policy = FlagPolicy()
         fun decide(now: Long) = policy.decide(pkg, body, risk, risk, rawHit = true, now = now)
         if (row["repeat"] == true) assertEquals(FlagPolicy.RECHECK, decide(0))
