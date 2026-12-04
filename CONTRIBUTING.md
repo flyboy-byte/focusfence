@@ -33,7 +33,7 @@ JDK 17 or 21 and the Android SDK (platform 35).
 tools/check.sh                                   # all of it, plus the public-docs check
 ```
 
-There is no emulator test suite. Decision logic lives in `app/src/main/java/app/focusfence/dns/`, free of Android
+A few Android integration tests (`app/src/androidTest/`) run on an emulator in CI. Decision logic lives in `app/src/main/java/app/focusfence/dns/`, free of Android
 types, so it can have JVM tests: put new logic there and test it. The server compiles that folder too.
 
 **Changing what the app and server send each other** (a path, a JSON field, a signature format) means raising

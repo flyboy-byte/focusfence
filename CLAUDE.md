@@ -161,6 +161,15 @@ heartbeat's `groupPairs` tells a member which reports to send a device key for (
 makes the owner's phone start a new report key (`rotateKey`). `dns/InviteLink` parses codes, links and the admin
 page's Server message.
 
+### Alert delivery and the report page (3.6.0)
+
+`SyncWorker.serverAlerts` stores each `AlertBatch` before sending it to `/v1/alert-batches`, signed with its log
+cursor; the server (`Alerts.receiveBatch`) records feed lines, cursor and staged mail in one device write, so a retry
+adds nothing. The cursor must only rise: `EventLog.init` takes the larger of the saved counter and the log's last
+line. A 404 from a level 2 server falls back to `/v1/alerts`. Queued mail is rechecked at send time (recipient,
+level, quiet hours). `static/report-coverage.js` decides what the report may claim ("silent", "incomplete");
+`static/report-reader.js` tries every key the browser holds.
+
 ### Screenshot flagging (D-025, D-037, D-038)
 
 `monitor/ScreenCapture` scores each capture with the GantMan MobileNet (`TfliteClassifier`). A risky one (the first
@@ -210,7 +219,7 @@ takes an invite code and explains; it has no sign-in.
 
 ### Protocol versions (D-041)
 
-`dns/Protocol` (compiled by app and server) holds `LEVEL` and `WINDOW` (2). The app sends `X-FF-Protocol` on every
+`dns/Protocol` (compiled by app and server) holds `LEVEL` (3) and `WINDOW` (2). The app sends `X-FF-Protocol` on every
 request (`sync/Api`) and records its own server's `X-FF-Server-Protocol`/`X-FF-Server-Oldest`
 (`SyncStore.protocolStatus`); Partners says which side to update when out of range. Server compat suites live in
 `server/src/test/.../compat/`; see AGENTS.md → Releases.

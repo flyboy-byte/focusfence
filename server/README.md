@@ -8,7 +8,7 @@ It compiles the phone's pure `app/src/main/java/app/focusfence/dns/` code too, s
 alerts on exactly what the phone's `Digest.alertText` alerts on, and the partner web page shows
 the same `Digest` the partner app does. One rule set for both ends.
 
-## One kind of partner (plan 13, protocol 2)
+## One kind of partner (plan 13; protocol 3 since 2.5.0)
 
 Every phone being watched is enrolled with a hardware-backed P-256 key. The phone **never uploads its activity log**
 (D-023): it builds the partner report on the phone, seals it with a report key only it and its partners' devices hold,

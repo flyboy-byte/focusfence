@@ -1,18 +1,16 @@
 # State of the project
 
-> **What comes next, in order:** [`docs/HANDOFF.md`](docs/HANDOFF.md) → Next. Plans: [`docs/plans/`](docs/plans); docs index: [`docs/README.md`](docs/README.md).
+> **What comes next:** [`docs/HANDOFF.md`](docs/HANDOFF.md). Plans: [`docs/plans/`](docs/plans); docs index: [`docs/README.md`](docs/README.md).
 
-> **Where it stands (2026-12-04): app 3.6.0, server 2.5.0 live.** 3.6.0: a retried alert isn't doubled, reports say when coverage is incomplete, history stays readable across a key change ([`docs/releases/3.6.0.md`](docs/releases/3.6.0.md)); not checked on a phone. 3.5.1: fixes from Codex's audit of 3.5.0, chiefly the second model's score read as a probability and screenshots tied to the app in front ([`docs/releases/3.5.1.md`](docs/releases/3.5.1.md)). 3.5.0 (plan 21): alerts and email are never dropped or doubled, a dead filter restarts, doubtful picture findings (weak repeats, words only, unchecked, or the second model disagreeing) go to quiet review instead of alerting ([`docs/releases/3.5.0.md`](docs/releases/3.5.0.md)); **not checked on a phone yet**. 3.4.1: patched YouTube builds get the YouTube tier, Vanadium and Cromite address bars are read, the first model reuses its buffers ([`docs/releases/3.4.1.md`](docs/releases/3.4.1.md)). 3.4.0: Weak body-check matches need more on YouTube,
-> Instagram, Facebook, TikTok and in games; review cards say whether anything was sent; the partner picture lost its
-> extra blur ([`docs/releases/3.4.0.md`](docs/releases/3.4.0.md), plan 20). **3.4.1, 3.4.0 and 3.3.0 not checked on a phone
-> yet; 3.2.0 and 3.2.1 only in part.** **Next:** the phone checks in the 3.4.1, 3.4.0 and 3.3.0 notes, real use and exports
-> (`analyze_logs.py --tiers` to judge the bars), then the two-phone alert test ([`docs/HANDOFF.md`](docs/HANDOFF.md) → Next).
+> **Where it stands (2026-12-04): app 3.6.0 (code 68) and server 2.5.0 (protocol 3) are live. Nothing from 3.3.0 to
+> 3.6.0 has had its phone checks** (3.2.x only in part). Per-release detail: [`docs/releases/`](docs/releases) and
+> [`CHANGELOG.md`](CHANGELOG.md). **Next:** use it, take an export, run the two-phone alert test.
 
-> Screenshots: a clear image never leaves the phone. A flagged shot (NudeNet found an exposed body part) goes to partners
-> as a **tiny** (≤ 48 px, unblurred since 3.4.0) thumbnail after a 10-minute note window (D-037, D-038); the owner can also send one.
+> Screenshots: a clear image never leaves the phone. A flagged shot goes to partners as a **tiny** (≤ 48 px)
+> thumbnail after a 10-minute note window (D-037, D-038); the owner can also send one.
 
-_Last updated: 2026-12-02 (3.4.1). Update a row in the same commit as a change that moves it, and the latest release in the release commit. It is the
-single place to answer "where are we?" — keep it honest, short, and dated._
+_Last updated: 2026-12-04 (3.6.0). Update a row in the same commit as a change that moves it, and the latest release in
+the release commit. It is the single place to answer "where are we?": keep it honest, short, and dated._
 
 ## In one paragraph
 
@@ -33,8 +31,8 @@ strict mode passes its tests but hasn't been field-tested. The repo went public 
 | Branch | `main` is the only long-lived and default branch. Ordinary changes are pushed to it; risky ones and outside contributions go by squash-merged PR (D-043). |
 | App id | `app.focusfence.accountable` ("Focus Fence AC") — installs **alongside** the original `app.focusfence` |
 | Signing cert SHA-256 | `2ca769a523a0cf41bcba67abadc71c5abe5daddfeb130665f853c84476098671` |
-| Tests | about 350 app JVM unit tests + 62 server tests (incl. `PartnerFlowTest`); CI runs both on every push to `main` and every PR |
-| Latest release | `v3.6.0-accountable` (2026-12-04, code 68): Codex's follow-up work ([`docs/releases/3.6.0.md`](docs/releases/3.6.0.md)), server `server-v2.5.0` (protocol 3). Before it: `v3.5.1-accountable` (2026-12-04, code 67): fixes from Codex's audit ([`docs/releases/3.5.1.md`](docs/releases/3.5.1.md)); before it `v3.5.0` (2026-12-03, code 66): plan 21, reliability and detection ([`docs/releases/3.5.0.md`](docs/releases/3.5.0.md)). Earlier releases: [`CHANGELOG.md`](CHANGELOG.md). |
+| Tests | about 430 app JVM unit tests, 5 Android integration tests (emulator job in CI), about 95 server tests, plus report-page (node) and log-tool (python) tests; CI runs them on every push to `main` and every PR |
+| Latest release | `v3.6.0-accountable` (2026-12-04, code 68), [notes](docs/releases/3.6.0.md); server `server-v2.5.0` (protocol 3). Earlier: [`CHANGELOG.md`](CHANGELOG.md). |
 
 ## Verification levels
 
@@ -51,7 +49,7 @@ without evidence.
 ### Filtering
 | Feature | Status | Notes |
 |---|---|---|
-| Plan 21: a dead tunnel reader is restarted; automatic starts check for another VPN first; lookups that waited over 5 s are dropped; Home has Filter, Screen checks and Partners rows | 🧪 | Not released. Emulator: restart, upgrade, off/on and reboot only. |
+| Plan 21: a dead tunnel reader is restarted; automatic starts check for another VPN first; lookups that waited over 5 s are dropped; Home has Filter, Screen checks and Partners rows | 🧪 | Released in 3.5.0. Emulator: restart, upgrade, off/on and reboot only. |
 | DNS server choice: Automatic, Cloudflare for Families or Quad9, falling back to Automatic | 🧪 | Settings → DNS server. Filtering happens before forwarding, so the choice never weakens blocking. Diag `fwd_chosen_failed` counts when the chosen resolver didn't answer and the fallback did. |
 | DNS-only VPN filter, relay via network DNS → DoH fallback | 📱 | **2026-11-20 (2.6.1): 0 failed of 1,544 forwards over 14 h; download speed normal with the VPN on (owner).** 2026-11-18 export: 2.0% forward failure (was 75.6% before the relay fix), median latency fine. v2.1.3+ runs with working internet. Fixed two broken relays (see Incidents). Blocking itself not re-checked on 2.1.3. |
 | Owner screenshot review (`dns/ReviewPolicy`, `data/ReviewStore`, `ReviewActivity`): flagged screenshots, and body-check matches the AI scores ≥ your % (default 50), are kept on the phone, marked queued for partners or not (D-044), viewable, answer logged as `rev` | 🧪 | Local only: `noBackupFilesDir` (excluded from backups), 720 px JPEG, deleted after 7 days or past 40, deleted when answered. Does not change partner evidence or reports. Diag: `shot_review_kept`, `shot_review_fail`; summary line "owner review". |
@@ -67,7 +65,7 @@ without evidence.
 ### Detection and logging (accountability record, local only)
 | Feature | Status | Notes |
 |---|---|---|
-| Plan 21: each shot record says which input scored; NudeNet is read as its reference does; a second model records on candidates (debug builds only) | 🧪 | Not released. Unit and conversion parity tests only. |
+| Plan 21: each shot record says which input scored; NudeNet is read as its reference does; a second model checks candidates and doubtful findings go to quiet review | 🧪 | Released in 3.5.0; since then it ships in all builds and decides at 0.80 (3.5.1 fixed its score). Unit and parity tests only. |
 | Activity log (dns, url, app, screen, enforce, svc, integ) + diag log (bat, perf, net, err, crash, exit) | 📱 | Exports read fine with `tools/analyze_logs.py`. Schema: `specs/event-log.md`. |
 | Integrity trail (VPN/a11y/usage access/Private DNS/admin changes, restarts, log clears) | 📱 | Seen in a real export. |
 | App-time timeline (UsageStats) | 🧪 | |
@@ -102,14 +100,15 @@ their data deleted; their history is in `docs/plans/` and [`CHANGELOG.md`](CHANG
 
 | Feature | Status | Notes |
 |---|---|---|
-| Plan 21: full alert backlog sent, numbered feeds with gaps said, email outbox, screenshots stored once, delivery state on review cards, email when a partner app can\'t notify, per-partner sync status | 🧪 | Not released. Unit and server tests only. |
-| Server (Kotlin/Ktor, flat files): enrollment, invites, groups, sealed report slices, alerts, weekly report, admin page | 📱 | `server-v2.4.1` at `ff.flyboybyte.com`; Docker Compose or tarball with `install.sh` (D-033). 62 tests in CI, including `PartnerFlowTest`. Not done: off-box backups, key attestation at enroll. |
+| Plan 21: full alert backlog sent, numbered feeds with gaps said, email outbox, screenshots stored once, delivery state on review cards, email when a partner app can\'t notify, per-partner sync status | 🧪 | Released in 3.5.0, extended in 3.5.1 and 3.6.0. Unit and server tests only. |
+| Server (Kotlin/Ktor, flat files): enrollment, invites, groups, sealed report slices, alerts, weekly report, admin page | 📱 | `server-v2.5.0` at `ff.flyboybyte.com`; Docker Compose or tarball with `install.sh` (D-033). about 95 tests in CI, including `PartnerFlowTest`. Not done: off-box backups, key attestation at enroll. |
 | Phone upload and heartbeat (WorkManager, about 15 min, hardware-backed P-256 key) | 📱 | `sync/SyncWorker`. Starts from enrollment, not old history. |
 | Partners by code, QR code or email invite; one key per device; report in the app or a browser | 📱 | Tried on two phones (3.0, 2026-11-26). |
 | Groups of up to 6, everyone sees everyone (plan 14, 3.1) | 📱 | Tried on two phones. |
 | Instant alerts (filter off, protection loosened, screen checks off, log cleared, flags, leaving the server) | 🧪 | One rule: `Digest.alertText`. A "Filter turned off" email arrived end to end on the earlier partner system (2026-11-23); not rechecked kind by kind since plan 13. |
 | "Phone went silent" after a limit, and "checking in again" | 🧪 | Server `FF_STALE_MINUTES`: 60 by default, 240 on ff.flyboybyte.com since 2026-11-30. Deep Doze untested. |
 | Weekly report email | 🧪 | |
+| 3.6.0: alert receipts (a retry isn't listed twice); report says when coverage is incomplete or the phone is silent; history readable across a key change; `admin verify-restore-access` | 🧪 | Server, node and synthetic HTTP tests. Not run on phones or in a partner's browser. |
 | 3.2.0: a partner's app handles every alert sent together (`FeedCursor`); runs of picture, word and blocked-site alerts buzz once an hour (`AlertGroup`) | 🧪 | Unit tests. Two-phone check: `docs/partner-phone-test.md`. Counter `feed_grouped`. |
 | 3.2.0: server front page for invite codes, **Open server page** under Partners | 🧪 | Live on the public server (checked from outside). The app button is untried. |
 | 3.2.0: front-screen state recorded with each picture, block-list sizes in the export header, `analyze_logs.py --shots` | 🧪 | The tool ran on an older export; the new fields haven't been recorded on a phone. |
@@ -127,10 +126,10 @@ their data deleted; their history is in `docs/plans/` and [`CHANGELOG.md`](CHANG
 3. **Silence detection is measured on the charger only.** Check-ins held through a night on charge (2026-11-25); a long
    unplugged night, where deep Doze applies, is untested. If false "went silent" alerts show up, use a longer window at
    night.
-4. **The AI's accuracy is unmeasured.** Flags need NudeNet to find a body part (D-038), which ended the known false
-   alarms, but the bars (3.1.6: body check from 0.30, nudity from 0.30; covered parts need a second look, D-044 as amended) are untuned
-   on real explicit content. Pictures the first model scores low are never checked. It only flags,
-   never blocks. History: `docs/research/ai-detection.md`.
+4. **The AI's accuracy is unmeasured.** The bars, the second model's 0.80 (chosen with a simpler resize than the app
+   uses) and the quiet rules are untuned on real explicit content, so what they miss is unknown. If the second model
+   can't load, no picture alerts (only a report line says so). Its speed and battery cost on a phone are unmeasured.
+   History: `docs/research/ai-detection.md`, [`docs/models.md`](docs/models.md).
 5. **Always-on VPN is easy to lose.** Turning the VPN off and on from the system switch switched Always-on off
    (2026-11-20). The integrity trail records it, and the app reminds the owner at most once per 12 h
    (`dns/AlwaysOnNudge`, diag counter `always_on_nudge`).
@@ -145,16 +144,9 @@ Settled: hosting and domain (`ff.flyboybyte.com`), end-to-end sealed reports (D-
 | What comes after real testing | F-Droid (plan 11), partner polish, or push: owner's call |
 | Dependency security updates | Dependabot security updates (plan 15, A4) |
 
-## Next steps, in order
+## Next steps
 
-The ordered list is [`docs/HANDOFF.md`](docs/HANDOFF.md) → Next; each piece of work is a plan in `docs/plans/`.
-Short version (2026-11-30):
-
-1. Install 3.3.0 on both phones; run the checks in `docs/releases/3.3.0.md`.
-2. Real use, then a log export (analysed locally; nothing from it in the repo).
-3. The two-phone alert test (`docs/partner-phone-test.md`).
-4. Decide from the export whether weak body matches should alert quietly. Open audit items in plan 15 (A3-A6).
-5. Then, the owner's call on order: F-Droid (plan 11), partner polish, push.
+The ordered list is [`docs/HANDOFF.md`](docs/HANDOFF.md) → Next.
 
 ## Incidents (what went wrong, so it isn't repeated)
 

@@ -8,12 +8,20 @@ Humans are welcome to read it too.
 2. [`CLAUDE.md`](CLAUDE.md) — architecture and invariants (despite the name, it applies to every agent).
 3. The spec for whatever you're touching in [`docs/specs/`](docs/specs/).
 4. [`docs/HANDOFF.md`](docs/HANDOFF.md) → Next for work in progress, and the plan for the area you touch in
-   [`docs/plans/`](docs/plans/) (17 is screen text and screenshots, 15 repo health, 13/14 partners and groups).
+   [`docs/plans/`](docs/plans/) (21 is reliability and quiet review, 20 site tiers, 17 screen text, 13/14 partners and groups).
 
 ## What changed lately (for agents; the full list is [`CHANGELOG.md`](CHANGELOG.md))
 
 Read these before touching partners, the server, updates, block notices or screen checks. Newest first.
 
+- **3.6.0 / server 2.5.0 (2026-12-04), protocol 3:** the phone stores an alert batch before sending it
+  (`/v1/alert-batches`, `SyncStore.stageAlert`), the server keeps a receipt and stages mail under stable job ids;
+  `EventLog` reads its counter back from the log at start (a reused number would be dropped as a repeat). Report page:
+  `report-coverage.js`, `report-reader.js`. `admin verify-restore-access`.
+- **3.5.0–3.5.1 / server 2.4.x (2026-12-03/04):** plan 21. Doubtful findings go to quiet review (`dns/Incident`);
+  the second model (`monitor/Verifier`) ships and decides, and its output is logits: use `VerifierInput.probability`.
+  A capture is tied to the window in front before and after. Partner mail is rechecked at send time.
+- **3.4.x (2026-12-01/02):** plan 20 site tiers (`dns/SiteTier`).
 - **3.3.0 / server 2.3.0 (2026-11-30):** plan 19: a filter left on is restarted (`vpn/VpnKeeper`), three DNS choices,
   no classic layout, partner report and server front page rework. Rows that repeat in a layout need
   `android:saveEnabled="false"` on stateful views: shared ids make a rotation copy one row's state onto the others.
@@ -155,13 +163,14 @@ sites", not "wire BlockTriage into DnsVpnService"). Put the type in the prefix, 
 
 ```sh
 tools/check.sh                # everything below plus server tests: run before pushing to main
-./gradlew testDebugUnitTest   # JVM unit tests (the only automated tests)
+./gradlew testDebugUnitTest   # JVM unit tests
 ./gradlew assembleDebug       # debug APK
 ./gradlew lint
 python3 -I tools/analyze_logs.py <export.zip>   # summarise a phone's log export
 ```
 
-CI (`.github/workflows/android.yml`) runs tests + debug build on pushes to `main` and on pull requests. **CI is the
+CI (`.github/workflows/android.yml`) runs app tests, the debug build, lint, the Android integration tests on an emulator,
+server, report-page and log-tool tests on pushes to `main` and on pull requests. **CI is the
 authority** on whether the app compiles; check it after pushing (`gh run list` / `gh run watch`
 with `-R flyboy-byte/focusfence`).
 
