@@ -169,6 +169,11 @@ of server time.
 ## Backups
 
 Everything is in the data folder (`FF_DATA_DIR`); copy it whole. Check a copy before relying on it:
-`focusfence-server admin verify-backup /path/to/copy`. It only reads. To restore, stop the service, put the copy where
-`FF_DATA_DIR` points, owned by the service user, and start it.
+`focusfence-server admin verify-backup /path/to/copy`. The structural check exits with `0` on success,
+`1` for a missing, empty or unreadable backup, and `2` for incorrect arguments. It reads the copy without changing it.
+
+Restore the copy to an isolated server first and verify that a test partner can open an encrypted report.
+Before serving traffic from an older copy, reconcile partner and device removals and enrollment-code revocations
+made after the backup. The copy contains the access records from its snapshot. For a production restore, stop the
+service, place the reconciled copy at `FF_DATA_DIR` with service-user ownership, and start the service.
 

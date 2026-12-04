@@ -173,6 +173,11 @@ private fun Store.UnlockRequest.status(now: Long) =
 @Serializable data class OkResponse(val ok: Boolean = true)
 
 fun main(args: Array<String>) {
+    if (args.getOrNull(0) == "admin" && args.getOrNull(1) == "verify-backup") {
+        val status = BackupCheck.command(args.drop(2), ::println)
+        if (status != 0) kotlin.system.exitProcess(status)
+        return
+    }
     val env: (String) -> String? = { System.getenv(it) }
     val trusted = TrustedProxies.parse(env("FF_TRUSTED_PROXIES"))
     val notifier = LiveNotifier(

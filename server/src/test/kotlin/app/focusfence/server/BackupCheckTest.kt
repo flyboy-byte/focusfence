@@ -28,4 +28,29 @@ class BackupCheckTest {
 
     @Test
     fun anEmptyFolderIsNotABackup() = assertFalse(BackupCheck.check(dir).ok)
+
+    @Test
+    fun cliFailsForMissingArgumentsAndMissingOrCorruptData() {
+        val output = mutableListOf<String>()
+        fun run(vararg args: String) = BackupCheck.command(args.toList(), output::add)
+        assertEquals(2, run())
+        assertEquals(2, run(dir.path, "extra"))
+        assertEquals(1, run(File(dir, "missing").path))
+        val store = Store(dir)
+        val id = store.createDevice("synthetic-key", now).id
+        assertEquals(0, run(dir.path))
+        File(dir, "devices/$id.json").writeText("{truncated")
+        assertEquals(1, run(dir.path))
+        assertEquals("NOT a usable backup", output.last())
+    }
+
+    @Test
+    fun aFileInPlaceOfTheGroupsDirectoryIsReported() {
+        val store = Store(dir)
+        store.createDevice("synthetic-key", now)
+        val groups = File(dir, "groups")
+        if (groups.exists()) assertTrue(groups.delete())
+        groups.writeText("not a directory")
+        assertEquals(listOf("groups"), BackupCheck.check(dir).bad)
+    }
 }
