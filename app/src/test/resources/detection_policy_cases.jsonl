@@ -1,0 +1,8 @@
+{"id":"synthetic-unavailable-window","expected":"UNOBSERVED"}
+{"id":"synthetic-benign-raw-hit","active_window":7,"body":"NONE","risk":0.94,"expected":"NOTHING"}
+{"id":"synthetic-benign-disagreeing-crop","active_window":7,"body":"NUDITY","body_score":0.71,"risk":0.91,"source":"r0","whole":0.94,"crop":0.06,"expected":"QUIET"}
+{"id":"synthetic-confirmed-crop","active_window":7,"body":"NUDITY","body_score":0.71,"risk":0.91,"source":"r0","whole":0.06,"crop":0.94,"expected":"ALERT"}
+{"id":"synthetic-confirmed-whole","active_window":7,"body":"NUDITY","body_score":0.71,"risk":0.91,"source":"whole","whole":0.94,"expected":"ALERT"}
+{"id":"synthetic-unavailable-verifier","active_window":7,"body":"NUDITY","body_score":0.71,"risk":0.91,"source":"r0","whole":0.94,"expected":"QUIET"}
+{"id":"synthetic-weak-body","active_window":7,"body":"NUDITY","body_score":0.38,"risk":0.91,"source":"whole","whole":0.94,"expected":"RECHECK"}
+{"id":"synthetic-weak-body-repeat","active_window":7,"body":"NUDITY","body_score":0.38,"risk":0.91,"source":"whole","whole":0.94,"repeat":true,"expected":"QUIET"}
