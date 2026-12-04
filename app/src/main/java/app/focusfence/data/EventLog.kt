@@ -70,7 +70,10 @@ object EventLog {
         val p = prefs()
         val now = System.currentTimeMillis()
         for ((channel, buf) in buffers) {
-            buf.seq = p.getLong(seqKey(channel), 0L)
+            // The saved counter is written after the lines and can be lost with the process. A number used twice would
+            // make the server take a new alert batch for one it already has, so the log's own last line counts too.
+            val logged = files(channel).asReversed().firstNotNullOfOrNull { lastLine(it)?.let(::seqOf) } ?: 0L
+            buf.seq = maxOf(p.getLong(seqKey(channel), 0L), logged)
             buf.lastFlushAt = now
         }
         initialized = true
