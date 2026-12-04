@@ -177,3 +177,21 @@ way, and no explicit pictures are in the set, so **what any policy misses is unk
 
 Reading: abstaining would cut ordinary-picture alerts from 15 to 6 without hiding anything from review. The verifier on
 its own is worse than the current rules.
+
+## Summarize a controlled phone session
+
+Use the local export analyzer to capture a comparable before/after scorecard without printing app names, domains,
+titles, review identifiers, or content. Use one version and scenario per run. Pick UTC bounds around a physical-phone
+session and keep the original exports private.
+
+```sh
+python3 tools/analyze_logs.py export.zip --detection-scorecard \
+  --since 2026-12-04T09:00:00Z --until 2026-12-04T10:00:00Z > session.json
+```
+
+The JSON separates captures, new flags, continued flags, verbatim diagnostic counters, and owner review matches.
+Owner review counts use the last recorded answer and an exact capture timestamp and app match. They describe a reviewed
+sample. Record independently labeled cases when comparing false positives or recall. Missing verifier timing is
+represented by a zero sample count and null percentiles. Diagnostic totals cover only complete windows in the selected
+interval. A queued automatic share shows local queue work. Measure delivery and battery independently with the phone
+session checklist.
