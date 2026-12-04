@@ -319,7 +319,7 @@
       }
     });
     var body = el('div');
-    if (!items.length) body.appendChild(el('p', 'Nothing happened in this period.', 'muted'));
+    if (!items.length) body.appendChild(el('p', 'No events in the available records for this period.', 'muted'));
     // The same news again and again on one day is one line with a count and when it started.
     var grouped = [];
     items.forEach(function (it) {
@@ -332,7 +332,7 @@
       var day = dayName(it.t);
       if (day !== lastDay) { body.appendChild(el('p', day, 'day')); lastDay = day; }
       var row = el('div', null, 'ev ' + it.kind);
-      row.appendChild(el('span', it.exact ? hm(it.t) : 'by ' + hm(it.t), 'evt'));
+      row.appendChild(el('span', it.exact ? 'Alert · ' + hm(it.t) : 'Summary · by ' + hm(it.t), 'evt'));
       row.appendChild(el('span', it.n > 1 ? it.text + ' (' + it.n + ' times since ' + hm(it.first) + ')' : it.text));
       body.appendChild(row);
     });
@@ -352,10 +352,22 @@
   }
 
   var state = { range: 1, tab: 0 };
+  var reportStatus = { online: seen ? seen.getAttribute('data-online') === '1' : null, alertsAvailable: false, truncated: false };
+
+  function coverageCard(digests, cut, now) {
+    var coverage = window.reportCoverage(digests, cut, now, reportStatus);
+    var card = el('div', null, 'card');
+    var headings = { silent: 'Device silent', partial: 'Incomplete activity coverage', available: 'Activity summaries available' };
+    card.appendChild(el('h2', headings[coverage.state]));
+    coverage.reasons.forEach(function (reason) { card.appendChild(el('p', reason, 'muted')); });
+    if (coverage.state === 'available') card.appendChild(el('p', 'This report summarizes activity recorded by the phone’s enabled checks.', 'muted'));
+    return card;
+  }
   var RANGES = [['Today', 24 * 3600e3], ['7 days', 7 * 24 * 3600e3]];
 
   function render(allDigests, allShots, allAlerts) {
-    var cut = Date.now() - RANGES[state.range][1];
+    var now = Date.now();
+    var cut = now - RANGES[state.range][1];
     var alerts = allAlerts.filter(function (a) { return a.t >= cut; });
     var digests = allDigests.filter(function (d) { return (+d.to || 0) >= cut; });
     var shots = allShots.filter(function (s) { return (+s.shot_t || +s.t || 0) >= cut; });
@@ -370,7 +382,7 @@
 
     var range = seg(RANGES.map(function (r) { return r[0]; }), state.range, function (i) { state.range = i; render(allDigests, allShots, allAlerts); });
     shots.sort(function (a, b) { return (+b.shot_t || +b.t || 0) - (+a.shot_t || +a.t || 0); });
-    var out = [];
+    var out = [coverageCard(digests, cut, now)];
     if (!digests.length && !shots.length) {
       out.push(range);
       out.push(el('p', 'No report data in this period.', 'muted'));
@@ -393,7 +405,7 @@
     });
     if (m.flagged > 0 && !shots.length) items.push([m.flagged + ' flagged screenshot' + (m.flagged === 1 ? '' : 's') + ', none shared in this period.', '']);
     if (!digests.length) attn.appendChild(el('p', 'No activity summary is available in this period.', 'muted'));
-    else if (!items.length) attn.appendChild(el('p', 'Nothing. Protection was on the whole time.', 'ok'));
+    else if (!items.length && reportStatus.alertsAvailable) attn.appendChild(el('p', 'No alerts or protection interruptions in the available records.', 'muted'));
     items.forEach(function (x) { attn.appendChild(el('p', x[0], x[1])); });
     out.push(attn);
     // What a partner most needs to see is not left behind a tab.
@@ -529,12 +541,15 @@
   function load() {
     // Alerts are the plain lines partners are emailed (no key needed); a failure here must not hide the report.
     var alertsReq = fetch(base + '/alerts', { cache: 'no-store', credentials: 'omit' })
-      .then(function (r) { return r.ok ? r.json() : { alerts: [] }; })
+      .then(function (r) { if (!r.ok) throw new Error('Alerts HTTP ' + r.status); return r.json(); })
       .then(function (a) {
+        if (!Array.isArray(a.alerts)) throw new Error('Alerts response is missing the feed');
+        reportStatus.alertsAvailable = true;
         truncated = a.truncated === true;
+        reportStatus.truncated = truncated;
         return (a.alerts || []).filter(function (x) { return x && typeof x.text === 'string' && +x.t > 0; });
       })
-      .catch(function () { return []; });
+      .catch(function () { reportStatus.alertsAvailable = false; return []; });
     if (!window.crypto || !crypto.subtle || !window.indexedDB) {
       show([el('p', 'This browser cannot open encrypted reports. Open the link in Chrome, Firefox or Safari.', 'bad')]);
       return;
@@ -547,11 +562,12 @@
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(async function (data) {
           var serverAlerts = await alertsReq;
+          reportStatus.online = data.online;
           var keys = loadKeys();
           if (!keys.length) return dk === 'none' && !appMode ? notADevice() : waiting();
           var reports = data.reports || [];
           if (!reports.length) {
-            show([el('p', 'No report yet. The phone sends one every hour.', 'muted')].concat(serverAlerts.length ? [timeline(serverAlerts, [])] : []));
+            render([], [], serverAlerts);
             return;
           }
           var digests = await open(keys, data.deviceId, reports);

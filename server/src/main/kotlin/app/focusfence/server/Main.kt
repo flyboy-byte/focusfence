@@ -800,7 +800,7 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
             call.respondRedirect("/p/$token?device=removed")
         }
 
-        for (name in listOf("report.js", "admin.js")) get("/static/$name") {
+        for (name in listOf("report-coverage.js", "report.js", "admin.js")) get("/static/$name") {
             val js = object {}.javaClass.getResource("/static/$name")?.readText()
                 ?: return@get call.respond(HttpStatusCode.NotFound)
             call.respondText(js, ContentType.parse("text/javascript"))
