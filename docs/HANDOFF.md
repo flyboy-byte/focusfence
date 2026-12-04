@@ -1,19 +1,19 @@
-# Handoff (2026-12-02): 3.4.1 released (server 2.3.0 unchanged)
+# Handoff (2026-12-03): 3.5.0 released (server 2.4.0)
 
 Replaces the previous handoff. Read with `STATE.md` (status block), [`releases/3.3.0.md`](releases/3.3.0.md) (what
 changed and the phone checks) and [`models.md`](models.md) (which models ship and why, D-045).
 
-## Plan 21: in PR #189, not merged or released (2026-12-02)
+## Plan 21: released as 3.5.0 with server 2.4.0 (2026-12-03)
 
-Branch `plan21-reliability`. **Read [`plans/21-reliability.md`](plans/21-reliability.md) first**: status of every item
-in the 2026-12-02 proposal, where the branch deviates from it, and what remains. Draft notes:
-[`releases/NEXT.md`](releases/NEXT.md). Server deploys before or with the app. The second model ships in `assets/classifier/`.
-On release, rename `NEXT.md` to the version's notes. Latest additions (bounded relay queue, share failed/expired states,
+Merged to main (PR #189). **Read [`plans/21-reliability.md`](plans/21-reliability.md) first**: status of every item
+in the 2026-12-02 proposal, where the branch deviates from it, and what remains. Notes:
+[`releases/3.5.0.md`](releases/3.5.0.md). Server deploys before or with the app. The second model ships in `assets/classifier/`.
+Latest additions (bounded relay queue, share failed/expired states,
 honest labels, `tools/bench/compare.py`, partner email-backup choice) were never run on a device or in a browser.
 
 ## Where it stands
 
-- **Live:** app `v3.4.1-accountable` (code 65) and `server-v2.3.0`. Screen checks as in 3.2.1 plus plan 20's site tiers
+- **Live:** app `v3.5.0-accountable` (code 66) and `server-v2.4.0`. Before that 3.4.1: Screen checks as in 3.2.1 plus plan 20's site tiers
   ([`releases/3.4.0.md`](releases/3.4.0.md), fixes in [`releases/3.4.1.md`](releases/3.4.1.md)); bars are starting values in `dns/SiteTier`, judged with `analyze_logs.py --tiers`.
 - **Public server:** warns of silence after 4 hours (`FF_STALE_MINUTES=240` in `/etc/ffbackend/env`; set 60 to undo,
   then restart `ffbackend`). Turning off uninstall protection still alerts at once when the phone is online.

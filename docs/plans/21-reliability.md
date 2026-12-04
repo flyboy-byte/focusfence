@@ -1,8 +1,7 @@
 # Plan 21: dependable accountability (the 2026-12-02 proposal, item by item)
 
-**Status (2026-12-02):** most of it is built on branch `plan21-reliability`,
-[PR #189](https://github.com/flyboy-byte/focusfence/pull/189). **Not merged, released or deployed.** Draft release
-notes: [`releases/NEXT.md`](../releases/NEXT.md).
+**Status (2026-12-03):** built and released as app 3.5.0 with server 2.4.0 ([PR #189](https://github.com/flyboy-byte/focusfence/pull/189)).
+Release notes: [`releases/3.5.0.md`](../releases/3.5.0.md). Not yet checked on a phone.
 
 **The proposal is the authority:** [`reviews/2026-12-02/README.md`](../reviews/2026-12-02/README.md) (R1-R17, product
 changes, batches) and [`DETECTION.md`](../reviews/2026-12-02/DETECTION.md). This plan only tracks it. Where they
