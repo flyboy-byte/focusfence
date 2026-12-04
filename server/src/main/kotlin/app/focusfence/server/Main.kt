@@ -298,6 +298,10 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
         }
     }
     install(StatusPages) {
+        exception<EnrollCodes.Unavailable> { call, _ ->
+            call.application.log.warn("enrollment code storage is unreadable")
+            call.respond(HttpStatusCode.ServiceUnavailable, ErrorResponse("Enrollment code storage is unavailable. Contact the server operator."))
+        }
         exception<Throwable> { call, cause ->
             // Never echo the exception text: it can carry class names or file paths. Keep it in our log only.
             call.application.log.warn("request failed: ${cause::class.simpleName}: ${(cause.message ?: "").filter { !it.isISOControl() }.take(120)}")
@@ -361,17 +365,16 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
             val req = call.receive<EnrollRequest>()
             // Every app user on this server is enrolled, partners too: being someone's partner is a credential (one phone
             // per partner token), so a partner's phone can be watched later without an enrollment code. Browsers don't enroll.
-            var needsCode = cfg.enrollToken != null || enrollCodes.any()
             val asPartner = call.request.headers["X-FF-Partner"].orEmpty().take(64).takeIf { it.length >= 20 }
                 ?.let { store.partnerByToken(it) }
                 ?.takeIf { (_, p) -> p.enrolledDeviceId.isEmpty() || store.device(p.enrolledDeviceId) == null }
             // Plan 14: a group code too, since every member must be a phone on this server.
             val withGroup = call.request.headers["X-FF-Group"]?.let { groups.lookup(it) }?.takeIf { it.members.size < Groups.MAX_MEMBERS }
-            if (asPartner != null || withGroup != null) needsCode = false
             // A group meeting puts six phones behind one Wi-Fi address: enrolling with a partner or group credential has its
             // own, looser limit; the strict one guards enrollment codes and open servers.
             val limiter = if (asPartner != null || withGroup != null) credEnrollLimiter else enrollLimiter
             if (!limiter.allow(call.client())) return@post call.respond(HttpStatusCode.TooManyRequests, ErrorResponse("slow down"))
+            var needsCode = asPartner == null && withGroup == null && (cfg.enrollToken != null || enrollCodes.any())
             if (needsCode) {
                 val got = call.request.headers["X-FF-Enroll"].orEmpty()
                 val boot = cfg.enrollToken?.let { java.security.MessageDigest.isEqual(Integrity.sha256(got).toByteArray(), Integrity.sha256(it).toByteArray()) } ?: false

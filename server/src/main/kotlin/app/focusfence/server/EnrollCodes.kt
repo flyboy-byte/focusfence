@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.nio.file.Files
 
 /**
  * Per-person enrollment codes. Only a SHA-256 of each code is stored; the plain code is
@@ -28,8 +29,11 @@ class EnrollCodes(private val file: File) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val ser = ListSerializer(Code.serializer())
 
+    class Unavailable : IllegalStateException("Enrollment code storage is unreadable")
+
     fun list(): List<Code> = synchronized(this) {
-        if (!file.exists()) emptyList() else runCatching { json.decodeFromString(ser, file.readText()) }.getOrDefault(emptyList())
+        if (Files.notExists(file.toPath())) emptyList()
+        else runCatching { json.decodeFromString(ser, file.readText()) }.getOrElse { throw Unavailable() }
     }
 
     /** Whether any per-person code exists, which makes enrollment closed even with no bootstrap token. */

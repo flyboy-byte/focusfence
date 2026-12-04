@@ -133,6 +133,10 @@ FF_PUBLIC_URL=https://ff.example.com RESEND_API_KEY=... FF_MAIL_FROM=reports@exa
 Put it behind HTTPS (Caddy or nginx). Android blocks plain-HTTP connections from the app by
 default, so the phone can only talk to an `https://` server.
 
+Existing enrollment-code storage must be readable. If it is damaged or inaccessible, the server returns
+HTTP 503 for enrollment that depends on it, and code-management writes preserve the damaged file.
+Restore a known-good copy before issuing or redeeming codes.
+
 ## Endpoints
 
 Device requests are signed (`action|deviceId|t|extra`, ECDSA P-256) and must be within 10 minutes
