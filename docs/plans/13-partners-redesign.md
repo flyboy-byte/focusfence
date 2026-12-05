@@ -1,13 +1,11 @@
 # Plan 13: one partner system, designed once (started 2026-11-26)
 
-**Status:** built on branch `feat/partners-v2-server` (2026-11-26), not released. **Production is paused** (Logan, 2026-11-26: "hard pause the whole app and go through some
-iterations and testing with updates before we start back into production"). The live server was wiped the same night
+**Status:** built on branch `feat/partners-v2-server` (2026-11-26), not released. **Production is paused** (maintainer's call, 2026-11-26). The live server was wiped the same night
 (devices, mailboxes, screenshots; the admin login and enrollment codes kept; root-only backup
-a backup on the VPS). No code until Logan has seen mockups.
+a backup on the VPS). No code until the maintainer has seen mockups.
 
-**Why:** Logan, after testing 2.26 on two phones: "its such a convolution of email vs app and routes for both all mixed
-and shitty ui", "dont require stupid pasting", "figure out the perfect setup, then fully enforce the new protocol
-without any residue and overlap".
+**Why:** the maintainer, after testing 2.26 on two phones: email and app partners were tangled together with a poor UI,
+pasting shouldn't be required, and one clean setup should replace the old paths completely.
 
 ## What's wrong today (three systems stacked)
 
@@ -59,16 +57,16 @@ relays public keys and sealed blobs, so it still can't read anything, and nobody
 **One kind of partner:** a person, with one or more devices, each approved once. Email versus app is only how *alerts*
 reach them.
 
-## Stories to check the design against (to finish with Logan)
+## Stories to check the design against (to finish with the maintainer)
 
-1. **Logan, owner:** Partners → Add partner → types Sam's email → Sam joins → Logan taps Allow → done.
+1. **Alex, owner:** Partners → Add partner → types Sam's email → Sam joins → Alex taps Allow → done.
 2. **Sam, app partner:** gets the email on a phone with Focus Fence installed → taps the link → the app opens →
-   it's waiting for Logan's OK → then the report and notifications.
-3. **Sam, email-only partner:** taps the link on a laptop → the page waits for Logan's OK → the report opens in that
+   it's waiting for Alex's OK → then the report and notifications.
+3. **Sam, email-only partner:** taps the link on a laptop → the page waits for Alex's OK → the report opens in that
    browser from then on, and every alert email opens it too.
-4. **Logan's own second phone:** "Add partner → show code" on the Pixel → the second phone types the code → Allow.
-5. **Removing:** Logan removes Sam, so every Sam device loses the report (a new report key from then on). Sam leaves,
-   and Logan is told.
+4. **Alex's own second phone:** "Add partner → show code" on the Pixel → the second phone types the code → Allow.
+5. **Removing:** Alex removes Sam, so every Sam device loses the report (a new report key from then on). Sam leaves,
+   and Alex is told.
 6. **Server operator:** sees who partners whom, and when. Never a report, a key or a screenshot.
 
 ## The clean cut (when it's built)
@@ -82,15 +80,15 @@ reach them.
 - **Each old path's compat tests are deleted with it.** The level-1 compat suite stays only as long as level 1 is
   served, which it won't be.
 
-## Logan's answers (2026-11-26)
+## The maintainer's answers (2026-11-26)
 
-1. **Invites:** all three (email, code, QR code), "but either one is great". **The code is at most 6–8
+1. **Invites:** all three (email, code, QR code), any one is fine. **The code is at most 6–8
    characters.**
-2. **No approval step:** "trust who uses the invite, more permission is clutter". The first device to use an invite
+2. **No approval step:** trust whoever uses the invite; more permission is clutter. The first device to use an invite
    becomes that partner.
-3. **Groups:** "kept as the idea, but not enforced". Not in the rebuild. The idea is kept in a scope note, like
+3. **Groups:** kept as an idea, not enforced. Not in the rebuild. The idea is kept in a scope note, like
    F-Droid.
-4. **Text alerts:** a scope only, for if Logan moves to Twilio ("that's a commitment"). Not in the rebuild.
+4. **Text alerts:** a scope only, for if the maintainer moves to Twilio (a commitment). Not in the rebuild.
 5. **Releases:** normal releases while paused.
 
 ## The design, revised by those answers
@@ -109,11 +107,11 @@ The owner's phone still hands the report key to each partner device, but **autom
 3. **The key arrives on its own.** The server tells the owner's phone at its next check-in. While an invite is open,
    the phone checks every minute for up to 30 minutes, like an ask, so a partner joining in person waits under a
    minute. The phone seals the report key to the new device and says "Sam joined". The partner's screen shows "Waiting
-   for Logan's phone…" until then.
+   for Alex's phone…" until then.
 4. **More devices for the same partner** (a laptop browser later): "Add a device" on the partner's side gives a
    one-time code for that same partner, and the key arrives the same way. Email alert links then open the report
    wherever that partner has a device.
-5. **Trust, as Logan chose:** whoever uses an invite first is trusted. A server operator could therefore add a device
+5. **Trust, as the maintainer chose:** whoever uses an invite first is trusted. A server operator could therefore add a device
    to a pending invite. That's accepted, because invites are single-use and short-lived, and the owner sees every
    partner and device in the list ("Sam · phone · browser").
 
@@ -121,20 +119,19 @@ The owner's phone still hands the report key to each partner device, but **autom
 with the plan 12 choices, ask a partner, seen, leaving. **Out:** groups, SMS, pairing keys, the mailbox, unlock codes
 from the pairing seed (an ask replaces them).
 
-## Questions for Logan (answered)
+## Questions for the maintainer (answered)
 
-1. ~~Unlock codes read aloud go away?~~ DECIDED (2026-11-26): **yes, they go.** Ask a partner replaces them. Logan
-   left it to me ("ur pick"). Why: they need the pairing key, which the rebuild removes, so keeping them would mean
+1. ~~Unlock codes read aloud go away?~~ DECIDED (2026-11-26): **yes, they go.** Ask a partner replaces them. The maintainer
+   left it to me. Why: they need the pairing key, which the rebuild removes, so keeping them would mean
    rebuilding a second secret just for them. The cost: a partner with no signal can't unlock you. Note it in the
    release notes.
 2. ~~Mockups next~~: DONE (2026-11-26). An 8-screen clickable prototype (private Design canvas,
    https://claude.ai/artifact/QiKPntgDHtLJrGSS3JBLco): Partners, Add a partner (code + QR, or email), Sam joined,
-   partner join with a code, waiting for the key, the partner's report, the invite email, browser join. Logan: "i think
-   i like that." It's the basis for the build, so the screens follow it.
+   partner join with a code, waiting for the key, the partner's report, the invite email, browser join. It's the basis for the build, so the screens follow it.
 
 ## Build (2026-11-26)
 
-Built after Logan said "keep going". Defaults I picked, each changeable:
+Built after the maintainer said to keep going. Defaults I picked, each changeable:
 
 | Choice | Default | Why |
 |---|---|---|
@@ -147,7 +144,7 @@ Built after Logan said "keep going". Defaults I picked, each changeable:
 | QR code | Drawn on the phone (zxing core, encode only) | No camera code: the camera app opens the `/c/` page, which offers the app |
 | Partner device key (app) | Software P-256 key, wrapped by a keystore AES key | Keystore ECDH needs Android 12; the app runs from 8 |
 | Bare code typed in the app | Also asks for the server (pre-filled with this phone's) | A code alone doesn't say which server |
-| A partner's own phone (2026-11-26, Logan's first test) | Enrolls on that server when it joins, with its partner token (`X-FF-Partner`, one phone per partner) instead of an enrollment code | Logan: "there is 2 types of users, using the server or not". A partner can be watched later with no code. Browsers don't enroll |
+| A partner's own phone (2026-11-26, the maintainer's first test) | Enrolls on that server when it joins, with its partner token (`X-FF-Partner`, one phone per partner) instead of an enrollment code | The maintainer's call. A partner can be watched later with no code. Browsers don't enroll |
 
 **Verified:**
 - Server: 54 tests including `CompatLevel2Test`.

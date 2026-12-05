@@ -130,7 +130,7 @@ class Store(private val root: File) {
         var invites: List<Invite> = emptyList(),
         /** Plan 13: 1 for devices from before the partner rebuild; [migrateToV2] clears their partner data. */
         var schema: Int = 1,
-        /** What the owner calls themselves in invites ("Logan wants you as a partner"). Set by the phone. */
+        /** What the owner calls themselves in invites ("Alex wants you as a partner"). Set by the phone. */
         var ownerName: String = "",
         /** Short id of the report key the phone uses now (sent with each heartbeat). Devices sealed to another key are re-sealed. */
         var reportKeyId: String = "",

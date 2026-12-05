@@ -86,7 +86,7 @@ class ServerTest {
         return """{"deviceId":"$id","t":$t,"signature":"$sig"$more}"""
     }
 
-    private suspend fun HttpClient.invite(id: String, email: String = "", from: String = "Logan"): InviteResponse {
+    private suspend fun HttpClient.invite(id: String, email: String = "", from: String = "Alex"): InviteResponse {
         val r = postJson("/v1/invites", signed("invite", id, email, more = ""","email":"$email","from":"$from""""))
         assertEquals(HttpStatusCode.OK, r.status, r.bodyAsText())
         return json.decodeFromString(InviteResponse.serializer(), r.bodyAsText())
@@ -200,12 +200,12 @@ class ServerTest {
         assertEquals("https://ff.test/c/${inv.code.replace("-", "")}", inv.qrUrl)
         assertFalse(inv.emailed)
         assertEquals(1, http.heartbeat(id).invitesOpen, "while an invite is open the phone checks in every minute")
-        assertTrue(http.get("/c/${inv.code.replace("-", "")}").bodyAsText().contains("See Logan&#39;s report"))
+        assertTrue(http.get("/c/${inv.code.replace("-", "")}").bodyAsText().contains("See Alex&#39;s report"))
 
         // Typed sloppily: lower case, no dash, an O for a 0.
         val k = newKeys()
         val j = http.joined(code = inv.code.lowercase().replace("-", " ").replace('0', 'o'), k = k)
-        assertEquals("Logan" to "https://ff.test/p/${j.token}", j.ownerName to j.reportUrl)
+        assertEquals("Alex" to "https://ff.test/p/${j.token}", j.ownerName to j.reportUrl)
         assertEquals(HttpStatusCode.NotFound, http.join(code = inv.code).status, "single use")
         assertEquals(0, http.heartbeat(id).invitesOpen)
 
@@ -264,7 +264,7 @@ class ServerTest {
         assertTrue(inv.emailed)
         val mail = notifier.emails.single()
         assertEquals("jo@example.com", mail.first)
-        assertTrue(mail.second.contains("Logan wants you as an accountability partner"))
+        assertTrue(mail.second.contains("Alex wants you as an accountability partner"))
         assertTrue(!mail.third.contains(reportKey) && !mail.third.contains(inv.code.replace("-", "")), "a link, nothing else in it")
         val secret = emailedSecret()
         assertTrue(http.get("/j/$secret").bodyAsText().contains("data-link='$secret'"))
@@ -439,7 +439,7 @@ class ServerTest {
         val id = http.enroll()
         val sam = http.appPartner(id)
         val page = http.get("/p/${sam.token}").bodyAsText()
-        assertTrue(page.contains("Logan&#39;s report"))
+        assertTrue(page.contains("Alex&#39;s report"))
         assertTrue(page.contains("data-page=\"report\"") && page.contains("/static/report.js"))
         assertTrue(page.contains("cannot read it"))
         assertTrue(page.contains("Pixel 8") && page.contains("As notifications in the Focus Fence app."))
@@ -492,7 +492,7 @@ class ServerTest {
         assertEquals(1, notifier.emails.count { it.second.contains("your OK is asked") && it.third.contains("loosen a filter bundle") })
         assertEquals(first.id, json.decodeFromString(UnlockStatus.serializer(), ask(bundle).bodyAsText()).id)
         assertEquals(1, notifier.emails.count { it.second.contains("your OK is asked") }, "asking again tells nobody twice")
-        assertTrue(http.get("/p/${jo.token}").bodyAsText().contains("Logan asks for your OK to loosen a filter bundle."))
+        assertTrue(http.get("/p/${jo.token}").bodyAsText().contains("Alex asks for your OK to loosen a filter bundle."))
         assertEquals("pending", status()!!.state)
 
         val ok = http.submitForm("/p/${sam.token}/unlock/${first.id}", Parameters.build { append("d", "approve") })
@@ -666,7 +666,7 @@ class ServerTest {
         val onDisk = store.dir.walkTopDown().filter { it.isFile }.joinToString("") { it.readText() }
         assertTrue(!onDisk.contains("secret-site") && onDisk.contains(blob))
         val data = json.decodeFromString(ReportData.serializer(), http.get("/p/$token/data").bodyAsText())
-        assertEquals(id to "Logan", data.deviceId to data.ownerName)
+        assertEquals(id to "Alex", data.deviceId to data.ownerName)
         assertEquals(plain, String(ReportSeal.open(reportKey, data.reports.single().blob, data.deviceId)!!))
         assertNull(ReportSeal.open(ReportSeal.newKey(), data.reports.single().blob, data.deviceId))
         assertEquals(HttpStatusCode.NotFound, http.get("/p/not-a-real-token-at-all-xx/data").status)
@@ -699,10 +699,10 @@ class ServerTest {
     @Test
     fun theFrontPageTakesAnInviteCodeAndNamesNobody() = run { http ->
         val id = http.enroll()
-        http.invite(id, from = "Logan")
+        http.invite(id, from = "Alex")
         val home = http.get("/").bodyAsText()
         assertTrue(home.contains("action='/c'") && home.contains("Add a partner"))
-        assertFalse(home.contains("Logan") || home.contains("/admin"))
+        assertFalse(home.contains("Alex") || home.contains("/admin"))
         // The browser's own list starts empty and hidden: the server fills in nothing.
         assertTrue(home.contains("id='mine' hidden") && home.contains("<div id='minelist'></div>") && home.contains("data-page=\"home\""))
         assertTrue(home.contains("privacy.html") && home.contains("server/README.md"))

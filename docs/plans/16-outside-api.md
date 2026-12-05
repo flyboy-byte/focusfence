@@ -1,8 +1,8 @@
 # Plan 16: an API for other apps and servers (scoped 2026-11-26, set aside)
 
-**Status:** scoped only, parked. Logan: "maybe just scope that one and set it aside for now".
+**Status:** scoped only, parked. The maintainer's call.
 
-**The idea (Logan, 2026-11-26):** an API call to a connected server, his or anyone's: add a partner, ask someone to
+**The idea (maintainer's call, 2026-11-26):** an API call to a connected server, his or anyone's: add a partner, ask someone to
 become a partner, send the invite email. Another app, a website or a script could then do what the Partners screen does.
 
 ## What exists today

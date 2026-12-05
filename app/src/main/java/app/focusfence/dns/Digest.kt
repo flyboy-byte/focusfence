@@ -168,7 +168,7 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
 
         /**
          * Whether [f] (already given [alertText]) is worth an instant email/notification, not just a line in the report.
-         * Routine things stay report-only (2026-11-24, Logan: partners were mailed on every app update and whenever
+         * Routine things stay report-only (2026-11-24, the maintainer: partners were mailed on every app update and whenever
          * mobile DNS got flaky): an update to a newer version, and network-quality health states. A downgrade, and
          * the health states that mean the filter is bypassed or not seeing traffic, still go out at once.
          */

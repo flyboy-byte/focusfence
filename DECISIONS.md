@@ -449,8 +449,7 @@ was kept on file; 96 px stays rejected. The size ceiling (`ShotBlur.MAX_EDGE`, `
 **Date:** 2026-11-24 · **By:** @flyboy-byte · **Status:** accepted
 
 Before this, the report key reached a partner's browser only by opening the invite (or a "key link") in that
-browser, so opening an alert email in a different browser showed "the key is missing". Logan: "They should be able to
-just hold the link." Now each invite has a long secret (`/i/{secret}`, besides the short typed code). Opened before
+browser, so opening an alert email in a different browser showed "the key is missing". The maintainer asked that any browser can open it. Now each invite has a long secret (`/i/{secret}`, besides the short typed code). Opened before
 joining it is the join form; after joining and confirming the address it redirects to the partner's report, and the
 `#k=` key rides along, so the one link works in any browser, any time. Removing the partner kills it. Unconfirmed
 partners get a "confirm your email first" page and no report token (the double opt-in rule stands).
@@ -467,7 +466,7 @@ make email links work was considered and rejected.
 @sidewinderzz transferred the repo to @flyboy-byte (`flyboy-byte/focusfence`; GitHub redirects the old URL). It goes
 public with its history unchanged. The current files were cleaned first (#40–#44); old commits still show the server
 details and an early personal author address, rated low risk in `docs/public-release.md`. A rewritten history was built
-and verified but not used: Logan wanted "a clean public repo", and what visitors see is clean, while a rewrite would
+and verified but not used: the maintainer wanted a clean public repo, and what visitors see is clean, while a rewrite would
 change every commit hash, break changelog links and clones, and still need GitHub Support to purge PR refs. The
 encrypted keystore-recovery artifact was deleted first, so it never became public. Public also means GitHub Actions
 runs free.
@@ -477,7 +476,7 @@ runs free.
 **Date:** 2026-11-24 · **By:** @flyboy-byte · **Status:** accepted
 
 Managed mode (Private DNS strategy switch, always-on VPN, settings lock, app suspension, network logging) needed adb
-and a phone with every account removed. Logan: "No one would ever do device owner." It was never set up on a real
+and a phone with every account removed. Judged unrealistic for real users. It was never set up on a real
 phone. Removed from the app, Settings, Home and the Guide; `docs/specs/device-owner.md` is kept as history.
 Uninstall protection (device admin with no policies, Ever Accountable's model) stays, now on its own small screen
 with Turn on / Turn off (the latter behind the `REMOVE_PROTECTION` friction guard). A phone provisioned by an older
@@ -493,15 +492,15 @@ What's new · Update · ✕", after @sidewinderzz's Tokalot). Nothing downloads 
 from this repo's release downloads, be this app, be newer, and carry the installed copy's signing certificate, and
 Android's installer still confirms. On by default with a Settings switch, because it is the one request the app makes
 that the owner didn't set up (GitHub sees the phone's IP). Considered: fully automatic where Android allows (rejected:
-Logan chose notify-and-tap); off by default (rejected: people would stay on old versions). If the app ever goes to
+The maintainer chose notify-and-tap); off by default (rejected: people would stay on old versions). If the app ever goes to
 F-Droid, this must be off in that build.
 
-**Amended 2026-11-25:** the once-a-day background check missed 2.16 for hours; Logan had to check by hand in
+**Amended 2026-11-25:** the once-a-day background check missed 2.16 for hours; the maintainer had to check by hand in
 Settings. Now it works like Tokalot's: a check when the app opens and when the screen comes on, at most every 3 hours
 (30 minutes after a failure), with WorkManager every 6 hours as a backstop. Still one notification per version and
 the Home banner; nothing downloads without a tap.
 
-Amended 2026-11-25: every launch checks, then at most every 20 minutes (Logan's call). He opened 2.17 an hour after
+Amended 2026-11-25: every launch checks, then at most every 20 minutes (maintainer's call). He opened 2.17 an hour after
 2.18 shipped and got nothing, because the last check was under 3 hours old.
 
 ## D-030 — No downgrades in the app; a bad release is fixed by rolling forward
@@ -522,17 +521,17 @@ The release workflow writes a `## What's new` section from `tools/changelog.py n
 for the update banner, the Update screen and Settings → About → What's new (`UpdateCheck.userNotes` drops commit and PR
 references, scope prefixes and the Docs/Maintenance/Tests sections). Releases 2.11 to 2.14 were backfilled. The About,
 Privacy, Limits and self-hosting pages (`docs/site`) publish to https://flyboy-byte.github.io/focusfence/
-(`.github/workflows/pages.yml`); the server no longer serves them at all (Logan: delete, no redirect), so apps up to
+(`.github/workflows/pages.yml`); the server no longer serves them at all (maintainer's call: delete, no redirect), so apps up to
 2.14 get a not-found page from that button until they update.
 
 ## D-032 — UI direction: plain in a good way, colour only for state, ordered by rank
 
 **Date:** 2026-11-24 · **By:** @flyboy-byte · **Status:** accepted
 
-From Logan's reactions to a mockup and to 2.14: "plain in a good way", not generic AI. Rules for every screen:
+From the maintainer's reactions to a mockup and to 2.14: plain, not generic AI. Rules for every screen:
 - Colour carries state only, and it comes from the theme: primary = working, tertiary = needs you, error = off or
   broken (`ui/StatusColors`). Revised 2026-11-24: the first version used fixed greens and ambers harmonized with the
-  palette, but Logan wants the system theming followed ("enforcing green don't work for all themes"). Green stays as
+  palette, but the maintainer wants the system theming followed (one fixed green doesn't suit every theme). Green stays as
   the fallback theme where Material You isn't available. The icon shape carries the meaning in every palette.
 - One strong element per screen (Home's status card, Screen checks' Review button); the rest is plain lists with
   dividers, sentence-case headings, short copy. No dashboard tiles, icon circles or uppercase micro-labels.
@@ -549,7 +548,7 @@ From Logan's reactions to a mockup and to 2.14: "plain in a good way", not gener
 - Each `server-vX.Y.Z` tag publishes two things from one build: a container image (Docker Compose, with optional Caddy
   for HTTPS) and a tarball with `install.sh` (systemd, health check, automatic rollback). Compose is the default in
   the README; the tarball is for hosts that don't run Docker.
-- Logan's VPS runs the tarball path (`FF_SERVICE=ffbackend sudo ./install.sh`), not Docker: the box hosts several
+- The maintainer's VPS runs the tarball path (`FF_SERVICE=ffbackend sudo ./install.sh`), not Docker: the box hosts several
   other apps under systemd and nginx, and running the released tarball tests the same path self-hosters get. It
   replaces the old "rsync a local build" deploy.
 - Server releases are never GitHub's "Latest" (`--latest=false`), and the app ignores non-app tags, because the app's
@@ -586,19 +585,19 @@ From Logan's reactions to a mockup and to 2.14: "plain in a good way", not gener
 
 **Why.** Adding a second phone took five separate paths with their own rules (enrollment code, email invite, pairing
 key plus typing the server address, group invite, admin sign-in), and the watching phone left no trace on the server, so
-nobody could tell whether it had worked. Logan: "simplify the whole process of accounts on the server", keep all three
-partner kinds, "don't worry about breaking users, I'm the only user".
+nobody could tell whether it had worked. The maintainer asked to simplify server accounts, keep all three
+partner kinds, and not worry about breaking existing users.
 
 **Decided.**
 - One partner invite. In a browser it's the email partner; pasted into the app it enrolls that phone (the invite is its
   credential) and pairs it. The "Pair with a partner's app" button and typing a pairing key are gone.
 - Every phone on the server is enrolled. Only an enrolled phone opens a new mailbox, which closes the anonymous path.
-- The server records app partners (`Device.appPartners`) and the admin page shows them. Logan chose this over keeping
+- The server records app partners (`Device.appPartners`) and the admin page shows them. The maintainer chose this over keeping
   the pairing blind: he runs the server and is its only user. Report contents stay sealed (D-023).
 - Groups stay. A group invite carries an enroll-only server invite, so members enroll too.
 - *Join with an invite* takes any invite, including the admin page's People message. Server → Save connects at once
   and says whether it worked.
-- Admin sign-in is an emailed code **or** an authenticator code, not both (Logan, same day). The authenticator is
+- Admin sign-in is an emailed code **or** an authenticator code, not both (the maintainer, same day). The authenticator is
   optional and set up from Activity; recovery codes work in its place.
 
 **Not kept.** Pairings and invites made before this: old app versions can't open new mailboxes, and old pairing-key
@@ -627,7 +626,7 @@ Three changes with it:
 **Not yet known:** an unplugged night. If deep Doze stretches check-ins, the window gets longer at night rather than
 everywhere.
 
-**Amended 2026-11-25 by @flyboy-byte, as an experiment (Logan: "not necessarily locking this one in"): no internet is explained, not excused.** A dead zone still sets off the silence
+**Amended 2026-11-25 by @flyboy-byte, as an experiment (maintainer's call): no internet is explained, not excused.** A dead zone still sets off the silence
 alert after 60 minutes (the server can't tell it from protection being off), and the alert now says partners will be
 told what happened if the phone reconnects. On the first check-in after a gap of 30+ minutes the phone sends its own
 account of the gap (`dns/GapAccount`, signed separately as `gap|…`): whether it had internet (diag `net` samples),
@@ -641,9 +640,9 @@ To drop the experiment: stop sending `gap` in `SyncWorker.heartbeat`; the server
 
 **Date:** 2026-11-25 · **By:** @flyboy-byte · **Status:** accepted, built on branch `silence-alerts` (not released)
 
-Level C of roadmap Phase 2, chosen by Logan: a flagged screenshot is sent to partners automatically after a short delay.
+Level C of roadmap Phase 2, chosen by the maintainer: a flagged screenshot is sent to partners automatically after a short delay.
 The owner gets a notification when it's flagged and can add a note before it goes, but can't stop it. **No daily cap**
-(Logan: "do not cap"), which overrides gate (3) in the roadmap. Unchanged: it is always the 48 px blurred thumbnail
+(maintainer's call), which overrides gate (3) in the roadmap. Unchanged: it is always the 48 px blurred thumbnail
 (D-025), never a clear image; sealed with the report key; labelled "sent automatically" for the partner.
 
 Known risk, stated so it isn't rediscovered: the AI's flags are mostly wrong today (all 7 reviews in the 2026-11-25
@@ -666,7 +665,7 @@ The GantMan model calls ordinary pictures "porn" (close-up faces, bare skin, tex
 its partner-level flags were often wrong. NudeNet detects exposed body parts instead of judging the whole picture and
 found none on those false alarms. It was preferred on accuracy, licences aside (Marqo, Apache-2.0, was also tried).
 NudeNet's repo and the YOLOv8 it builds on are AGPL-3.0 (its PyPI page says MIT; treated as AGPL), so the
-project moves from MIT to AGPL-3.0. Copyright holders Logan and sidewinderzz agreed (2026-11-25).
+project moves from MIT to AGPL-3.0. Copyright holders @flyboy-byte and @sidewinderzz agreed (2026-11-25).
 
 What changes: anyone distributing the app, modified or not, must offer its source under AGPL; nobody can ship a
 closed-source version with NudeNet inside. The server doesn't run the model and is unaffected in practice. Releases
@@ -692,8 +691,8 @@ mistakes ordinary things (faces; T-shirts).
 
 **Date:** 2026-11-25 · **By:** @flyboy-byte · **Status:** accepted
 
-Logan: the Categories screen "needs a rework… we have the right idea, it's just not very user friendly", and the update
-screen should show the download size and work "like Tokalot where the whole thing is in the header". Block lists now
+The maintainer: the Categories screen needed a rework to be easier to use, and the update
+screen should show the download size and work like a single header with everything in it. Block lists now
 shows every list's Off / Report / Block as three buttons in two rounded groups (Protection, Content), with plain names
 ("Ways around the filter", strength Light / Standard / Strong / Strongest) and Always allow as its own group. Lists were
 never refreshed unless the owner pressed "Update list" on each card; `data/ListRefresh` now refreshes on-lists older than
@@ -701,8 +700,8 @@ never refreshed unless the owner pressed "Update list" on each card; `data/ListR
 shows the size and does the download, checks and hand-off itself (`update/Installer`); the notification and Check now
 open Home. The strict-mode guard on loosening a list or removing an allowed site is unchanged. Not yet seen on a phone.
 
-**Amended 2026-11-25 by @flyboy-byte: the lists are extra blocking on top of the app's purpose.** Logan: their purpose
-"is to add general blocking on top of nudity and porn accountability filtering… we should treat it like that." So the
+**Amended 2026-11-25 by @flyboy-byte: the lists are extra blocking on top of the app's purpose.** The maintainer: their purpose
+is general blocking on top of porn accountability, and should be treated that way. So the
 screen has two groups: "Accountability · always on" (Adult, and Ways around the filter, which protects it) and "Extra
 blocking" (ads/trackers/malware with its strength, malware & phishing, scams, gambling, social, piracy). A core list
 (`Bundle.core`) offers Report or Block only; one stored as Off by an older version counts as Report
@@ -714,8 +713,7 @@ blocking" (ads/trackers/malware with its strength, malware & phishing, scams, ga
 
 Plan 10, journey 2. A new person gets a server by running their own or being invited onto someone's (the People
 message); there is no public sign-up server, and ff.flyboybyte.com stays private. Email goes through Resend when a key
-is set, otherwise plain SMTP (`FF_SMTP_*`, angus-mail), otherwise the log; Logan: "option for both, lean towards
-Resend". The newest server release was 1.0.1, from before D-035, so a self-hoster couldn't run today's app against it;
+is set, otherwise plain SMTP (`FF_SMTP_*`, angus-mail), otherwise the log; the maintainer's call. The newest server release was 1.0.1, from before D-035, so a self-hoster couldn't run today's app against it;
 server releases are now kept current with the app (AGENTS.md → Releases), starting with server-v1.1.0. The self-host
 path now ends with the phone connected: the installer's last step and `admin codes add` print the two lines to paste
 into the app.
@@ -724,19 +722,18 @@ into the app.
 
 **Date:** 2026-11-25 · **By:** @flyboy-byte · **Status:** accepted
 
-Logan: "a multiple version support variance between different server and app versions to a degree of maybe 2 or 3,
-enforced maybe by CI". `dns/Protocol` (compiled by both) holds `LEVEL`, raised only when a request or response one side
+The maintainer's call. `dns/Protocol` (compiled by both) holds `LEVEL`, raised only when a request or response one side
 depends on changes shape, and `WINDOW` = 2: each side keeps working with the other's last two levels. The server sends
 its level and oldest supported app level on every response (`X-FF-Server-Protocol`, `X-FF-Server-Oldest`) and at
 `/v1/version`; the app sends `X-FF-Protocol`, remembers its own server's levels, and the Partners screen says which side
-to update when they're out of range. Out of range warns and keeps trying (Logan's choice); the filter is never affected.
+to update when they're out of range. Out of range warns and keeps trying (the maintainer's choice); the filter is never affected.
 
 CI: `server/src/test/.../compat/CompatLevel<N>Test` replays every call level N's app makes, with literal JSON and
 signature formats, against the current server; `CompatWindowTest` fails if a level in the window has no suite. App
 releases run `tools/check_protocol.py`, which fails if the newest `server-v*` release can't serve the app. A server
 release from before this speaks level 1.
 
-Also 2026-11-25: Settings → Feedback & bug reports opens one of three GitHub issue forms (bug, feature request, feedback; Logan: "Don't do just bugs") (`.github/ISSUE_TEMPLATE/bug_report.yml`) filled with
+Also 2026-11-25: Settings → Feedback & bug reports opens one of three GitHub issue forms (bug, feature request, feedback; the maintainer's call) (`.github/ISSUE_TEMPLATE/bug_report.yml`) filled with
 versions and, if ticked, a numbers-only summary the owner sees first (`dns/BugReport`). The repo is public, so the app
 and the form both say not to paste logs or screenshots, and the app sends nothing itself.
 
@@ -745,13 +742,12 @@ and the form both say not to paste logs or screenshots, and the app sends nothin
 
 **Date:** 2026-11-26 · **By:** @flyboy-byte · **Status:** accepted (built; not yet released)
 
-Logan, after testing 2.26 on two phones: "its such a convolution of email vs app and routes for both all mixed and
-shitty ui", "dont require stupid pasting", "figure out the perfect setup, then fully enforce the new protocol without
-any residue and overlap". Production was paused and the live server wiped the same night.
+The maintainer, after testing 2.26 on two phones, found email and app partners tangled together with a poor UI: no
+pasting, one clean setup, and the old paths removed completely. Production was paused and the live server wiped the same night.
 
 One kind of partner: a person with devices (their Focus Fence app, or a browser). Email versus app only decides how
 alerts reach them. Invites are an 8-character code, its QR code (the code's `/c/` link), or an email with a link of its
-own (`/j/`); single use, 24 hours. **No approval step** (Logan: "trust who uses the invite, more permission is clutter"):
+own (`/j/`); single use, 24 hours. **No approval step** (maintainer's call):
 whoever uses an invite first joins. Each device makes its own P-256 key pair; the owner's phone seals the report key to
 it (ECIES with its own label) at its next check-in, so no key is ever in a link or seen by the server. A device added
 later with the report link alone is never silent: the owner's phone notifies, the partner is emailed, other partners get
@@ -759,7 +755,7 @@ a housekeeping alert. The cost, accepted: a server operator could join a pending
 token it stores in the clear; both show up as a named partner or device on the owner's phone.
 
 Removing a partner, a partner leaving, or a partner dropping a device makes the owner's phone start a new report key.
-Ask-a-partner replaces the read-aloud unlock codes (Logan: "ur pick"); a handed-over partner PIN still works offline.
+Ask-a-partner replaces the read-aloud unlock codes (maintainer's call); a handed-over partner PIN still works offline.
 
 Clean cut: protocol level 2 with `Protocol.FLOOR = 2`, so level-1 apps get HTTP 426 and the server and app delete old
 partner data (pairings, watches, mailboxes, groups, app partners, email double opt-in, SMS, the screenshot blob store)
@@ -838,3 +834,22 @@ pictures can't be measured without such pictures, none has run on a phone, and t
 
 **What would reopen it:** a candidate that passes the bench rule and, in record-only use, would have dropped no picture
 the owner marked as real.
+
+
+## D-046 — In AI chat apps, a quitting or detection word anywhere on the screen cancels a word alert
+
+**Date:** 2026-12-05 · **By:** @flyboy-byte · **Status:** accepted, released in 3.6.1. Narrows plan 17's word alerts.
+
+- In AI chat apps (`RiskTerms.AI_CHAT_APPS`: Claude, ChatGPT, Gemini, Copilot, Perplexity, Grok, DeepSeek) a word such
+  as "recovery", "classifier", "NudeNet" or "Focus Fence" anywhere on the screen stops a word alert. Elsewhere it still
+  has to be within 40 words of the explicit word.
+- The words are still recorded in the sealed report, and screenshots are still checked.
+- Considered and not chosen: no word alerts at all in AI apps (a request for explicit writing would go unnoticed).
+
+**Why:** a chat about building or using a filter names explicit words and detection words hundreds of words apart, so
+the 40-word reach misses it and partners would be alerted.
+
+**Cost accepted:** an explicit chat in an AI app that also mentions recovery or detection anywhere on the screen
+doesn't alert.
+
+**What would reopen it:** a real explicit AI chat that stayed quiet because of this.

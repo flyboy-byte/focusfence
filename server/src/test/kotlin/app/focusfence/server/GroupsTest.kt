@@ -68,7 +68,7 @@ class GroupsTest {
         return postJson(path, body.toString())
     }
 
-    private suspend fun HttpClient.create(p: Phone, name: String = "Tuesday group", me: String = "Logan"): GroupCodeResponse {
+    private suspend fun HttpClient.create(p: Phone, name: String = "Tuesday group", me: String = "Alex"): GroupCodeResponse {
         val r = group("/v1/groups/create", p, "group_create", name, buildJsonObject { put("name", name); put("label", me) })
         assertEquals(HttpStatusCode.OK, r.status, r.bodyAsText())
         return json.decodeFromString(GroupCodeResponse.serializer(), r.bodyAsText())
@@ -89,52 +89,52 @@ class GroupsTest {
 
     @Test
     fun joiningPairsEveryoneBothWaysAndKeysTravelAsForAnyPartner() = run { http ->
-        val logan = http.phone(); val sam = http.phone(); val jo = http.phone()
-        val g = http.create(logan)
+        val alex = http.phone(); val sam = http.phone(); val jo = http.phone()
+        val g = http.create(alex)
         val look = http.postJson("/v1/codes/lookup", """{"code":"${g.code}"}""")
-        assertEquals(LookupResponse("group", "Tuesday group", listOf("Logan")), json.decodeFromString(LookupResponse.serializer(), look.bodyAsText()))
+        assertEquals(LookupResponse("group", "Tuesday group", listOf("Alex")), json.decodeFromString(LookupResponse.serializer(), look.bodyAsText()))
         assertEquals(HttpStatusCode.OK, http.join(sam, g.code, "Sam").status)
         // Typed without the dash, in lower case: the same code.
         assertEquals(HttpStatusCode.OK, http.join(jo, g.code.replace("-", "").lowercase(), "Jo").status)
         // Three people: each phone has the other two as partners, made by the group, alerts "important" by default.
-        for (p in listOf(logan, sam, jo)) {
+        for (p in listOf(alex, sam, jo)) {
             assertEquals(2, partners(p).size)
             assertTrue(partners(p).all { it.groupIds == listOf(g.groupId) && !it.chosen && it.alertLevel == "important" })
         }
-        assertEquals(setOf("Sam", "Jo"), partners(logan).map { it.name }.toSet())
-        assertTrue(store.device(logan.id)!!.ownerNotices.any { it.text == "Sam joined Tuesday group." && it.kind == "group_joined" })
+        assertEquals(setOf("Sam", "Jo"), partners(alex).map { it.name }.toSet())
+        assertTrue(store.device(alex.id)!!.ownerNotices.any { it.text == "Sam joined Tuesday group." && it.kind == "group_joined" })
 
-        // Sam's phone hears it may read Logan's and Jo's reports, and sends a key for Logan's.
+        // Sam's phone hears it may read Alex's and Jo's reports, and sends a key for Alex's.
         val pairs = http.heartbeat(sam).groupPairs
-        assertEquals(setOf("Logan", "Jo"), pairs.map { it.name }.toSet())
-        val toLogan = pairs.first { it.name == "Logan" }
+        assertEquals(setOf("Alex", "Jo"), pairs.map { it.name }.toSet())
+        val toAlex = pairs.first { it.name == "Alex" }
         val samKey = newKeys()
-        val k = http.group("/v1/groups/key", sam, "group_key", "${toLogan.ownerDeviceId}|${toLogan.partnerId}|${Integrity.sha256(spki(samKey))}",
-            buildJsonObject { put("ownerDeviceId", toLogan.ownerDeviceId); put("partnerId", toLogan.partnerId); put("publicKeySpki", spki(samKey)) })
+        val k = http.group("/v1/groups/key", sam, "group_key", "${toAlex.ownerDeviceId}|${toAlex.partnerId}|${Integrity.sha256(spki(samKey))}",
+            buildJsonObject { put("ownerDeviceId", toAlex.ownerDeviceId); put("partnerId", toAlex.partnerId); put("publicKeySpki", spki(samKey)) })
         assertEquals(HttpStatusCode.OK, k.status, k.bodyAsText())
         assertEquals(listOf("Jo"), http.heartbeat(sam).groupPairs.map { it.name })
         // Jo can't add a key to the pair that is Sam's.
-        val stolen = http.group("/v1/groups/key", jo, "group_key", "${toLogan.ownerDeviceId}|${toLogan.partnerId}|${Integrity.sha256(spki(samKey))}",
-            buildJsonObject { put("ownerDeviceId", toLogan.ownerDeviceId); put("partnerId", toLogan.partnerId); put("publicKeySpki", spki(samKey)) })
+        val stolen = http.group("/v1/groups/key", jo, "group_key", "${toAlex.ownerDeviceId}|${toAlex.partnerId}|${Integrity.sha256(spki(samKey))}",
+            buildJsonObject { put("ownerDeviceId", toAlex.ownerDeviceId); put("partnerId", toAlex.partnerId); put("publicKeySpki", spki(samKey)) })
         assertEquals(HttpStatusCode.NotFound, stolen.status)
-        // Logan's phone is asked to seal to it, worded with the group.
-        val seal = http.heartbeat(logan).seal.single()
+        // Alex's phone is asked to seal to it, worded with the group.
+        val seal = http.heartbeat(alex).seal.single()
         assertEquals("Sam", seal.name); assertEquals("Tuesday group", seal.groupName); assertTrue(seal.firstDevice)
 
         // A group pair isn't removed one-sidedly: leaving the group is how.
-        val unlink = http.postJson("/v1/partners/unlink", """{"deviceId":"${logan.id}","t":$clock,"partnerId":"${seal.partnerId}","signature":"${sign(logan.keys, "unlink|${logan.id}|$clock|${seal.partnerId}")}"}""")
+        val unlink = http.postJson("/v1/partners/unlink", """{"deviceId":"${alex.id}","t":$clock,"partnerId":"${seal.partnerId}","signature":"${sign(alex.keys, "unlink|${alex.id}|$clock|${seal.partnerId}")}"}""")
         assertEquals(HttpStatusCode.Conflict, unlink.status)
 
-        // The list: Logan sees both, with the link each report is read at.
+        // The list: Alex sees both, with the link each report is read at.
         val list = json.decodeFromString(GroupsResponse.serializer(), http.group("/v1/groups/list", sam, "groups", "").bodyAsText()).groups.single()
-        assertEquals(listOf("Logan", "Sam", "Jo"), list.members.map { it.name })
-        assertEquals(toLogan.token, list.members.first { it.name == "Logan" }.theirToken)
+        assertEquals(listOf("Alex", "Sam", "Jo"), list.members.map { it.name })
+        assertEquals(toAlex.token, list.members.first { it.name == "Alex" }.theirToken)
 
-        // Jo leaves: Logan and Sam stop seeing Jo and Jo them, and both of theirs start new keys. Both are told.
+        // Jo leaves: Alex and Sam stop seeing Jo and Jo them, and both of theirs start new keys. Both are told.
         assertEquals(HttpStatusCode.OK, http.leave(jo, g.groupId).status)
-        assertEquals(listOf("Sam"), partners(logan).map { it.name })
+        assertEquals(listOf("Sam"), partners(alex).map { it.name })
         assertEquals(emptyList(), partners(jo))
-        assertTrue(store.device(logan.id)!!.rotateKey && store.device(sam.id)!!.rotateKey)
+        assertTrue(store.device(alex.id)!!.rotateKey && store.device(sam.id)!!.rotateKey)
         assertTrue(store.device(sam.id)!!.ownerNotices.any { it.text == "Jo left Tuesday group." })
     }
 
@@ -171,12 +171,12 @@ class GroupsTest {
 
     @Test
     fun aGroupCodeEnrollsAPhoneAndItsQrPageOpensTheApp() = run(Config(publicUrl = "https://ff.test", enrollToken = "boot", now = { clock })) { http ->
-        val logan = http.phone(mapOf("X-FF-Enroll" to "boot"))
-        val g = http.create(logan)
+        val alex = http.phone(mapOf("X-FF-Enroll" to "boot"))
+        val g = http.create(alex)
         val sam = http.phone(mapOf("X-FF-Group" to g.code))
         assertEquals(HttpStatusCode.OK, http.join(sam, g.code, "Sam").status)
         val page = http.get("/c/${normalizeCode(g.code)}").bodyAsText()
-        assertTrue(page.contains("Join Tuesday group") && page.contains("intent://join?") && page.contains("Logan, Sam"))
+        assertTrue(page.contains("Join Tuesday group") && page.contains("intent://join?") && page.contains("Alex, Sam"))
         clock += Groups.CODE_TTL_MS + 1
         assertEquals(HttpStatusCode.NotFound, http.join(http.phone(mapOf("X-FF-Enroll" to "boot")), g.code, "Late").status)
     }

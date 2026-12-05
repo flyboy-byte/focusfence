@@ -224,11 +224,7 @@ object ScreenCapture {
             Monitor.perf.count("shot_timer_left_app")
             return
         }
-        val now = System.currentTimeMillis()
-        if (CapturePolicy.shouldCapture(true, true, now, nextDueAt)) {
-            // A scope rejection or a busy worker leaves capture's normal deadline untouched.
-            // Set a retry first so a persistent rejection does not fall back to the one-second scheduler floor.
-            nextDueAt = CapturePolicy.retryTimerAt(now)
+        if (CapturePolicy.shouldCapture(true, true, System.currentTimeMillis(), nextDueAt)) {
             Monitor.perf.count("shot_timer")
             capture(svc, pkg, "timer")
         }
@@ -255,10 +251,14 @@ object ScreenCapture {
         val scope = captureScope(service, pkg)
         if (scope == null || (expected != null && expected != scope)) {
             Monitor.perf.count("shot_scope_skipped")
+            // With another window over a watched app (System UI is let through onTimer), a timed capture is refused
+            // here; retrying every second wasted battery for as long as it stayed there.
+            if (trigger == "timer") nextDueAt = CapturePolicy.retryTimerAt(System.currentTimeMillis())
             return
         }
         if (!inFlight.compareAndSet(false, true)) {
             Monitor.perf.count("shot_busy")
+            if (trigger == "timer") nextDueAt = CapturePolicy.retryTimerAt(System.currentTimeMillis())
             return
         }
         nextDueAt = hotCap(pkg, CapturePolicy.nextDueAt(System.currentTimeMillis(), MonitorSettings.level(service), Math.random(), sameStreak))

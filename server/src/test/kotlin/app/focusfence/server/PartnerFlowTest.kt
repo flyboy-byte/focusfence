@@ -163,9 +163,9 @@ class PartnerFlowTest {
 
     @Test
     fun anInviteByQrGetsThePartnerTheReportAndRemovingOneLocksOnlyThemOut() = flow { http ->
-        val logan = http.phone("Logan", mapOf("X-FF-Enroll" to "boot"))
-        // Logan invites; the partner's phone scans the QR, which is the /c/ link.
-        val inv = obj(logan.post("/v1/invites", """{${logan.signed("invite", "")},"email":"","from":"Logan"}""").bodyAsText())
+        val alex = http.phone("Alex", mapOf("X-FF-Enroll" to "boot"))
+        // Alex invites; the partner's phone scans the QR, which is the /c/ link.
+        val inv = obj(alex.post("/v1/invites", """{${alex.signed("invite", "")},"email":"","from":"Alex"}""").bodyAsText())
         val parsed = InviteLink.parse(inv.str("qrUrl")) as InviteLink.Parsed.Join
         assertEquals("https://ff.test" to InviteLink.normalizeCode(inv.str("code")), parsed.server to parsed.code)
 
@@ -174,43 +174,43 @@ class PartnerFlowTest {
         val j = obj(http.json("/v1/join", """{"code":"${parsed.code}","link":"","name":"Sam","kind":"app","label":"Pixel 8","publicKeySpki":"${spki(samReadKey)}"}""").bodyAsText())
         val sam = http.phone("Sam", mapOf("X-FF-Partner" to j.str("token")))
         sam.seen += Seen(j.str("ownerName"), j.str("token"), j.str("deviceId"), samReadKey)
-        assertEquals("Logan", j.str("ownerName"))
+        assertEquals("Alex", j.str("ownerName"))
         // A second phone can't reuse Sam's token to enroll.
         assertEquals(HttpStatusCode.Unauthorized, http.json("/v1/enroll", """{"publicKeySpki":"${spki(keyPair())}"}""", mapOf("X-FF-Partner" to j.str("token"))).status)
 
-        // Before Logan's phone checks in, Sam has nothing to open; after, the report opens.
+        // Before Alex's phone checks in, Sam has nothing to open; after, the report opens.
         sam.sync()
-        assertEquals(false, opens(sam, logan))
-        syncAll(logan, sam)
-        assertTrue(opens(sam, logan))
+        assertEquals(false, opens(sam, alex))
+        syncAll(alex, sam)
+        assertTrue(opens(sam, alex))
 
         // A second partner, Jo, by code. Both read.
-        val code = obj(logan.post("/v1/invites", """{${logan.signed("invite", "")},"email":"","from":"Logan"}""").bodyAsText()).str("code")
+        val code = obj(alex.post("/v1/invites", """{${alex.signed("invite", "")},"email":"","from":"Alex"}""").bodyAsText()).str("code")
         val joKey = keyPair()
         val jj = obj(http.json("/v1/join", """{"code":"${code.replace("-", "").lowercase()}","link":"","name":"Jo","kind":"app","label":"Phone","publicKeySpki":"${spki(joKey)}"}""").bodyAsText())
         val jo = http.phone("Jo", mapOf("X-FF-Partner" to jj.str("token")))
-        jo.seen += Seen("Logan", jj.str("token"), jj.str("deviceId"), joKey)
-        syncAll(logan, sam, jo)
-        assertTrue(opens(sam, logan) && opens(jo, logan))
+        jo.seen += Seen("Alex", jj.str("token"), jj.str("deviceId"), joKey)
+        syncAll(alex, sam, jo)
+        assertTrue(opens(sam, alex) && opens(jo, alex))
 
-        // Logan removes Jo: a new report key, sealed again to Sam only. Sam still reads; Jo's link is gone, and Jo's old
+        // Alex removes Jo: a new report key, sealed again to Sam only. Sam still reads; Jo's link is gone, and Jo's old
         // copy of the key doesn't open the new report.
-        val joOldKey = jo.seenOf(logan)!!.reportKey
-        val list = obj(logan.post("/v1/partners/list", """{${logan.signed("partners", "")}}""").bodyAsText())
+        val joOldKey = jo.seenOf(alex)!!.reportKey
+        val list = obj(alex.post("/v1/partners/list", """{${alex.signed("partners", "")}}""").bodyAsText())
         val joId = list.arr("partners").first { it.str("name") == "Jo" }.str("id")
-        assertEquals(HttpStatusCode.OK, logan.post("/v1/partners/unlink", """{${logan.signed("unlink", joId)},"partnerId":"$joId"}""").status)
-        syncAll(logan, sam, jo, rounds = 3)
-        assertTrue(opens(sam, logan))
-        assertNull(jo.seenOf(logan))
-        assertTrue(joOldKey != logan.reportKey)
-        val latest = obj(sam.http.get("/p/${sam.seenOf(logan)!!.token}/data").bodyAsText()).getValue("reports").jsonArray.map { it.jsonObject }.maxBy { it.str("t").toLong() }
-        assertNull(ReportSeal.open(joOldKey, latest.str("blob"), logan.id))
+        assertEquals(HttpStatusCode.OK, alex.post("/v1/partners/unlink", """{${alex.signed("unlink", joId)},"partnerId":"$joId"}""").status)
+        syncAll(alex, sam, jo, rounds = 3)
+        assertTrue(opens(sam, alex))
+        assertNull(jo.seenOf(alex))
+        assertTrue(joOldKey != alex.reportKey)
+        val latest = obj(sam.http.get("/p/${sam.seenOf(alex)!!.token}/data").bodyAsText()).getValue("reports").jsonArray.map { it.jsonObject }.maxBy { it.str("t").toLong() }
+        assertNull(ReportSeal.open(joOldKey, latest.str("blob"), alex.id))
     }
 
     @Test
     fun aGroupOfThreeAllReadEachOtherAndSomeoneLeavingLocksOnlyThemOut() = flow { http ->
-        val logan = http.phone("Logan", mapOf("X-FF-Enroll" to "boot"))
-        val g = obj(logan.post("/v1/groups/create", """{${logan.signed("group_create", "Tuesday")},"name":"Tuesday","label":"Logan"}""").bodyAsText())
+        val alex = http.phone("Alex", mapOf("X-FF-Enroll" to "boot"))
+        val g = obj(alex.post("/v1/groups/create", """{${alex.signed("group_create", "Tuesday")},"name":"Tuesday","label":"Alex"}""").bodyAsText())
         val code = g.str("code")
         // The QR is the /c/ link; the app reads the code and server from it.
         val parsed = InviteLink.parse(g.str("qrUrl")) as InviteLink.Parsed.Join
@@ -225,22 +225,22 @@ class PartnerFlowTest {
             return p
         }
         val sam = member("Sam"); val jo = member("Jo")
-        val all = arrayOf(logan, sam, jo)
+        val all = arrayOf(alex, sam, jo)
 
         // Round 1: each phone sends a key for each report it may read. Round 2: each owner seals to them; readers open.
         syncAll(*all)
         for (reader in all) for (owner in all) if (reader !== owner) assertTrue(opens(reader, owner), "${reader.name} reads ${owner.name}")
 
-        // Jo leaves. Logan and Sam start new keys and still read each other; Jo reads no one, and no one keeps Jo's.
+        // Jo leaves. Alex and Sam start new keys and still read each other; Jo reads no one, and no one keeps Jo's.
         val gid = g.str("groupId")
-        val joOld = jo.seenOf(logan)!!.reportKey
+        val joOld = jo.seenOf(alex)!!.reportKey
         assertEquals(HttpStatusCode.OK, jo.post("/v1/groups/leave", """{${jo.signed("group_leave", gid)},"groupId":"$gid"}""").status)
         syncAll(*all, rounds = 3)
-        assertTrue(opens(logan, sam) && opens(sam, logan))
+        assertTrue(opens(alex, sam) && opens(sam, alex))
         assertTrue(jo.seen.isEmpty())
-        assertNull(logan.seenOf(jo)); assertNull(sam.seenOf(jo))
-        val s = sam.seenOf(logan)!!
+        assertNull(alex.seenOf(jo)); assertNull(sam.seenOf(jo))
+        val s = sam.seenOf(alex)!!
         val latest = obj(http.get("/p/${s.token}/data").bodyAsText()).getValue("reports").jsonArray.map { it.jsonObject }.maxBy { it.str("t").toLong() }
-        assertNull(ReportSeal.open(joOld, latest.str("blob"), logan.id))
+        assertNull(ReportSeal.open(joOld, latest.str("blob"), alex.id))
     }
 }

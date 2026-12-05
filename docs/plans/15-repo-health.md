@@ -1,13 +1,13 @@
 # Plan 15: repo health, from the 2026-11-26 assessment
 
-**Status:** scoped, not started (2026-11-26). Logan: "scope out the assessment as a fix". Each item stands alone and can
+**Status:** scoped, not started (2026-11-26). The maintainer's call. Each item stands alone and can
 be picked in any order; the order below is the recommended one.
 
 **Why:** the assessment found strong architecture, diagnostics and release automation, and three weak spots: features
 ship before anyone runs them on a phone, the Android side has no automated tests, and docs drift when a system is
 replaced (four public docs still described plan 12's partners two days after plan 13 removed them).
 
-| # | Fix | Size | Needs Logan |
+| # | Fix | Size | Needs the maintainer |
 |---|---|---|---|
 | 1 | ~~Issue #18: a google.com rule stops all push notifications~~ DONE (2026-11-26) | ~1 h | no |
 | 2 | ~~Docs drift guard in CI~~ DONE (2026-11-26) | ~1 h | no |
@@ -64,7 +64,7 @@ this covers the sequence. No Android needed.
 
 ## 4. Emulator smoke test (parked 2026-11-26)
 
-**Parked:** Logan tests every build on two phones before a tag, and that caught the one Android-side partner bug so far
+**Parked:** the maintainer tests every build on two phones before a tag, and that caught the one Android-side partner bug so far
 ("second phone not registered"). The cost is half a day plus ~8 min of flaky-prone CI per sync PR. **Build it when:**
 Android-side partner bugs reach a phone more than once, or someone else starts changing `sync/`.
 
@@ -109,13 +109,13 @@ material 1.13 no longer re-exports `colorPrimary`/`colorError`, so those come fr
 need compileSdk 36 (baseline). Step 3 done: targetSdk 35. The only Android 15 change that reaches this app is
 edge-to-edge: `ui/EdgeToEdge` pads every screen's content by the bars, cutout and keyboard (from `FocusFenceApp` at
 onStart, Android 15+ only), so screens look as before. No accessibility-service activity starts, VPN/`specialUse`
-services aren't on 15's boot or timeout lists. Next: Logan checks every screen on the Pixel (step 4).
+services aren't on 15's boot or timeout lists. Next: the maintainer checks every screen on the Pixel (step 4).
 
 
 Not needed for GitHub installs; needed for F-Droid (plan 11) or Play. `work-runtime` is pinned at 2.9.x by compileSdk 34.
 Raise compileSdk/targetSdk to 35, then WorkManager 2.10, and check Android 15 changes that bite this app: edge-to-edge
 by default (every screen's insets), foreground service types for the VPN, and background activity starts from the
-accessibility service. Logan checks every screen on the Pixel.
+accessibility service. The maintainer checks every screen on the Pixel.
 
 ## 8. Server lookups by index (parked)
 
@@ -132,7 +132,7 @@ Secrets, personal data and signing files: none tracked (`git grep` for keys, hom
 | A1 | 3.1.5's screen-text alert carried the matched words (can be site names) in alert text, which the server can read; the privacy page promises "never a site" | **Fixed** in #161 (alert names the app only); ships in the next release |
 | A2 | `android.yml` had no `permissions:` (default token); `release.yml`, which holds the signing key, used `softprops/action-gh-release@v2` by tag | **Fixed**: `contents: read`; that action pinned to a commit |
 | A3 | Other actions are by major tag (`actions/*`, `gradle/actions`, `docker/*`); `server-release.yml` logs in to a registry | Open, low: pin `docker/login-action` next time that file is touched |
-| A4 | Dependabot *security updates* are off (alerts are on) | Open: Logan's call (repo setting) |
+| A4 | Dependabot *security updates* are off (alerts are on) | Open: the maintainer's call (repo setting) |
 | A5 | Toolchain is aging: Kotlin 1.9.24, Ktor 2.3.13 (server), TensorFlow Lite 2.14. Newer AndroidX lines need compileSdk 36, AGP 8.9-9.1 and Kotlin 2 | Open: one upgrade plan when there's a reason (F-Droid, a CVE, or a library we need) |
 | A6 | Picture crops assume screenshot pixels equal screen coordinates (true on the Pixel 9); not checked on a scaled display | Open: watch the next export's `regions` field |
 | A7 | 3.1.5 not yet seen on a phone; picture checks' battery cost unknown | Open: next export |

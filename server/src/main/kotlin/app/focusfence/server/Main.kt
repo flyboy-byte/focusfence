@@ -673,7 +673,7 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
 
         // ---- the partner's side -----------------------------------------------
 
-        // Plan 13: whoever uses an invite first joins (Logan: "trust who uses the invite"). Their device made a key pair
+        // Plan 13: whoever uses an invite first joins (maintainer's call). Their device made a key pair
         // and sends only the public half; the owner's phone seals the report key to it at its next check-in.
         post("/v1/join") {
             val req = call.receive<JoinRequest>()

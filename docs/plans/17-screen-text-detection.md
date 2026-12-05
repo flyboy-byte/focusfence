@@ -42,7 +42,7 @@ screenshot check (it only nudged `FlagPolicy` for a later one).
   NudeNet runs on any that is risky alone, and the best result counts. Log field `regions`, counters `region_*`.
   Not yet on a phone: check `region_ms` and the battery in the next export.
 
-- **Piece 6** (2026-11-27, Logan: phrases with an index that's still fast; read deeper after a flag): `RiskTerms`
+- **Piece 6** (2026-11-27, the maintainer: phrases with an index that's still fast; read deeper after a flag): `RiskTerms`
   is a word index now. The screen is split into words, each disguise is undone per word (look-alikes, `*` for a
   vowel, plurals, runs of single letters), and every 1-3 word run is one hash lookup, so the lists can grow without
   costing more. Words run together ("porn hub") count only when one of them is listed. Replayed at about 0.16 ms a
@@ -84,4 +84,4 @@ Counts only; the export itself stays off the repo.
 
 - Machine-learning text classification: more battery, and a model's errors are harder to explain to a partner than a
   word list's.
-- Blocking or bouncing the app on a text hit: Logan asked for report and alert.
+- Blocking or bouncing the app on a text hit: the maintainer asked for report and alert.

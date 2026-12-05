@@ -1,13 +1,13 @@
 # Plan 14: groups on the plan 13 partners (started 2026-11-26)
 
 **Status:** built 2026-11-26 on `feat/groups`, not released. Mockups (screens 9–13 on the plan 13 canvas,
-https://claude.ai/artifact/QiKPntgDHtLJrGSS3JBLco) approved by Logan: "Those look great".
+https://claude.ai/artifact/QiKPntgDHtLJrGSS3JBLco) approved by the maintainer.
 
-**Why:** plan 13 cut the old groups (they ran on pairing keys and mailboxes, both gone). Logan, 2026-11-26, after the
-first 3.0.0 test: real groups, not just mutual pairs ("Real groups is the I'm leaning towards"). No user accounts
-("Keep without accounts for now").
+**Why:** plan 13 cut the old groups (they ran on pairing keys and mailboxes, both gone). The maintainer, 2026-11-26, after the
+first 3.0.0 test: real groups, not just mutual pairs. No user accounts
+for now.
 
-## Logan's answers (2026-11-26, do not re-ask)
+## The maintainer's answers (2026-11-26, do not re-ask)
 
 | Question | Answer |
 |---|---|
@@ -48,7 +48,7 @@ Nothing new travels the wire for reports, keys or alerts. A group only decides w
 
 1. Partners, with a **Groups** section (each group: name, members, "Add someone").
 2. Start a group (name, then code + QR).
-3. Join: the code box says "Tuesday group · 3 people: Logan, Sam, Jo" before you confirm.
+3. Join: the code box says "Tuesday group · 3 people: Alex, Sam, Jo" before you confirm.
 4. A group's page: members, what each sees, Leave group.
 5. The notice "Sam joined Tuesday group".
 
@@ -76,5 +76,5 @@ Changes from the plan while building:
 
 **Verified:** server tests (59, 4 new in `GroupsTest`: pairs both ways and keys, two groups one pair, six and full,
 enroll by group code and the QR page). App unit tests, assembleDebug and lint pass.
-**On phones (2026-11-26):** Logan used a group on 3.1.x: "i just used group and it looks amazing". He asked for a Scan a
+**On phones (2026-11-26):** the maintainer used a group on 3.1.x and liked it. He asked for a Scan a
 QR code button (opens the camera app; 3.1.2) and codes with or without the dash (already so; now tested on the server).

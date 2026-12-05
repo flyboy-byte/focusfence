@@ -7,12 +7,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CapturePolicyTest {
-    @Test fun aSkippedTimerWaitsBeforeCheckingScopeAgain() {
+    @Test fun aSkippedTimerKeepsTheReleasedRetryDelay() {
         val now = 30_000L
         val retry = CapturePolicy.retryTimerAt(now)
         assertFalse(CapturePolicy.shouldCapture(true, true, now + 1_000, retry))
-        assertFalse(CapturePolicy.shouldCapture(true, true, now + 9_999, retry))
-        assertTrue(CapturePolicy.shouldCapture(true, true, now + 10_000, retry))
+        assertFalse(CapturePolicy.shouldCapture(true, true, now + 14_999, retry))
+        assertTrue(CapturePolicy.shouldCapture(true, true, now + 15_000, retry))
     }
 
     @Test

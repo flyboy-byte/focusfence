@@ -206,7 +206,7 @@ scores under `Incident.VERIFY` (0.80). A flag on the same scene already told (cl
 `monitor/TextCapture` reads watched apps' text and content descriptions every 30 s from the foreground tick. `dns/RiskTerms`
 is a word index: words are normalized (NFKC, accents, invisible characters), disguises undone per word (look-alike
 digits, `*` for a vowel, plurals, spaced letters) and every 1-3 word run is one hash lookup, so lists can grow cheaply.
-A strong hit (`RiskTerms.alertable`: a strong word or two weak ones, and not a page about quitting, `aboutQuitting`)
+A strong hit (`RiskTerms.alertable`: a strong word or two weak ones, and not a page about quitting, `aboutQuitting`; in AI chat apps, `RiskTerms.AI_CHAT_APPS`, one such word anywhere on screen is enough)
 writes an urgent `svc monitor text` record whose detail is **the app only**: alert text is server-readable, so the words
 stay in the sealed report. Adult words or a risky screenshot make the app *hot* (`TextCapture.markHot`, 2 min): text
 every 5 s and deeper, screenshots every 10 s (`ScreenCapture.hotCap`). Tuned on a real export replayed locally; never

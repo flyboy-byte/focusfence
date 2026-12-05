@@ -3,7 +3,7 @@
 _Scoped 2026-11-23. A plan, not state: `STATE.md` wins. Nothing in sections 2 and 3 is built. Section 4's server
 packaging is built and was tested locally (not yet run through the release workflow)._
 
-## 0. What the owner asked for (Logan, 2026-11-23)
+## 0. What the owner asked for (maintainer's call, 2026-11-23)
 
 1. **Group accountability** for up to 3 or 4 phones; each member is filtered, or only a partner, or both. Make this
    the app's target, but **solo use without any partner must keep working**, in case it is ever released.
@@ -12,7 +12,7 @@ packaging is built and was tested locally (not yet run through the release workf
 
 ## 0b. Product shape: layers, all optional (owner, 2026-11-23)
 
-Logan: keep accountability in the app, but leave the **server optional and screenshots optional**, most layers
+The maintainer: keep accountability in the app, but leave the **server optional and screenshots optional**, most layers
 **recommended** rather than forced, in the FOSS spirit of keeping it light. Nothing below needs to be built to make this
 true of the current code; what it needs is to be **stated, guided and tested**.
 
@@ -51,8 +51,8 @@ Rules this gives us, to keep true as the app grows:
 | `main` is releases-only and merged by a human; work integrates on `shareddev` via personal branches | `DECISIONS.md` D-005, `docs/archive/work/README.md`, `NEXT.md` ("Never merge or push to `main`") | Our branch should land on `shareddev`, not `main`. `main` gets it at a release point. |
 | `shareddev` is 29 commits past `main` and **a full parallel line of work**: UI redesign, multi-source lists, allowlist, release signing (W4/W5), CHANGELOG, benchmark script | `git diff origin/main...origin/shareddev`: 135 files | Our branch forked from the older default branch and has seen none of it. |
 | A trial merge of `shareddev` into this branch conflicts in **25 files**: all the layouts, `strings.xml`, `themes.xml`, `SettingsFragment`, `StatsFragment`, `DnsVpnService`, `UiUtil`, `UrlFilterService`, `FocusFenceApp`, both workflows, README, CLAUDE.md | `git merge-tree origin/shareddev HEAD` (read-only) | Landing is a real merge project, not a setup step. Both sides redesigned the UI. |
-| **This branch contradicts recorded decisions** | D-010 (privacy includes not observing), D-012 (threat model is an impulse, not a determined owner; Device Owner rejected), D-016 (**rejects on-device image/text classification**) vs our AI classifier, screenshots, device admin/owner, partner reports | Per D-007, redefining the app needs its own decision entry. These were @flyboy-byte's decisions (Logan's), so he can supersede them; @sidewinderzz owns the project and must agree. |
-| Signing key custody (O-002) is an open one-way door | `DECISIONS.md` O-002, W4 | We already publish releases signed with Logan's stable key (cert `2ca769a5…8671`). On `main` that has to be decided on purpose, by both. |
+| **This branch contradicts recorded decisions** | D-010 (privacy includes not observing), D-012 (threat model is an impulse, not a determined owner; Device Owner rejected), D-016 (**rejects on-device image/text classification**) vs our AI classifier, screenshots, device admin/owner, partner reports | Per D-007, redefining the app needs its own decision entry. These were @flyboy-byte's decisions (the maintainer's), so he can supersede them; @sidewinderzz owns the project and must agree. |
+| Signing key custody (O-002) is an open one-way door | `DECISIONS.md` O-002, W4 | We already publish releases signed with the maintainer's stable key (cert `2ca769a5…8671`). On `main` that has to be decided on purpose, by both. |
 | The repo is **private**, has no `LICENSE` on this branch, and the default branch is not `main` | `gh repo view` | `main` already adopted MIT (D-015, acknowledged by @sidewinderzz). Take that. |
 | Our token has WRITE, not admin | `viewerPermission: WRITE` | Branch protection, package visibility and secrets are @sidewinderzz's to set. |
 
@@ -170,8 +170,8 @@ merge nobody can review.
 
 ## 7. Landing path: decided by conversation, not by us (2026-11-23)
 
-Logan: "We're the better branch. I'll talk to him." So **this branch stays the base**; no merge work, no `shareddev` changes and
-no PR to the upstream repo until Logan and @sidewinderzz have talked. Talking points, so the conversation has facts:
+The maintainer would talk to @sidewinderzz. So **this branch stays the base**; no merge work, no `shareddev` changes and
+no PR to the upstream repo until the maintainer and @sidewinderzz have talked. Talking points, so the conversation has facts:
 
 - **What this branch has that `main` and `shareddev` don't:** a working accountability loop (partner reports, alerts, unlock
   codes), a deployed and independently audited server with a Docker release path, on-device screenshot scoring with a flag
@@ -184,5 +184,5 @@ no PR to the upstream repo until Logan and @sidewinderzz have talked. Talking po
 
 ## 8. Not decided
 
-Whether this goes upstream at all (A/C) or ships as its own product (B) (Logan will talk to @sidewinderzz); the group defaults other than visibility;
+Whether this goes upstream at all (A/C) or ships as its own product (B) (the maintainer will talk to @sidewinderzz); the group defaults other than visibility;
 whether the repo goes public; the server image owner; whether the name stays "Focus Fence AC".

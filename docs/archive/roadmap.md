@@ -1,7 +1,7 @@
 # Roadmap
 
 > **2026-11-25:** 2.16 to 2.20 shipped the redesign, Block history, launch-time updates and the simpler accounts (D-035,
-> one report for every partner). The next work, agreed with Logan, is **accountability networking and mechanics** (how
+> one report for every partner). The next work, agreed with the maintainer, is **accountability networking and mechanics** (how
 > phones, partners and the server reach each other: report freshness, alerts to app partners, push, one server route),
 > then internet DNS from a fresh export. Near-term list: `docs/HANDOFF.md` → Next. The phases below are the longer
 > view.
@@ -125,7 +125,7 @@ anything that could involve a minor), and a false flag never sends an innocent p
 
 - [x] ~~**Structure pass**~~ — DONE 2026-11-23 (#29, #35, #32, #33, #34; 2.12.0): five tabs, Settings in four groups,
   Categories on Blocking, one Guide, Partners folds the server card; Classic layout switch for rollback. Not yet
-  seen on a device; screenshots from Logan's phone decide the next round.
+  seen on a device; screenshots from the maintainer's phone decide the next round.
 - [ ] **Look-and-feel pass, screen by screen**, from those screenshots: Home, Partners (Group and the in-app partner
   report are still their own screens), Monitoring (Review is still its own screen), the block screen. One PR per
   screen. Remove the Classic layout switch once the new layout has held for a release or two.
@@ -171,7 +171,7 @@ PR and no agent gates one. The aim is a shared habit so each of us understands t
 | SMS alerts in production | needs a provider and a budget 👤 |
 | GitHub Pages for the site | private repo; the server serves `/about/` meanwhile |
 | Admin landing page (plan 06 phase 4) | not needed until others onboard themselves |
-| F-Droid ([plan 11](plans/11-fdroid.md), scoped 2026-11-25) | Logan: not anytime soon. Needs an `fdroid` flavour without the updater, store text, the app-ID question and reproducible signing |
+| F-Droid ([plan 11](plans/11-fdroid.md), scoped 2026-11-25) | The maintainer: not anytime soon. Needs an `fdroid` flavour without the updater, store text, the app-ID question and reproducible signing |
 | "Your partner is trying to unlock X" message | extra server round trip; revisit after Phase 2 |
 | A "test my speed" button | uses data; the `net` records may answer the question first |
 | Weekly report / silence alert / SMS seen on a phone | will happen naturally in Phase 0–1; tick in `STATE.md` |

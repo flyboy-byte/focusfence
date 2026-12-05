@@ -4,8 +4,7 @@ package app.focusfence.dns
  * Plan 12 §3: instead of waiting out a strict-mode lock, the owner asks a partner, and any one partner can approve or
  * deny from their report page. Compiled by app and server (like [Protocol]), so both read the same rules and words.
  *
- * - An approval covers the one [GuardPolicy.Action] that was asked for, for [GRANT_MS] (Logan: "what was asked …
- *   halfway between, the whole app page"; the actions are already page-sized). Nothing else loosens.
+ * - An approval covers the one [GuardPolicy.Action] that was asked for, for [GRANT_MS] (the maintainer's call; the actions are already page-sized). Nothing else loosens.
  * - A deny ends the request. The ordinary wait keeps working, so a partner can never lock the owner out.
  * - A request nobody answers lapses after [LAPSE_MS].
  *

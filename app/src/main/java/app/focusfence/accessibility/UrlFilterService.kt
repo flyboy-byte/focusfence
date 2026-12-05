@@ -363,8 +363,8 @@ class UrlFilterService : AccessibilityService() {
         if (url == null) {
             if (urlBarHidden) {
                 // Its known address bar isn't on screen: a video playing, the
-                // toolbar scrolled away, a menu. Nothing is wrong (2026-11-26
-                // export: 61% of "misses" were YouTube in Brave), so it's counted
+                // toolbar scrolled away, a menu. Nothing is wrong (most "misses"
+                // are a video playing full screen), so it's counted
                 // apart and the poll slows down until the bar comes back.
                 Monitor.perf.count("url_hidden")
                 hiddenStreak++
@@ -463,7 +463,7 @@ class UrlFilterService : AccessibilityService() {
 
     /**
      * Plan 17: anything here depends on knowing which app is in front. Android doesn't always send a window event
-     * when the app underneath comes back (leaving Focus Fence for Brave, a real export: 10 minutes with no text and no
+     * when the app underneath comes back (returning to a browser from this app could leave minutes with no text and no
      * screenshots). So while the front app isn't one we read, look every [FG_CHECK_MS] (one binder call).
      */
     private fun watchingAnything() = captureText || captureScreenshots || logUrls

@@ -15,7 +15,7 @@ starting W4.
 ## 1. Failure modes of each pure option, for this specific two-person shape
 
 The project's shape matters more than general best practice: one repo owner who is the **sole
-admin** (Logan / @sidewinderzz), one regular contributor with write access, GitHub Releases as the
+admin** (the maintainer / @sidewinderzz), one regular contributor with write access, GitHub Releases as the
 only distribution channel, CI already running on every push, an app whose permission pair
 (VPN + Accessibility) is the most abusable on Android, and a release cadence that will be
 *occasional* — this is a hobby project with no server-side component that could ever force an
@@ -37,10 +37,10 @@ Two properties frame everything below:
 
 Walking the four scenarios from the prompt:
 
-1. **Logan becomes unavailable.** Releases keep flowing — the contributor tags, CI signs. This is
+1. **The maintainer becomes unavailable.** Releases keep flowing — the contributor tags, CI signs. This is
    the one genuine advantage of Option A, and it is real. But it is shallower than it looks: the
    contributor cannot *manage* the secret (rotation, re-upload, fixing a broken workflow's
-   permissions all need admin), so the arrangement survives Logan's absence only until the first
+   permissions all need admin), so the arrangement survives the maintainer's absence only until the first
    time the secret machinery needs touching. And if the secret was ever the only copy of the
    keystore, recovery means deliberately writing an exfiltration workflow — a horrifying procedure
    to depend on, and one that itself requires push access to still exist.
@@ -50,11 +50,11 @@ Walking the four scenarios from the prompt:
    arrives holding VPN and Accessibility permissions. Because rotation orphans users, there is no
    clean way back. The blast radius of "GitHub account compromised" grows from "repository
    integrity" to "every installed device," permanently.
-3. **Contributor needs to release, Logan unreachable.** Works (same as scenario 1). Worth pricing
+3. **Contributor needs to release, the maintainer unreachable.** Works (same as scenario 1). Worth pricing
    honestly: for this app the urgent-release case is a security bug in the app itself — real but
    rare, and a days-to-weeks delay is survivable for an offline tool with no server dependency.
 4. **Admin rights sit with one person.** The security of a CI-held key is exactly the security of
-   the repo's workflow-trigger and branch-protection configuration — which only Logan can
+   the repo's workflow-trigger and branch-protection configuration — which only the maintainer can
    maintain. The contributor's write access means a compromised *contributor* account can push a
    workflow change that exfiltrates the secret (unless protections are configured exactly right,
    forever). So Option A doubles the number of accounts whose compromise leaks the key, while
@@ -66,9 +66,9 @@ Also worth naming: prior art is unanimous against this. Research Q9 found **zero
 comparable projects put the production key in CI, and the one project whose CI signs anything
 (RethinkDNS) deliberately gives CI a *different key for a different `applicationId`*.
 
-### Option B — Logan signs by hand; the key never touches GitHub
+### Option B — the maintainer signs by hand; the key never touches GitHub
 
-1. **Logan becomes unavailable.** In the pure form — no escrow — the app can never update again.
+1. **The maintainer becomes unavailable.** In the pure form — no escrow — the app can never update again.
    This is the prior-art norm (Q9 found no comparison project documents any succession practice)
    and it is the *bad* part of the norm: an undocumented bus factor of 1 is how Android apps get
    orphaned. Option B without escrow fails this scenario outright. **This is the scenario the
@@ -80,18 +80,18 @@ comparable projects put the production key in CI, and the one project whose CI s
    window, the malicious release can be deleted, and the project continues under the same
    identity. Compare scenario 2 under Option A: this is the single largest difference between the
    options, and it falls entirely on Option B's side.
-3. **Contributor needs to release, Logan unreachable.** Blocked until Logan returns. Priced above:
+3. **Contributor needs to release, the maintainer unreachable.** Blocked until the maintainer returns. Priced above:
    annoying, not fatal, for an app with no server-side dependency and occasional cadence.
 4. **Admin-rights asymmetry.** Mostly irrelevant — there is no CI secret machinery to misconfigure,
    nothing for a compromised contributor account to exfiltrate. The key's security reduces to the
-   security of Logan's machine and the backups, which is a smaller and better-understood surface.
+   security of the maintainer's machine and the backups, which is a smaller and better-understood surface.
 
 ### The asymmetry that decides it
 
-Option A's genuine benefit (releases continue without Logan) mitigates an *inconvenience* —
+Option A's genuine benefit (releases continue without the maintainer) mitigates an *inconvenience* —
 delayed releases for an offline hobby app. Option A's cost is exposure to the *unrecoverable*
 failure (leak via either GitHub account or a misconfigured trigger). Option B's cost is an
-inconvenience plus one real risk (orphaning on Logan's permanent unavailability) — and that risk
+inconvenience plus one real risk (orphaning on the maintainer's permanent unavailability) — and that risk
 is fixable with escrow, below, without touching GitHub at all. Trading a fixable inconvenience for
 an unfixable catastrophe is the wrong direction; prior art unanimously agrees.
 
@@ -101,10 +101,10 @@ The R1 prompt asks whether "CI signs but the raw keystore is also escrowed offli
 pure options. It doesn't — that variant keeps Option A's scenario-2 catastrophe and merely patches
 its backup problem. The hybrid that *does* beat both pure options inverts it:
 
-**Logan signs by hand, and custody is split so that loss and unavailability are both covered
+**The maintainer signs by hand, and custody is split so that loss and unavailability are both covered
 without creating a second live copy:**
 
-- **Logan holds the only live keystore**, on his machine, generated and stored *outside* the
+- **The maintainer holds the only live keystore**, on his machine, generated and stored *outside* the
   OneDrive-synced tree (the custody doc's warning stands: the repo's working tree syncs, so
   nothing key-shaped may live in or near it). Signing credentials go in
   `~/.gradle/gradle.properties` (AdAway's pattern — outside the repo, can't be committed or
@@ -114,12 +114,12 @@ without creating a second live copy:**
   store password, which is offline-crackable if weak). The contributor cannot use it: no
   passphrase. Leak surface is not doubled — compromising the contributor's copy alone yields
   ciphertext.
-- **The passphrase exists on paper, in two sealed physical locations Logan controls** (with the
+- **The passphrase exists on paper, in two sealed physical locations the maintainer controls** (with the
   cert fingerprint and key alias written alongside). One of the two should be a place the
-  contributor could reach in a genuine "Logan is permanently gone" event — a sealed envelope with
+  contributor could reach in a genuine "the maintainer is permanently gone" event — a sealed envelope with
   a person or place both trust. That single sheet of paper is what converts the bus factor from 1
-  to "1 for shipping, 2 for survival," which is the correct shape: day-to-day only Logan can sign,
-  but Logan's permanent absence no longer orphans the app.
+  to "1 for shipping, 2 for survival," which is the correct shape: day-to-day only the maintainer can sign,
+  but the maintainer's permanent absence no longer orphans the app.
 - **CI never holds the production key.** If nightly/test-channel convenience is ever wanted, use
   the RethinkDNS pattern *as designed*: a different key, for a different `applicationIdSuffix`
   (".alpha"), in a workflow triggered only by `workflow_dispatch`/`schedule` — never
@@ -133,7 +133,7 @@ it beats CI-signs-plus-escrow: it keeps the GitHub-compromise blast radius at "r
 
 ## 3. Concrete recommendation (specific, as the prompt demands)
 
-- **Q1 — who generates and holds:** Logan. Generated on his machine, outside any synced directory.
+- **Q1 — who generates and holds:** the maintainer. Generated on his machine, outside any synced directory.
 - **Q2 — does the contributor hold a copy:** yes, but *sealed* — passphrase-encrypted, unusable
   alone. No second live copy exists.
 - **Q3 — where the backup lives:** two encrypted copies in two physical places (hardware-encrypted
@@ -142,7 +142,7 @@ it beats CI-signs-plus-escrow: it keeps the GitHub-compromise blast radius at "r
   email, or anything that syncs. **Every backup is verified the day it is made** by actually
   restoring it and signing a scratch APK from the restored copy — an unverified backup is a hope,
   not a backup.
-- **Q4 — CI or hand:** hand. CI builds and tests the release APK unsigned; Logan signs with
+- **Q4 — CI or hand:** hand. CI builds and tests the release APK unsigned; the maintainer signs with
   `apksigner` and attaches. Revisit only via the separate-alpha-key pattern, never by giving CI
   the production key.
 - **Key parameters:** RSA 4096, validity 10950 days (30 years), single alias, per the custody doc.
@@ -157,7 +157,7 @@ it beats CI-signs-plus-escrow: it keeps the GitHub-compromise blast radius at "r
 `W5-release-workflow.md` currently specifies "tag → `assembleRelease` (**signed**, per W4) →
 create Release" — that line silently assumed CI signing. Under this recommendation W5's shape
 changes: tag → CI runs tests and builds the *unsigned* release APK + `mapping.txt` and creates a
-**draft** Release → Logan signs locally, attaches the signed APK, puts its SHA-256 in the body,
+**draft** Release → the maintainer signs locally, attaches the signed APK, puts its SHA-256 in the body,
 publishes. The SHA-256 must be computed from the *signed* artifact (signing changes the bytes), so
 CI cannot pre-fill it. W5 should be amended when it unblocks; noted here rather than edited there
 because W5 is blocked and out of R1's scope.

@@ -111,7 +111,7 @@ object SyncStore {
         prefs(context).edit().putString(KEY_REPORT_KEY, app.focusfence.dns.ReportSeal.newKey()).commit()
     }
 
-    /** What the owner calls themselves in invites ("Logan wants you as a partner"). Empty until asked once. */
+    /** What the owner calls themselves in invites ("Alex wants you as a partner"). Empty until asked once. */
     fun ownerName(context: Context): String = prefs(context).getString("owner_name", "").orEmpty()
     fun setOwnerName(context: Context, name: String) { prefs(context).edit().putString("owner_name", name.trim().take(40)).apply() }
 
