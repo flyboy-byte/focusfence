@@ -320,11 +320,12 @@ class HomeFragment : Fragment() {
             app.focusfence.AccountabilityActivity::class.java,
         )
 
+        val supported = app.focusfence.monitor.ScreenCapture.available
         val shots = MonitorSettings.screenshotsEnabled(context)
         val text = MonitorSettings.textEnabled(context)
         val snap = app.focusfence.data.CaptureStats.snapshot(context)
         val checks = app.focusfence.dns.HomeStatus.checks(
-            shots, text, app.focusfence.monitor.ScreenCapture.available, UiUtil.isUrlFilterEnabled(context),
+            shots, text, supported, UiUtil.isUrlFilterEnabled(context),
             app.focusfence.monitor.Monitor.a11yConnected,
             MonitorSettings.watchMode(context) == app.focusfence.dns.WatchScope.Mode.ALL || MonitorSettings.watchedApps(context).isNotEmpty(),
             // As on the Checks screen: failures at least as many as pictures taken.
@@ -346,7 +347,8 @@ class HomeFragment : Fragment() {
                     app.focusfence.dns.HomeStatus.Checks.NO_APPS -> R.string.home_mon_no_apps
                     app.focusfence.dns.HomeStatus.Checks.FAILING -> R.string.home_mon_failing
                     app.focusfence.dns.HomeStatus.Checks.ON ->
-                        if (shots && text) R.string.home_mon_both else if (shots) R.string.home_mon_shots else R.string.home_mon_text
+                        if (shots && supported && text) R.string.home_mon_both
+                        else if (shots && supported) R.string.home_mon_shots else R.string.home_mon_text
                 }
             ),
             MonitoringActivity::class.java,

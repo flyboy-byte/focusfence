@@ -225,7 +225,7 @@ class UrlFilterService : AccessibilityService() {
         watchExcluded = MonitorSettings.excludedApps(this)
         watchSkip = app.focusfence.monitor.AppCatalog.alwaysSkip(this)
         overlayPkgs = app.focusfence.monitor.AppCatalog.overlays(this)
-        captureScreenshots = MonitorSettings.screenshotsEnabled(this)
+        captureScreenshots = ScreenCapture.available && MonitorSettings.screenshotsEnabled(this)
         captureText = MonitorSettings.textEnabled(this)
         applyEventFilter()
         ScreenCapture.refresh(this)
@@ -301,7 +301,7 @@ class UrlFilterService : AccessibilityService() {
         // Which app is in front drives the screenshot timer. Our own windows count
         // too (they're in front), just never watched.
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
-            eventPackage !in overlayPkgs && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+            eventPackage !in overlayPkgs && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
         ) {
             app.focusfence.monitor.ScreenCapture.onForeground(
                 this, eventPackage,
@@ -440,7 +440,7 @@ class UrlFilterService : AccessibilityService() {
 
     /** Screenshot timing on window events (ScreenCapture also has its own timer). */
     private fun maybeCapture(pkg: String) {
-        if (captureScreenshots && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        if (captureScreenshots && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             ScreenCapture.onWatchedWindow(this, pkg)
         }
     }
@@ -471,7 +471,7 @@ class UrlFilterService : AccessibilityService() {
     /** The app in front changed without an event: tell the screenshot timer and the tick, as an event would. */
     private fun frontChanged(active: String) {
         Monitor.perf.count("fg_recovered")
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             app.focusfence.monitor.ScreenCapture.onForeground(
                 this, active,
                 captureScreenshots && app.focusfence.dns.WatchScope.watches(active, watchMode, captureApps, watchExcluded, watchSkip),
@@ -509,7 +509,7 @@ class UrlFilterService : AccessibilityService() {
             val now = SystemClock.uptimeMillis()
             if (lastTextCaptureAt == 0L || now - lastTextCaptureAt >= TextCapture.intervalMs(pkg, TEXT_INTERVAL_MS)) {
                 lastTextCaptureAt = now
-                if (TextCapture.capture(this, pkg, rootInActiveWindow) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                if (TextCapture.capture(this, pkg, rootInActiveWindow) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                     ScreenCapture.onRiskyText(this, pkg)
                 }
             }

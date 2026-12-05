@@ -8,6 +8,16 @@ import org.junit.Test
 
 class CapturePolicyTest {
     @Test
+    fun matchRegionsToTheCapturedWindowCoordinates() {
+        val window = ImageRegions.Box(120, 80, 520, 680)
+        val picture = ImageRegions.Box(140, 200, 380, 450)
+        assertEquals(listOf(ImageRegions.Box(20, 120, 260, 370)),
+            CapturePolicy.windowRegions(window, 400, 600, listOf(picture)))
+        assertEquals(emptyList<ImageRegions.Box>(), CapturePolicy.windowRegions(window, 1080, 2400, listOf(picture)))
+        assertEquals(emptyList<ImageRegions.Box>(), CapturePolicy.windowRegions(null, 400, 600, listOf(picture)))
+    }
+
+    @Test
     fun captureScopeChangesWhenTheWindowOrGenerationChanges() {
         val original = CapturePolicy.window("test.app", "test.app", 4, 1)
         assertEquals(CapturePolicy.Window(1, 4), original)
