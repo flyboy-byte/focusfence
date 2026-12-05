@@ -485,6 +485,17 @@ def main():
     print(f"  excluded {excluded / HOUR:.2f} h (charging/reboot/gaps), {n} samples")
     print("  %/h is the whole device; compare against a baseline run (tools/battery-baseline.sh).")
 
+    saver = None
+    transitions = []
+    for r in sorted((r for r in diag if r["type"] == "bat"), key=lambda r: r["t"]):
+        observed = r.get("power_save")
+        if type(observed) is bool and observed != saver:
+            transitions.append((r["t"], observed))
+            saver = observed
+    if transitions:
+        print("  battery saver       " + " → ".join(f"{ts(at)} {'on' if on else 'off'}"
+                                                       for at, on in transitions[-8:]))
+
     print("\n== how well it works (diag perf) ==")
     perf = [r for r in diag if r["type"] == "perf"]
     tot = collections.Counter()

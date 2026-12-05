@@ -19,6 +19,7 @@ data class BatterySample(
     /** Instantaneous current in µA (BATTERY_PROPERTY_CURRENT_NOW); sign convention varies by OEM. */
     val currentUa: Long? = null,
     val tempDeciC: Int? = null,
+    val powerSave: Boolean? = null,
 ) {
     companion object {
         fun fromLog(f: Map<String, Any?>): BatterySample? {
@@ -34,6 +35,7 @@ data class BatterySample(
                 chargeUah = f["uah"] as? Long,
                 currentUa = f["ua"] as? Long,
                 tempDeciC = (f["temp"] as? Long)?.toInt(),
+                powerSave = f["power_save"] as? Boolean,
             )
         }
     }
@@ -41,7 +43,7 @@ data class BatterySample(
 
 /**
  * When to record a sample. Samples are taken only from broadcasts the system
- * sends anyway (battery changed, screen on/off) — never from a timer — so
+ * sends anyway (battery, screen, and Battery Saver changes) — never from a timer — so
  * measuring adds no wakeups of its own. ACTION_BATTERY_CHANGED can fire many
  * times per minute on some devices (voltage/temperature jitter), hence the
  * throttle: only record on a meaningful change or after [maxGapMs].
@@ -56,10 +58,11 @@ object BatteryPolicy {
         screenOn: Boolean,
         now: Long,
         maxGapMs: Long = DEFAULT_MAX_GAP_MS,
+        powerSave: Boolean? = null,
     ): Boolean {
         if (prev == null) return true
         return levelPct != prev.levelPct || plugged != prev.plugged ||
-            screenOn != prev.screenOn || now - prev.t >= maxGapMs
+            screenOn != prev.screenOn || powerSave != prev.powerSave || now - prev.t >= maxGapMs
     }
 }
 

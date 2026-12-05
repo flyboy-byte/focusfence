@@ -269,6 +269,7 @@ object LogEvents {
             if (s.chargeUah != null) put("uah", s.chargeUah)
             if (s.currentUa != null) put("ua", s.currentUa)
             if (s.tempDeciC != null) put("temp", s.tempDeciC)
+            if (s.powerSave != null) put("power_save", s.powerSave)
         }
 
     /** Diag: counters and latency percentiles accumulated since the previous window. */
