@@ -838,3 +838,22 @@ pictures can't be measured without such pictures, none has run on a phone, and t
 
 **What would reopen it:** a candidate that passes the bench rule and, in record-only use, would have dropped no picture
 the owner marked as real.
+
+
+## D-046 — In AI chat apps, a quitting or detection word anywhere on the screen cancels a word alert
+
+**Date:** 2026-12-05 · **By:** @flyboy-byte · **Status:** accepted, released in 3.6.1. Narrows plan 17's word alerts.
+
+- In AI chat apps (`RiskTerms.AI_CHAT_APPS`: Claude, ChatGPT, Gemini, Copilot, Perplexity, Grok, DeepSeek) a word such
+  as "recovery", "classifier", "NudeNet" or "Focus Fence" anywhere on the screen stops a word alert. Elsewhere it still
+  has to be within 40 words of the explicit word.
+- The words are still recorded in the sealed report, and screenshots are still checked.
+- Considered and not chosen: no word alerts at all in AI apps (a request for explicit writing would go unnoticed).
+
+**Why:** a chat about building or using a filter names explicit words and detection words hundreds of words apart, so
+the 40-word reach missed it and partners were alerted.
+
+**Cost accepted:** an explicit chat in an AI app that also mentions recovery or detection anywhere on the screen
+doesn't alert.
+
+**What would reopen it:** a real explicit AI chat that stayed quiet because of this.

@@ -1,4 +1,4 @@
-# Handoff (2026-12-04): 3.6.0 released (server 2.5.0)
+# Handoff (2026-12-05): 3.6.1 released (server 2.5.0)
 
 Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 
@@ -6,10 +6,11 @@ Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 
 | | |
 |---|---|
-| Live | app `v3.6.0-accountable` (code 68), `server-v2.5.0` (protocol 3; level 2 apps still served) |
+| Live | app `v3.6.1-accountable` (code 69), `server-v2.5.0` (protocol 3; level 2 apps still served) |
+| 3.6.1 | [notes](releases/3.6.1.md): AI-chat word alerts (D-046), screenshot retry every 15 s instead of every second |
 | 3.6.0 | [notes](releases/3.6.0.md): alert receipts, report coverage, mixed-key history, restore check, detection fixtures and scorecard |
 | 3.5.x | [3.5.0](releases/3.5.0.md) reliability and quiet review; [3.5.1](releases/3.5.1.md) second-model and capture fixes |
-| Phone checks | None yet for 3.3.0 through 3.6.0; 3.2.x only in part |
+| Phone checks | None yet for 3.3.0 through 3.6.1; 3.2.x only in part |
 | Open PR | #195, screenshots of the watched window only (Android 14+). Not wanted for now: leave it |
 
 **Public-repo rule:** code, docs, tests, commits and PRs describe what the app does, never what the owner viewed, said
