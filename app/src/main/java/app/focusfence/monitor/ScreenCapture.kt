@@ -499,9 +499,10 @@ object ScreenCapture {
         var wholeVer: Double? = null
         var verMs: Long? = null
         var outside: Boolean? = null
+        val debug = context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
         if (hasBody) {
             val v0 = android.os.SystemClock.elapsedRealtime()
-            wholeVer = Verifier.score(context, bitmap)
+            if (VerifierInput.needsWholeScore(srcBody, debug)) wholeVer = Verifier.score(context, bitmap)
             val cropVer = srcBox?.let { box ->
                 val crop = runCatching { Bitmap.createBitmap(bitmap, box.left, box.top, box.width, box.height) }.getOrNull()
                 crop?.let {
@@ -510,7 +511,7 @@ object ScreenCapture {
             }
             ver = VerifierInput.decidingScore(srcBody, wholeVer, cropVer)
             verMs = android.os.SystemClock.elapsedRealtime() - v0
-        } else if ((context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && Math.random() < OUTSIDE_SHARE) {
+        } else if (debug && Math.random() < OUTSIDE_SHARE) {
             val v0 = android.os.SystemClock.elapsedRealtime()
             wholeVer = Verifier.score(context, bitmap)
             if (wholeVer != null) {

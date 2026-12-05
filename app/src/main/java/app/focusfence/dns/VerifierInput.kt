@@ -24,6 +24,9 @@ object VerifierInput {
         return 1.0 / (1.0 + kotlin.math.exp(normal.toDouble() - nsfw.toDouble()))
     }
 
+    /** Crop decisions need the whole-screen score only for debug comparison. */
+    fun needsWholeScore(bodySource: String?, debug: Boolean): Boolean = bodySource == "whole" || debug
+
     /** Pick the probability for the same input as the body finding. */
     fun decidingScore(bodySource: String?, whole: Double?, crop: Double?): Double? = when {
         bodySource == "whole" -> whole

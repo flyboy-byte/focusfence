@@ -158,7 +158,8 @@ quiet review instead of an alert. Chosen on the comparison below before a phone 
 what it hides from partners is unmeasured; watch `flag_quiet_*`, `ver_ms` and review answers.
 
 The follow-up uses the softmax probability from both shipped logits. A crop finding uses its own crop
-probability. The full-screen score is diagnostic for crop findings. Failed inference or missing crop evidence
+probability. Debug builds keep the full-screen score for comparing crop findings. Release builds verify only the
+input that decides. Failed inference or missing crop evidence
 routes to quiet review. This changes the shipped decision path, so the historical comparison below cannot be
 used as a measurement of the corrected pipeline.
 
