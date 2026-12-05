@@ -176,6 +176,48 @@ class OutboxTest {
     }
 
     @Test
+    fun dailyTransferSurvivesFailureBetweenDeviceAndOutboxWrites() = runBlocking {
+        setUp()
+        notifier.failEmails = true
+        alerts.toPartners(store.device(id)!!, "protection changed",
+            listOf("Synthetic housekeeping", "Synthetic important change"), minor = setOf(0))
+        store.updateDevice(id) { it.partners.single().alertLevel = "daily" }
+        clock += 2 * 60_000L
+
+        val blockedTemp = File(dir, "outbox.json.tmp")
+        assertTrue(blockedTemp.mkdir())
+        assertFailsWith<java.io.IOException> { alerts.drain() }
+        assertEquals(1, store.device(id)!!.partners.single().held.size)
+        assertTrue(blockedTemp.delete())
+
+        notifier.failEmails = false
+        val reopened = Store(dir)
+        Alerts(reopened, notifier, Config("https://ff.test", now = { clock })).drain()
+        assertEquals(listOf("Synthetic housekeeping"), reopened.device(id)!!.partners.single().held.map { it.text })
+        val body = notifier.emails.single().third
+        assertTrue("Synthetic important change" in body)
+        assertTrue("Synthetic housekeeping" !in body)
+    }
+
+    @Test
+    fun aDueDigestIsStagedWithItsHeldLinesClearedBeforeOutboxTransfer() = runBlocking {
+        setUp(partner(listOf(Store.AlertEntry(clock - 1000, "Synthetic held change"))))
+        val blockedTemp = File(dir, "outbox.json.tmp")
+        assertTrue(blockedTemp.mkdir())
+        assertFailsWith<java.io.IOException> { alerts.sweep() }
+        assertTrue(store.device(id)!!.partners.single().held.isEmpty())
+        assertEquals(1, store.device(id)!!.stagedAlertMail.size)
+        assertTrue(blockedTemp.delete())
+
+        val reopened = Store(dir)
+        val restarted = Alerts(reopened, notifier, Config("https://ff.test", now = { clock }))
+        restarted.sweep()
+        restarted.sweep()
+        assertTrue("Synthetic held change" in notifier.emails.single().third)
+        assertTrue(reopened.device(id)!!.stagedAlertMail.isEmpty())
+    }
+
+    @Test
     fun importantOnlyCancelsQueuedDailyHousekeeping() = runBlocking {
         setUp(partner().apply { alertLevel = "daily" })
         notifier.failEmails = true

@@ -117,9 +117,25 @@ class Outbox(private val file: File) {
 
     /** Takes the housekeeping lines out of waiting jobs, once they are held for the daily message. */
     @Synchronized
-    fun removeMinor(ids: Set<String>) = change(ids) {
-        it.lines = it.lines.filterIndexed { i, _ -> i !in it.minor }
-        it.minor = emptySet()
+    fun removeMinor(ids: Set<String>) {
+        val before = jobs
+        jobs = jobs.mapNotNull { job ->
+            if (job.state != PENDING || job.id !in ids) job
+            else {
+                val lines = job.lines.filterIndexed { i, _ -> i !in job.minor }
+                when {
+                    lines.isNotEmpty() -> job.copy(lines = lines, minor = emptySet())
+                    job.id.startsWith("alert:") -> job.copy().also { finish(it, CANCELED, job.createdMs) }
+                    else -> null
+                }
+            }
+        }.toMutableList()
+        try {
+            save()
+        } catch (e: Exception) {
+            jobs = before
+            throw e
+        }
     }
 
     @Synchronized
