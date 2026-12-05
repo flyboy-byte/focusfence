@@ -238,6 +238,7 @@ object ScreenCapture {
     private fun hotCap(pkg: String?, due: Long): Long =
         if (pkg != null && TextCapture.isHot(pkg)) minOf(due, System.currentTimeMillis() + HOT_SHOT_MS) else due
     private const val HOT_SHOT_MS = 10_000L
+    private const val SCOPE_RETRY_MS = 15_000L
 
     private fun schedule() {
         nextDueAt = hotCap(lastForeground, nextDueAt)
@@ -251,6 +252,9 @@ object ScreenCapture {
         val scope = captureScope(service, pkg)
         if (scope == null || (expected != null && expected != scope)) {
             Monitor.perf.count("shot_scope_skipped")
+            // The 2026-12-05 export: with the lock screen or shade over a watched app (System UI is let through
+            // onTimer), a timed capture was refused and retried every second, 6,600 times in an hour of Clock.
+            if (trigger == "timer") nextDueAt = System.currentTimeMillis() + SCOPE_RETRY_MS
             return
         }
         if (!inFlight.compareAndSet(false, true)) {

@@ -125,7 +125,7 @@ object TextCapture {
         }
         // Plan 17: clearly explicit words alert partners (Digest.alertText), like a flagged screenshot.
         val now = System.currentTimeMillis()
-        val alertable = app.focusfence.dns.RiskTerms.alertable(text, terms)
+        val alertable = app.focusfence.dns.RiskTerms.alertable(text, terms, pkg)
         // Plan 17: pictures shown with these words are judged at a lower bar (FlagPolicy.inContext).
         if (alertable) ScreenCapture.flagPolicy.noteStrongSignal(pkg, now)
         if (alertable && now - (lastAlert[pkg] ?: 0L) >= ALERT_EVERY_MS) {

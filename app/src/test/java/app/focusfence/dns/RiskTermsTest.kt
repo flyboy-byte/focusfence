@@ -126,4 +126,16 @@ class RiskTermsTest {
         val story = "He struggled with the weights at the gym. $filler smut · erotica"
         assertTrue(RiskTerms.alertable(story, RiskTerms.find(story)))
     }
+
+    @Test
+    fun aiChatsAboutDetectionStayQuietAnywhereOnScreen() {
+        val filler = (1..60).joinToString(" ") { "word$it" }
+        val chat = "The NudeNet detector misses some frames. $filler hentai and porn pages scored low"
+        assertTrue(RiskTerms.alertable(chat, RiskTerms.find(chat)))
+        assertTrue(RiskTerms.alertable(chat, RiskTerms.find(chat), "com.android.chrome"))
+        assertFalse(RiskTerms.alertable(chat, RiskTerms.find(chat), "com.anthropic.claude"))
+        // Explicit words in an AI app with nothing about quitting or detecting still alert.
+        val story = "Write me some smut · erotica about a camgirl"
+        assertTrue(RiskTerms.alertable(story, RiskTerms.find(story), "com.openai.chatgpt"))
+    }
 }

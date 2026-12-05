@@ -166,6 +166,12 @@ object RiskTerms {
 
     fun aboutQuitting(text: String): Boolean = RECOVERY.containsMatchIn(normalize(text))
 
+    /** AI chat apps, where [alertable] lets a quitting or detection word cover the whole screen. */
+    val AI_CHAT_APPS = setOf(
+        "com.anthropic.claude", "com.openai.chatgpt", "com.google.android.apps.bard", "com.microsoft.copilot",
+        "ai.perplexity.app.android", "ai.x.grok", "com.deepseek.chat",
+    )
+
     /** A quitting word cancels adult words only this many words away: a long story that says "struggled" once isn't a recovery page. */
     private const val QUIT_REACH = 40
     private val QUIT_WORD = Regex("quit(ting)?|accountab\\w*|addict\\w*|recover\\w*|sobriety|relapse\\w*|detectors?|classifiers?|nudenet|struggl\\w*|nofap")
@@ -175,9 +181,12 @@ object RiskTerms {
      * Partners are alerted for [text]: [strong] words, counting only those not within [QUIT_REACH] words of a quitting
      * or recovery word, so a page about quitting porn stays quiet and a story page with one stray "struggled" doesn't.
      */
-    fun alertable(text: String, hits: Map<String, List<String>>): Boolean {
+    fun alertable(text: String, hits: Map<String, List<String>>, pkg: String? = null): Boolean {
         if (!strong(hits)) return false
         if (!aboutQuitting(text)) return true
+        // AI chats about building or using a filter (2026-12-05 export) put these words hundreds of words from the
+        // explicit ones, so in those apps a quitting or detection word anywhere on the screen is enough.
+        if (pkg in AI_CHAT_APPS) return false
         val w = words(text)
         val quits = w.indices.filter { i ->
             QUIT_WORD.matches(w[i].second) || (i + 1 < w.size && (w[i].second to w[i + 1].second) in QUIT_PAIRS)
