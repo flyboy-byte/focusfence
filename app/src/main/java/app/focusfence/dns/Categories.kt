@@ -48,7 +48,7 @@ object Categories {
         val license: String = "GPL-3.0 (HaGeZi)",
         val tiered: Boolean = false,
         /**
-         * Part of the app's purpose, porn accountability, rather than extra blocking on top of it (Logan, 2026-11-25:
+         * Part of the app's purpose, porn accountability, rather than extra blocking on top of it (the maintainer, 2026-11-25:
          * the lists exist "to add general blocking on top of nudity and porn accountability filtering"). A core list
          * is Report or Block, never Off: [effectivePolicy].
          */
@@ -99,7 +99,7 @@ object Categories {
         Bundle(
             "adult", "Adult",
             "Porn and other adult sites.",
-            // BLOCK by default since 2.25 (Logan, 2026-11-25): blocking adult sites is the app's purpose. Report stays
+            // BLOCK by default since 2.25 (maintainer's call, 2026-11-25): blocking adult sites is the app's purpose. Report stays
             // one tap away, behind the strict-mode guard.
             Kind.CONTENT, Policy.BLOCK, url = "$RAW/nsfw-onlydomains.txt", core = true,
         ),

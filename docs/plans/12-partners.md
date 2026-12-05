@@ -1,10 +1,9 @@
 # Plan 12: partners who can act (started 2026-11-25)
 
 **Why:** after plan 10 the partner side mostly *receives*: a report page, an alerts feed, emails. Nothing a partner
-does reaches the owner, and some paths only work for one kind of partner. Logan, 2026-11-25: "Where could we improve
-partners still" → "move through it and scope with questions, then more questions if needed as we build".
+does reaches the owner, and some paths only work for one kind of partner. The maintainer's call (2026-11-25).
 
-**How it runs:** the same as plan 10. Trace each section through the code, ask Logan the questions only he can
+**How it runs:** the same as plan 10. Trace each section through the code, ask the maintainer the questions only he can
 answer (batched), build in small PRs ranked by value, and mark a section done when its exit condition holds.
 
 ## What's there now (traced 2026-11-25, app 2.25.0 / server 1.2.0)
@@ -26,49 +25,48 @@ answer (batched), build in small PRs ranked by value, and mark a section done wh
 
 | # | Section | Exit condition | Status |
 |---|---|---|---|
-| 0 | Two-phone field test of what's built | Second phone as an app partner: invite → join → first report → first alert → unlock code, and an email partner in a normal browser; findings recorded here | waiting on Logan 📱 |
+| 0 | Two-phone field test of what's built | Second phone as an app partner: invite → join → first report → first alert → unlock code, and an email partner in a normal browser; findings recorded here | waiting on the maintainer 📱 |
 | 1 | A partner leaving is never silent | The owner gets a notification and a log record; the other partners are told; an app partner's Remove tells the server; server test | building |
 | 2 | "Seen": owners know partners are looking | The owner sees when each partner last opened the report | built 🧪 (PR pending), not yet on a phone |
 | 3 | Approve an unlock from the report page | Email or app partner taps Approve/Deny on a pending request; the phone acts on it within a minute while the screen is on | built 🧪 (PR pending), not yet on a phone |
-| 4 | Replies to alerts | A partner answers an alert; the owner sees the answer in the app | parked: Logan's "random things to add" list (below) |
+| 4 | Replies to alerts | A partner answers an alert; the owner sees the answer in the app | parked: the maintainer's list of ideas (below) |
 | 5 | Partner settings | A partner chooses what reaches them (urgent only / everything / daily digest, quiet hours) | built 🧪 (PR pending), not yet on a phone |
-| 6 | Faster alerts for app partners | An urgent alert reaches an app partner in under a minute without Google services | parked (Logan); research Ever Accountable / Accountable2You first |
-| 7 | Owner's partner list and keys | Each partner's status (pending / active / last seen); a new report key that cuts off old links | status done with §2; key reset skipped (Logan), reason below |
+| 6 | Faster alerts for app partners | An urgent alert reaches an app partner in under a minute without Google services | parked (the maintainer); research Ever Accountable / Accountable2You first |
+| 7 | Owner's partner list and keys | Each partner's status (pending / active / last seen); a new report key that cuts off old links | status done with §2; key reset skipped (the maintainer), reason below |
 | 8 | One path | Alerts and digests to app partners only through the server feed once their app reads it | built 🧪 (PR pending), not yet on a phone |
 
-Order: 1 (a bug, small) → 2 → 3 → 4, then 5–8. Section 0 runs whenever Logan has the second phone handy.
+Order: 1 (a bug, small) → 2 → 3 → 4, then 5–8. Section 0 runs whenever the maintainer has the second phone handy.
 
-## Logan's answers (2026-11-25)
+## The maintainer's answers (2026-11-25)
 
 - **Leaving:** the owner and the remaining partners hear about it.
 - **Approve:** any one partner, and an approval skips the wait; Deny cancels the request. With nobody answering, the
   normal 10-minute wait still works.
-- **What an approval opens:** "Prob what was asked. Or if halfway between, we could do that whole app page." Built as
+- **What an approval opens:** what was asked, or at most that whole app page. Built as
   the halfway point. An approval covers the `GuardPolicy.Action` that was asked for, for 15 minutes. Those actions are
   already page-sized ("Loosen a filter bundle", "Unblock an app"); nothing else loosens.
 - **Deny:** the wait keeps running, and the owner sees "Sam said no". A partner can never lock the owner out.
 - **Email partners:** an email saying what's asked, with an Open button to the report page where Approve and Deny
   sit. App partners get a notification that opens the same page.
-- **Seen:** "Hmm never thot of that". Not decided; the default if asked again is a quiet "looked 2 h ago" in the
+- **Seen:** not considered before. Not decided; the default if asked again is a quiet "looked 2 h ago" in the
   Partners list, with no notification.
-- **Replies:** "Interesting… document this for later when I'm looking for random things to add".
+- **Replies:** documented for later, on the ideas list.
 - **Seen, asked again:** yes, quietly: "looked 2 h ago" in the Partners list, no notifications, and the partner page
   says the owner can see it.
-- **Partner settings:** all three, "different levels of alerts etc is great stuff": urgent only vs everything, a
+- **Partner settings:** all three, different alert levels: urgent only vs everything, a
   daily digest, and quiet hours.
-- **Push:** "seems like way too much". Parked. If it's ever pursued, first research how Ever Accountable and
+- **Push:** too much for now. Parked. If it's ever pursued, first research how Ever Accountable and
   Accountable2You deliver partner alerts (parity), then decide.
 - **Release:** keep building, release later in a batch.
 
-## Ideas for later (Logan's "random things to add" list)
+## Ideas for later (the maintainer's list of ideas)
 
 - **Replies to alerts.** Set replies ("All good", "Let's talk", "Call me", "Proud of you"), so nothing personal sits on
   the server. Or free text sealed in the partner's browser to the owner's phone key (P-256 `DeviceKey`; `dns/Ecies`
   exists), or both. The owner sees the reply in the app and in its notification.
 - **"How to be a good partner"** page, linked from the welcome email: what each alert means, and how to bring it up
   without shaming.
-- **Excluding apps from reports.** Logan, 2026-11-25: "if we do this we allow so much customization already … it
-  almost defeats the purpose". Screen checks only, and "guarded and told". So no new kind of exclusion: the existing
+- **Excluding apps from reports.** the maintainer's call (2026-11-25). Screen checks only, guarded and told. So no new kind of exclusion: the existing
   Screen checks → "All apps, except…" (already behind the capture guard) is now **told**. The integrity trail holds
   `capture_scope`, and partners read "Apps screen checks watch: all apps → all apps except Signal"
   (`WatchScope.describe`).
@@ -77,9 +75,9 @@ Order: 1 (a bug, small) → 2 → 3 → 4, then 5–8. Section 0 runs whenever L
   (Firebase) goes against no-Google and F-Droid; UnifiedPush needs a second app. First check how Ever Accountable and
   Accountable2You do it (not verified).
 
-## UI options for some other time (Logan, 2026-11-26: "log as options for some other time")
+## UI options for some other time (maintainer's call, 2026-11-26)
 
-Logan's reading after 2.26: "we added more functionality, less ui". Most of plan 12 lives on the partner's web page, in
+The maintainer's reading after 2.26: more function than UI. Most of plan 12 lives on the partner's web page, in
 notifications or in dialogs. Options, best first, none decided:
 
 1. **Approve / Say no on the notification itself.** The partner's phone shows "… asks for your OK" with two action
@@ -96,8 +94,7 @@ Notes are added here as each section runs.
 
 ### Links open in the app, and partner notification categories (built 2026-11-25)
 
-Logan: "how hard to get email and etc links to open in the app … expose some of this in the apps notifications
-settings". Then: "build both".
+The maintainer's call: build both.
 
 - **Invite links open the app:**
   - On Android, every server's invite page shows "Open in the Focus Fence app" (`report.js`). It's an `intent://`
@@ -105,8 +102,7 @@ settings". Then: "build both".
     it falls back to the release page.
   - `LinkActivity` opens *Join with an invite* filled in, and the person still taps OK. `InviteLink.fromOpened`
     accepts partner invites only.
-  - **Android App Links were built, then removed the same day** (Logan: "Don't make my app the only one that works to
-    open links"). They verify only hosts written into the app, which would make one server special. Every server
+  - **Android App Links were built, then removed the same day** (maintainer's call). They verify only hosts written into the app, which would make one server special. Every server
     works the same way now.
   - Report links (`/p/…`) still open in the browser on purpose: email partners read there, and app partners open
     theirs from the app.
@@ -117,7 +113,7 @@ settings". Then: "build both".
   - "Your partners" (a partner left, an answer to your ask).
   - Each partner gets one notification per category, so an "other" one never replaces an important one.
 
-### 7. Key reset: skipped (Logan, 2026-11-25: "Skip it and document it")
+### 7. Key reset: skipped (maintainer's call, 2026-11-25)
 
 - **The idea:** "Make a new report key", so that a leaked partner link stops opening the report.
 - **Why skipped:**
@@ -148,7 +144,7 @@ settings". Then: "build both".
 
 ### 5. Partner settings (built 2026-11-25)
 
-- **Logan:** all four groups count as important ("Honestly those are all valid"). New partners get everything at once,
+- **The maintainer:** all four groups count as important. New partners get everything at once,
   as today. Quiet hours hold *everything* until 7 am.
 - **Rules:** `dns/AlertPrefs` (app and server):
   - `Level` ALL / DAILY / IMPORTANT;

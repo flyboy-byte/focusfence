@@ -26,7 +26,7 @@ object WatchScope {
 
     /**
      * Which apps screen checks watch, in words for partners ("all apps except Signal"): kept in the integrity trail, so
-     * excluding an app, or watching fewer, is never silent (2026-11-25, Logan: "guarded and told").
+     * excluding an app, or watching fewer, is never silent (2026-11-25, the maintainer's call).
      */
     fun describe(mode: Mode, chosen: List<String>, excluded: List<String>): String {
         fun names(l: List<String>): String {

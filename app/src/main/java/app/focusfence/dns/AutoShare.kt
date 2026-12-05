@@ -2,7 +2,7 @@ package app.focusfence.dns
 
 /**
  * D-037: a flagged screenshot's blurred thumbnail goes to partners on its own, after [DELAY_MS]. The delay is for the
- * owner's note, not a way out: there is no cancel, and no daily cap (Logan, 2026-11-25). Pure, so it is tested on
+ * owner's note, not a way out: there is no cancel, and no daily cap (maintainer's call, 2026-11-25). Pure, so it is tested on
  * the JVM.
  */
 object AutoShare {

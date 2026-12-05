@@ -11,7 +11,7 @@ import app.focusfence.dns.GuardPolicy
 /**
  * Uninstall protection: device admin with no policies. While it's on, Android asks for it to be deactivated before
  * the app can be uninstalled. That is one extra confirm, not a lock: App info offers "Deactivate & uninstall" in one
- * go (Logan pointed this out 2026-11-25, and the old copy claimed more). The receiver logs the deactivation; if the
+ * go (the maintainer pointed this out 2026-11-25, and the old copy claimed more). The receiver logs the deactivation; if the
  * app is then removed, the record can't sync, so what partners actually see is the "phone went silent" alert.
  *
  * Device owner ("managed mode") was removed on 2026-11-24: it needed adb and a phone with no accounts, and nobody

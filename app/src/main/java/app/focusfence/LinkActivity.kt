@@ -9,7 +9,7 @@ import app.focusfence.dns.InviteLink
 /**
  * Opens partner invites in the app instead of the browser, so whoever taps one joins with this phone (alerts as
  * notifications) rather than in a browser by mistake. The way in is the "Open in the app" button on every server's
- * invite page (`focusfence://join?server=…&code=…`). Android App Links were left out on purpose (Logan, 2026-11-25):
+ * invite page (`focusfence://join?server=…&code=…`). Android App Links were left out on purpose (maintainer's call, 2026-11-25):
  * they verify only hosts built into the app, which would make one server special.
  * Nothing is joined here: the Join dialog opens filled in, and the person still taps Join.
  */

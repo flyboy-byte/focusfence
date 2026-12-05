@@ -252,8 +252,8 @@ object ScreenCapture {
         val scope = captureScope(service, pkg)
         if (scope == null || (expected != null && expected != scope)) {
             Monitor.perf.count("shot_scope_skipped")
-            // The 2026-12-05 export: with the lock screen or shade over a watched app (System UI is let through
-            // onTimer), a timed capture was refused and retried every second, 6,600 times in an hour of Clock.
+            // With another window over a watched app (System UI is let through onTimer), a timed capture is refused
+            // here; retrying every second wasted battery for as long as it stayed there.
             if (trigger == "timer") nextDueAt = System.currentTimeMillis() + SCOPE_RETRY_MS
             return
         }

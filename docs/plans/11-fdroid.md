@@ -1,6 +1,6 @@
 # Plan 11: F-Droid (scoped 2026-11-25, not scheduled)
 
-**Status:** scoped only. Logan, 2026-11-25: "Scope it fully. We're def not doing it anytime soon." Nothing here is
+**Status:** scoped only. The maintainer's call (2026-11-25) Nothing here is
 built. Re-check every fact marked *(check)* before starting: F-Droid's policy, the app's code and this repo all move.
 
 **Why it's written down now:** so a later session can start without re-deriving it. The F-Droid skill
@@ -16,11 +16,11 @@ work is in policy: the self-updater, the store text, the app ID and signing with
 Estimate: about 2–3 days of work plus the first two-run release, then review time. That's typically about two weeks of
 back-and-forth plus a queue; disc-tracker took about a month. Never promise a date.
 
-## Decisions to make first (Logan's)
+## Decisions to make first (the maintainer's)
 
 | # | Question | Options | Default if unasked |
 |---|---|---|---|
-| D1 | **App ID.** `app.focusfence.accountable` reads as the domain `focusfence.app`. That domain is registered (Cloudflare nameservers, seen 2026-11-25); who owns it is unknown. F-Droid rejects an ID that matches someone else's domain. | (a) keep it if Logan or @sidewinderzz owns `focusfence.app`; (b) a new ID for every build, e.g. `com.flyboybyte.focusfence`, which current users can only reach by reinstalling (they lose settings, enrollment and logs unless we add export/import); (c) a new ID for the F-Droid build only, so the GitHub and F-Droid builds can't update each other | ask; (a) if owned |
+| D1 | **App ID.** `app.focusfence.accountable` reads as the domain `focusfence.app`. That domain is registered (Cloudflare nameservers, seen 2026-11-25); who owns it is unknown. F-Droid rejects an ID that matches someone else's domain. | (a) keep it if the maintainer or @sidewinderzz owns `focusfence.app`; (b) a new ID for every build, e.g. `com.flyboybyte.focusfence`, which current users can only reach by reinstalling (they lose settings, enrollment and logs unless we add export/import); (c) a new ID for the F-Droid build only, so the GitHub and F-Droid builds can't update each other | ask; (a) if owned |
 | D2 | **Updater in the F-Droid build.** | (a) an `fdroid` product flavour with no updater code paths, no install permission and no GitHub checks; (b) one APK for both, with update checks and installs off until the person opts in, plus a line saying it bypasses F-Droid's checks | (a) |
 | D3 | **Signing.** | (a) reproducible: F-Droid verifies its build matches an APK we sign, and ships ours, so one key covers GitHub and F-Droid; (b) F-Droid's own key, which is simpler but permanent: the two builds can never update each other | (a). Never drop to (b) to get past a mismatch without saying it's permanent (skill rule 11) |
 | D4 | **ABIs.** The release APK is 40 MB; the four `libtensorflowlite_jni.so` copies are about 16 MB of that. | (a) one universal APK, as now; (b) per-ABI splits (arm64-v8a, armeabi-v7a, maybe x86_64), each with its own `binary:` URL and version code | (a) first; (b) only if a reviewer asks |
@@ -174,7 +174,7 @@ CurrentVersionCode: NN
 | `NSFW` anti-feature | low | the app doesn't show adult content; partners get blurred thumbnails. Describe it as accountability, not adult content |
 | App ID / domain | depends on D1 | settle D1 before the MR |
 | Size (40 MB) | low–medium | D4 splits; turning R8 on was deferred for TFLite reflection, so test that on a device if it's asked for |
-| Two maintainers | low | `AuthorName` and contact must be someone who will answer review; Logan is the MR author |
+| Two maintainers | low | `AuthorName` and contact must be someone who will answer review; the maintainer is the MR author |
 
 ## Exit conditions
 
@@ -188,7 +188,7 @@ CurrentVersionCode: NN
 
 ## Do not
 
-- Start before Logan says so.
+- Start before the maintainer says so.
 - Drop `Binaries`/`AllowedAPKSigningKeys` to get past a mismatch.
 - Use a broad `scanignore`.
 - Put screenshots with real data in fastlane.

@@ -1,12 +1,12 @@
 # About / privacy pages and in-app link (built 2026-11-23)
 
-**Update 2026-11-24 (later):** moved. `docs/site` publishes to https://flyboy-byte.github.io/focusfence/ through `.github/workflows/pages.yml`; the app's `about_url` points there (from 2.15); the server no longer serves them at all (Logan's call: no redirect; apps up to 2.14 get a not-found page from that button until they update).
+**Update 2026-11-24 (later):** moved. `docs/site` publishes to https://flyboy-byte.github.io/focusfence/ through `.github/workflows/pages.yml`; the app's `about_url` points there (from 2.15); the server no longer serves them at all (the maintainer's call: no redirect; apps up to 2.14 get a not-found page from that button until they update).
 
-**Decision 2026-11-23:** GitHub Pages is not possible for now (Logan has push, not admin, on `sidewinderzz/focusfence`, and it is private). The pages in `docs/site/` are packaged into the server jar and served at **https://ff.flyboybyte.com/about/** (live); the app's `about_url` points there (unreleased until the next tag). Move to Pages later by changing that one string.
+**Decision 2026-11-23:** GitHub Pages is not possible for now (the maintainer has push, not admin, on `sidewinderzz/focusfence`, and it is private). The pages in `docs/site/` are packaged into the server jar and served at **https://ff.flyboybyte.com/about/** (live); the app's `about_url` points there (unreleased until the next tag). Move to Pages later by changing that one string.
 
 **Built (🧪 CI only):** `docs/site/` has Home, Privacy, Limits and Run-your-own-server pages (static, no scripts); Settings → Accountability card has "About and privacy" (offline summary dialog, then opens `about_url` in the browser). **Not done:** the Pages workflow, enabling Pages (repo admin), the real `about_url` (currently a placeholder guess at `sidewinderzz.github.io/focusfence/`), operator/contact on the privacy page, Licences and Security pages. The privacy page was checked against `TextCapture` (it logs the visible text, 2,000 chars/screen); re-check on each release.
 
-_Requested by Logan 2026-11-23: "add a privacy page and etc as needed into GitHub Pages, linked into Settings."_
+_Requested by the maintainer 2026-11-23: a privacy page and others as needed on GitHub Pages, linked from Settings._
 
 ## Pages (write only what is true of the app today; each page states what is untested)
 | Page | Says | Source of truth |
@@ -24,11 +24,11 @@ _Requested by Logan 2026-11-23: "add a privacy page and etc as needed into GitHu
   itself). The URL lives in one string resource so it can change.
 - The Settings row and a short in-app summary exist even if the site is down, and the privacy text in the app must match the page.
 
-## Caveats and decisions for Logan / @sidewinderzz
+## Caveats and decisions for the maintainer / @sidewinderzz
 - **GitHub Pages on a private repo needs a paid plan**, and enabling Pages, choosing the domain (a `github.io` address or a custom
   one) and the licence are repo-admin decisions for @sidewinderzz. Until then the pages can be written and previewed locally.
 - A privacy page is a promise: it must say only what the code does. It should be reviewed against the audit notes before it is
   published, and re-checked on every release that adds an observation.
-- Who is named as the operator and contact (the app is "Focus Fence AC", the server is Logan's VPS)? A page for other people's
+- Who is named as the operator and contact (the app is "Focus Fence AC", the server is the maintainer's VPS)? A page for other people's
   use of **his** server needs his name and a contact; a self-hosted server's operator is whoever runs it.
 - Order: privacy page and the Settings row first (smallest, most needed before anyone else installs), the rest as needed.

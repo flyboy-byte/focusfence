@@ -15,12 +15,12 @@ Rules that hold for every part:
 
 ## What a real export showed (no content, mechanism only)
 
-- A weak nudity finding was held, the 4 s second look saw the same video scene, and it flagged as `repeat`. The second
+- A weak finding held for the 4 s second look can see the same video scene again and flag as `repeat`. The second
   look drops moving frames, not a scene that lasts a few seconds.
-- On that frame the body check also scored a female face high, so a narrow "male chest beats female breast, no woman's
-  face" rule would **not** have applied. That rule moves to part 5 (bench first).
-- The browser's address (YouTube) was recorded about two minutes before the shot. A site tier read from the address bar
-  would have applied.
+- A narrow "male chest beats female breast, no woman's face" rule can't be judged from one case. That rule moves to
+  part 5 (bench first).
+- A browser's address can be minutes old when the shot is taken, so a site tier read from the address bar needs a time
+  limit.
 
 ---
 

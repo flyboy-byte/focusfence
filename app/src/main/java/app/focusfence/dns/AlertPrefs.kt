@@ -7,14 +7,14 @@ import java.time.ZoneId
  * Plan 12 §5: a partner chooses how alerts reach them. Compiled by app and server, so an email partner (the server
  * sends) and an app partner (their own phone notifies) get the same rules.
  *
- * - [Level.ALL]: every alert at once. The default (Logan, 2026-11-25), and today's behaviour.
+ * - [Level.ALL]: every alert at once. The default (maintainer's call, 2026-11-25), and today's behaviour.
  * - [Level.DAILY]: important alerts at once, the rest in one message a day.
  * - [Level.IMPORTANT]: important alerts only; the rest stay in the report.
  * - Quiet hours (10 pm to 7 am unless the partner picks other hours, in their own time zone): **nothing** goes out
- *   then. Everything held is sent together when they end (Logan: "Nothing; all waits till morning"). The daily message
+ *   then. Everything held is sent together when they end (maintainer's call). The daily message
  *   goes out at the same hour (7 am without quiet hours).
  *
- * "Important" (Logan picked all four groups): phone silent or protection off, flagged screenshots, unlock asks, and
+ * "Important" (the maintainer picked all four groups): phone silent or protection off, flagged screenshots, unlock asks, and
  * loosening or repeated blocked tries. That is nearly everything; what's left is housekeeping such as "the phone is
  * back", partners joining, adding a device or leaving, and the answer to an ask.
  */

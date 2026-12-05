@@ -75,7 +75,7 @@ Read these before touching partners, the server, updates, block notices or scree
 - **2.19.x / D-035 (2026-11-25):** one partner invite (`dns/InviteLink`); every phone enrolled (an invite is an
   enrollment credential); only enrolled phones open new mailboxes; the server records app partners; *Join with an
   invite* replaced typing a pairing key; Server → Save connects and reports back. Admin sign-in is an emailed code **or**
-  an authenticator. Old pairing-key flows are gone on purpose (Logan is the only user).
+  an authenticator. Old pairing-key flows are gone on purpose (the maintainer is the only user).
 - **2.18.x (2026-11-25):** update check every time the app comes to the foreground (`FocusFenceApp` counts started
   activities, because the VPN keeps the process alive), then every 20 min. Partners hear within seconds when uninstall
   protection is turned off (`SyncWorker.pushAlertsNow`).
@@ -245,7 +245,7 @@ copy, each screen ordered by rank. Look at Home and Settings before inventing a 
   means raising `dns/Protocol.LEVEL` and adding `server/src/test/.../compat/CompatLevel<N>Test` for the new level. Never
   edit an old level's suite to match a new server; delete it only once it falls out of the window. `release.yml` runs
   `tools/check_protocol.py` against the newest `server-v*` tag.
-- **Keep the server release current** (Logan, 2026-11-25): self-hosters install the newest `server-vX.Y.Z` tag, not
+- **Keep the server release current** (maintainer's call, 2026-11-25): self-hosters install the newest `server-vX.Y.Z` tag, not
   `main`. When server code changes in a way the current app needs, tag a new `server-v` release (`server-release.yml`
   builds the tarball and the Docker image) and update the version in `server/README.md`. Minor bump for features,
   patch for fixes.

@@ -184,7 +184,7 @@ object RiskTerms {
     fun alertable(text: String, hits: Map<String, List<String>>, pkg: String? = null): Boolean {
         if (!strong(hits)) return false
         if (!aboutQuitting(text)) return true
-        // AI chats about building or using a filter (2026-12-05 export) put these words hundreds of words from the
+        // A chat with an AI about building or using a filter can put these words hundreds of words from the
         // explicit ones, so in those apps a quitting or detection word anywhere on the screen is enough.
         if (pkg in AI_CHAT_APPS) return false
         val w = words(text)

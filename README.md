@@ -58,7 +58,7 @@ What's been checked on a phone, versus what only passes tests.
 | ✅ | **Updates itself** from GitHub releases | Shows what's new, installs when you tap |
 | 🧪 | **The filter restarts itself** if it stops | Never after you disconnect it, or over another VPN |
 | 🧪 | **Doubtful findings stay quiet** | Review list and report, no alert. [How it decides](#screen-checks) |
-| 🧪 | **Explicit words on screen** | Sees through `p0rn`, `p o r n` and fancy letters. Password and code fields are never read |
+| 🧪 | **Explicit words on screen** | Sees through `p0rn`, `p o r n` and fancy letters. Pages and AI chats about quitting or detection stay quiet. Password and code fields are never read |
 | 🧪 | **Partners and groups** by code, QR code or email | Tried on two phones; the full flow is tested in code |
 | 🧪 | **Alerts** when protection loosens or the phone goes silent | A retried upload isn't listed twice (server 2.5) |
 | 🧪 | **Encrypted report** that says when it is incomplete | Missing summaries or a silent phone don't read as "all quiet" |

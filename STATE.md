@@ -109,6 +109,7 @@ their data deleted; their history is in `docs/plans/` and [`CHANGELOG.md`](CHANG
 | "Phone went silent" after a limit, and "checking in again" | 🧪 | Server `FF_STALE_MINUTES`: 60 by default, 240 on ff.flyboybyte.com since 2026-11-30. Deep Doze untested. |
 | Weekly report email | 🧪 | |
 | 3.6.0: alert receipts (a retry isn't listed twice); report says when coverage is incomplete or the phone is silent; history readable across a key change; `admin verify-restore-access` | 🧪 | Server, node and synthetic HTTP tests. Not run on phones or in a partner's browser. |
+| 3.6.1: in AI chat apps a quitting or detection word anywhere on screen stops a word alert (D-046); a refused timed screenshot waits 15 s instead of retrying every second | 🧪 | Unit tests. Not checked on a phone. |
 | 3.2.0: a partner's app handles every alert sent together (`FeedCursor`); runs of picture, word and blocked-site alerts buzz once an hour (`AlertGroup`) | 🧪 | Unit tests. Two-phone check: `docs/partner-phone-test.md`. Counter `feed_grouped`. |
 | 3.2.0: server front page for invite codes, **Open server page** under Partners | 🧪 | Live on the public server (checked from outside). The app button is untried. |
 | 3.2.0: front-screen state recorded with each picture, block-list sizes in the export header, `analyze_logs.py --shots` | 🧪 | The tool ran on an older export; the new fields haven't been recorded on a phone. |

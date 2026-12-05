@@ -19,7 +19,7 @@ about it, or prefers. No times, apps, page descriptions or alert counts from an 
 ## Next, in order
 
 1. Use it, then an export. `tools/analyze_logs.py export.zip --detection-scorecard`, `--tiers`, and the
-   "app & connection problems" section. Look for `ver_ms`, `ver_load_fail`, `flag_uncertain`, `alert_batches`.
+   "app & connection problems" section. Look for `ver_ms`, `ver_load_fail`, `flag_uncertain`, `alert_batches`, and `shot_scope_skipped` (should stay low since 3.6.1).
 2. Two phones and a browser: [`partner-phone-test.md`](partner-phone-test.md) and the phone checks in the 3.6.0 and
    3.5.0 notes. Include a lost-connection retry, a report key change and a silent phone.
 3. A staged restore with `admin verify-restore-access` ([`../server/README.md`](../server/README.md), Backups).
@@ -28,7 +28,7 @@ about it, or prefers. No times, apps, page descriptions or alert counts from an 
 ## Known gaps
 
 - If the second model can't load, no picture alerts; only a report line says so.
-- What the quiet rules miss is unmeasured. The 0.80 bar was chosen with a simpler resize than the app uses.
+- What the quiet rules miss is not measured yet: wait for about 10 answered review cards before changing a bar. The 0.80 bar was chosen with a simpler resize than the app uses.
 - The log-counter recovery at start (`data/EventLog.init`) has no test of its own.
 - Plan 21's accepted deviations: [`plans/21-reliability.md`](plans/21-reliability.md).
 - Plan 15 audit items A3-A6 (pin `docker/login-action`, Dependabot, toolchain, crop coordinates on scaled displays).

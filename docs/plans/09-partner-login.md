@@ -1,8 +1,8 @@
 # 09 — Partner login (option B), fully scoped, not built
 
-_Scoped 2026-11-24 at @flyboy-byte's request ("A now and fully scope B"). A shipped as D-026: the invite link is the
+_Scoped 2026-11-24 at @flyboy-byte's request (A now, B fully scoped). A shipped as D-026: the invite link is the
 partner's report link for good. B is the next step **only if** partners want email links that open the report
-without their saved link. Nothing here is decided beyond the scope; the open questions at the bottom are Logan's._
+without their saved link. Nothing here is decided beyond the scope; the open questions at the bottom are the maintainer's._
 
 ## The problem B solves
 
@@ -90,7 +90,7 @@ holds the key, and sets a new password. If that link is lost too, the owner send
 About 1.5–2 days: server routes and storage (½ day), `report.js` crypto and UI (1 day), tests and privacy page (½ day).
 No app release needed; it's server-only, so it ships with a deploy.
 
-## Open questions (Logan's)
+## Open questions (the maintainer's)
 
 1. **Worth it at all?** With D-026, B only helps a partner who taps email links on a device where they never opened
    their own link. If partners just use their link, B can stay on the shelf.

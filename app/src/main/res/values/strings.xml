@@ -523,7 +523,7 @@
     <string name="unlock_channel">Strict-mode unlock</string>
     <string name="unlock_ready_title">Unlock is open</string>
     <string name="unlock_ready_text">Make your change now: %1$d min left.</string>
-    <!-- About and privacy: the site URL lives here so it can change. Served by the accountability server (docs/site is packaged into it). GitHub Pages is not an option: Logan has no admin on the repo and it is private. Empty hides the button. -->
+    <!-- About and privacy: the site URL lives here so it can change. Served by the accountability server (docs/site is packaged into it). GitHub Pages is not an option: the maintainer has no admin on the repo and it is private. Empty hides the button. -->
     <string name="about_url" translatable="false">https://flyboy-byte.github.io/focusfence/privacy.html</string>
     <string name="about_title">About and privacy</string>
     <string name="about_summary">With every optional layer off, nothing leaves this phone. Text and screenshot capture stay on the phone and show an indicator. If you add a partner or group, only an end-to-end encrypted summary and protection alerts go through the server you choose; whoever runs it cannot read your activity. Uninstalling removes everything on the phone.</string>

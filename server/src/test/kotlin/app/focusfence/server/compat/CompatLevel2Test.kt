@@ -65,7 +65,7 @@ class CompatLevel2Test {
         fun signed(action: String, extra: String) = """"deviceId":"$id","t":$clock,"signature":"${sign(owner, "$action|$id|$clock|$extra")}""""
 
         // The owner invites by code.
-        val inv = obj(http.json("/v1/invites", """{${signed("invite", "")},"email":"","from":"Logan"}""").bodyAsText())
+        val inv = obj(http.json("/v1/invites", """{${signed("invite", "")},"email":"","from":"Alex"}""").bodyAsText())
         val code = inv.str("code")
         assertTrue(inv.str("qrUrl").endsWith("/c/" + code.replace("-", "")))
         assertTrue(inv.getValue("expiresMs").jsonPrimitive.content.toLong() > clock)
@@ -75,7 +75,7 @@ class CompatLevel2Test {
         val partner = keyPair()
         val j = obj(http.json("/v1/join", """{"code":"$code","name":"Sam","kind":"app","label":"Pixel 8","publicKeySpki":"${Base64.getEncoder().encodeToString(partner.public.encoded)}"}""").bodyAsText())
         val token = j.str("token"); val pdev = j.str("deviceId")
-        assertEquals("Logan", j.str("ownerName"))
+        assertEquals("Alex", j.str("ownerName"))
         assertTrue(j.str("reportUrl").endsWith("/p/$token")); j.str("partnerId")
 
         // The owner's heartbeat names the device to seal to; the phone seals and posts it.
