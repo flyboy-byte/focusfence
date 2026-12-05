@@ -177,6 +177,11 @@ class DnsVpnService : VpnService() {
             return true
         }
 
+        /** Invalidate the cached route on a real link change. The next lookup refreshes it off the callback thread. */
+        fun onUnderlyingChanged() {
+            instance?.underlyingGeneration?.incrementAndGet()
+        }
+
         /** From [Monitor]'s screen broadcasts (no receiver of our own). */
         fun onScreen(on: Boolean) {
             val svc = instance ?: return
@@ -291,17 +296,17 @@ class DnsVpnService : VpnService() {
     @Volatile
     private var preferredUpstream: String? = null
 
-    // The real (non-VPN) network and its DNS servers, re-read at most every
-    // [UNDERLYING_TTL_MS] so a Wi-Fi <-> mobile switch is picked up quickly
-    // without a system call per query.
+    // Keep the sockets' real network and its resolver addresses in one snapshot.
+    private data class Underlying(
+        val network: Network?,
+        val dns: List<Upstreams.Entry>,
+        val checkedAt: Long,
+        val generation: Long,
+    )
+    private val underlyingLock = Any()
+    private val underlyingGeneration = AtomicLong()
     @Volatile
-    private var underlying: Network? = null
-
-    @Volatile
-    private var underlyingDns: List<Upstreams.Entry> = emptyList()
-
-    @Volatile
-    private var underlyingCheckedAt = 0L
+    private var underlying = Underlying(null, emptyList(), checkedAt = 0L, generation = -1L)
 
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         when (key) {
@@ -536,7 +541,7 @@ class DnsVpnService : VpnService() {
         getSystemService(NotificationManager::class.java)?.cancel(ALERT_ID)
 
         startForeground(NOTIFICATION_ID, buildNotification())
-        refreshUnderlying(force = true)
+        refreshUnderlying()
 
         val gen = ++readerGen
         readerThread = Thread({ readLoop(fd, gen) }, "focusfence-tun-reader").also {
@@ -794,10 +799,10 @@ class DnsVpnService : VpnService() {
     }
 
     /** One attempt at one resolver; any failure is a null so the caller moves on. */
-    private fun tryUpstream(upstream: Upstreams.Entry, query: ByteArray): ByteArray? = try {
+    private fun tryUpstream(upstream: Upstreams.Entry, query: ByteArray, network: Network?): ByteArray? = try {
         when (upstream) {
-            is Upstreams.Entry.Udp -> resolve(upstream.host)?.let { udpQuery(it, upstream.port, query) }
-            is Upstreams.Entry.Doh -> dohQuery(upstream.url, query)
+            is Upstreams.Entry.Udp -> resolve(upstream.host)?.let { udpQuery(it, upstream.port, query, network) }
+            is Upstreams.Entry.Doh -> dohQuery(upstream.url, query, network)
         }.also { if (it == null) countFailure(upstream, null) }
     } catch (e: Exception) {
         countFailure(upstream, e)
@@ -811,14 +816,15 @@ class DnsVpnService : VpnService() {
     }
 
     private fun forwardInner(udp: Packets.UdpDatagram, query: ByteArray) {
-        refreshUnderlying(force = false)
+        val link = refreshUnderlying()
+        val config = upstreamConfig
         val first = preferredUpstream
-        val order = Upstreams.order(upstreamConfig, underlyingDns, first)
+        val order = Upstreams.order(config, link.dns, first)
         val started = SystemClock.elapsedRealtime()
         // Automatic mode only: race the resolvers instead of waiting out each dead one. A chosen filtering resolver
         // keeps the strict order below, so no query reaches an unfiltered one while it still answers.
-        if (upstreamConfig.mode == Upstreams.Mode.AUTO && order.size > 1) {
-            val attempts = order.map { upstream -> { tryUpstream(upstream, query) } }
+        if (config.mode == Upstreams.Mode.AUTO && order.size > 1) {
+            val attempts = order.map { upstream -> { tryUpstream(upstream, query, link.network) } }
             val win = app.focusfence.dns.Hedged.race(attempts, HEDGE_MS, hedgePool,
                 onFail = { Monitor.perf.count("fwd_attempt_fail") }, onHedge = { Monitor.perf.count("fwd_hedged") })
             if (win != null) {
@@ -833,7 +839,7 @@ class DnsVpnService : VpnService() {
                 evaluateHealth(force = false)
                 return
             }
-            refreshUnderlying(force = true)
+            refreshUnderlying(failed = link)
             Monitor.perf.count("fwd_fail")
             healthMonitor.recordForward(false)
             evaluateHealth(force = false)
@@ -842,7 +848,7 @@ class DnsVpnService : VpnService() {
         for ((i, upstream) in order.withIndex()) {
             // Any failure (I/O, TLS, a vanished network) is a null, so the next one is tried:
             // an escaping exception would silently drop the query.
-            val answer = tryUpstream(upstream, query)
+            val answer = tryUpstream(upstream, query, link.network)
             if (answer != null) {
                 preferredUpstream = upstream.key
                 writeToTun(Packets.buildUdpReply(udp, answer, answer.size))
@@ -852,7 +858,7 @@ class DnsVpnService : VpnService() {
                 if (upstream.key != first) Monitor.perf.count("fwd_failover")
                 // The owner's chosen resolver didn't answer and a fallback did: worth
                 // knowing in diag ("is the chosen resolver reachable here?").
-                if (upstreamConfig.mode != Upstreams.Mode.AUTO && i > 0 && upstream.key !in chosenKeys()) {
+                if (config.mode != Upstreams.Mode.AUTO && i > 0 && upstream.key !in chosenKeys(config)) {
                     Monitor.perf.count("fwd_chosen_failed")
                 }
                 healthMonitor.recordForward(true)
@@ -862,7 +868,7 @@ class DnsVpnService : VpnService() {
             Monitor.perf.count("fwd_attempt_fail")
         }
         // The network may have changed under us; re-read it for the next query.
-        refreshUnderlying(force = true)
+        refreshUnderlying(failed = link)
         // Every resolver failed: the client gets no answer. Often just "offline",
         // but a high rate while online means the relay itself is broken.
         Monitor.perf.count("fwd_fail")
@@ -995,16 +1001,15 @@ class DnsVpnService : VpnService() {
     }
 
     /** Plain UDP to the network's own resolver, on a socket bound to that network. */
-    private fun chosenKeys(): Set<String> = Upstreams.chosen(upstreamConfig)?.entries.orEmpty().map { it.key }.toSet()
+    private fun chosenKeys(config: Upstreams.Config): Set<String> = Upstreams.chosen(config)?.entries.orEmpty().map { it.key }.toSet()
 
     /** The network's own resolvers are IP addresses, so this parses them without a lookup. */
     private fun resolve(host: String): InetAddress? = runCatching { InetAddress.getByName(host) }.getOrNull()
 
-    private fun udpQuery(server: InetAddress, port: Int, query: ByteArray): ByteArray? {
+    private fun udpQuery(server: InetAddress, port: Int, query: ByteArray, network: Network?): ByteArray? {
         DatagramSocket().use { socket ->
             // Bound to the real network so it can't loop back into the tunnel.
-            val net = underlying
-            if (net != null) net.bindSocket(socket) else if (!protect(socket)) return null
+            if (network != null) network.bindSocket(socket) else if (!protect(socket)) return null
             socket.soTimeout = UDP_TIMEOUT_MS
             socket.send(DatagramPacket(query, query.size, InetSocketAddress(server, port)))
             val buf = ByteArray(MTU - 48)
@@ -1022,10 +1027,9 @@ class DnsVpnService : VpnService() {
      * on Android that closes the socket, forcing a fresh TCP+TLS handshake for
      * every lookup. Draining and closing the streams lets keep-alive reuse it.
      */
-    private fun dohQuery(endpoint: String, query: ByteArray): ByteArray? {
+    private fun dohQuery(endpoint: String, query: ByteArray, network: Network?): ByteArray? {
         val url = URL(endpoint)
-        val net = underlying
-        val conn = ((net?.openConnection(url) ?: url.openConnection()) as HttpsURLConnection).apply {
+        val conn = ((network?.openConnection(url) ?: url.openConnection()) as HttpsURLConnection).apply {
             connectTimeout = UPSTREAM_TIMEOUT_MS
             readTimeout = UPSTREAM_TIMEOUT_MS
             doOutput = true
@@ -1044,30 +1048,37 @@ class DnsVpnService : VpnService() {
         return if (bytes.isEmpty() || bytes.size > MTU - 48) null else bytes
     }
 
-    /** Re-reads the real network and its resolvers (cheap, but not per query). */
+    /** Refresh the route as one unit. Concurrent failures on the same old route share one refresh. */
     @Suppress("DEPRECATION")
-    private fun refreshUnderlying(force: Boolean) {
-        val now = SystemClock.elapsedRealtime()
-        if (!force && now - underlyingCheckedAt < UNDERLYING_TTL_MS) return
-        underlyingCheckedAt = now
-        val cm = getSystemService(ConnectivityManager::class.java) ?: return
-        val candidates = cm.allNetworks.mapNotNull { n ->
-            val caps = cm.getNetworkCapabilities(n) ?: return@mapNotNull null
-            if (caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) return@mapNotNull null
-            if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) return@mapNotNull null
-            n to caps
+    private fun refreshUnderlying(failed: Underlying? = null): Underlying {
+        fun reusable(link: Underlying): Boolean = link.generation == underlyingGeneration.get() &&
+            if (failed != null) link !== failed else SystemClock.elapsedRealtime() - link.checkedAt < UNDERLYING_TTL_MS
+
+        val cached = underlying
+        if (reusable(cached)) return cached
+        return synchronized(underlyingLock) {
+            val current = underlying
+            if (reusable(current)) return@synchronized current
+            val generation = underlyingGeneration.get()
+            val cm = getSystemService(ConnectivityManager::class.java) ?: return@synchronized current
+            val candidates = cm.allNetworks.mapNotNull { n ->
+                val caps = cm.getNetworkCapabilities(n) ?: return@mapNotNull null
+                if (caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) return@mapNotNull null
+                if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) return@mapNotNull null
+                n to caps
+            }
+            // Prefer a validated, unmetered (Wi-Fi) network, like the system does.
+            val best = candidates.sortedWith(
+                compareByDescending<Pair<Network, NetworkCapabilities>> {
+                    it.second.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                }.thenByDescending { it.second.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) }
+            ).firstOrNull()?.first
+            val dns = best?.let { cm.getLinkProperties(it)?.dnsServers }.orEmpty()
+                .filter { it.hostAddress != VPN4_DNS && !it.hostAddress.orEmpty().startsWith("fd66:f0cf") }
+                .take(2)
+                .mapNotNull { a -> a.hostAddress?.let { Upstreams.Entry.Udp(it, 53) } }
+            Underlying(best, dns, SystemClock.elapsedRealtime(), generation).also { underlying = it }
         }
-        // Prefer a validated, unmetered (Wi-Fi) network, like the system does.
-        val best = candidates.sortedWith(
-            compareByDescending<Pair<Network, NetworkCapabilities>> {
-                it.second.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-            }.thenByDescending { it.second.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) }
-        ).firstOrNull()?.first
-        underlying = best
-        underlyingDns = best?.let { cm.getLinkProperties(it)?.dnsServers }.orEmpty()
-            .filter { it.hostAddress != VPN4_DNS && !it.hostAddress.orEmpty().startsWith("fd66:f0cf") }
-            .take(2)
-            .mapNotNull { a -> a.hostAddress?.let { Upstreams.Entry.Udp(it, 53) } }
     }
 
     private fun writeToTun(packet: ByteArray) {
