@@ -45,6 +45,9 @@ object CapturePolicy {
      */
     fun backoff(sameStreak: Int): Int = 1 shl sameStreak.coerceIn(0, 2)
 
+    /** Next timer deadline when scope was refused or a capture was already running. */
+    fun retryTimerAt(now: Long): Long = now + 15_000L
+
     fun shouldCapture(watchedForeground: Boolean, screenOn: Boolean, now: Long, nextDueAt: Long): Boolean =
         watchedForeground && screenOn && now >= nextDueAt
 }
