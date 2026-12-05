@@ -106,7 +106,7 @@ every battery sample, and when the diagnostics screen opens or an export runs.
 
 | `type` | Fields | Written when |
 |---|---|---|
-| `bat` | `level` (%), `plugged`, `screen`, `cpu` (this process's CPU ms), `up` (elapsedRealtime ms), `pid`, `uah`? (charge counter µAh), `ua`? (current µA, OEM sign convention), `temp`? (0.1 °C) | Battery level/plug change, screen on/off, or 15 min since the last sample. Only from system broadcasts, never a timer |
+| `bat` | `level` (%), `plugged`, `screen`, `cpu` (this process's CPU ms), `up` (elapsedRealtime ms), `pid`, `uah`? (charge counter µAh), `ua`? (current µA, OEM sign convention), `temp`? (0.1 °C), `power_save`? (Android Battery Saver state when sampled) | Battery level/plug change, screen on/off, Battery Saver change, or 15 min since the last sample. Only from system broadcasts, never a timer |
 | `perf` | `win` (window ms) + counters below + `p50`/`p95`/`p99`/`max` resolver latency ms | Right after each `bat` sample, closing the window since the previous one |
 | `err` | `comp`, `what`, `detail`? (≤300 chars) | Non-fatal failures: `ipv6_rejected`, `tun_read`, `interrupt`, monitor exceptions |
 | `svc` | `comp=adlist`, `state=loaded`, `detail` (`n=…,ms=…`) | Ad list loaded after VPN start. Until then ad domains resolve normally |

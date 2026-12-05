@@ -78,10 +78,20 @@ class BatteryTest {
     }
 
     @Test
+    fun batterySaverTransitionsTriggerASample() {
+        val off = s(0, 80).copy(powerSave = false)
+        assertFalse(BatteryPolicy.shouldSample(off, 80, false, off.screenOn, 1_000, powerSave = false))
+        assertTrue(BatteryPolicy.shouldSample(off, 80, false, off.screenOn, 1_000, powerSave = true))
+    }
+
+    @Test
     fun sampleRoundTripsThroughLog() {
         val sample = BatterySample(5L, 77, false, true, 1234, 999, 42, 2_000_000, -150_000, 301)
-        val line = LogJson.encode(LogEvents.battery(5L, sample))
-        assertEquals(sample, BatterySample.fromLog(LogJson.decode(line)!!))
+        for (state in listOf(null, false, true)) {
+            val expected = sample.copy(powerSave = state)
+            val line = LogJson.encode(LogEvents.battery(5L, expected))
+            assertEquals(expected, BatterySample.fromLog(LogJson.decode(line)!!))
+        }
     }
 
     @Test
