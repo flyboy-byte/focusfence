@@ -72,7 +72,7 @@ object EventLog {
         for ((channel, buf) in buffers) {
             // The saved counter is written after the lines and can be lost with the process. A number used twice would
             // make the server take a new alert batch for one it already has, so the log's own last line counts too.
-            val logged = files(channel).asReversed().firstNotNullOfOrNull { lastLine(it)?.let(::seqOf) } ?: 0L
+            val logged = files(channel).asReversed().firstNotNullOfOrNull(EventLogTail::newestSequence) ?: 0L
             buf.seq = maxOf(p.getLong(seqKey(channel), 0L), logged)
             buf.lastFlushAt = now
         }
