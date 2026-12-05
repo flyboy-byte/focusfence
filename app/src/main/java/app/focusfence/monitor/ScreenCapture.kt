@@ -224,7 +224,11 @@ object ScreenCapture {
             Monitor.perf.count("shot_timer_left_app")
             return
         }
-        if (CapturePolicy.shouldCapture(true, true, System.currentTimeMillis(), nextDueAt)) {
+        val now = System.currentTimeMillis()
+        if (CapturePolicy.shouldCapture(true, true, now, nextDueAt)) {
+            // A scope rejection or a busy worker leaves capture's normal deadline untouched.
+            // Set a retry first so a persistent rejection does not fall back to the one-second scheduler floor.
+            nextDueAt = CapturePolicy.retryTimerAt(now)
             Monitor.perf.count("shot_timer")
             capture(svc, pkg, "timer")
         }

@@ -45,6 +45,9 @@ object CapturePolicy {
      */
     fun backoff(sameStreak: Int): Int = 1 shl sameStreak.coerceIn(0, 2)
 
+    /** Retry a due timer that could not start a capture. Successful requests replace this with their regular schedule. */
+    fun retryTimerAt(now: Long): Long = now + 10_000L
+
     fun shouldCapture(watchedForeground: Boolean, screenOn: Boolean, now: Long, nextDueAt: Long): Boolean =
         watchedForeground && screenOn && now >= nextDueAt
 }
