@@ -1,6 +1,8 @@
 package app.focusfence.dns
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VerifierInputTest {
@@ -31,6 +33,17 @@ class VerifierInputTest {
         assertEquals(Incident.Level.QUIET, level("r0", 0.2))
         assertEquals(Incident.Level.QUIET, level("s0", null))
         assertEquals(Incident.Level.ALERT, level("whole", 0.2))
+    }
+
+    @Test
+    fun releaseOnlyScoresTheWholeScreenWhenItDecides() {
+        assertTrue(VerifierInput.needsWholeScore("whole", debug = false))
+        assertFalse(VerifierInput.needsWholeScore("r0", debug = false))
+        assertFalse(VerifierInput.needsWholeScore("s0", debug = false))
+        assertFalse(VerifierInput.needsWholeScore(null, debug = false))
+        assertTrue(VerifierInput.needsWholeScore("r0", debug = true))
+        assertEquals(0.42, VerifierInput.decidingScore("r0", whole = null, crop = 0.42))
+        assertEquals(null, VerifierInput.decidingScore("r0", whole = null, crop = null))
     }
 
     private fun pattern(side: Int) = IntArray(side * side) {
