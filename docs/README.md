@@ -17,7 +17,7 @@ is [`../CLAUDE.md`](../CLAUDE.md). Why things are the way they are: [`../DECISIO
 | [`audits/`](audits) | The August 2026 outside research, checked against the code in `audits/findings.md`. History. |
 | [`releases/`](releases) | What a release changed, why, and how to check it, when a changelog line isn't enough. |
 | [`partner-phone-test.md`](partner-phone-test.md) | Five checks with two phones, for after a release that touches alerts. |
-| [`benchmarks/`](benchmarks) | Battery and CPU measurements. |
+| [`benchmarks/`](benchmarks) | Battery and CPU measurements and the [partner parity test matrix](benchmarks/partner-parity.md). |
 | [`parked.md`](parked.md) | Ideas set aside, with what would reopen each. |
 | [`public-release.md`](public-release.md), [`signing-key-custody.md`](signing-key-custody.md), [`partner-lock-direction.md`](partner-lock-direction.md) | Going public, the release key, and the partner-lock reasoning. How changes land is in `../AGENTS.md`. |
 | [`archive/`](archive) | Superseded docs, kept for their history. |
