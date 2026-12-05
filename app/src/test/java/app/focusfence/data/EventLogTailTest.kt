@@ -1,5 +1,6 @@
 package app.focusfence.data
 
+import app.focusfence.dns.LogJson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -26,6 +27,26 @@ class EventLogTailTest {
         assertEquals(41L, tail("{\"seq\":41,\"t\":0}\n{\"seq\":4"))
         assertEquals(42L, tail("{\"seq\":41,\"t\":0}\n{\"seq\":42,"))
         assertNull(tail("\n"))
+    }
+
+    @Test fun aTornPayloadDoesNotSwallowTheNextRecord() {
+        val intact = "{\"seq\":41,\"t\":0}"
+        val torn = "{\"seq\":42,\"t\":"
+        val next = "{\"seq\":43,\"t\":1}"
+        assertNull(LogJson.decode(torn + next))
+
+        val file = File.createTempFile("event-log-append", ".jsonl")
+        try {
+            EventLogTail.appendRecords(file, listOf(intact))
+            file.appendText(torn)
+            assertEquals(42L, EventLogTail.newestSequence(file))
+            EventLogTail.appendRecords(file, listOf(next))
+            assertEquals(listOf(intact, torn, next), file.readLines())
+            assertEquals(listOf(41L, 43L), file.readLines().mapNotNull { LogJson.decode(it)?.get("seq") })
+            assertEquals(43L, EventLogTail.newestSequence(file))
+        } finally {
+            file.delete()
+        }
     }
 
     @Test fun readsASequenceAtTheBoundaryOfATailBlock() {
