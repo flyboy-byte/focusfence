@@ -5,7 +5,6 @@ import android.content.SharedPreferences
 import android.util.Log
 import app.focusfence.dns.LogJson
 import java.io.File
-import java.io.FileOutputStream
 import java.io.IOException
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
@@ -72,7 +71,7 @@ object EventLog {
         for ((channel, buf) in buffers) {
             // The saved counter is written after the lines and can be lost with the process. A number used twice would
             // make the server take a new alert batch for one it already has, so the log's own last line counts too.
-            val logged = files(channel).asReversed().firstNotNullOfOrNull { lastLine(it)?.let(::seqOf) } ?: 0L
+            val logged = files(channel).asReversed().firstNotNullOfOrNull(EventLogTail::newestSequence) ?: 0L
             buf.seq = maxOf(p.getLong(seqKey(channel), 0L), logged)
             buf.lastFlushAt = now
         }
@@ -149,12 +148,7 @@ object EventLog {
         try {
             val file = File(dir(), channel.base + ".jsonl")
             if (file.length() >= channel.maxBytes) rotate(channel)
-            FileOutputStream(File(dir(), channel.base + ".jsonl"), true).bufferedWriter().use { w ->
-                for (line in lines) {
-                    w.write(line)
-                    w.write("\n")
-                }
-            }
+            EventLogTail.appendRecords(file, lines)
             prefs().edit().putLong(seqKey(channel), seq).apply()
         } catch (e: IOException) {
             droppedLines.addAndGet(lines.size.toLong())
