@@ -9,7 +9,10 @@ untyped commits grouped by a guess; from then on commit titles carry the type (A
 ### Fixed
 - **monitor:** AI chats about filtering don't alert; a refused timed capture waits 15 s (`75f3d61`)
 ### Docs
+- keep owner quotes and export details out of public files; docs current with 3.6.1 (`e599b6c`)
 - README redone; state, handoff and agent docs brought to 3.6.0 (`861791d`)
+### Maintenance
+- release 3.6.1 (`620faa0`)
 
 _Undo any line with `git revert <commit>`._
 
