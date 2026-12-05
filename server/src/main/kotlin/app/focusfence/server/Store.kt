@@ -63,6 +63,8 @@ class Store(private val root: File) {
         var groupIds: List<String> = emptyList(),
         /** Plan 21, R6: email when their app can't show alerts or stopped reading. Their own choice, on their page. */
         var emailFallback: Boolean = true,
+        /** Outbox jobs whose housekeeping was already moved to the daily hold. */
+        var dailyTransfers: Map<String, Long> = emptyMap(),
     ) {
         /** The owner chose this partner (an invite), not only a group. */
         val chosen: Boolean get() = inviteId.isNotEmpty()
