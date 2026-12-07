@@ -21,7 +21,7 @@ android {
         targetSdk = 35
         versionCode = 69
         versionName = "3.6.1-accountable"
-        // Plan 21, R17: lifecycle tests on a real Android (CI's emulator job, `connectedGithubDebugAndroidTest`).
+        // Plan 21, R17: lifecycle tests on a real Android (CI's emulator job, `connectedDebugAndroidTest`).
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -40,29 +40,12 @@ android {
         }
     }
 
-    // Plan 11 / 23: two builds from one tree. `github` is today's app, which updates itself from GitHub releases;
-    // `fdroid` has no update code or install permission (src/fdroid holds do-nothing stand-ins), because F-Droid
-    // installs its updates itself. The F-Droid build uses the new app ID from the start; the GitHub build moves to it
-    // after the bridge release (docs/fdroid.md).
-    flavorDimensions += "store"
-    productFlavors {
-        create("github") {
-            dimension = "store"
-        }
-        create("fdroid") {
-            dimension = "store"
-            applicationId = "com.flyboybyte.focusfence"
-        }
-    }
-
     buildTypes {
         release {
             // Minification is off for the first signed release so obfuscation
             // can't break reflection/native paths (TFLite); re-enable with
             // proguard rules once verified on a device.
             isMinifyEnabled = false
-            // F-Droid rebuilds the APK and compares it byte for byte with ours: leave out the git commit AGP embeds.
-            vcsInfo.include = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

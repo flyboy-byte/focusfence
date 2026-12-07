@@ -36,19 +36,6 @@ object Installer {
         /** Handed to Android, which shows its own confirmation. */
         object Confirming : State()
         data class Failed(val message: String) : State()
-        /** Plan 23: the app under its new ID is installed next to this one. */
-        object Moved : State()
-    }
-
-    /** The package the last checked APK installs: this app, or its successor ([UpdateCheck.SUCCESSOR_ID]). */
-    @Volatile private var target: String? = null
-
-    /** Android installed the app under its new ID: say what's next and open it. */
-    fun moved(ctx: Context) {
-        EventLog.activity(LogEvents.service(System.currentTimeMillis(), "update", "moved", UpdateCheck.SUCCESSOR_ID), urgent = true)
-        set(State.Moved)
-        ctx.packageManager.getLaunchIntentForPackage(UpdateCheck.SUCCESSOR_ID)
-            ?.let { ctx.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
     @Volatile var state: State = State.Idle
@@ -144,9 +131,8 @@ object Installer {
         val flags = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES else @Suppress("DEPRECATION") PackageManager.GET_SIGNATURES
         val got = pm.getPackageArchiveInfo(apk.path, flags) ?: return ctx.getString(R.string.update_failed_invalid)
         val mine = pm.getPackageInfo(ctx.packageName, flags)
-        if (!UpdateCheck.acceptsPackage(ctx.packageName, got.packageName)) return ctx.getString(R.string.update_failed_invalid)
-        if (got.packageName == ctx.packageName && versionCode(got) <= versionCode(mine)) return ctx.getString(R.string.update_failed_not_newer)
-        target = got.packageName
+        if (got.packageName != ctx.packageName) return ctx.getString(R.string.update_failed_invalid)
+        if (versionCode(got) <= versionCode(mine)) return ctx.getString(R.string.update_failed_not_newer)
         val theirs = signers(got)
         // Some Android versions can't read an archive's signers; Android's installer still enforces the same key.
         if (theirs.isNotEmpty() && !UpdateCheck.sameSigner(signers(mine), theirs)) return ctx.getString(R.string.update_failed_signer)
@@ -166,7 +152,7 @@ object Installer {
     private fun install(ctx: Context, apk: File, version: String) {
         val installer = ctx.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
-            .apply { setAppPackageName(target ?: ctx.packageName) }
+            .apply { setAppPackageName(ctx.packageName) }
         val id = installer.createSession(params)
         installer.openSession(id).use { session ->
             session.openWrite("base.apk", 0, apk.length()).use { out ->

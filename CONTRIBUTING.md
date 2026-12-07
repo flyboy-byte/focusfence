@@ -28,7 +28,7 @@ Thanks for looking. Focus Fence AC is small and has one active maintainer, so a 
 JDK 17 or 21 and the Android SDK (platform 35).
 
 ```sh
-./gradlew testGithubDebugUnitTest assembleGithubDebug lintGithubDebug   # app
+./gradlew testDebugUnitTest assembleDebug lint   # app
 ./gradlew -p server test                         # server
 tools/check.sh                                   # all of it, plus the public-docs check
 ```

@@ -66,7 +66,7 @@ without evidence.
 | Feature | Status | Notes |
 |---|---|---|
 | Plan 22 step 1: a missing second model shows on Home and Checks and alerts partners; capture gap ±5 s by app type; picture boxes follow the screenshot size; timed checks pause during a screensaver | 🧪 | On `main`, not released. Unit tests only. |
-| Plan 22 step 2 + plan 23 (PR #212, draft): report page redone; goals (app + report); `fdroid` flavour with no updater and the new ID `com.flyboybyte.focusfence`; bridge for the ID move; first-run Private DNS and background checks | 🧪 | Not released, waits for the maintainer's look. Unit and node tests; report screenshots from sample data only. F-Droid MR not opened (`docs/fdroid.md`) |
+| Plan 22 step 2 + plan 23 (PR #212, draft): report page redone; goals (app + report); first-run Private DNS and background checks | 🧪 | Not released, waits for the maintainer's look. Unit and node tests; report screenshots from sample data only. F-Droid scoped and set aside (plan 11) |
 | Plan 21: each shot record says which input scored; NudeNet is read as its reference does; a second model checks candidates and doubtful findings go to quiet review | 🧪 | Released in 3.5.0; since then it ships in all builds and decides at 0.80 (3.5.1 fixed its score). Unit and parity tests only. |
 | Activity log (dns, url, app, screen, enforce, svc, integ) + diag log (bat, perf, net, err, crash, exit) | 📱 | Exports read fine with `tools/analyze_logs.py`. Schema: `specs/event-log.md`. |
 | Integrity trail (VPN/a11y/usage access/Private DNS/admin changes, restarts, log clears) | 📱 | Seen in a real export. |

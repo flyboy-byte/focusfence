@@ -163,10 +163,9 @@ sites", not "wire BlockTriage into DnsVpnService"). Put the type in the prefix, 
 
 ```sh
 tools/check.sh                # everything below plus server tests: run before pushing to main
-./gradlew testGithubDebugUnitTest   # JVM unit tests
-./gradlew assembleGithubDebug       # debug APK (the GitHub build, with the updater)
-./gradlew assembleFdroidRelease     # the F-Droid build: no updater, new app ID (plan 23)
-./gradlew lintGithubDebug
+./gradlew testDebugUnitTest   # JVM unit tests
+./gradlew assembleDebug       # debug APK
+./gradlew lint
 python3 -I tools/analyze_logs.py <export.zip>   # summarise a phone's log export
 ```
 

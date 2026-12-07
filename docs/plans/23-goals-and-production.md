@@ -9,12 +9,11 @@ released until the maintainer has seen it.
 |---|---|
 | What goals are | The owner's own goals, written by them. Not generated from app data |
 | Who sets them | The owner sets and changes them; partners see progress. Partners are told when one is removed or made easier |
-| F-Droid | Prepare everything; the maintainer opens the MR |
-| App ID | A new ID for every build (plan 11, D1 = b): F-Droid would read `app.focusfence.accountable` as a domain nobody here owns |
+| F-Droid | ~~Prepare everything~~ changed the same day: scope it only and set it aside. Keep one build and the in-app updater (no flavours) |
+| App ID | A new ID for every build, eventually (plan 11, D1 = b): F-Droid would read `app.focusfence.accountable` as a domain nobody here owns. **Not now**: "we'll do that later" |
 | Polish | Claude's pick: first-run setup, adding a partner, updates |
 
-PROPOSED (Claude): the new ID is `com.flyboybyte.focusfence`, from the maintainer's own domain. The code namespace stays
-`app.focusfence`.
+PROPOSED (Claude), for later: the new ID `com.flyboybyte.focusfence`, from the maintainer's own domain.
 
 ## Steps
 
@@ -22,9 +21,9 @@ PROPOSED (Claude): the new ID is `com.flyboybyte.focusfence`, from the maintaine
 |---|---|---|
 | 1 | Goals in the app (built 2026-12-07) | Add, tick, edit and remove goals; unit tests for the rules |
 | 2 | Goals in the report (built 2026-12-07) | Partners see each goal's week and streak; node tests; screenshots |
-| 3 | F-Droid build (built 2026-12-07; screenshots and the MR are the maintainer's) | `fdroid` flavour with no updater code, store text, recipe draft, `docs/fdroid.md` |
-| 4 | New app ID (bridge built 2026-12-07; the GitHub flip waits for the bridge release, `docs/fdroid.md`) | Both flavours build under the new ID; the old app tells its owner to install the new one |
-| 5 | Polish (built 2026-12-07: setup checks Private DNS and background running; server help link; the move between IDs) | Setup, adding a partner and updates walked through and the roughest spots fixed |
+| 3 | ~~F-Droid build~~ set aside 2026-12-07 | Scoped only: plan 11 → "Scoping, 2026-12-07". A two-flavour build was tried and rolled back (it drops the in-app updater) |
+| 4 | ~~New app ID~~ later | Decided (a new ID, plan 11 D1) but not now |
+| 5 | Polish (built 2026-12-07: setup checks Private DNS and background running; server help link) | Setup, adding a partner and updates walked through and the roughest spots fixed |
 
 ## Goals
 
@@ -44,6 +43,5 @@ PROPOSED (Claude): the new ID is `com.flyboybyte.focusfence`, from the maintaine
 | First run, "Turn on protection" | Never checked Private DNS (set to a provider, the filter sees nothing) or asked to run in the background | Both checked after the filter is on, with a button each |
 | First run, screen checks | "48-pixel copy (48 pixels across)" said twice | Reworded |
 | Partners, no server yet | Nothing said where a server comes from | "No server? How to get one" opens the README section |
-| Updates | The new app ID would have failed as "invalid" | The bridge (`docs/fdroid.md`) |
 
 Not done: phone screenshots for the store (needs a phone), a settings export/import for the move.

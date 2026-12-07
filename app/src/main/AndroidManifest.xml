@@ -10,6 +10,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Self-update: the owner taps the update notification and Android's installer still confirms. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Restart the filter after a reboot if the owner had it on (vpn/AutoStartReceiver). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Foreground-app timeline for the activity log. A special-access
@@ -21,8 +23,6 @@
 
     <!-- Needed on Android 11+ so the blocked-apps picker can list launchable apps. -->
     <queries>
-        <!-- Plan 23: the app under its old ID, which the new one offers to remove. -->
-        <package android:name="app.focusfence.accountable" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
@@ -173,9 +173,16 @@
             android:exported="false"
             android:parentActivityName=".MainActivity" />
         <activity
+            android:name=".update.UpdateActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+        <activity
             android:name=".update.WhatsNewActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
+        <receiver
+            android:name=".update.InstallResultReceiver"
+            android:exported="false" />
 
         <receiver
             android:name=".admin.FocusFenceAdminReceiver"

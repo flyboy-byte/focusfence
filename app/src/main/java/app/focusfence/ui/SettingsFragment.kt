@@ -73,13 +73,6 @@ class SettingsFragment : Fragment() {
         row(b.rowCheckNow, R.string.update_check_now, null) { checkForUpdate() }
         b.rowCheckNow.prefChevron.visibility = View.GONE
         row(b.rowWhatsNew, R.string.whats_new_title, null) { open(app.focusfence.update.WhatsNewActivity::class.java) }
-        // The F-Droid build has no updater: F-Droid installs updates and shows their notes. Only the version stays.
-        if (!app.focusfence.update.Updates.SELF_UPDATE) {
-            b.rowUpdates.root.visibility = View.GONE
-            b.rowWhatsNew.root.visibility = View.GONE
-            b.rowCheckNow.prefTitle.setText(R.string.update_from_fdroid)
-            b.rowCheckNow.root.isClickable = false
-        }
 
         // About
         row(b.rowGuide, R.string.settings_guide, null) { open(app.focusfence.SetupActivity::class.java) }
@@ -224,7 +217,6 @@ class SettingsFragment : Fragment() {
 
     /** Short summary that works offline, then an optional hop to the site in the browser (no web view, no network from the app). */
     private fun checkForUpdate() {
-        if (!app.focusfence.update.Updates.SELF_UPDATE) return
         val ctx = requireContext().applicationContext
         binding.rowCheckNow.root.isEnabled = false
         binding.rowCheckNow.prefTitle.setText(R.string.update_checking)

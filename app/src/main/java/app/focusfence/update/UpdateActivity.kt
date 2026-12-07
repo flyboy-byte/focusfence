@@ -98,7 +98,6 @@ object UpdateText {
         Installer.State.Verifying -> c.getString(R.string.update_verifying)
         Installer.State.Confirming -> c.getString(R.string.update_installing)
         is Installer.State.Failed -> s.message
-        Installer.State.Moved -> c.getString(R.string.update_moved)
     }
 }
 
@@ -111,9 +110,7 @@ class InstallResultReceiver : BroadcastReceiver() {
                 val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
                 context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
-            // Replacing this app: the "app updated" startup record covers it. Installing it under its new ID: say so.
-            PackageInstaller.STATUS_SUCCESS ->
-                if (intent.getStringExtra(PackageInstaller.EXTRA_PACKAGE_NAME) == app.focusfence.dns.UpdateCheck.SUCCESSOR_ID) Installer.moved(context)
+            PackageInstaller.STATUS_SUCCESS -> Unit // the "app updated" startup record covers it
             else -> {
                 val msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "unknown"
                 EventLog.activity(LogEvents.service(System.currentTimeMillis(), "update", "failed", msg.take(80)))

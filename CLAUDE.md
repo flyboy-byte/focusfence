@@ -20,16 +20,15 @@ export. `applicationId app.focusfence.accountable`, namespace still `app.focusfe
 ## Commands
 
 ```sh
-./gradlew assembleGithubDebug           # APK -> app/build/outputs/apk/github/debug/app-github-debug.apk
-./gradlew assembleFdroidRelease         # the F-Droid build (no updater, its own app ID; unsigned without a key)
-./gradlew testGithubDebugUnitTest       # all JVM unit tests
-./gradlew testGithubDebugUnitTest --tests 'app.focusfence.dns.BlocklistTest'          # one class
-./gradlew testGithubDebugUnitTest --tests 'app.focusfence.dns.BlocklistTest.matches*' # one method
-./gradlew lintGithubDebug               # Android lint
+./gradlew assembleDebug                 # APK -> app/build/outputs/apk/debug/app-debug.apk
+./gradlew testDebugUnitTest             # all JVM unit tests
+./gradlew testDebugUnitTest --tests 'app.focusfence.dns.BlocklistTest'          # one class
+./gradlew testDebugUnitTest --tests 'app.focusfence.dns.BlocklistTest.matches*' # one method
+./gradlew lint                          # Android lint
 tools/check.sh                          # docs check, app tests/build/lint, server tests: before pushing to main
 ```
 
-CI (`.github/workflows/android.yml`) runs `testGithubDebugUnitTest`, `assembleGithubDebug` and the F-Droid build check on pushes to `main` and on pull requests,
+CI (`.github/workflows/android.yml`) runs `testDebugUnitTest` then `assembleDebug` on pushes to `main` and on pull requests,
 and uploads the APK as artifact `focus-fence-debug-apk`. `.github/workflows/release.yml` builds a
 signed release APK on any `v*` tag and publishes a GitHub Release (see `AGENTS.md` → Releases). Instrumented tests (`app/src/androidTest/`: filter restart and
 stop, share states) run in CI's `android-integration` emulator job; everything else is the JVM suite in `app/src/test/`.
@@ -238,11 +237,6 @@ request (`sync/Api`) and records its own server's `X-FF-Server-Protocol`/`X-FF-S
 `server/src/test/.../compat/`; see AGENTS.md → Releases.
 
 ### Self-update (D-029, D-031)
-
-Two builds since plan 23: `github` (all of this; the updater lives in `src/github/`) and `fdroid` (no updater, no
-install permission, app ID `com.flyboybyte.focusfence`; `src/fdroid/` holds do-nothing stand-ins, `Updates.SELF_UPDATE`
-hides the update rows). `tools/check-fdroid.sh` enforces it. The move to the new ID and the F-Droid runbook:
-`docs/fdroid.md`.
 
 `update/Updates` checks `releases/latest` every time the app comes to the foreground (`FocusFenceApp` counts started activities; the VPN keeps the process alive, so neither process start nor `MainActivity.onCreate` means "opened") and otherwise at most every 20 minutes (Home, screen on, WorkManager backstop), remembers a newer offer for Home's banner and posts
 one notification per version. Since 2.24 the update happens in Home's banner (size, progress, errors, retry); the

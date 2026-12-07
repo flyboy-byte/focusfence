@@ -8,6 +8,5 @@ python3 tools/check_release.py
 sh server/deploy/test_install.sh
 node --test server/src/test/js/*.test.cjs
 python3 -m unittest discover -s tools/tests
-./gradlew testGithubDebugUnitTest assembleGithubDebug lintGithubDebug assembleFdroidRelease
-tools/check-fdroid.sh
+./gradlew testDebugUnitTest assembleDebug lint
 ./gradlew -p server test

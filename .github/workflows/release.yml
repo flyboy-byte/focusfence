@@ -38,7 +38,7 @@ jobs:
         run: python3 tools/check_protocol.py
 
       - name: Run unit tests
-        run: ./gradlew testGithubDebugUnitTest
+        run: ./gradlew testDebugUnitTest
 
       - name: Prepare signing key
         env:
@@ -72,12 +72,12 @@ jobs:
           fi
 
       - name: Build signed release APK
-        run: ./gradlew assembleGithubRelease
+        run: ./gradlew assembleRelease
 
       - name: Verify signature and name the APK
         run: |
           apk="focus-fence-accountable-${{ github.ref_name }}.apk"
-          cp app/build/outputs/apk/github/release/app-github-release.apk "$apk"
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
           signer=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
           # Fails the job if the APK isn't validly signed.
           "$signer" verify --print-certs "$apk" | tee signer.txt

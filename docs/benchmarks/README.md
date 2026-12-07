@@ -30,7 +30,7 @@ debug APK; nothing it does touches `app/` source or `app/build.gradle.kts`.
 ## Reproducing
 
 ```sh
-adb install -r app/build/outputs/apk/github/debug/app-github-debug.apk   # once per build
+adb install -r app/build/outputs/apk/debug/app-debug.apk   # once per build
 scripts/battery-bench.sh <scenario-name> <seconds>
 ```
 
