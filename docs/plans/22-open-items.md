@@ -11,7 +11,7 @@ A step is done when its "done when" holds; strike it through and date it.
 |---|---|---|---|---|
 | 0 | ~~Clear the queue~~ (2026-12-07) | #205 to #209 merged, #210 and #211 closed, three old branches deleted | No open PRs except #195 | none |
 | 1 | Screen checks | Second-model warning; speed by app type; other screen sizes; pause during a screensaver (built 2026-12-07) | Unit tests pass and each is seen on a phone | app 3.6.2 |
-| 2 | Clearer report | The partner can tell detection, protection off, missing data and nothing found apart | A fixture for each of the four reads differently on the report page | server 2.6.0 (carries #205) |
+| 2 | Report redo | The whole report page redone; the four states are part of it. Built 2026-12-07 on branch `report-redo`, waiting for the maintainer's look | Node tests for each state; screenshots of each case | server 2.6.0 (carries #205) |
 | 3 | Replies to alerts | A partner answers an alert; the owner sees it in the app | Two phones and a browser: reply sent, shown once | app 3.7.0, server |
 | 4 | Toolchain | Kotlin 2, Android build tools, server library, image runtime; Dependabot security updates on | Tests, emulator job and a phone install over the old build; model scores unchanged | its own release |
 
@@ -36,8 +36,11 @@ Hot mode and same-screen backoff stay as they are. No per-app history.
 Picture crops assume screenshot pixels equal screen coordinates (plan 15, A6). Scale the boxes when the two sizes
 differ, and cover it with unit tests.
 
-### Clearer report
-Builds on `static/report-coverage.js`, which already knows "silent" and "incomplete".
+### Report redo
+One headline (all clear, things to look at, protection off, silent, or gaps), a 7-day strip where a tap shows that day,
+pictures, what happened (routine lines folded), what's missing, and app/site/blocked lists folded under More detail.
+Rules in `static/report-model.js`, tested in node. Days before the first summary (a new phone or partner) show as no
+data without counting as a gap. Release waits for the maintainer's look.
 
 ### Replies to alerts
 Plan 12 §4. Open: fixed replies or free text. Free text would be sealed like the report, because alert text is

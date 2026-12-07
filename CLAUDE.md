@@ -168,7 +168,9 @@ cursor; the server (`Alerts.receiveBatch`) records feed lines, cursor and staged
 adds nothing. The cursor must only rise: `EventLog.init` takes the larger of the saved counter and the log's last
 line. A 404 from a level 2 server falls back to `/v1/alerts`. Queued mail is rechecked at send time (recipient,
 level, quiet hours). `static/report-coverage.js` decides what the report may claim ("silent", "incomplete");
-`static/report-reader.js` tries every key the browser holds.
+`static/report-reader.js` tries every key the browser holds. Since plan 22 the page is one headline, a 7-day
+strip (each day all clear, needs a look, protection off or no data) and what happened; `static/report-model.js` holds
+those rules (node tests in `server/src/test/js/`) and `report.js` draws them.
 
 ### Screenshot flagging (D-025, D-037, D-038)
 

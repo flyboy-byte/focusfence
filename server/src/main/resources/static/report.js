@@ -143,122 +143,11 @@
   }
   if (page !== 'report') return;
 
-  // The check-in time is written by the server in its own time zone; say it in the reader's terms instead.
-  var seen = document.getElementById('seen');
-  if (seen && +seen.getAttribute('data-t') > 0) {
-    var st = +seen.getAttribute('data-t');
-    seen.textContent = (seen.getAttribute('data-online') === '1' ? 'Last check-in ' : 'Silent since ') + ago(st) + ' (' + hm(st) + ')';
-  }
+  // ---- the report (plan 22): one answer, the week day by day, then what happened ----
+  var M = window.reportModel;
   var box = document.getElementById('report');
-  function show(nodes) { box.textContent = ''; nodes.forEach(function (n) { box.appendChild(n); }); }
-
-  function pairs(s) {
-    var out = {};
-    String(s || '').split('\n').forEach(function (line) {
-      var i = line.lastIndexOf('\t');
-      if (i <= 0) return;
-      var n = parseInt(line.slice(i + 1), 10);
-      if (!isNaN(n)) out[line.slice(0, i)] = (out[line.slice(0, i)] || 0) + n;
-    });
-    return out;
-  }
-  function addInto(acc, s) { var p = pairs(s); for (var k in p) acc[k] = (acc[k] || 0) + p[k]; }
-  function top(acc, n) {
-    return Object.keys(acc).map(function (k) { return [k, acc[k]]; })
-      .sort(function (a, b) { return b[1] - a[1]; }).slice(0, n);
-  }
-
-  function merge(digests) {
-    var m = { off: 0, offDays: {}, missing: 0, net: 0, lookups: 0, blocked: 0, enforce: 0, flagged: 0, events: [],
-      lists: { cats: {}, cat_hosts: {}, apps_min: {}, sites: {}, top_blocked: {} }, from: null, to: null };
-    digests.sort(function (a, b) { return (a.from || 0) - (b.from || 0); }).forEach(function (d) {
-      m.off += +d.off_min || 0; m.missing += +d.missing || 0;
-      // Which days it was off, so "off for 130 minutes" says when: a week-old outage isn't news from today.
-      if (+d.off_min > 0) {
-        var day = new Date(+d.to || 0).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
-        m.offDays[day] = (m.offDays[day] || 0) + (+d.off_min);
-      } m.net += +d.net_trouble || 0; m.lookups += +d.lookups || 0;
-      m.blocked += +d.blocked || 0; m.enforce += +d.enforce || 0; m.flagged += +d.flagged_shots || 0;
-      // A change has no time of its own: it happened within its slice, so it is shown under that slice's day.
-      String(d.events || '').split('\n').forEach(function (e) { if (e.trim()) m.events.push({ t: +d.to || 0, from: +d.from || 0, text: e }); });
-      for (var k in m.lists) addInto(m.lists[k], d[k]);
-      if (m.from == null || d.from < m.from) m.from = d.from;
-      if (m.to == null || d.to > m.to) m.to = d.to;
-    });
-    m.events = m.events.slice(-200);
-    return m;
-  }
-
-  // A table you can sort (tap a heading) and filter (type), instead of one long list.
-  function sortable(title, acc, unit) {
-    var rows = Object.keys(acc).map(function (k) { return [k, acc[k]]; });
-    var wrap = el('div');
-    if (!rows.length) { wrap.appendChild(el('p', 'Nothing in this period.', 'muted')); return wrap; }
-    var by = 1, desc = true, q = '';
-    var max = rows.reduce(function (a, r) { return Math.max(a, r[1]); }, 1);
-    var input = el('input', null, 'filter'); input.placeholder = 'Filter ' + title.toLowerCase();
-    var t = el('table', null, 'sort');
-    function draw() {
-      t.textContent = '';
-      var head = el('tr');
-      [[title, 0, ''], [unit, 1, 'n']].forEach(function (h) {
-        var th = el('th', h[0] + (by === h[1] ? (desc ? ' \u2193' : ' \u2191') : ''), h[2]);
-        th.addEventListener('click', function () { if (by === h[1]) desc = !desc; else { by = h[1]; desc = h[1] === 1; } draw(); });
-        head.appendChild(th);
-      });
-      t.appendChild(head);
-      rows.filter(function (r) { return !q || r[0].toLowerCase().indexOf(q) >= 0; })
-        .sort(function (a, b) { var c = by === 1 ? a[1] - b[1] : a[0].localeCompare(b[0]); return desc ? -c : c; })
-        .slice(0, 100).forEach(function (r) {
-          var tr = el('tr'), name = el('td'), bar = el('span', null, 'bar');
-          name.appendChild(el('span', r[0]));
-          // The row's share of the biggest value, so the list reads at a glance without comparing numbers.
-          bar.style.width = Math.max(2, Math.round(100 * r[1] / max)) + '%';
-          name.appendChild(bar);
-          tr.appendChild(name); tr.appendChild(el('td', r[1], 'n')); t.appendChild(tr);
-        });
-    }
-    input.addEventListener('input', function () { q = input.value.trim().toLowerCase(); draw(); });
-    draw();
-    if (rows.length > 8) wrap.appendChild(input);
-    wrap.appendChild(t);
-    return wrap;
-  }
-
-  function seg(labels, on, pick) {
-    var bar = el('div', null, 'seg');
-    labels.forEach(function (l, i) {
-      var b = el('button', l, i === on ? 'on' : ''); b.type = 'button';
-      b.addEventListener('click', function () { pick(i); });
-      bar.appendChild(b);
-    });
-    return bar;
-  }
-
-  // Phase 2 level B: a shot the owner chose to share, already shrunk to at most 48 px on the phone. Painted as
-  // raw pixels on a canvas (no image decoder, no img-src), and refused if larger than the phone's ceiling.
-  var SHOT_MAX = 48;
-  function shotNode(s) {
-    var w = +s.w, h = +s.h, raw;
-    if (!(w >= 1 && h >= 1 && w <= SHOT_MAX && h <= SHOT_MAX)) return null;
-    try { raw = atob(String(s.rgb || '')); } catch (e) { return null; }
-    if (raw.length !== w * h * 3) return null;
-    var c = el('canvas'); c.width = w; c.height = h;
-    c.style.width = '200px'; c.style.height = Math.round(200 * h / w) + 'px'; c.style.borderRadius = '8px';
-    var ctx = c.getContext('2d'), img = ctx.createImageData(w, h);
-    for (var i = 0; i < w * h; i++) {
-      img.data[i * 4] = raw.charCodeAt(i * 3); img.data[i * 4 + 1] = raw.charCodeAt(i * 3 + 1);
-      img.data[i * 4 + 2] = raw.charCodeAt(i * 3 + 2); img.data[i * 4 + 3] = 255;
-    }
-    ctx.putImageData(img, 0, 0);
-    var box = el('div', null, 'card');
-    box.appendChild(c);
-    if (s.auto) box.appendChild(el('p', 'Sent automatically', 'tag'));
-    box.appendChild(el('p', String(s.app || 'An app') + (s.auto ? ' · flagged ' : ' · shared ') + String(s.label || '') + (+s.pct ? ' ' + (+s.pct) + '%' : '') + ' · ' +
-      new Date(+s.shot_t || +s.t || 0).toLocaleString(), 'muted'));
-    if (s.note) box.appendChild(el('p', '“' + String(s.note).slice(0, 200) + '”'));
-    return box;
-  }
+  var hero = document.getElementById('hero');
+  function show(nodes) { box.textContent = ''; nodes.forEach(function (n) { if (n) box.appendChild(n); }); }
 
   function ago(t) {
     var m = Math.round((Date.now() - t) / 60000);
@@ -269,198 +158,281 @@
   }
   function hm(t) { return new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }
   function dayName(t) { return new Date(t).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }); }
-  // Server alerts that are bad news; "checking in again" is good news and shown plainly.
-  function alarming(text) { return !/checking in again|running again|turned on\b|→ (true|running)$/.test(text); }
-  // The first sentence is enough in a summary; the timeline has the full text.
-  function short(text) { var i = text.indexOf('. '); return i > 0 ? text.slice(0, i + 1) : text; }
-
-  // One bar per day: blocked lookups, with protection-off minutes and changes called out under it.
-  function dayBars(digests) {
-    var days = {}, order = [];
-    digests.forEach(function (d) {
-      var key = new Date(+d.to || 0).toDateString();
-      if (!days[key]) { days[key] = { t: +d.to || 0, blocked: 0, off: 0, changes: 0, flagged: 0 }; order.push(key); }
-      var x = days[key];
-      x.blocked += +d.blocked || 0; x.off += +d.off_min || 0; x.flagged += +d.flagged_shots || 0;
-      x.changes += String(d.events || '').split('\n').filter(function (e) { return e.trim(); }).length;
-    });
-    var max = order.reduce(function (a, k) { return Math.max(a, days[k].blocked); }, 1);
-    var wrap = el('div', null, 'days');
-    order.sort(function (a, b) { return days[a].t - days[b].t; }).forEach(function (k) {
-      var x = days[k], row = el('div', null, 'dayrow');
-      row.appendChild(el('span', new Date(x.t).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' }), 'dl'));
-      var track = el('span', null, 'track'), fill = el('span', null, 'fill');
-      fill.style.width = Math.max(1, Math.round(100 * x.blocked / max)) + '%';
-      track.appendChild(fill); row.appendChild(track);
-      var notes = [x.blocked + ' blocked'];
-      if (x.off) notes.push(x.off + ' min off');
-      if (x.flagged) notes.push(x.flagged + ' flagged');
-      row.appendChild(el('span', notes.join(' · '), x.off ? 'dn bad' : 'dn muted'));
-      wrap.appendChild(row);
-    });
-    return wrap;
+  function when(t) {
+    var d = new Date(t), today = new Date();
+    if (d.toDateString() === today.toDateString()) return 'today ' + hm(t);
+    var y = new Date(today.getTime() - 864e5);
+    if (d.toDateString() === y.toDateString()) return 'yesterday ' + hm(t);
+    return d.toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + hm(t);
   }
 
-  // Alerts (exact times, from the server) and setting changes (from the report, by slice) in one list, newest first.
-  // The server keeps a limited number of alerts: say so rather than let a short list look like a quiet week.
-  var truncated = false;
-  function timeline(alerts, events) {
-    var items = alerts.map(function (a) { return { t: a.t, text: a.text, kind: alarming(a.text) ? 'alert' : 'good', exact: true }; })
-      .concat(events.map(function (e) { return { t: e.t, text: e.text, kind: 'change', exact: false }; }))
-      .sort(function (a, b) { return b.t - a.t; });
-    // A recovery says how long the filter had been off, so a gap reads as one.
-    var stoppedAt = 0;
-    items.slice().reverse().forEach(function (it) {
-      if (it.text.indexOf('Website filter stopped') === 0) stoppedAt = stoppedAt || it.t;
-      else if (it.text.indexOf('Website filter running again') === 0 && stoppedAt) {
-        var min = Math.max(1, Math.round((it.t - stoppedAt) / 60000));
-        it.text = short(it.text).replace(/\.$/, '') + ' (off for about ' + (min < 120 ? min + ' min' : Math.round(min / 60) + ' h') + ')';
-        stoppedAt = 0;
-      }
-    });
-    var body = el('div');
-    if (!items.length) body.appendChild(el('p', 'No events in the available records for this period.', 'muted'));
-    // The same news again and again on one day is one line with a count and when it started.
-    var grouped = [];
-    items.forEach(function (it) {
-      var prev = grouped[grouped.length - 1];
-      if (prev && prev.text === it.text && prev.kind === it.kind && dayName(prev.t) === dayName(it.t)) { prev.n++; prev.first = it.t; }
-      else grouped.push({ t: it.t, text: it.text, kind: it.kind, exact: it.exact, n: 1, first: it.t });
-    });
-    var lastDay = '';
-    grouped.forEach(function (it) {
-      var day = dayName(it.t);
-      if (day !== lastDay) { body.appendChild(el('p', day, 'day')); lastDay = day; }
-      var row = el('div', null, 'ev ' + it.kind);
-      row.appendChild(el('span', it.exact ? 'Alert · ' + hm(it.t) : 'Summary · by ' + hm(it.t), 'evt'));
-      row.appendChild(el('span', it.n > 1 ? it.text + ' (' + it.n + ' times since ' + hm(it.first) + ')' : it.text));
-      body.appendChild(row);
-    });
-    if (truncated) body.appendChild(el('p', 'Older alerts are no longer kept on the server.', 'muted'));
-    return body;
+  // Line icons, drawn from fixed paths (never from report text).
+  var PATHS = {
+    clear: 'M5 12.5l4.5 4.5L19 7.5',
+    look: 'M12 6.5v7M12 17.5v.01',
+    off: 'M12 3l7.5 3v5.5c0 4.6-3.1 8.2-7.5 9.5-4.4-1.3-7.5-4.9-7.5-9.5V6zM4 4l16 16',
+    silent: 'M9.2 9.5a2.8 2.8 0 1 1 3.9 2.6c-.7.3-1.1.9-1.1 1.6v.6M12 17.5v.01',
+    partial: 'M5 12h3M10.5 12h3M16 12h3',
+    none: 'M7 12h10',
+    picture: 'M4 6h16v12H4zM4 15l4.5-4 4 3.5 2.5-2 5 4.5M15.5 9.5v.01',
+    chevron: 'M9 6l6 6-6 6',
+  };
+  function icon(name, cls) {
+    var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+    if (cls) s.setAttribute('class', cls);
+    p.setAttribute('d', PATHS[name] || PATHS.none);
+    s.appendChild(p);
+    return s;
   }
+  var STATE_WORDS = { clear: 'All clear', look: 'Needs a look', off: 'Protection off', none: 'No data' };
 
-  // The same news more than once is one line with a count; "still off after 4 h" and "after 8 h" are the same news.
-  function repeats(alerts) {
-    var groups = {}, order = [];
-    alerts.slice().sort(function (a, b) { return a.t - b.t; }).forEach(function (a) {
-      var key = short(a.text).replace(/ after \d+ (min|h)$/, '');
-      if (!groups[key]) { groups[key] = { n: 0 }; order.push(key); }
-      var g = groups[key]; g.n++; g.t = a.t; g.text = short(a.text);
-    });
-    return order.map(function (k) { return groups[k]; }).sort(function (a, b) { return b.t - a.t; });
+  // ---- the headline (the server drew a first version without the key; this replaces it) ----
+  var seenAt = hero ? +hero.getAttribute('data-seen') || 0 : 0;
+  function drawHero(v) {
+    if (!hero) return;
+    hero.className = 'hero ' + v.state;
+    hero.textContent = '';
+    var ic = el('span', null, 'ic'); ic.appendChild(icon(v.state === 'partial' ? 'partial' : v.state)); hero.appendChild(ic);
+    var body = el('div', null, 'hb');
+    body.appendChild(el('b', v.title, 'ht'));
+    var detail = v.detail || '';
+    if (v.since) detail = 'Since ' + when(v.since) + ' (' + ago(v.since) + '). ' + detail;
+    if (detail) body.appendChild(el('p', detail, 'hd'));
+    if (seenAt > 0 && v.state !== 'silent') body.appendChild(el('p', 'Last check-in ' + ago(seenAt) + ' · ' + hm(seenAt), 'hm'));
+    hero.appendChild(body);
   }
+  // Before the report opens: the server's words, in the reader's own time.
+  var seen = document.getElementById('seen');
+  if (seen && seenAt > 0) seen.textContent = (seen.getAttribute('data-online') === '1' ? 'Last check-in ' : 'Silent since ') + ago(seenAt) + ' (' + hm(seenAt) + ')';
 
-  var state = { range: 1, tab: 0 };
-  var reportStatus = { online: seen ? seen.getAttribute('data-online') === '1' : null, alertsAvailable: false, truncated: false, unreadable: [] };
+  // ---- the week ----
+  var view = { day: null, routine: false, tab: 0 };
+  var data = null; // the built model
 
-  function coverageCard(digests, cut, now) {
-    var coverage = window.reportCoverage(digests, cut, now, reportStatus);
-    var card = el('div', null, 'card');
-    var headings = { silent: 'Device silent', partial: 'Incomplete activity coverage', available: 'Activity summaries available' };
-    card.appendChild(el('h2', headings[coverage.state]));
-    coverage.reasons.forEach(function (reason) { card.appendChild(el('p', reason, 'muted')); });
-    if (coverage.state === 'available') card.appendChild(el('p', 'This report summarizes activity recorded by the phone’s enabled checks.', 'muted'));
+  function weekCard(model) {
+    var card = el('section', null, 'card week');
+    var head = el('div', null, 'head');
+    head.appendChild(el('h2', 'This week'));
+    head.appendChild(el('span', view.day == null ? 'Tap a day' : '', 'muted'));
+    card.appendChild(head);
+    var row = el('div', null, 'wk');
+    model.days.forEach(function (d, i) {
+      var b = el('button', null, 'wd ' + d.state + (view.day === i ? ' sel' : '') + (d.today ? ' today' : ''));
+      b.type = 'button';
+      b.setAttribute('aria-pressed', view.day === i ? 'true' : 'false');
+      b.setAttribute('aria-label', dayName(d.start) + ': ' + STATE_WORDS[d.state]);
+      b.appendChild(el('span', d.today ? 'Today' : new Date(d.start).toLocaleDateString(undefined, { weekday: 'short' }), 'wl'));
+      var sq = el('span', null, 'sq'); sq.appendChild(icon(d.state)); b.appendChild(sq);
+      b.appendChild(el('span', new Date(d.start).getDate(), 'wn'));
+      b.addEventListener('click', function () { view.day = view.day === i ? null : i; view.routine = false; draw(); });
+      row.appendChild(b);
+    });
+    card.appendChild(row);
+    var legend = el('div', null, 'legend');
+    ['clear', 'look', 'off', 'none'].forEach(function (s) {
+      if (!model.days.some(function (d) { return d.state === s; })) return;
+      var l = el('span', null, 'lg ' + s); l.appendChild(el('i')); l.appendChild(document.createTextNode(STATE_WORDS[s]));
+      legend.appendChild(l);
+    });
+    card.appendChild(legend);
     return card;
   }
-  var RANGES = [['Today', 24 * 3600e3], ['7 days', 7 * 24 * 3600e3]];
 
-  function render(allDigests, allShots, allAlerts) {
-    var now = Date.now();
-    var cut = now - RANGES[state.range][1];
-    var alerts = allAlerts.filter(function (a) { return a.t >= cut; });
-    var digests = allDigests.filter(function (d) { return (+d.to || 0) >= cut; });
-    var shots = allShots.filter(function (s) { return (+s.shot_t || +s.t || 0) >= cut; });
-    var m = merge(digests);
-    var NET = /^Filter problem: (degraded|upstream_down)$/;
-    m.net += m.events.filter(function (e) { return NET.test(e.text); }).length;
-    m.events = m.events.filter(function (e) { return !NET.test(e.text); });
-    // A protection change is both a server alert (exact time) and a line in its report slice: show it once, as the alert.
-    m.events = m.events.filter(function (e) {
-      return !alerts.some(function (a) { return a.text === e.text && a.t >= e.from - 60e3 && a.t <= e.t + 60e3; });
-    });
-
-    var range = seg(RANGES.map(function (r) { return r[0]; }), state.range, function (i) { state.range = i; render(allDigests, allShots, allAlerts); });
-    shots.sort(function (a, b) { return (+b.shot_t || +b.t || 0) - (+a.shot_t || +a.t || 0); });
-    var out = [coverageCard(digests, cut, now)];
-    if (!digests.length && !shots.length) {
-      out.push(range);
-      out.push(el('p', 'No report data in this period.', 'muted'));
-      if (alerts.length) out.push(timeline(alerts, []));
-      return show(out);
+  // ---- pictures: at most 48 px, painted pixel by pixel (no image decoder, no img-src) ----
+  var SHOT_MAX = 48;
+  function canvasOf(s) {
+    var w = +s.w, h = +s.h, raw;
+    if (!(w >= 1 && h >= 1 && w <= SHOT_MAX && h <= SHOT_MAX)) return null;
+    try { raw = atob(String(s.rgb || '')); } catch (e) { return null; }
+    if (raw.length !== w * h * 3) return null;
+    var c = el('canvas'); c.width = w; c.height = h;
+    var ctx = c.getContext('2d'), img = ctx.createImageData(w, h);
+    for (var i = 0; i < w * h; i++) {
+      img.data[i * 4] = raw.charCodeAt(i * 3); img.data[i * 4 + 1] = raw.charCodeAt(i * 3 + 1);
+      img.data[i * 4 + 2] = raw.charCodeAt(i * 3 + 2); img.data[i * 4 + 3] = 255;
     }
+    ctx.putImageData(img, 0, 0);
+    return c;
+  }
+  function pictureCard(s) {
+    var c = canvasOf(s);
+    if (!c) return null;
+    var card = el('figure', null, 'pic');
+    card.appendChild(c);
+    var cap = el('figcaption');
+    cap.appendChild(el('b', s.auto ? 'Flagged' : 'Shared by them', s.auto ? 'tag look' : 'tag'));
+    cap.appendChild(el('span', String(s.app || 'An app') + ' · ' + when(+s.shot_t || +s.t || 0), 'muted'));
+    if (s.note) cap.appendChild(el('q', String(s.note).slice(0, 200)));
+    card.appendChild(cap);
+    return card;
+  }
+  function picturesSection(pics) {
+    if (!pics.length) return null;
+    var sec = el('section', null, 'card');
+    var head = el('div', null, 'head');
+    head.appendChild(el('h2', 'Pictures'));
+    head.appendChild(el('span', pics.length + '', 'count'));
+    sec.appendChild(head);
+    var strip = el('div', null, 'pics');
+    pics.slice(0, 30).forEach(function (s) { var n = pictureCard(s); if (n) strip.appendChild(n); });
+    sec.appendChild(strip);
+    var more = el('details', null, 'about');
+    more.appendChild(el('summary', 'About these pictures'));
+    more.appendChild(el('p', 'A flagged picture comes to you about 10 minutes after the phone’s check finds it. It is shrunk to 48 pixels on the phone on purpose, so the clear picture never leaves it. The checks are sometimes wrong: read any note before assuming the worst.', 'muted'));
+    sec.appendChild(more);
+    return sec;
+  }
 
-    // Summary first: the answer to "is it on, and did anything happen".
-    var attn = el('div', null, 'card attn');
-    attn.appendChild(el('h2', 'Needs attention'));
-    var items = [];
-    if (m.off > 0) {
-      var when = Object.keys(m.offDays).map(function (k) { return k + ' (' + m.offDays[k] + ' min)'; }).join(', ');
-      items.push(['Protection was off for ' + m.off + ' minutes in this period: ' + when + '.', 'bad']);
+  // ---- what happened ----
+  function itemRow(it) {
+    var row = el('div', null, 'it ' + it.kind);
+    row.appendChild(el('span', hm(it.t), 'tm'));
+    var b = el('div', null, 'tx');
+    var text = it.text;
+    if (it.offMin) text = text.replace(/\.$/, '') + ' (off for ' + M.duration(it.offMin) + ')';
+    b.appendChild(el('span', text));
+    var sub = [];
+    if (it.n > 1) sub.push(it.n + ' times since ' + hm(it.first));
+    if (!it.exact) sub.push('around then, from the activity summary');
+    if (sub.length) b.appendChild(el('span', sub.join(' · '), 'sub'));
+    row.appendChild(b);
+    return row;
+  }
+  function happenedSection(model) {
+    var sec = el('section', null, 'card');
+    var head = el('div', null, 'head');
+    var day = view.day == null ? null : model.days[view.day];
+    head.appendChild(el('h2', day ? dayName(day.start) : 'What happened'));
+    if (day) {
+      var back = el('button', 'Whole week', 'link'); back.type = 'button';
+      back.addEventListener('click', function () { view.day = null; draw(); });
+      head.appendChild(back);
     }
-    if (m.missing > 0) items.push([m.missing + ' records are missing from the log (deleted or lost).', 'bad']);
-    repeats(alerts.filter(function (a) { return alarming(a.text); })).slice(0, 5).forEach(function (g) {
-      var when = dayName(g.t).split(',')[0] + ' ' + hm(g.t);
-      items.push([g.n > 1 ? g.text + ' \u00d7 ' + g.n + ', last ' + when : when + ': ' + g.text, 'bad']);
-    });
-    if (m.flagged > 0 && !shots.length) items.push([m.flagged + ' flagged screenshot' + (m.flagged === 1 ? '' : 's') + ', none shared in this period.', '']);
-    if (!digests.length) attn.appendChild(el('p', 'No activity summary is available in this period.', 'muted'));
-    else if (!items.length && reportStatus.alertsAvailable) attn.appendChild(el('p', 'No alerts or protection interruptions in the available records.', 'muted'));
-    items.forEach(function (x) { attn.appendChild(el('p', x[0], x[1])); });
-    out.push(attn);
-    // What a partner most needs to see is not left behind a tab.
-    if (shots.length) {
-      out.push(el('h2', 'Shared pictures'));
-      var thumbs = el('div', null, 'thumbs');
-      shots.slice(0, 3).forEach(function (s) { var nd = shotNode(s); if (nd) thumbs.appendChild(nd); });
-      out.push(thumbs);
-      if (shots.length > 3) {
-        var all = el('button', 'See all ' + shots.length); all.type = 'button';
-        all.addEventListener('click', function () { state.tab = 1; render(allDigests, allShots, allAlerts); document.getElementById('tabs').scrollIntoView(); });
-        out.push(all);
-      }
+    sec.appendChild(head);
+    if (day) {
+      var facts = [STATE_WORDS[day.state]];
+      if (day.offMin) facts.push('filter off ' + M.duration(day.offMin));
+      if (day.digests.length) facts.push(day.blocked + ' blocked');
+      sec.appendChild(el('p', facts.join(' · '), 'chip ' + day.state));
     }
-    var stats = el('div', null, 'stats');
-    [['Alerts', alerts.filter(function (a) { return alarming(a.text); }).length], ['Changes', m.events.length], ['Blocked', m.blocked], ['Flagged incidents', m.flagged], ['Pictures available', shots.length]].forEach(function (s) {
-      var c = el('div', null, 'stat'); c.appendChild(el('b', s[1])); c.appendChild(el('span', s[0], 'muted')); stats.appendChild(c);
+    var all = (day ? day.items : model.items).filter(function (it) { return !it.picture; }).slice().reverse();
+    var routine = all.filter(function (it) { return it.kind === 'info'; });
+    var shown = view.routine ? all : all.filter(function (it) { return it.kind !== 'info'; });
+    if (!shown.length) {
+      var empty = day && day.state === 'none' ? 'No report covers this day. The phone may have been off, out of signal, or not set up yet.'
+        : day ? 'Nothing that needs a look on this day.' : 'Nothing that needs a look this week.';
+      sec.appendChild(el('p', empty, 'empty'));
+    }
+    var lastDay = '';
+    shown.slice(0, 150).forEach(function (it) {
+      var dn = dayName(it.t);
+      if (!day && dn !== lastDay) { sec.appendChild(el('p', dn, 'dayhead')); lastDay = dn; }
+      sec.appendChild(itemRow(it));
     });
-    if (digests.length) out.push(stats);
-    if (m.net > 0) out.push(el('p', 'Bad network ' + m.net + (m.net === 1 ? ' time' : ' times') + '. That is the phone\u2019s connection, not the filter being off.', 'muted'));
-    if (m.to) out.push(el('p', 'Latest data ' + ago(m.to) + ' (' + hm(m.to) + '). New data arrives about every 15 minutes; alerts come at once.', 'muted'));
-    out.push(range);
-    if (state.range === 1 && digests.length) { out.push(el('h2', 'Day by day')); out.push(dayBars(digests)); }
+    if (routine.length) {
+      var t = el('button', view.routine ? 'Hide routine lines' : 'Show ' + routine.length + ' routine line' + (routine.length === 1 ? '' : 's'), 'link more');
+      t.type = 'button';
+      t.addEventListener('click', function () { view.routine = !view.routine; draw(); });
+      sec.appendChild(t);
+    }
+    if (truncated) sec.appendChild(el('p', 'Older alerts are no longer kept on the server.', 'muted'));
+    return sec;
+  }
 
-    var tabs = ['Timeline', 'Pictures', 'Apps', 'Blocked'];
-    var tabBar = seg(tabs, state.tab, function (i) { state.tab = i; render(allDigests, allShots, allAlerts); });
-    tabBar.id = 'tabs';
-    out.push(tabBar);
-    var body = el('div', null, 'card');
-    if (state.tab === 0) {
-      body.appendChild(timeline(alerts, m.events));
-    } else if (state.tab === 1) {
-      if (!shots.length) body.appendChild(el('p', 'No screenshots shared in this period.', 'muted'));
-      else body.appendChild(el('p', 'Flagged screenshots go to you automatically about 10 minutes after the AI flags them; the owner can add a note but can\u2019t stop them. They are shrunk to 48 pixels on the phone on purpose: the clear image never leaves it. The AI is often wrong, so read the note before assuming the worst.', 'muted'));
-      // Group nearby pictures for display. The phone counts actual incidents separately.
-      var last = null;
-      shots.slice(0, 50).forEach(function (s) {
-        var nd = shotNode(s); if (!nd) return;
-        var t = +s.shot_t || +s.t || 0;
-        if (!last || last.app !== s.app || last.t - t > 600e3) {
-          body.appendChild(el('h2', String(s.app || 'Picture') + ', ' + dayName(t) + ' ' + hm(t)));
-        }
-        last = { app: s.app, t: t };
-        body.appendChild(nd);
+  function gapsSection(model) {
+    if (model.coverage.state === 'available' || model.verdict.state === 'silent') return null;
+    var d = el('details', null, 'card gaps');
+    var s = el('summary'); s.appendChild(el('span', 'Some of this week is missing')); d.appendChild(s);
+    var ul = el('ul');
+    model.coverage.reasons.forEach(function (r) { ul.appendChild(el('li', r)); });
+    d.appendChild(ul);
+    return d;
+  }
+
+  // ---- more detail: sortable lists, for the week or the chosen day ----
+  function list(title, acc, unit, heading) {
+    var rows = Object.keys(acc).map(function (k) { return [k, acc[k]]; });
+    var wrap = el('div', null, 'list');
+    if (heading) wrap.appendChild(el('h3', heading));
+    if (!rows.length) { wrap.appendChild(el('p', 'Nothing here.', 'muted')); return wrap; }
+    var by = 1, desc = true, q = '';
+    var max = rows.reduce(function (a, r) { return Math.max(a, r[1]); }, 1);
+    var input = el('input', null, 'filter'); input.placeholder = 'Filter'; input.type = 'search';
+    var t = el('table', null, 'sort');
+    function paint() {
+      t.textContent = '';
+      var head = el('tr');
+      [[title, 0, ''], [unit, 1, 'n']].forEach(function (h) {
+        var th = el('th', h[0] + (by === h[1] ? (desc ? ' ↓' : ' ↑') : ''), h[2]);
+        th.addEventListener('click', function () { if (by === h[1]) desc = !desc; else { by = h[1]; desc = h[1] === 1; } paint(); });
+        head.appendChild(th);
       });
-    } else if (state.tab === 2) {
-      body.appendChild(el('h2', 'App time')); body.appendChild(sortable('App', m.lists.apps_min, 'Minutes'));
-      body.appendChild(el('h2', 'Browser sites')); body.appendChild(sortable('Site', m.lists.sites, 'Visits'));
-    } else {
-      body.appendChild(el('h2', 'By category')); body.appendChild(sortable('Category', m.lists.cats, 'Blocked'));
-      body.appendChild(el('h2', 'Category sites')); body.appendChild(sortable('Site', m.lists.cat_hosts, 'Blocked'));
-      body.appendChild(el('h2', 'Most blocked')); body.appendChild(sortable('Address', m.lists.top_blocked, 'Blocked'));
+      t.appendChild(head);
+      rows.filter(function (r) { return !q || r[0].toLowerCase().indexOf(q) >= 0; })
+        .sort(function (a, b) { var c = by === 1 ? a[1] - b[1] : a[0].localeCompare(b[0]); return desc ? -c : c; })
+        .slice(0, 100).forEach(function (r) {
+          var tr = el('tr'), name = el('td'), bar = el('span', null, 'bar');
+          name.appendChild(el('span', r[0]));
+          bar.style.width = Math.max(2, Math.round(100 * r[1] / max)) + '%';
+          name.appendChild(bar);
+          tr.appendChild(name); tr.appendChild(el('td', Number(r[1]).toLocaleString(), 'n')); t.appendChild(tr);
+        });
     }
-    out.push(body);
-    show(out);
+    input.addEventListener('input', function () { q = input.value.trim().toLowerCase(); paint(); });
+    paint();
+    if (rows.length > 8) wrap.appendChild(input);
+    wrap.appendChild(t);
+    return wrap;
+  }
+  function detailSection(model) {
+    var day = view.day == null ? null : model.days[view.day];
+    var digests = day ? day.digests : model.digests;
+    if (!digests.length) return null;
+    var x = M.details(digests);
+    var d = el('details', null, 'card more');
+    if (view.detailOpen) d.open = true;
+    d.addEventListener('toggle', function () { view.detailOpen = d.open; });
+    var s = el('summary'); s.appendChild(el('span', 'More detail' + (day ? ' for this day' : ''))); d.appendChild(s);
+    var stats = el('div', null, 'stats');
+    [[x.lookups, 'lookups'], [x.blocked, 'blocked'], [x.net + model.net, 'bad network']].forEach(function (p) {
+      var c = el('div', null, 'stat'); c.appendChild(el('b', Number(p[0]).toLocaleString())); c.appendChild(el('span', p[1])); stats.appendChild(c);
+    });
+    d.appendChild(stats);
+    var tabs = el('div', null, 'seg');
+    ['Apps', 'Sites', 'Blocked'].forEach(function (name, i) {
+      var b = el('button', name, i === view.tab ? 'on' : ''); b.type = 'button';
+      b.addEventListener('click', function () { view.tab = i; draw(); });
+      tabs.appendChild(b);
+    });
+    d.appendChild(tabs);
+    if (view.tab === 0) d.appendChild(list('App', x.apps, 'Minutes'));
+    else if (view.tab === 1) d.appendChild(list('Site', x.sites, 'Visits'));
+    else {
+      d.appendChild(list('Category', x.cats, 'Blocked', 'By category'));
+      d.appendChild(list('Site', x.catSites, 'Blocked', 'Sites on a block list'));
+      d.appendChild(list('Address', x.topBlocked, 'Blocked', 'Most blocked addresses'));
+    }
+    if (x.net + model.net > 0) d.appendChild(el('p', 'Bad network is the phone’s connection, not the filter being off.', 'muted'));
+    return d;
+  }
+
+  function draw() {
+    if (!data) return;
+    drawHero(data.verdict);
+    var day = view.day == null ? null : data.days[view.day];
+    var pics = day ? data.pictures.filter(function (s) { var t = +s.shot_t || +s.t || 0; return t >= day.start && t < day.end; }) : data.pictures;
+    var foot = data.latest ? el('p', 'Latest summary ' + ago(data.latest) + ' (' + hm(data.latest) + '). Summaries arrive about every 15 minutes; alerts come at once.', 'foot') : null;
+    show([weekCard(data), picturesSection(pics), happenedSection(data), gapsSection(data), detailSection(data), foot]);
+  }
+
+  var truncated = false;
+  var reportStatus = { online: hero ? hero.getAttribute('data-online') === '1' : null, alertsAvailable: false, truncated: false,
+    unreadable: [], lastSeen: seenAt, filterOffSince: hero ? +hero.getAttribute('data-off') || null : null };
+
+  function render(digests, shots, alerts) {
+    data = M.build({ digests: digests, shots: shots, alerts: alerts, now: Date.now(), days: 7, status: reportStatus });
+    draw();
   }
 
   var base = location.pathname.replace(/\/$/, '');
@@ -476,6 +448,12 @@
   if (appMode) document.body.classList.add('app');
   if (hashParams.get('k')) { saveKey(hashParams.get('k')); history.replaceState(null, '', location.pathname + location.search); }
   var owner = box.getAttribute('data-owner') || 'They';
+
+  function note(title, text, cls) {
+    var c = el('section', null, 'card notice ' + (cls || ''));
+    c.appendChild(el('h2', title)); if (text) c.appendChild(el('p', text, 'muted'));
+    return c;
+  }
 
   // This browser's copy of the report key: 'ok' (saved), 'waiting' (the owner's phone hasn't sent it yet), 'none'.
   async function deviceKey() {
@@ -493,27 +471,27 @@
   var waitedSince = Date.now(), wasWaiting = false;
   function waiting() {
     wasWaiting = true;
-    show([el('p', 'Waiting for ' + owner + '\u2019s phone\u2026', ''),
-      el('p', 'You\u2019re in. ' + owner + '\u2019s phone sends this browser the key to the report the next time it checks in, usually within a minute. This page opens the report by itself.', 'muted')]);
+    show([note('Waiting for ' + owner + '’s phone…', 'You’re in. ' + owner + '’s phone sends this browser the key to the report the next time it checks in, usually within a minute. This page opens the report by itself.')]);
     // Every 20 s for 30 minutes; after that the phone is probably off, and a reload tries again.
     if (Date.now() - waitedSince < 30 * 60e3) setTimeout(load, 20e3);
   }
   function notADevice() {
     var add = el('button', 'Add this browser'); add.type = 'button';
-    var note = el('p', '', 'muted');
+    var msg = el('p', '', 'muted');
     add.addEventListener('click', async function () {
-      add.disabled = true; note.textContent = 'Setting up this browser\u2026';
+      add.disabled = true; msg.textContent = 'Setting up this browser…';
       try {
         var k = await newDeviceKey();
         var r = await fetch(base + '/devices', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ kind: 'web', label: browserLabel(), publicKeySpki: k.spki }) });
-        if (!r.ok) { note.textContent = await errorText(r); add.disabled = false; return; }
+        if (!r.ok) { msg.textContent = await errorText(r); add.disabled = false; return; }
         await devPut(token, { deviceId: (await r.json()).deviceId, priv: k.priv });
         waitedSince = Date.now(); load();
-      } catch (e) { note.textContent = 'Something went wrong. Try again.'; add.disabled = false; }
+      } catch (e) { msg.textContent = 'Something went wrong. Try again.'; add.disabled = false; }
     });
-    show([el('p', 'This browser isn\u2019t one of your devices yet, so it can\u2019t open the report.', 'bad'),
-      el('p', 'Add it, and ' + owner + '\u2019s phone sends it the key at its next check-in. ' + owner + ' and you are both told a device was added.', 'muted'), add, note]);
+    var c = note('This browser can’t open the report yet', 'Add it, and ' + owner + '’s phone sends it the key at its next check-in. ' + owner + ' and you are both told a device was added.');
+    c.appendChild(add); c.appendChild(msg);
+    show([c]);
   }
 
   function load() {
@@ -529,7 +507,7 @@
       })
       .catch(function () { reportStatus.alertsAvailable = false; return []; });
     if (!window.crypto || !crypto.subtle || !window.indexedDB) {
-      show([el('p', 'This browser cannot open encrypted reports. Open the link in Chrome, Firefox or Safari.', 'bad')]);
+      show([note('This browser can’t open encrypted reports', 'Open the link in Chrome, Firefox or Safari.', 'bad')]);
       return;
     }
     // The device key first, every load: after the owner starts a new key, the old one opens only older slices.
@@ -538,17 +516,15 @@
       if (dk === 'ok' && wasWaiting) { location.reload(); return; }
       return fetch(base + '/data', { cache: 'no-store', credentials: 'omit' })
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-        .then(async function (data) {
+        .then(async function (res) {
           var serverAlerts = await alertsReq;
-          reportStatus.online = data.online;
+          reportStatus.online = res.online;
+          if (+res.lastSeenMs > 0) { seenAt = +res.lastSeenMs; reportStatus.lastSeen = seenAt; }
           var keys = loadKeys();
           if (!keys.length) return dk === 'none' && !appMode ? notADevice() : waiting();
-          var reports = data.reports || [];
-          if (!reports.length) {
-            render([], [], serverAlerts);
-            return;
-          }
-          var readable = await window.readReport(crypto.subtle, keys, data.deviceId, reports);
+          var reports = res.reports || [];
+          if (!reports.length) { render([], [], serverAlerts); return; }
+          var readable = await window.readReport(crypto.subtle, keys, res.deviceId, reports);
           reportStatus.unreadable = readable.unreadable;
           var digests = readable.items;
           if (!digests.length && dk === 'none' && !appMode) return notADevice();
@@ -562,7 +538,7 @@
           });
           render(digests.filter(function (d) { return d.kind !== 'shot'; }), shots, serverAlerts);
         });
-    }).catch(function () { show([el('p', 'Could not load the report. Try again later.', 'bad')]); });
+    }).catch(function () { show([note('Couldn’t load the report', 'Try again in a minute.', 'bad')]); });
   }
   load();
 })();
