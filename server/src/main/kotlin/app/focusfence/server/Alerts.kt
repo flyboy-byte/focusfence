@@ -161,19 +161,8 @@ class Alerts(private val store: Store, private val notifier: Notifier, private v
                     store.outbox.defer(ids, now + 60_000L)
                     continue
                 }
-                // Switched to Daily while mail was waiting: its housekeeping joins the daily message instead.
-                if (first.kind == "alert" && prefs.level == AlertPrefs.Level.DAILY && jobs.any { it.minor.isNotEmpty() }) {
-                    val minor = jobs.flatMap { job ->
-                        job.lines.filterIndexed { i, _ -> i in job.minor }.map { Store.AlertEntry(job.createdMs, it, important = false) }
-                    }
-                    store.updateDevice(first.deviceId) { d ->
-                        d.partners.firstOrNull { it.id == first.partnerId }?.let { it.held = (it.held + minor).takeLast(HELD_KEEP) }
-                    }
-                    store.outbox.removeMinor(ids)
-                    // What is left of these jobs goes on the next pass.
-                    jobs.filter { it.lines.size == it.minor.size }.map { it.id }.toSet().let { if (it.isNotEmpty()) store.outbox.drop(it) }
-                    jobs = jobs.filter { it.lines.size > it.minor.size }
-                        .map { job -> job.copy(lines = job.lines.filterIndexed { i, _ -> i !in job.minor }, minor = emptySet()) }
+                if (first.kind == "alert" && jobs.any { it.minor.isNotEmpty() }) {
+                    jobs = transferDailyMail(first.deviceId, partner, jobs, now)
                     if (jobs.isEmpty()) continue
                     ids = jobs.map { it.id }.toSet()
                 }
@@ -201,6 +190,40 @@ class Alerts(private val store: Store, private val notifier: Notifier, private v
         }
     }
 
+    /** Keep a durable receipt beside the held lines until the outbox can no longer retry the source job. */
+    private fun transferDailyMail(
+        deviceId: String, partner: Store.Partner, jobs: List<Outbox.MailJob>, now: Long,
+    ): List<Outbox.MailJob> {
+        val candidates = jobs.filter { it.minor.isNotEmpty() }
+        if (partner.prefs().level != AlertPrefs.Level.DAILY && candidates.none { it.id in partner.dailyTransfers }) return jobs
+        val moved = store.updateDevice(deviceId) { device ->
+            val current = device.partners.firstOrNull { it.id == partner.id } ?: return@updateDevice emptySet()
+            val receipts = current.dailyTransfers.filterValues { now - it <= Outbox.EXPIRE_MS }
+            if (current.prefs().level == AlertPrefs.Level.DAILY) {
+                val new = candidates.filter { it.id !in receipts }
+                val held = new.flatMap { job ->
+                    job.lines.mapIndexedNotNull { i, line ->
+                        if (i in job.minor) Store.AlertEntry(job.createdMs, line, important = false) else null
+                    }
+                }
+                current.held = (current.held + held).takeLast(HELD_KEEP)
+                current.dailyTransfers = receipts + new.associate { it.id to it.createdMs }
+            } else {
+                current.dailyTransfers = receipts
+            }
+            candidates.filter { it.id in current.dailyTransfers }.map { it.id }.toSet()
+        }.orEmpty()
+        if (moved.isEmpty()) return jobs
+        store.outbox.removeMinor(moved)
+        return jobs.mapNotNull { job ->
+            if (job.id !in moved) job
+            else {
+                val lines = job.lines.filterIndexed { i, _ -> i !in job.minor }
+                if (lines.isEmpty()) null else job.copy(lines = lines, minor = emptySet())
+            }
+        }
+    }
+
     /** One partner, now, whatever their alert choices: being removed, or a device added in their name. */
     suspend fun emailOne(p: Store.Partner, subject: String, lines: List<String>) {
         if (p.email.isEmpty()) return
@@ -211,20 +234,28 @@ class Alerts(private val store: Store, private val notifier: Notifier, private v
 
     private fun heldSubject(count: Int) = "$count alert${if (count == 1) "" else "s"} held for you"
 
-    /** Plan 12 §5: what each partner was holding goes out together, once a day at 7 their time, never inside quiet hours. */
-    private suspend fun flushHeld(d: Store.Device, now: Long) {
-        for (p in d.partners) {
+    /** Stage each due digest in the same device write that clears its held lines. */
+    private fun flushHeld(deviceId: String, now: Long) = synchronized(store.lock(deviceId)) {
+        val device = store.device(deviceId) ?: return@synchronized
+        moveStagedMail(device, now)
+        var changed = false
+        for (p in device.partners) {
             if (!p.ready || p.held.isEmpty()) continue
             val prefs = p.prefs()
-            val day = app.focusfence.dns.AlertPrefs.day(prefs, now)
-            if (!app.focusfence.dns.AlertPrefs.flushDue(prefs, app.focusfence.dns.AlertPrefs.hour(prefs, now), day, p.lastFlushDay, true)) continue
-            val entries = p.held.map { it.copy(text = "${Web.time(it.t)}: ${it.text}") }
-            // The job is on disk before the held lines are cleared.
-            store.updateDevice(d.id) { dev ->
-                if (p.emailsAlerts(now)) queue(d.id, p, heldSubject(entries.size), entries, "held")
-                dev.partners.firstOrNull { it.id == p.id }?.apply { held = emptyList(); lastFlushDay = day }
+            val day = AlertPrefs.day(prefs, now)
+            if (!AlertPrefs.flushDue(prefs, AlertPrefs.hour(prefs, now), day, p.lastFlushDay, true)) continue
+            if (p.emailsAlerts(now)) {
+                val entries = p.held.map { it.copy(text = "${Web.time(it.t)}: ${it.text}") }
+                device.stagedAlertMail = device.stagedAlertMail + mailJob(device.id, p, heldSubject(entries.size),
+                    entries, "held", id = "alert:${device.id}:held:$day:${p.id}")
             }
-            journal.info("held queued dev={} partner={} n={}", d.id.take(8), p.id.take(8), entries.size)
+            p.held = emptyList()
+            p.lastFlushDay = day
+            changed = true
+        }
+        if (changed) {
+            store.saveDevice(device)
+            moveStagedMail(device, now)
         }
     }
 
@@ -246,10 +277,7 @@ class Alerts(private val store: Store, private val notifier: Notifier, private v
     suspend fun sweep() {
         val now = cfg.now()
         for (d in store.allDevices()) {
-            if (d.stagedAlertMail.isNotEmpty()) synchronized(store.lock(d.id)) {
-                store.device(d.id)?.let { moveStagedMail(it, now) }
-            }
-            flushHeld(d, now)
+            if (d.stagedAlertMail.isNotEmpty() || d.partners.any { it.held.isNotEmpty() }) flushHeld(d.id, now)
             if (d.partners.none { it.ready }) continue
             // The dead man's switch: the phone checks in about every 15 minutes (measured 2026-11-25), so silence past
             // cfg.staleMs means several missed check-ins, not one slow one.
