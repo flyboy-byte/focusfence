@@ -187,6 +187,8 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
             }
             // Report-only for its first week (2026-11-25): in the report, never an instant alert.
             if (comp == "partner" && state == "shot_shared") return false
+            // Plan 23: a new or harder goal waits for the report; removing, easing or rewording one goes out at once.
+            if (comp == "goal") return Goals.isUrgent(state as? String ?: "")
             if (comp == "monitor" && (state == "suggestive" || state == "uncertain" || state == "body_unavailable" || state == "verifier_unavailable")) return false
             // Stricter is routine; less strict goes out at once.
             if (comp == "monitor" && state == "sensitivity") return Sensitivity.loosened(f["detail"] as? String)
@@ -291,6 +293,7 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
                 comp == "monitor" && state == "body_unavailable" ->
                     "A risky screen couldn't be checked for nudity" + ((f["detail"] as? String)?.takeIf { it.isNotBlank() }?.let { " in $it" } ?: "")
                 comp == "partner" && state == "shot_expired" -> "A queued screenshot never reached the server"
+                comp == "goal" -> Goals.alertText(state, f["detail"] as? String)
                 comp == "block" && state == "repeated" -> {
                     val d = (f["detail"] as? String).orEmpty()
                     val cat = d.substringAfter("cat=", "").substringBefore(',')

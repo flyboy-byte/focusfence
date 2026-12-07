@@ -93,6 +93,10 @@
             android:exported="false"
             android:parentActivityName=".MainActivity" />
         <activity
+            android:name=".GoalsActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+        <activity
             android:name=".UninstallProtectionActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />

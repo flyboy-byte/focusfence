@@ -36,7 +36,9 @@ object GuardPolicy {
         /** Leave a group, stop filtering inside it, narrow who sees my report, or remove a member. */
         LEAVE_GROUP("guard_leave_group", "Leave or loosen a group", Level.DELAY),
         /** Leave the server or move to another one: partners there stop hearing from this phone (journey 3). */
-        LEAVE_SERVER("guard_leave_server", "Leave or change the server", Level.DELAY);
+        LEAVE_SERVER("guard_leave_server", "Leave or change the server", Level.DELAY),
+        /** Plan 23: remove a goal, make it less often, or reword it. */
+        EASE_GOAL("guard_ease_goal", "Remove or ease a goal", Level.DELAY);
 
         companion object {
             fun fromKey(key: String): Action? = values().firstOrNull { it.key == key }

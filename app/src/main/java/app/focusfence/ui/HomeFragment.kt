@@ -101,6 +101,9 @@ class HomeFragment : Fragment() {
 
         // Strict mode is one line here; turning it off, and the per-action friction, live on its own screen.
         binding.strictCard.setOnClickListener { startActivity(Intent(requireContext(), StrictModeActivity::class.java)) }
+        val openGoals = View.OnClickListener { startActivity(Intent(requireContext(), app.focusfence.GoalsActivity::class.java)) }
+        binding.goalsCard.setOnClickListener(openGoals)
+        binding.goalsActionButton.setOnClickListener(openGoals)
         binding.strictActionButton.setOnClickListener {
             val context = requireContext()
             when (StrictStore.state(context)) {
@@ -145,6 +148,7 @@ class HomeFragment : Fragment() {
         ) startVpn()
         refreshState()
         refreshStrict()
+        refreshGoals()
         refreshAttention()
         refreshStatusRows()
         refreshUpdateBanner()
@@ -224,6 +228,26 @@ class HomeFragment : Fragment() {
     /** Whether partners could be watching: the phone is on a server (who they are is the server's list). */
     private fun partnerCount(context: Context): Int =
         if (app.focusfence.sync.SyncStore.deviceId(context) != null) 1 else 0
+
+    /** Plan 23: today's goals in one line. Colour only for state: primary once everything due today is done. */
+    private fun refreshGoals() {
+        val b = _binding ?: return
+        val goals = app.focusfence.data.GoalStore.all(requireContext())
+        val today = app.focusfence.data.GoalStore.today()
+        // Goals not done every day count as due today only until the week's target is met.
+        val due = goals.filter { it.daily || !app.focusfence.dns.Goals.weekMet(it, today) || today in it.done }
+        val done = due.count { today in it.done }
+        b.goalsStatusText.text = when {
+            goals.isEmpty() -> getString(R.string.home_goals_none)
+            due.isEmpty() || done == due.size -> getString(R.string.home_goals_all_done)
+            else -> getString(R.string.home_goals_today, done, due.size)
+        }
+        b.goalsActionButton.setText(if (goals.isEmpty()) R.string.home_goals_add else R.string.home_goals_open)
+        val allDone = goals.isNotEmpty() && (due.isEmpty() || done == due.size)
+        b.goalsIcon.imageTintList = android.content.res.ColorStateList.valueOf(
+            if (allDone) app.focusfence.ui.StatusColors.good(b.goalsIcon)
+            else com.google.android.material.color.MaterialColors.getColor(b.goalsIcon, com.google.android.material.R.attr.colorOnSurfaceVariant))
+    }
 
     private fun refreshStrict() {
         val b = _binding ?: return

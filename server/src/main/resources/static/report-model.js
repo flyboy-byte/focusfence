@@ -15,12 +15,12 @@
   // The words are the phone's and the server's own (dns/Digest.alertText, server Alerts): change both together.
   var OFF = /^(Website filter stopped|Website filter is still off|Filter turned off|Filter VPN revoked|Filter failed to start|vpn changed: running → stopped)/;
   var SILENT = /^The phone hasn't checked in/;
-  var GOOD = /^(Website filter running again|The phone is checking in again|vpn changed: stopped → running|Strict mode turned on|Uninstall protection turned on)|: (off|Report) → (on|Block)$/;
+  var GOOD = /^(Website filter running again|The phone is checking in again|vpn changed: stopped → running|Strict mode turned on|Uninstall protection turned on|A new goal was set|A goal was made harder)|: (off|Report) → (on|Block)$/;
   var LOOK = new RegExp('^(' + [
     'Explicit words on screen', 'A screenshot was flagged', 'Shared a blurred screenshot', 'Tried to open blocked',
     'Uninstall protection (is being )?turned off', 'Strict mode: (unlocked|a protected setting|changed)', 'Strict mode turned off',
     'Activity log cleared', 'Recording setting changed', 'A partner was removed', 'This phone is leaving the server',
-    'Apps screen checks watch:', 'Managed mode',
+    'Apps screen checks watch:', 'Managed mode', 'A goal was (removed|made easier|reworded)',
   ].join('|') + ')|→ (off|Report|unavailable)$|\\(less strict\\)$');
   var NETWORK = /^Filter problem: (degraded|upstream_down)$/;
 
@@ -175,12 +175,33 @@
 
     var latest = digests.reduce(function (a, d) { return Math.max(a, +d.to || 0); }, 0);
     return { start: start, days: days, items: grouped, verdict: verdict, coverage: coverage, net: net,
-      latest: latest || null, digests: digests, pictures: shots.map(function (x) { return x.s; }) };
+      latest: latest || null, digests: digests, pictures: shots.map(function (x) { return x.s; }), goals: goals(digests) };
   }
+
+  /**
+   * The owner's goals (plan 23) from the newest summary: "title\tperWeek\tstreak\tweekCount\tcreatedDay\tday,day"
+   * per line, days as local epoch days on the phone. A newest summary without the field means no goals.
+   */
+  function goals(digests) {
+    var last = digests[digests.length - 1];
+    if (!last || typeof last.goals !== 'string') return [];
+    return last.goals.split('\n').map(function (line) {
+      var p = line.split('\t');
+      if (p.length < 6 || !p[0]) return null;
+      var done = {};
+      p[5].split(',').forEach(function (x) { var n = parseInt(x, 10); if (!isNaN(n)) done[n] = true; });
+      var per = Math.min(7, Math.max(1, parseInt(p[1], 10) || 7));
+      return { title: p[0], perWeek: per, daily: per >= 7, streak: parseInt(p[2], 10) || 0, week: parseInt(p[3], 10) || 0,
+        created: parseInt(p[4], 10) || 0, done: done };
+    }).filter(Boolean).slice(0, 20);
+  }
+
+  /** The epoch day (as the phone counts them) of the local calendar day starting at [t]. */
+  function epochDay(t) { var d = new Date(t); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY); }
 
   function duration(min) { return min < 120 ? min + ' min' : Math.round(min / 60) + ' h'; }
 
-  var api = { build: build, kind: kind, details: details, duration: duration };
+  var api = { build: build, kind: kind, details: details, duration: duration, epochDay: epochDay };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.reportModel = api;
 })(typeof window === 'object' ? window : (typeof globalThis === 'object' ? globalThis : null));

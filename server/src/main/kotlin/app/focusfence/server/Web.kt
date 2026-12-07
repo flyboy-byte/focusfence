@@ -80,6 +80,16 @@ svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-l
 .chip{display:inline-block;border-radius:999px;padding:3px 12px;font-size:.85em;font-weight:600;margin:0 0 6px;background:var(--none-bg);color:var(--muted)}
 .chip.clear{background:var(--clear-bg);color:var(--clear)}.chip.look{background:var(--look-bg);color:var(--look)}.chip.off{background:var(--off-bg);color:var(--off)}
 .empty{color:var(--muted);padding:6px 0}.more{margin-top:6px}.foot{color:var(--muted);font-size:.8em;text-align:center;margin:18px 0}
+/* goals: dots sit in the same 7 columns as the week above */
+.goal{padding:12px 0;border-top:1px solid var(--line)}.head+.goal{border-top:0;padding-top:2px}
+.gtop{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.gt{overflow-wrap:anywhere}
+.gp{flex:none;font-size:.85em;color:var(--muted)}.gp.met{color:var(--clear);font-weight:600}
+.gs{display:block;font-size:.8em;color:var(--muted);margin-top:1px}
+.gd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}
+.dot{justify-self:center;width:24px;height:24px;border-radius:50%;background:var(--none-bg);display:grid;place-items:center;color:#fff}
+.dot svg{width:15px;height:15px;stroke-width:3}.dot.on{background:var(--clear)}.dot.today{box-shadow:0 0 0 2px var(--clear)}
+.dot.pre{opacity:.35}@media (prefers-color-scheme:dark){.dot{color:var(--bg)}}
+.small{font-size:.82em}
 /* pictures */
 .pics{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,46%);gap:10px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
 .pic{margin:0;scroll-snap-align:start}.pic canvas{width:100%;aspect-ratio:auto;border-radius:12px;image-rendering:pixelated;background:var(--soft);display:block}

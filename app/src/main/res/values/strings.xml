@@ -761,4 +761,40 @@
     <string name="grp_partner_note">%1$s sees your report through %2$s. To stop sharing, leave the group.</string>
     <string name="grp_seen_note">You see this report through %1$s. To stop, leave the group.</string>
     <string name="rule_infra_note">Push notifications, the clock and Android\'s connection check keep working: this rule doesn\'t block them.</string>
+
+    <!-- Goals (plan 23) -->
+    <string name="goals_title">Goals</string>
+    <string name="goals_intro">Your own goals, in your own words. Tick them off each day; your partners see how they\'re going in your report.</string>
+    <string name="goals_empty">No goals yet. Add one your partners can cheer on.</string>
+    <string name="goals_add">Add a goal</string>
+    <string name="goal_menu">Goal options</string>
+    <string name="goal_edit">Edit goal</string>
+    <string name="goal_remove">Remove</string>
+    <string name="goal_remove_title">Remove this goal?</string>
+    <string name="goal_remove_message">Its progress goes too. Your partners are told a goal was removed.</string>
+    <string name="goal_save">Save</string>
+    <string name="goal_title_hint">Your goal</string>
+    <string name="goal_title_needed">Write your goal first</string>
+    <string name="goal_often_label">How often</string>
+    <string name="goal_every_day">Every day</string>
+    <string name="goal_n_a_week">%1$d a week</string>
+    <string name="goal_week_count">%1$d of %2$d this week</string>
+    <string name="goal_private_note">Partners see these words in your encrypted report. Making a goal easier, rewording or removing it tells them.</string>
+    <string name="goal_mark_today">Done today</string>
+    <string name="goal_done_today">Done today ✓ (tap to undo)</string>
+    <string name="goal_day_done">%1$s: done</string>
+    <string name="goal_day_not_done">%1$s: not done</string>
+    <plurals name="goal_streak_days">
+        <item quantity="one">%d day in a row</item>
+        <item quantity="other">%d days in a row</item>
+    </plurals>
+    <plurals name="goal_streak_weeks">
+        <item quantity="one">%d week in a row</item>
+        <item quantity="other">%d weeks in a row</item>
+    </plurals>
+    <string name="home_goals_none">Set a goal your partners can follow</string>
+    <string name="home_goals_today">%1$d of %2$d done today</string>
+    <string name="home_goals_all_done">All done today</string>
+    <string name="home_goals_open">Open</string>
+    <string name="home_goals_add">Add</string>
 </resources>

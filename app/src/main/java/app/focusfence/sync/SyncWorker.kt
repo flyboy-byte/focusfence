@@ -133,7 +133,12 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
             if (t != null && t >= from) LogJson.decode(line)?.let(d::add)
             true
         }
-        val blob = app.focusfence.dns.ReportSeal.seal(SyncStore.reportKey(ctx), LogJson.encode(d.build(now)).toByteArray(), deviceId)
+        // Plan 23: the owner's goals ride along in the sealed report, never in an alert (their words are private).
+        val digest = d.build(now).toMutableMap().apply {
+            val goals = app.focusfence.data.GoalStore.all(ctx)
+            if (goals.isNotEmpty()) put("goals", app.focusfence.dns.Goals.reportLines(goals, app.focusfence.data.GoalStore.today()))
+        }
+        val blob = app.focusfence.dns.ReportSeal.seal(SyncStore.reportKey(ctx), LogJson.encode(digest).toByteArray(), deviceId)
         val r = api.post("/v1/reports", JSONObject().apply {
             put("deviceId", deviceId)
             put("t", now)

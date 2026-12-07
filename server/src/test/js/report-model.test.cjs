@@ -113,3 +113,26 @@ test('flagged pictures make their day need a look; detail lists add up per day',
   assert.equal(m.verdict.state, 'look');
   assert.equal(model.details(m.days[2].digests).apps['Example Browser'], 72);
 });
+
+test('goals come from the newest summary only, and an epoch day matches the phone', () => {
+  const e = model.epochDay(day(6));
+  const line = (title) => `${title}\t5\t2\t3\t${e - 30}\t${e - 2},${e - 1},${e}`;
+  const digests = summaries(day(0), now);
+  digests[0] = { ...digests[0], goals: line('Old goal') };
+  digests[digests.length - 1] = { ...digests[digests.length - 1], goals: line('Walk after dinner') + '\nbroken line' };
+  const m = build({ digests, alerts: [] });
+  assert.equal(e, Date.UTC(2026, 11, 10) / 864e5);
+  assert.equal(m.goals.length, 1);
+  assert.deepEqual({ ...m.goals[0], done: Object.keys(m.goals[0].done).map(Number) },
+    { title: 'Walk after dinner', perWeek: 5, daily: false, streak: 2, week: 3, created: e - 30, done: [e - 2, e - 1, e] });
+  const gone = build({ digests: summaries(day(0), now).map((d, i) => i === 0 ? { ...d, goals: line('Old goal') } : d), alerts: [] });
+  assert.equal(gone.goals.length, 0, 'removed since');
+});
+
+test('goal changes read the way partners should take them', () => {
+  assert.equal(model.kind('A goal was removed', true), 'look');
+  assert.equal(model.kind('A goal was made easier (every day → 5 days a week)', true), 'look');
+  assert.equal(model.kind('A goal was reworded', true), 'look');
+  assert.equal(model.kind('A new goal was set', false), 'good');
+  assert.equal(model.kind('A goal was made harder (3 days a week → every day)', false), 'good');
+});

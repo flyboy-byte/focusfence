@@ -239,6 +239,38 @@
     return card;
   }
 
+  // ---- goals (plan 23): the owner's own, ticked on the phone; each on the same 7 days as the week above ----
+  function goalsSection(model) {
+    if (!model.goals.length) return null;
+    var sec = el('section', null, 'card goals');
+    var head = el('div', null, 'head');
+    head.appendChild(el('h2', 'Goals'));
+    var met = model.goals.filter(function (g) { return g.daily ? g.done[M.epochDay(model.days[model.days.length - 1].start)] : g.week >= g.perWeek; }).length;
+    head.appendChild(el('span', met + ' of ' + model.goals.length + ' on track', 'muted'));
+    sec.appendChild(head);
+    model.goals.forEach(function (g) {
+      var row = el('div', null, 'goal');
+      var top = el('div', null, 'gtop');
+      top.appendChild(el('b', g.title, 'gt'));
+      var streak = g.streak > 0 ? (g.streak + (g.daily ? (g.streak === 1 ? ' day' : ' days') : (g.streak === 1 ? ' week' : ' weeks')) + ' in a row') : null;
+      top.appendChild(el('span', g.daily ? 'Every day' : g.week + ' of ' + g.perWeek + ' this week', 'gp' + (!g.daily && g.week >= g.perWeek ? ' met' : '')));
+      row.appendChild(top);
+      if (streak) row.appendChild(el('span', streak, 'gs'));
+      var dots = el('div', null, 'gd');
+      model.days.forEach(function (d) {
+        var ed = M.epochDay(d.start), done = !!g.done[ed], before = ed < g.created;
+        var dot = el('span', null, 'dot' + (done ? ' on' : '') + (d.today ? ' today' : '') + (before ? ' pre' : ''));
+        if (done) dot.appendChild(icon('clear'));
+        dot.setAttribute('title', dayName(d.start) + (done ? ': done' : before ? ': before this goal' : ': not done'));
+        dots.appendChild(dot);
+      });
+      row.appendChild(dots);
+      sec.appendChild(row);
+    });
+    sec.appendChild(el('p', 'Goals are their own, in their words, ticked on their phone. Changing or removing one tells you.', 'muted small'));
+    return sec;
+  }
+
   // ---- pictures: at most 48 px, painted pixel by pixel (no image decoder, no img-src) ----
   var SHOT_MAX = 48;
   function canvasOf(s) {
@@ -423,7 +455,7 @@
     var day = view.day == null ? null : data.days[view.day];
     var pics = day ? data.pictures.filter(function (s) { var t = +s.shot_t || +s.t || 0; return t >= day.start && t < day.end; }) : data.pictures;
     var foot = data.latest ? el('p', 'Latest summary ' + ago(data.latest) + ' (' + hm(data.latest) + '). Summaries arrive about every 15 minutes; alerts come at once.', 'foot') : null;
-    show([weekCard(data), picturesSection(pics), happenedSection(data), gapsSection(data), detailSection(data), foot]);
+    show([weekCard(data), goalsSection(data), picturesSection(pics), happenedSection(data), gapsSection(data), detailSection(data), foot]);
   }
 
   var truncated = false;
