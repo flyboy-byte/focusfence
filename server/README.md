@@ -88,7 +88,7 @@ volume survives a restart. Caddy getting a real public certificate wasn't tested
 Each `server-vX.Y.Z` release also has a tarball with an installer. It needs a JRE 17 or newer on the host.
 
 ```sh
-v=2.5.0   # the newest server-v* release: https://github.com/flyboy-byte/focusfence/releases
+v=2.6.0   # the newest server-v* release: https://github.com/flyboy-byte/focusfence/releases
 f=focusfence-server-$v.tar.gz
 base=https://github.com/flyboy-byte/focusfence/releases/download/server-v$v
 curl -fLO $base/$f && curl -fLO $base/$f.sha256
@@ -162,6 +162,8 @@ of server time.
 | GET | `/p/{token}/data` | The sealed report slices (ciphertext) the page opens |
 | GET | `/p/{token}/key?d=ID` | That device's sealed copy of the report key, once the owner's phone has sent it |
 | GET | `/p/{token}/alerts?after=T&d=ID` | What partners have been told, plus `online` and this partner's alert choices; partners' apps poll it |
+| POST | `/p/{token}/replies` | A partner's reply: a fixed kind, what it answers, and a note sealed in their browser (D-047); 30 a day |
+| POST | `/p/{token}/oops` | A script error on the report page: kind and place only, written to the partner journal |
 | POST | `/p/{token}/devices`, `/devices/{id}/remove`, `/prefs`, `/unlock/{id}`, `/leave` | Add or remove a device, alert choices, answer an ask, leave |
 
 ## Not done

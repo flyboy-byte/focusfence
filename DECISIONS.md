@@ -853,3 +853,24 @@ the 40-word reach misses it and partners would be alerted.
 doesn't alert.
 
 **What would reopen it:** a real explicit AI chat that stayed quiet because of this.
+
+## D-047 — Partners reply with fixed words the server reads and a note it can't
+
+**Date:** 2026-12-07 · **By:** @flyboy-byte · **Status:** accepted, built on `report-redo` (PR #212), not released. Plan 22 step 3, plan 23.
+
+- A partner answers an alert line, a goal (Cheer) or the report with one of five fixed replies and an optional note.
+- The fixed reply and the partner's name are server-readable, so the server can word the owner's notice; the note is
+  sealed in the partner's browser with the report key under its own label (`ff-reply|<deviceId>`), so a note can never
+  pass for a report slice. The phone tries the current and the previous report key.
+- Replies are owner notices of kind `reply`, sent only to apps that ask for them (older apps would read one as "a
+  partner left"); 30 per partner a day.
+- Goal streak milestones are partner alerts without the goal's text, once per run.
+- Considered and not chosen: free text only (the server couldn't word a notice, and every reply would need the key);
+  buttons only (no room for a personal word).
+
+**Why:** the maintainer's pick (buttons + private note); it keeps the server-readable part to words partners chose
+from a fixed list.
+
+**Cost accepted:** the server learns that a partner replied, which reply, and to which alert time or goal id.
+
+**What would reopen it:** a reason the reply kind itself is too revealing.

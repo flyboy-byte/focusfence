@@ -91,6 +91,7 @@ class AccountabilityFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         bind()
+        renderReplies()
         refreshPartners()
         // Plan 13: once, after the update that replaced the partner system.
         if (app.focusfence.data.PartnerReset.noticeDue(requireContext())) {
@@ -161,6 +162,10 @@ class AccountabilityFragment : Fragment() {
             else -> R.string.acc_change_server
         })
         binding.serverLeave.visibility = if (!open && SyncStore.deviceId(requireContext()) != null) View.VISIBLE else View.GONE
+        binding.serverHow.visibility = if (open) View.VISIBLE else View.GONE
+        binding.serverHow.setOnClickListener {
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(getString(R.string.acc_server_how_url)))) }
+        }
         binding.serverPage.visibility = if (!open && serverPageUrl().isNotEmpty()) View.VISIBLE else View.GONE
     }
 
@@ -626,6 +631,52 @@ class AccountabilityFragment : Fragment() {
             .setPositiveButton(android.R.string.ok) { _, _ -> onOk(input.text.toString().ifBlank { "Partner" }) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    private var allReplies = false
+
+    /** Plan 22 step 3: what partners said back, newest first; the note only this phone can read. */
+    private fun renderReplies() {
+        val ctx = requireContext()
+        val list = app.focusfence.data.ReplyStore.all(ctx)
+        binding.repliesCard.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
+        val c = binding.repliesList
+        c.removeAllViews()
+        val goals = app.focusfence.data.GoalStore.all(ctx).associateBy { it.id }
+        for (r in if (allReplies) list else list.take(3)) {
+            val about = when {
+                r.about.startsWith("goal:") -> goals[r.about.removePrefix("goal:")]?.let { getString(R.string.reply_about_goal, it.title) }
+                    ?: getString(R.string.reply_about_goal_gone)
+                r.about.startsWith("alert:") -> getString(R.string.reply_about_alert,
+                    DateUtils.formatDateTime(ctx, r.about.removePrefix("alert:").toLongOrNull() ?: r.t, DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_WEEKDAY))
+                else -> getString(R.string.reply_about_report)
+            }
+            c.addView(LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(0, dp(8), 0, dp(8))
+                addView(TextView(ctx).apply {
+                    text = r.text
+                    setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+                })
+                val note = r.note ?: if (r.noteLost) getString(R.string.reply_note_lost) else null
+                if (note != null) addView(TextView(ctx).apply {
+                    text = if (r.note != null) "“$note”" else note
+                    setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
+                    setPadding(0, dp(2), 0, 0)
+                })
+                addView(TextView(ctx).apply {
+                    text = "$about · ${DateUtils.getRelativeTimeSpanString(r.t)}"
+                    setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
+                    setPadding(0, dp(2), 0, 0)
+                })
+            })
+        }
+        if (!allReplies && list.size > 3) {
+            c.addView(MaterialButton(ctx, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
+                text = getString(R.string.reply_more, list.size)
+                setOnClickListener { allReplies = true; renderReplies() }
+            })
+        }
     }
 
     private fun note(text: String) = TextView(requireContext()).apply {

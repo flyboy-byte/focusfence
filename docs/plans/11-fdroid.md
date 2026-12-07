@@ -1,4 +1,4 @@
-# Plan 11: F-Droid (scoped 2026-11-25, not scheduled)
+# Plan 11: F-Droid (scoped 2026-11-25, rescoped 2026-12-07, set aside)
 
 **Status:** scoped only. The maintainer's call (2026-11-25) Nothing here is
 built. Re-check every fact marked *(check)* before starting: F-Droid's policy, the app's code and this repo all move.
@@ -194,3 +194,55 @@ CurrentVersionCode: NN
 - Put screenshots with real data in fastlane.
 - Change the app ID for existing users without D1.
 - Upload a reference APK whose cert wasn't checked first.
+
+## Scoping, 2026-12-07 (set aside again)
+
+**Where it stands:** scoped, not built, not scheduled. The maintainer wants to come back to it; it is a bigger job than
+the estimate above. Nothing below is a decision to build.
+
+### Decided
+
+| # | Answer (the maintainer's, 2026-12-07) |
+|---|---|
+| D1 | Nobody here owns `focusfence.app`, so the app needs a new ID eventually (option b). **Not now.** PROPOSED (Claude): `com.flyboybyte.focusfence` |
+| D2 | **Keep one build and keep the in-app updater.** No product flavours: option (a) above is out |
+
+### Tried and rolled back
+
+A two-flavour build (`github` with the updater, `fdroid` without) was built on PR #212 (commit `0b0e16d`, also on the
+local branch `fdroid-flavours-draft`) and reverted the same day, because it splits the app and drops the updater from
+one build. What it showed, so it isn't re-derived:
+- Moving `update/Updates`, `Installer` and `UpdateActivity` behind stand-ins compiled cleanly; the call sites are the
+  ones listed under W1.
+- Reproducible builds need `vcsInfo.include = false`, set on the **release build type** (not `defaultConfig`).
+- A check that the APK has no `REQUEST_INSTALL_PACKAGES`, update screens or install code worked (grep the merged
+  manifest and the dex).
+- Store text and a 512 px icon (rendered from the launcher vector) were drafted under `fastlane/metadata/android/en-US/`
+  in that commit and passed the fdroid skill's `check-fastlane.py`; phone screenshots were missing.
+- A bridge for the ID move: the old app's updater accepts an APK with the new ID and the same signer
+  (`UpdateCheck.acceptsPackage`), installs it next to itself; the new app shows "The old app is still installed" until
+  it's removed. Settings, logs and partners do **not** carry over: the new app is a new device to the server.
+
+### The real question: F-Droid and the in-app updater
+
+F-Droid builds the app itself and installs its updates; its reviewers object to apps that download and install APKs
+from elsewhere *(check current inclusion policy and how recent apps with updaters were handled)*. Ways to keep one
+build with the updater, to weigh when this comes back:
+
+| Option | How | Cost / risk |
+|---|---|---|
+| Updater turns itself off when F-Droid installed the app | `PackageManager.getInstallSourceInfo` says `org.fdroid.fdroid` (or another store) → no checks, no banner | One build. The install code is still in the APK, which a reviewer may not accept *(check)* |
+| A build switch only F-Droid's recipe sets | a Gradle property (e.g. `-PnoUpdater`) swaps the updater for stand-ins; the normal build and every task name stay as they are | Not flavours, but still two outputs; the reproducible APK must be built with the switch |
+| Don't go on F-Droid; offer an F-Droid-compatible repo instead | host our own F-Droid repo (or IzzyOnDroid) with our signed APK | Keeps everything; IzzyOnDroid has its own rules on updaters *(check)* |
+
+### What the full job would be, roughly in order
+
+1. Pick the updater option above and check it against F-Droid's policy (and ask on their forum if unclear).
+2. The app ID move: a bridge release under the old ID, then the new ID. To make it painless for current users, a
+   settings export/import and a server-side handover of partners from the old device to the new one (new protocol
+   work). Without them, partners join again by invite.
+3. Store text, phone screenshots on a clean profile, licence wording (`-only` or `-or-later`).
+4. Recipe in a fdroiddata fork, the two-run reproducible release with our key, then review.
+
+Estimate: the ID move and partner handover are the big parts (several days, plus a release cycle); the F-Droid side
+is the 2–3 days above, then weeks of review.

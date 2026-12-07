@@ -133,7 +133,16 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
             if (t != null && t >= from) LogJson.decode(line)?.let(d::add)
             true
         }
-        val blob = app.focusfence.dns.ReportSeal.seal(SyncStore.reportKey(ctx), LogJson.encode(d.build(now)).toByteArray(), deviceId)
+        // Plan 23: the owner's goals ride along in the sealed report, never in an alert (their words are private).
+        val digest = d.build(now).toMutableMap().apply {
+            val goals = app.focusfence.data.GoalStore.all(ctx)
+            if (goals.isNotEmpty()) put("goals", app.focusfence.dns.Goals.reportLines(goals, app.focusfence.data.GoalStore.today()))
+            // Plan 24: what this phone checks, so a partner reads "words only, by choice" instead of guessing from silence.
+            put("checks", listOfNotNull("filter".takeIf { app.focusfence.vpn.DnsVpnService.isRunning },
+                "shots".takeIf { app.focusfence.data.MonitorSettings.screenshotsEnabled(ctx) },
+                "words".takeIf { app.focusfence.data.MonitorSettings.textEnabled(ctx) }).joinToString(","))
+        }
+        val blob = app.focusfence.dns.ReportSeal.seal(SyncStore.reportKey(ctx), LogJson.encode(digest).toByteArray(), deviceId)
         val r = api.post("/v1/reports", JSONObject().apply {
             put("deviceId", deviceId)
             put("t", now)
@@ -205,6 +214,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
             put("signature", DeviceKey.sign("heartbeat|$deviceId|$now|$seq".toByteArray()))
             put("noticesAfter", SyncStore.ownerNoticeT(ctx))
             SyncStore.ownerNoticeSeq(ctx).takeIf { it > 0 }?.let { put("noticesAfterSeq", it) }
+            put("replies", true)
             put("keyId", app.focusfence.dns.ReportSeal.keyId(SyncStore.reportKey(ctx)))
             // After a long gap, the phone's own account of it for partners ("no internet; protection stayed on").
             if (gap != null) {
@@ -342,6 +352,12 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
             val t = n.optLong("t")
             val text = n.optString("text").take(300)
             val kind = n.optString("kind")
+            if (kind == app.focusfence.dns.Replies.NOTICE_KIND) {
+                // One bad reply must not stop every later check-in: log it and move past it.
+                runCatching { partnerReply(ctx, t, text, n) }
+                    .onFailure { EventLog.diag(LogEvents.error(t, "reply", "receive", "${it.javaClass.simpleName}: ${it.message}")) }
+                continue
+            }
             val state = when (kind) { "device" -> "device_removed"; "group_joined" -> "group_member_joined"; "group_left" -> "group_member_left"; else -> "partner_left" }
             EventLog.activity(LogEvents.service(t, "partner", state, text), urgent = true)
             notifyOwner(ctx, t, ctx.getString(R.string.owner_notice_title), text)
@@ -350,11 +366,29 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
         SyncStore.setOwnerNoticeSeq(ctx, read.cursor)
     }
 
-    private fun notifyOwner(ctx: Context, t: Long, title: String, text: String) {
+    /**
+     * Plan 22 step 3: a partner's reply. The note was sealed in their browser with the report key they hold, which is
+     * this phone's current key or, just after a rotation, the one before. Logged without the note: logs can be exported.
+     */
+    private fun partnerReply(ctx: Context, t: Long, text: String, n: JSONObject) {
+        val about = n.optString("about").takeIf { app.focusfence.dns.Replies.aboutOk(it) }.orEmpty()
+        val sealed = n.optString("note")
+        val deviceId = SyncStore.deviceId(ctx).orEmpty()
+        val note = if (sealed.isEmpty()) null else listOfNotNull(SyncStore.reportKey(ctx), SyncStore.previousReportKey(ctx)).firstNotNullOfOrNull { k ->
+            app.focusfence.dns.ReportSeal.openReply(k, sealed, deviceId)?.toString(Charsets.UTF_8)
+        }?.replace(Regex("[\\p{Cntrl}&&[^\n]]"), " ")?.trim()?.take(app.focusfence.dns.Replies.NOTE_MAX)
+        app.focusfence.data.ReplyStore.add(ctx, app.focusfence.data.ReplyStore.Reply(t, text, about, note, noteLost = sealed.isNotEmpty() && note == null))
+        EventLog.activity(LogEvents.service(t, "partner", "reply", null))
+        notifyOwner(ctx, t, text, note ?: ctx.getString(if (about.startsWith("goal:")) R.string.reply_notify_goal else R.string.reply_notify_plain),
+            if (about.startsWith("goal:")) app.focusfence.GoalsActivity::class.java else app.focusfence.AccountabilityActivity::class.java)
+    }
+
+    private fun notifyOwner(ctx: Context, t: Long, title: String, text: String,
+                            target: Class<*> = app.focusfence.AccountabilityActivity::class.java) {
         val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
         channels(ctx, nm)
         val open = PendingIntent.getActivity(
-            ctx, 0x0e1f, Intent(ctx, app.focusfence.AccountabilityActivity::class.java),
+            ctx, 0x0e1f + target.name.hashCode() % 64, Intent(ctx, target),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         nm.notify(

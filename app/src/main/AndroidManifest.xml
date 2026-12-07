@@ -39,9 +39,13 @@
         </intent>
     </queries>
 
+    <!-- No Android backup or device transfer (2026-12-07 audit): the logs hold browsing history, and goals, reply
+         notes and the report key are private; the privacy page promises they stay on the phone. -->
     <application
         android:name=".FocusFenceApp"
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -90,6 +94,10 @@
 
         <activity
             android:name=".StrictModeActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+        <activity
+            android:name=".GoalsActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
         <activity

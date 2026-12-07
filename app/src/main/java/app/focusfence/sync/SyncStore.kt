@@ -37,6 +37,7 @@ object SyncStore {
     private const val KEY_OK = "last_ok"
     private const val KEY_ERROR = "last_error"
     private const val KEY_REPORT_KEY = "report_key"
+    private const val KEY_REPORT_KEY_PREV = "report_key_prev"
     private const val KEY_LAST_REPORT = "last_report_ms"
     private const val SEEN = "seen:"
 
@@ -108,8 +109,12 @@ object SyncStore {
      * reports from before. The next heartbeat sends its id, and the server asks for it to be sealed to everyone left.
      */
     fun rotateReportKey(context: Context) {
-        prefs(context).edit().putString(KEY_REPORT_KEY, app.focusfence.dns.ReportSeal.newKey()).commit()
+        val old = prefs(context).getString(KEY_REPORT_KEY, null)
+        prefs(context).edit().putString(KEY_REPORT_KEY, app.focusfence.dns.ReportSeal.newKey()).putString(KEY_REPORT_KEY_PREV, old).commit()
     }
+
+    /** The key before the last rotation: a partner who hasn't got the new one yet seals a reply's note with it. */
+    fun previousReportKey(context: Context): String? = prefs(context).getString(KEY_REPORT_KEY_PREV, null)
 
     /** What the owner calls themselves in invites ("Alex wants you as a partner"). Empty until asked once. */
     fun ownerName(context: Context): String = prefs(context).getString("owner_name", "").orEmpty()

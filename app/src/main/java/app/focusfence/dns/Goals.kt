@@ -1,0 +1,173 @@
+package app.focusfence.dns
+
+/**
+ * The owner's own goals (plan 23): a line of their text and how many days a week, ticked by hand. Partners see each
+ * goal's progress in the sealed report. Pure: days are local epoch days (LocalDate.toEpochDay), supplied by the caller.
+ *
+ * The text is the owner's words, so it leaves the phone only inside the sealed report ([reportLines]); alerts about a
+ * goal never carry it ([LogEvents.service] with comp "goal" and no detail text), because alert text is server-readable.
+ */
+object Goals {
+    const val MAX_GOALS = 12
+    const val MAX_TITLE = 80
+    /** Ticks older than this are dropped from storage: enough for any streak a partner looks at and the report's weeks. */
+    const val KEEP_DAYS = 400
+    /** Days of ticks each report carries: four weeks, enough for the report's week and a little history. */
+    const val REPORT_DAYS = 28
+
+    data class Goal(
+        val id: String,
+        val title: String,
+        /** 1..7; 7 is "every day". */
+        val perWeek: Int,
+        /** The local day it was set: days before it neither count nor break a streak. */
+        val createdDay: Long,
+        val done: Set<Long> = emptySet(),
+    ) {
+        val daily get() = perWeek >= 7
+    }
+
+    /** What the owner typed, made safe to store and show: one line, no control characters, at most [MAX_TITLE]. */
+    fun cleanTitle(s: String): String =
+        s.replace(Regex("[\\p{Cntrl}\\u2028\\u2029]+"), " ").replace(Regex("\\s+"), " ").trim().take(MAX_TITLE).trim()
+
+    fun clampPerWeek(n: Int) = n.coerceIn(1, 7)
+
+    /** The owner may tick today and yesterday: a missed evening can be caught up the next morning, no further back. */
+    fun canTick(day: Long, today: Long) = day == today || day == today - 1
+
+    fun toggle(g: Goal, day: Long, today: Long): Goal {
+        if (!canTick(day, today)) return g
+        return g.copy(done = if (day in g.done) g.done - day else (g.done + day).filter { it > today - KEEP_DAYS }.toSet())
+    }
+
+    /** Monday of the week [day] is in (epoch day 0, 1970-01-01, was a Thursday). */
+    fun weekStart(day: Long): Long = day - Math.floorMod(day + 3, 7L)
+
+    /** Days ticked this week, Monday to [today]. */
+    fun weekCount(g: Goal, today: Long): Int {
+        val ws = weekStart(today)
+        return g.done.count { it in ws..today }
+    }
+
+    fun weekMet(g: Goal, today: Long) = weekCount(g, today) >= g.perWeek
+
+    /**
+     * Days in a row ticked for a daily goal; weeks in a row with the target met for the others. Today, or this week,
+     * counts once it's done, and doesn't break the streak while it's still open.
+     */
+    fun streak(g: Goal, today: Long): Int {
+        var n = 0
+        if (g.daily) {
+            var d = if (today in g.done) today else today - 1
+            while (d >= g.createdDay && d in g.done) { n++; d-- }
+        } else {
+            var ws = weekStart(today)
+            if (weekMet(g, today)) n++
+            ws -= 7
+            while (ws + 6 >= g.createdDay && g.done.count { it in ws..ws + 6 } >= g.perWeek) { n++; ws -= 7 }
+        }
+        return n
+    }
+
+    /** Streaks worth telling partners about: days for a daily goal, weeks for the others. */
+    val DAY_MILESTONES = listOf(7, 14, 30, 60, 100, 180, 365)
+    val WEEK_MILESTONES = listOf(4, 8, 12, 26, 52)
+
+    /**
+     * The milestone a tick just reached, or null: the streak went from [before] to [after] and crossed one that hasn't
+     * been announced for this goal yet ([announced], the highest so far; it resets when the streak breaks).
+     */
+    fun milestone(g: Goal, before: Int, after: Int, announced: Int): Int? {
+        if (after <= before) return null
+        val m = (if (g.daily) DAY_MILESTONES else WEEK_MILESTONES).lastOrNull { it in (before + 1)..after } ?: return null
+        return m.takeIf { it > announced }
+    }
+
+    /**
+     * The first day of the current run (its first Monday for a weekly goal), so a milestone is told once per run:
+     * unticking and ticking today again is the same run, a run after a break is a new one. Null with no streak.
+     */
+    fun runStart(g: Goal, today: Long): Long? {
+        val n = streak(g, today)
+        if (n == 0) return null
+        return if (g.daily) (if (today in g.done) today else today - 1) - n + 1
+        else (if (weekMet(g, today)) weekStart(today) else weekStart(today) - 7) - 7L * (n - 1)
+    }
+
+    fun streakDetail(n: Int, daily: Boolean) = "n=$n,unit=${if (daily) "day" else "week"}"
+
+    /** What a change from [old] to [new] tells partners: "removed", "eased", "reworded" or null for none. */
+    fun change(old: Goal?, new: Goal?): String? = when {
+        old == null -> if (new != null) ADDED else null
+        new == null -> REMOVED
+        new.perWeek < old.perWeek -> EASED
+        cleanTitle(new.title) != cleanTitle(old.title) -> REWORDED
+        new.perWeek > old.perWeek -> RAISED
+        else -> null
+    }
+
+    const val ADDED = "added"
+    const val REMOVED = "removed"
+    const val EASED = "eased"
+    const val RAISED = "raised"
+    const val REWORDED = "reworded"
+    /** A streak milestone ([milestone]): good news, sent at once so partners can cheer. */
+    const val STREAK = "streak"
+
+    /** Partner-facing words for a goal record (no goal text: see the class comment). */
+    fun alertText(state: String, detail: String?): String? = when (state) {
+        ADDED -> "A new goal was set"
+        REMOVED -> "A goal was removed"
+        EASED -> "A goal was made easier" + (detail?.let { d -> perWeekChange(d)?.let { " ($it)" } } ?: "")
+        RAISED -> "A goal was made harder" + (detail?.let { d -> perWeekChange(d)?.let { " ($it)" } } ?: "")
+        REWORDED -> "A goal was reworded"
+        STREAK -> detail?.let { d ->
+            val n = d.substringAfter("n=", "").substringBefore(',').toIntOrNull() ?: return@let null
+            val week = d.substringAfter("unit=", "").substringBefore(',') == "week"
+            "A goal reached $n ${if (week) (if (n == 1) "week" else "weeks") else (if (n == 1) "day" else "days")} in a row"
+        } ?: "A goal streak was reached"
+        else -> null
+    }
+
+    /** Only easing, removing and rewording go out at once; a new or harder goal waits for the report. */
+    fun isUrgent(state: String) = state == REMOVED || state == EASED || state == REWORDED || state == STREAK
+
+    fun perWeekDetail(from: Int, to: Int) = "from=$from,to=$to"
+
+    private fun perWeekChange(detail: String): String? {
+        val from = detail.substringAfter("from=", "").substringBefore(',').toIntOrNull() ?: return null
+        val to = detail.substringAfter("to=", "").substringBefore(',').toIntOrNull() ?: return null
+        return "${often(from)} → ${often(to)}"
+    }
+
+    fun often(perWeek: Int) = if (perWeek >= 7) "every day" else "$perWeek days a week"
+
+    /**
+     * The report's `goals` field: one line per goal, "title\tperWeek\tstreak\tweekCount\tcreatedDay\tday,day,…\tid" with
+     * the last [REPORT_DAYS] of ticks; the id lets a partner cheer that goal ([Replies]). Titles are [cleanTitle]d, so
+     * they hold no tab or newline.
+     */
+    fun reportLines(goals: List<Goal>, today: Long): String = goals.joinToString("\n") { g ->
+        listOf(
+            cleanTitle(g.title), g.perWeek, streak(g, today), weekCount(g, today), g.createdDay,
+            g.done.filter { it > today - REPORT_DAYS && it <= today }.sorted().joinToString(","), g.id,
+        ).joinToString("\t")
+    }
+
+    // Storage: one string per goal, fields split by US (0x1F), which cleanTitle never lets through.
+    private const val SEP = '\u001F'
+
+    fun encode(g: Goal): String =
+        listOf(g.id, cleanTitle(g.title), clampPerWeek(g.perWeek), g.createdDay, g.done.sorted().joinToString(",")).joinToString(SEP.toString())
+
+    fun decode(s: String): Goal? {
+        val p = s.split(SEP)
+        if (p.size < 5) return null
+        val per = p[2].toIntOrNull() ?: return null
+        val created = p[3].toLongOrNull() ?: return null
+        val title = cleanTitle(p[1])
+        if (p[0].isBlank() || title.isEmpty()) return null
+        return Goal(p[0], title, clampPerWeek(per), created, p[4].split(',').mapNotNull { it.toLongOrNull() }.toSet())
+    }
+}

@@ -18,9 +18,9 @@ trust when protection changes. It can block anything else you choose too.
 | Layer | What you get | Needs |
 |---|---|---|
 | **Filter** | Adult sites and ways around a filter are blocked from the start | Nothing: no account, server or root |
-| **Screen checks** | On-device AI looks for nudity and explicit words in apps you pick | Optional. Screenshots need Android 11+ |
+| **Screen checks** | On-device AI looks for nudity and explicit words in apps you pick, or words only with no screenshots | Optional. Screenshots need Android 11+ |
 | **Friction** | Strict mode makes you wait before loosening anything; uninstall protection | Optional |
-| **Partners** | People you choose see an encrypted report and hear when protection changes | A server (yours, or someone's invite) |
+| **Partners** | People you choose see an encrypted report, your goals' progress, and hear when protection changes | A server (yours, or someone's invite) |
 
 ## Install
 
@@ -63,6 +63,8 @@ What's been checked on a phone, versus what only passes tests.
 | 🧪 | **Alerts** when protection loosens or the phone goes silent | A retried upload isn't listed twice (server 2.5) |
 | 🧪 | **Encrypted report** that says when it is incomplete | Missing summaries or a silent phone don't read as "all quiet" |
 | 🧪 | **Strict mode** and **ask a partner** | A wait, your PIN or a partner's PIN; or one tap asks for an OK |
+| 🧪 | **Goals** in your own words, ticked each day | Partners see each one's week and streak, hear about streaks (7 days, 4 weeks…) and can cheer; easing or removing one tells them |
+| 🧪 | **Replies from partners** | A fixed reply ("Proud of you", "Let's talk tonight"…) plus a note only your phone can read |
 | 🧪 | **Flagged screenshots to partners** | Shrunk to 48 px at most, after a 10-minute note window |
 | 🧪 | **Block notices, uninstall protection, apps that skip the filter, three DNS choices** | |
 | ❌ | Hiding apps from reports; removing one person from a group | [`docs/parked.md`](docs/parked.md) |
@@ -163,7 +165,7 @@ part of a site, and blocking apps, uses an accessibility service, because DNS on
 
 | | Where it goes |
 |---|---|
-| Blocklist, logs, captured text, screenshots | Stay on the phone unless you export them |
+| Blocklist, logs, captured text, screenshots | Stay on the phone unless you export them (Android backup is off) |
 | Partner report | Encrypted on the phone; the server stores ciphertext it can't open |
 | Report key | Sealed on your phone to each partner device's public key |
 | Alerts ("filter turned off", "phone went silent") | Through the server, in plain text. Never a site name |

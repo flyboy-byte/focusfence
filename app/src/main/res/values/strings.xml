@@ -130,8 +130,10 @@
     <string name="onb_protect_action">Turn on</string>
     <string name="onb_protect_on">Protection is on.</string>
     <string name="onb_checks_title">Check the screen</string>
-    <string name="onb_checks_body">Optional. Focus Fence can look at what\'s on screen now and then and check it for nudity, on the phone. Clear screenshots never leave the phone; a partner only ever sees a 48-pixel copy (48 pixels across).\n\nIt needs Android\'s accessibility permission to take screenshots.</string>
-    <string name="onb_checks_action">Turn on screen checks</string>
+    <string name="onb_checks_body">Optional. Focus Fence can look at what\'s on screen now and then and check it for nudity, on the phone. Clear screenshots never leave the phone; a partner only ever sees a tiny copy, 48 pixels across.\n\nOr just words: explicit words on screen are noticed, and no screenshots are taken at all.\n\nBoth need Android\'s accessibility permission.</string>
+    <string name="onb_checks_action">Screenshots and words (recommended)</string>
+    <string name="onb_checks_words_action">Words only, no screenshots</string>
+    <string name="onb_checks_words_on">Word checks are on. No screenshots are taken; you can add them later under Checks.</string>
     <string name="onb_checks_permission">Give the permission</string>
     <string name="onb_checks_needs_permission">Screen checks are on but can\'t run until the accessibility permission is given.</string>
     <string name="onb_checks_on">Screen checks are on.</string>
@@ -761,4 +763,57 @@
     <string name="grp_partner_note">%1$s sees your report through %2$s. To stop sharing, leave the group.</string>
     <string name="grp_seen_note">You see this report through %1$s. To stop, leave the group.</string>
     <string name="rule_infra_note">Push notifications, the clock and Android\'s connection check keep working: this rule doesn\'t block them.</string>
+
+    <!-- Goals (plan 23) -->
+    <string name="goals_title">Goals</string>
+    <string name="goals_intro">Your own goals, in your own words. Tick them off each day; your partners see how they\'re going in your report.</string>
+    <string name="goals_empty">No goals yet. Add one your partners can cheer on.</string>
+    <string name="goals_add">Add a goal</string>
+    <string name="goal_menu">Goal options</string>
+    <string name="goal_edit">Edit goal</string>
+    <string name="goal_remove">Remove</string>
+    <string name="goal_remove_title">Remove this goal?</string>
+    <string name="goal_remove_message">Its progress goes too. Your partners are told a goal was removed.</string>
+    <string name="goal_save">Save</string>
+    <string name="goal_title_hint">Your goal</string>
+    <string name="goal_title_needed">Write your goal first</string>
+    <string name="goal_often_label">How often</string>
+    <string name="goal_every_day">Every day</string>
+    <string name="goal_n_a_week">%1$d a week</string>
+    <string name="goal_week_count">%1$d of %2$d this week</string>
+    <string name="goal_private_note">Partners see these words in your encrypted report. Making a goal easier, rewording or removing it tells them.</string>
+    <string name="goal_mark_today">Done today</string>
+    <string name="goal_done_today">Done today ✓ (tap to undo)</string>
+    <string name="goal_day_done">%1$s: done</string>
+    <string name="goal_day_not_done">%1$s: not done</string>
+    <string name="goal_cheered">%1$s · %2$s</string>
+    <!-- Replies from partners (plan 22 step 3) -->
+    <string name="reply_title">From your partners</string>
+    <string name="reply_notify_goal">Cheered one of your goals</string>
+    <string name="reply_notify_plain">Replied to your report</string>
+    <string name="reply_about_goal">On your goal “%1$s”</string>
+    <string name="reply_about_goal_gone">On a goal you removed</string>
+    <string name="reply_about_alert">About %1$s</string>
+    <string name="reply_about_report">On your report</string>
+    <string name="reply_note_lost">They wrote a note this phone couldn’t open (it was sealed with an older key).</string>
+    <string name="reply_more">Show all %1$d</string>
+    <plurals name="goal_streak_days">
+        <item quantity="one">%d day in a row</item>
+        <item quantity="other">%d days in a row</item>
+    </plurals>
+    <plurals name="goal_streak_weeks">
+        <item quantity="one">%d week in a row</item>
+        <item quantity="other">%d weeks in a row</item>
+    </plurals>
+    <string name="home_goals_none">Set a goal your partners can follow</string>
+    <string name="home_goals_today">%1$d of %2$d done today</string>
+    <string name="home_goals_all_done">All done today</string>
+    <string name="home_goals_open">Open</string>
+    <string name="home_goals_add">Add</string>
+    <string name="onb_private_dns">Protection is on, but Private DNS is set to a provider, so lookups go straight there and the filter can\'t see them. Set Private DNS to Off or Automatic (Network &amp; internet → Private DNS).</string>
+    <string name="onb_private_dns_action">Open network settings</string>
+    <string name="onb_battery">Protection is on. One more thing: let Focus Fence run in the background, or Android may stop the filter to save battery.</string>
+    <string name="onb_battery_action">Keep it running</string>
+    <string name="acc_server_how">No server? How to get one</string>
+    <string name="acc_server_how_url" translatable="false">https://github.com/flyboy-byte/focusfence#running-your-own-server</string>
 </resources>

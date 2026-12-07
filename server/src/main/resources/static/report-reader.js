@@ -9,11 +9,13 @@
   // A rotated key or malformed slice must not hide later slices.
   async function readReport(subtle, keys, deviceId, reports) {
     var aad = new TextEncoder().encode('ff-report|' + deviceId);
-    var imported = [];
+    var imported = [], raws = [];
     for (var key of keys) {
-      try { imported.push(await subtle.importKey('raw', decode(key), 'AES-GCM', false, ['decrypt'])); }
+      try { imported.push(await subtle.importKey('raw', decode(key), 'AES-GCM', false, ['decrypt'])); raws.push(key); }
       catch (e) {}
     }
+    // The key that opened the newest slice: replies are sealed with it, so the owner's phone, which holds it, opens them.
+    var newest = -1, replyKey = null;
 
     var preferred = null, items = [], unreadable = [];
     for (var report of reports) {
@@ -29,6 +31,7 @@
           catch (e) { continue; }
           // Authenticated data can still be incompatible. No other key can decode this plaintext.
           preferred = candidate;
+          if ((+report.to || 0) > newest) { newest = +report.to || 0; replyKey = raws[imported.indexOf(candidate)]; }
           var decoded = JSON.parse(new TextDecoder().decode(plain));
           if (decoded && (decoded.kind === 'digest' || decoded.kind === 'shot')) data = decoded;
           break;
@@ -37,7 +40,7 @@
       if (data) items.push(data);
       else unreadable.push({ to: report && report.to });
     }
-    return { items: items, unreadable: unreadable };
+    return { items: items, unreadable: unreadable, key: replyKey };
   }
   if (typeof module === 'object' && module.exports) module.exports = readReport;
   else root.readReport = readReport;

@@ -197,6 +197,12 @@ class Store(private val root: File) {
         val t: Long, val text: String, val important: Boolean = true, val kind: String = "",
         /** Position in its list, counting up for good; 0 on entries stored before there were numbers. */
         val seq: Long = 0,
+        /** A partner's reply (plan 22 step 3; kind "reply"): what it answers (`alert:<t>`, `goal:<id>` or empty). */
+        val about: String = "",
+        /** The reply's note, sealed in the partner's browser with the report key; the server can't open it. */
+        val note: String = "",
+        /** The partner who replied (their id), for the daily limit. Never shown. */
+        val by: String = "",
     )
 
     private fun deviceFile(id: String) = File(root, "devices/$id.json")
@@ -395,8 +401,8 @@ class Store(private val root: File) {
         }
     }
 
-    fun addOwnerNotice(id: String, text: String, now: Long, kind: String = "") = updateDevice(id) { d ->
-        val (all, next) = numbered(d.ownerNotices, listOf(AlertEntry(now, text, kind = kind)), d.nextNoticeSeq)
+    fun addOwnerNotice(id: String, text: String, now: Long, kind: String = "", about: String = "", note: String = "", by: String = "") = updateDevice(id) { d ->
+        val (all, next) = numbered(d.ownerNotices, listOf(AlertEntry(now, text, kind = kind, about = about, note = note, by = by)), d.nextNoticeSeq)
         d.nextNoticeSeq = next
         d.ownerNotices = all.filter { now - it.t <= ALERTS_MAX_AGE_MS }.takeLast(ALERTS_KEEP)
     }
