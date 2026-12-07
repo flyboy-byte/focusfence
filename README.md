@@ -18,7 +18,7 @@ trust when protection changes. It can block anything else you choose too.
 | Layer | What you get | Needs |
 |---|---|---|
 | **Filter** | Adult sites and ways around a filter are blocked from the start | Nothing: no account, server or root |
-| **Screen checks** | On-device AI looks for nudity and explicit words in apps you pick | Optional. Screenshots need Android 11+ |
+| **Screen checks** | On-device AI looks for nudity and explicit words in apps you pick, or words only with no screenshots | Optional. Screenshots need Android 11+ |
 | **Friction** | Strict mode makes you wait before loosening anything; uninstall protection | Optional |
 | **Partners** | People you choose see an encrypted report, your goals' progress, and hear when protection changes | A server (yours, or someone's invite) |
 
@@ -165,7 +165,7 @@ part of a site, and blocking apps, uses an accessibility service, because DNS on
 
 | | Where it goes |
 |---|---|
-| Blocklist, logs, captured text, screenshots | Stay on the phone unless you export them |
+| Blocklist, logs, captured text, screenshots | Stay on the phone unless you export them (Android backup is off) |
 | Partner report | Encrypted on the phone; the server stores ciphertext it can't open |
 | Report key | Sealed on your phone to each partner device's public key |
 | Alerts ("filter turned off", "phone went silent") | Through the server, in plain text. Never a site name |

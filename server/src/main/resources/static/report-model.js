@@ -175,7 +175,7 @@
 
     var latest = digests.reduce(function (a, d) { return Math.max(a, +d.to || 0); }, 0);
     return { start: start, days: days, items: grouped, verdict: verdict, coverage: coverage, net: net,
-      latest: latest || null, digests: digests, pictures: shots.map(function (x) { return x.s; }), goals: goals(digests) };
+      latest: latest || null, digests: digests, pictures: shots.map(function (x) { return x.s; }), goals: goals(digests), checks: checks(digests) };
   }
 
   /**
@@ -194,6 +194,23 @@
       return { title: p[0], perWeek: per, daily: per >= 7, streak: parseInt(p[2], 10) || 0, week: parseInt(p[3], 10) || 0,
         created: parseInt(p[4], 10) || 0, done: done, id: /^[A-Za-z0-9-]{1,16}$/.test(p[6] || '') ? p[6] : null };
     }).filter(Boolean).slice(0, 20);
+  }
+
+  /**
+   * Plan 24: what the phone checks, from the newest summary's `checks` ("filter,shots,words"). Null from apps before
+   * 3.7, so the page says nothing rather than guess.
+   */
+  function checks(digests) {
+    var last = digests[digests.length - 1];
+    if (!last || typeof last.checks !== 'string') return null;
+    var on = {};
+    last.checks.split(',').forEach(function (x) { on[x] = true; });
+    var parts = [];
+    if (on.shots && on.words) parts.push('Screenshots and words on screen are checked');
+    else if (on.words) parts.push('Words on screen are checked. No screenshots: they chose words only');
+    else if (on.shots) parts.push('Screenshots are checked');
+    else parts.push('Screen checks are off');
+    return { shots: !!on.shots, words: !!on.words, text: parts.join('') + '.' };
   }
 
   /** The epoch day (as the phone counts them) of the local calendar day starting at [t]. */

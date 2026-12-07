@@ -168,6 +168,17 @@ val serverVersion: String by lazy {
     /** Someone is joining one of this phone's groups: check in every minute. */
     val groupsBusy: Boolean = false,
 )
+@Serializable data class OopsRequest(val what: String = "", val where: String = "")
+
+/** At most [perHour] page errors are journaled an hour, whatever the pages send. */
+class OopsBudget(private val perHour: Int = 60) {
+    private var hour = 0L
+    private var n = 0
+    @Synchronized fun tryTake(now: Long): Boolean {
+        if (now / 3_600_000L != hour) { hour = now / 3_600_000L; n = 0 }
+        return n++ < perHour
+    }
+}
 @Serializable data class ReplyRequest(val kind: String, val about: String = "", val note: String = "")
 @Serializable data class UnlockStatus(val id: String, val action: String, val state: String, val by: String, val askedMs: Long, val decidedMs: Long)
 
@@ -258,6 +269,7 @@ private val random = SecureRandom()
 
 /** Partner actions in the service journal, by short ids only (see Alerts' journal). */
 private val partnerJournal = org.slf4j.LoggerFactory.getLogger("ff.partners")
+private val oopsBudget = OopsBudget()
 private const val CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
 
 /** 8 Crockford chars (40 bits), shown XXXX-XXXX. Short enough to read out; single use, 24 h, rate-limited. */
@@ -896,6 +908,17 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
                 about = req.about, note = req.note, by = partner.id)
             partnerJournal.info("reply dev={} partner={} kind={} note={}", device.id.take(8), partner.id.take(8), kind.key, req.note.isNotEmpty())
             call.respond(OkResponse())
+        }
+
+        // A script error on a partner's report page: kind and place only, into the journal, so page bugs show up.
+        post("/p/{token}/oops") {
+            val found = store.partnerByToken(call.parameters["token"].orEmpty())
+            val req = runCatching { call.receive<OopsRequest>() }.getOrNull()
+            if (found != null && req != null && oopsBudget.tryTake(cfg.now())) {
+                fun clean(s: String, n: Int) = s.filter { !it.isISOControl() }.take(n)
+                partnerJournal.warn("page error dev={} where={} what={}", found.first.id.take(8), clean(req.where, 60), clean(req.what, 160))
+            }
+            call.respond(HttpStatusCode.NoContent)
         }
 
         post("/p/{token}/leave") {

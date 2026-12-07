@@ -137,6 +137,10 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
         val digest = d.build(now).toMutableMap().apply {
             val goals = app.focusfence.data.GoalStore.all(ctx)
             if (goals.isNotEmpty()) put("goals", app.focusfence.dns.Goals.reportLines(goals, app.focusfence.data.GoalStore.today()))
+            // Plan 24: what this phone checks, so a partner reads "words only, by choice" instead of guessing from silence.
+            put("checks", listOfNotNull("filter".takeIf { app.focusfence.vpn.DnsVpnService.isRunning },
+                "shots".takeIf { app.focusfence.data.MonitorSettings.screenshotsEnabled(ctx) },
+                "words".takeIf { app.focusfence.data.MonitorSettings.textEnabled(ctx) }).joinToString(","))
         }
         val blob = app.focusfence.dns.ReportSeal.seal(SyncStore.reportKey(ctx), LogJson.encode(digest).toByteArray(), deviceId)
         val r = api.post("/v1/reports", JSONObject().apply {
@@ -348,7 +352,12 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
             val t = n.optLong("t")
             val text = n.optString("text").take(300)
             val kind = n.optString("kind")
-            if (kind == app.focusfence.dns.Replies.NOTICE_KIND) { partnerReply(ctx, t, text, n); continue }
+            if (kind == app.focusfence.dns.Replies.NOTICE_KIND) {
+                // One bad reply must not stop every later check-in: log it and move past it.
+                runCatching { partnerReply(ctx, t, text, n) }
+                    .onFailure { EventLog.diag(LogEvents.error(t, "reply", "receive", "${it.javaClass.simpleName}: ${it.message}")) }
+                continue
+            }
             val state = when (kind) { "device" -> "device_removed"; "group_joined" -> "group_member_joined"; "group_left" -> "group_member_left"; else -> "partner_left" }
             EventLog.activity(LogEvents.service(t, "partner", state, text), urgent = true)
             notifyOwner(ctx, t, ctx.getString(R.string.owner_notice_title), text)

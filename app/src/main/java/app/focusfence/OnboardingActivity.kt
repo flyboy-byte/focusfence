@@ -106,15 +106,21 @@ class OnboardingActivity : AppCompatActivity() {
             2 -> {
                 b.pageTitle.setText(R.string.onb_checks_title)
                 b.pageBody.text = getString(R.string.onb_checks_body) + "\n\n" + getString(R.string.setup_shots_cost)
-                val wanted = MonitorSettings.screenshotsEnabled(this) && MonitorSettings.aiEnabled(this)
+                // Three ways through (plan 24): screenshots and words (the full checks), words only for people who don't
+                // want screenshots taken, or neither (skip). Partners' report says which was chosen.
+                val shots = MonitorSettings.screenshotsEnabled(this) && MonitorSettings.aiEnabled(this)
+                val wanted = shots || MonitorSettings.textEnabled(this)
                 val a11y = UiUtil.isUrlFilterEnabled(this)
                 when {
-                    wanted && a11y -> status(R.string.onb_checks_on, ok = true)
+                    wanted && a11y -> status(if (shots) R.string.onb_checks_on else R.string.onb_checks_words_on, ok = true)
                     wanted -> {
                         action(b.stepAction, R.string.onb_checks_permission, true) { UiUtil.promptEnableUrlFilter(this) }
                         status(R.string.onb_checks_needs_permission, ok = false)
                     }
-                    else -> action(b.stepAction, R.string.onb_checks_action, true) { enableChecks() }
+                    else -> {
+                        action(b.stepAction, R.string.onb_checks_action, true) { enableChecks(screenshots = true) }
+                        action(b.stepAction2, R.string.onb_checks_words_action, true) { enableChecks(screenshots = false) }
+                    }
                 }
             }
             3 -> {
@@ -165,9 +171,12 @@ class OnboardingActivity : AppCompatActivity() {
         binding.root.postDelayed({ render() }, 500)
     }
 
-    private fun enableChecks() {
-        MonitorSettings.setScreenshots(this, true)
-        MonitorSettings.setAi(this, true)
+    private fun enableChecks(screenshots: Boolean) {
+        MonitorSettings.setText(this, true)
+        if (screenshots) {
+            MonitorSettings.setScreenshots(this, true)
+            MonitorSettings.setAi(this, true)
+        }
         if (!UiUtil.isUrlFilterEnabled(this)) UiUtil.promptEnableUrlFilter(this)
         render()
     }

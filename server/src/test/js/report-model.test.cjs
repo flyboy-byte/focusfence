@@ -140,3 +140,12 @@ test('goal changes read the way partners should take them', () => {
   assert.equal(model.kind('A goal reached 7 days in a row', true), 'good');
   assert.equal(model.kind('A goal reached 4 weeks in a row', true), 'good');
 });
+
+test('the report says what the phone checks, and nothing for older apps', () => {
+  const base = summaries(day(0), now);
+  const at = (c) => build({ digests: base.map((d, i) => i === base.length - 1 ? { ...d, checks: c } : d), alerts: [] }).checks;
+  assert.equal(build({ digests: base, alerts: [] }).checks, null);
+  assert.match(at('filter,words').text, /words only/);
+  assert.equal(at('filter,shots,words').shots, true);
+  assert.match(at('filter').text, /off/);
+});

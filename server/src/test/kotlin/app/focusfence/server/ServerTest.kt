@@ -493,6 +493,17 @@ class ServerTest {
     }
 
     @Test
+    fun pageErrorsAreTakenQuietlyAndBudgeted() = run { http ->
+        val id = http.enroll()
+        val sam = http.appPartner(id)
+        assertEquals(HttpStatusCode.NoContent, http.postJson("/p/${sam.token}/oops", """{"what":"TypeError: x","where":"report.js:12"}""").status)
+        assertEquals(HttpStatusCode.NoContent, http.postJson("/p/${"x".repeat(30)}/oops", """{"what":"x"}""").status, "no hint whether a link exists")
+        assertEquals(HttpStatusCode.NoContent, http.postJson("/p/${sam.token}/oops", "not json").status)
+        val b = OopsBudget(2)
+        assertTrue(b.tryTake(0)); assertTrue(b.tryTake(1)); assertFalse(b.tryTake(2)); assertTrue(b.tryTake(3_600_000L))
+    }
+
+    @Test
     fun anyOnePartnerAnswersAnAskAndTheFirstAnswerCounts() = run { http ->
         val id = http.enroll()
         suspend fun ask(key: String): HttpResponse {

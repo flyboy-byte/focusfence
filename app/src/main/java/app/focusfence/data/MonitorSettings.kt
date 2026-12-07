@@ -35,7 +35,10 @@ object MonitorSettings {
         prefs(c).edit().putBoolean(KEY_SCREENSHOTS, on).apply()
         app.focusfence.monitor.Monitor.checkIntegrityAsync(c)
     }
-    fun setText(c: Context, on: Boolean) = prefs(c).edit().putBoolean(KEY_TEXT, on).apply()
+    fun setText(c: Context, on: Boolean) {
+        prefs(c).edit().putBoolean(KEY_TEXT, on).apply()
+        app.focusfence.monitor.Monitor.checkIntegrityAsync(c)
+    }
 
     /**
      * On-device AI flagging of screenshots. Off by default: it's the one

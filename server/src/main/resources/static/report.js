@@ -236,6 +236,7 @@
       legend.appendChild(l);
     });
     card.appendChild(legend);
+    if (model.checks) card.appendChild(el('p', model.checks.text, 'muted small checks'));
     return card;
   }
 
@@ -552,6 +553,19 @@
   }
 
   var base = location.pathname.replace(/\/$/, '');
+  // A script error in a partner's browser is otherwise invisible: send the server its kind and place only (no page
+  // text), at most 3 a page load. The server writes them to its partner journal.
+  var oops = 0;
+  function reportOops(msg, src, line) {
+    if (++oops > 3) return;
+    try {
+      var where = String(src || '').split('/').pop().split('?')[0].split('#')[0].slice(0, 40) + ':' + (+line || 0);
+      fetch(base + '/oops', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ what: String(msg || '').slice(0, 160), where: where }) }).catch(function () {});
+    } catch (e) {}
+  }
+  window.addEventListener('error', function (e) { reportOops(e.message, e.filename, e.lineno); });
+  window.addEventListener('unhandledrejection', function (e) { reportOops('rejection: ' + (e.reason && e.reason.message || e.reason), '', 0); });
   var token = base.split('/').pop();
   // The Focus Fence app opens this page with its own copy of the key after '#' (never sent to a server), and app=1:
   // it isn't a browser device, so it is never offered "Add this browser".

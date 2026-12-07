@@ -230,6 +230,13 @@ report's `goals` field (`SyncWorker.serverReport`); `svc goal` records carry no 
 a goal is a partner alert behind `GuardPolicy.Action.EASE_GOAL`. The report page draws them (`report-model.js` `goals`).
 A streak milestone (`Goals.milestone`, once per run via `Goals.runStart`) is a partner alert without the text.
 
+### Words only (plan 24)
+
+First run offers screenshots and words, words only, or neither; the sealed report's `checks` field ("filter,shots,words")
+lets the report say which (`report-model.js` `checks`). Android backup and device transfer are off
+(`data_extraction_rules.xml`): logs, goals, reply notes and the report key stay on the phone. Script errors on the
+report page go to `POST /p/{token}/oops` (kind and place only, journal only).
+
 ### Replies (plan 22 step 3)
 
 A partner answers from the report page (an alert line, a goal's Cheer, or "Say something"): one of `dns/Replies.Kind` plus

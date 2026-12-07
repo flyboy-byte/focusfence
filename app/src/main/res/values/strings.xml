@@ -130,8 +130,10 @@
     <string name="onb_protect_action">Turn on</string>
     <string name="onb_protect_on">Protection is on.</string>
     <string name="onb_checks_title">Check the screen</string>
-    <string name="onb_checks_body">Optional. Focus Fence can look at what\'s on screen now and then and check it for nudity, on the phone. Clear screenshots never leave the phone; a partner only ever sees a tiny copy, 48 pixels across.\n\nIt needs Android\'s accessibility permission to take screenshots.</string>
-    <string name="onb_checks_action">Turn on screen checks</string>
+    <string name="onb_checks_body">Optional. Focus Fence can look at what\'s on screen now and then and check it for nudity, on the phone. Clear screenshots never leave the phone; a partner only ever sees a tiny copy, 48 pixels across.\n\nOr just words: explicit words on screen are noticed, and no screenshots are taken at all.\n\nBoth need Android\'s accessibility permission.</string>
+    <string name="onb_checks_action">Screenshots and words (recommended)</string>
+    <string name="onb_checks_words_action">Words only, no screenshots</string>
+    <string name="onb_checks_words_on">Word checks are on. No screenshots are taken; you can add them later under Checks.</string>
     <string name="onb_checks_permission">Give the permission</string>
     <string name="onb_checks_needs_permission">Screen checks are on but can\'t run until the accessibility permission is given.</string>
     <string name="onb_checks_on">Screen checks are on.</string>
