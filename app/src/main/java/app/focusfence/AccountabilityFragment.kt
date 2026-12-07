@@ -161,6 +161,10 @@ class AccountabilityFragment : Fragment() {
             else -> R.string.acc_change_server
         })
         binding.serverLeave.visibility = if (!open && SyncStore.deviceId(requireContext()) != null) View.VISIBLE else View.GONE
+        binding.serverHow.visibility = if (open) View.VISIBLE else View.GONE
+        binding.serverHow.setOnClickListener {
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(getString(R.string.acc_server_how_url)))) }
+        }
         binding.serverPage.visibility = if (!open && serverPageUrl().isNotEmpty()) View.VISIBLE else View.GONE
     }
 

@@ -130,7 +130,7 @@
     <string name="onb_protect_action">Turn on</string>
     <string name="onb_protect_on">Protection is on.</string>
     <string name="onb_checks_title">Check the screen</string>
-    <string name="onb_checks_body">Optional. Focus Fence can look at what\'s on screen now and then and check it for nudity, on the phone. Clear screenshots never leave the phone; a partner only ever sees a 48-pixel copy (48 pixels across).\n\nIt needs Android\'s accessibility permission to take screenshots.</string>
+    <string name="onb_checks_body">Optional. Focus Fence can look at what\'s on screen now and then and check it for nudity, on the phone. Clear screenshots never leave the phone; a partner only ever sees a tiny copy, 48 pixels across.\n\nIt needs Android\'s accessibility permission to take screenshots.</string>
     <string name="onb_checks_action">Turn on screen checks</string>
     <string name="onb_checks_permission">Give the permission</string>
     <string name="onb_checks_needs_permission">Screen checks are on but can\'t run until the accessibility permission is given.</string>
@@ -801,4 +801,10 @@
     <string name="update_moved">The new Focus Fence is installed next to this one. Set it up (partners join it again by invite), then turn off uninstall protection here and uninstall this app.</string>
     <string name="attention_old_app">The old Focus Fence app is still installed. Turn off its uninstall protection, then uninstall it, so two filters don\'t fight.</string>
     <string name="attention_old_app_action">Open it</string>
+    <string name="onb_private_dns">Protection is on, but Private DNS is set to a provider, so lookups go straight there and the filter can\'t see them. Set Private DNS to Off or Automatic (Network &amp; internet → Private DNS).</string>
+    <string name="onb_private_dns_action">Open network settings</string>
+    <string name="onb_battery">Protection is on. One more thing: let Focus Fence run in the background, or Android may stop the filter to save battery.</string>
+    <string name="onb_battery_action">Keep it running</string>
+    <string name="acc_server_how">No server? How to get one</string>
+    <string name="acc_server_how_url" translatable="false">https://github.com/flyboy-byte/focusfence#running-your-own-server</string>
 </resources>

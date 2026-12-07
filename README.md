@@ -20,7 +20,7 @@ trust when protection changes. It can block anything else you choose too.
 | **Filter** | Adult sites and ways around a filter are blocked from the start | Nothing: no account, server or root |
 | **Screen checks** | On-device AI looks for nudity and explicit words in apps you pick | Optional. Screenshots need Android 11+ |
 | **Friction** | Strict mode makes you wait before loosening anything; uninstall protection | Optional |
-| **Partners** | People you choose see an encrypted report and hear when protection changes | A server (yours, or someone's invite) |
+| **Partners** | People you choose see an encrypted report, your goals' progress, and hear when protection changes | A server (yours, or someone's invite) |
 
 ## Install
 
@@ -63,6 +63,7 @@ What's been checked on a phone, versus what only passes tests.
 | 🧪 | **Alerts** when protection loosens or the phone goes silent | A retried upload isn't listed twice (server 2.5) |
 | 🧪 | **Encrypted report** that says when it is incomplete | Missing summaries or a silent phone don't read as "all quiet" |
 | 🧪 | **Strict mode** and **ask a partner** | A wait, your PIN or a partner's PIN; or one tap asks for an OK |
+| 🧪 | **Goals** in your own words, ticked each day | Partners see each one's week and streak in the report; easing or removing one tells them |
 | 🧪 | **Flagged screenshots to partners** | Shrunk to 48 px at most, after a 10-minute note window |
 | 🧪 | **Block notices, uninstall protection, apps that skip the filter, three DNS choices** | |
 | ❌ | Hiding apps from reports; removing one person from a group | [`docs/parked.md`](docs/parked.md) |

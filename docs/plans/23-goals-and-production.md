@@ -24,7 +24,7 @@ PROPOSED (Claude): the new ID is `com.flyboybyte.focusfence`, from the maintaine
 | 2 | Goals in the report (built 2026-12-07) | Partners see each goal's week and streak; node tests; screenshots |
 | 3 | F-Droid build (built 2026-12-07; screenshots and the MR are the maintainer's) | `fdroid` flavour with no updater code, store text, recipe draft, `docs/fdroid.md` |
 | 4 | New app ID (bridge built 2026-12-07; the GitHub flip waits for the bridge release, `docs/fdroid.md`) | Both flavours build under the new ID; the old app tells its owner to install the new one |
-| 5 | Polish | Setup, adding a partner and updates walked through and the roughest spots fixed |
+| 5 | Polish (built 2026-12-07: setup checks Private DNS and background running; server help link; the move between IDs) | Setup, adding a partner and updates walked through and the roughest spots fixed |
 
 ## Goals
 
@@ -36,3 +36,14 @@ PROPOSED (Claude): the new ID is `com.flyboybyte.focusfence`, from the maintaine
   alert, because alert text is server-readable. Removing a goal or lowering how often is an alert without the text
   ("A goal was removed", "A goal was made easier"); adding one and ticks are report-only.
 - Rules: `dns/Goals` (pure, tested). Store: `data/GoalStore`. UI: a Goals card on Home and `GoalsActivity`.
+
+## Polish (step 5, Claude's pick)
+
+| Where | Found | Done |
+|---|---|---|
+| First run, "Turn on protection" | Never checked Private DNS (set to a provider, the filter sees nothing) or asked to run in the background | Both checked after the filter is on, with a button each |
+| First run, screen checks | "48-pixel copy (48 pixels across)" said twice | Reworded |
+| Partners, no server yet | Nothing said where a server comes from | "No server? How to get one" opens the README section |
+| Updates | The new app ID would have failed as "invalid" | The bridge (`docs/fdroid.md`) |
+
+Not done: phone screenshots for the store (needs a phone), a settings export/import for the move.

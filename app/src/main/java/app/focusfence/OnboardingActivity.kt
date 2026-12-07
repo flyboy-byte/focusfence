@@ -85,8 +85,23 @@ class OnboardingActivity : AppCompatActivity() {
                 b.pageBody.setText(R.string.onb_protect_body)
                 val on = DnsVpnService.isRunning
                 action(b.stepAction, R.string.onb_protect_action, !on) { requestVpn() }
-                status(if (on) R.string.onb_protect_on else null, ok = true)
-                if (on) b.nextButton.setText(R.string.onboarding_next)
+                // Once it's on, the two things that quietly undo it: Private DNS set to a provider (Android then sends
+                // lookups straight there, past the filter) and battery optimisation (the system stops the filter).
+                val privateDns = android.provider.Settings.Global.getString(contentResolver, "private_dns_mode") == "hostname"
+                when {
+                    !on -> status(null, ok = true)
+                    privateDns -> {
+                        status(R.string.onb_private_dns, ok = false)
+                        action(b.stepAction, R.string.onb_private_dns_action, true) {
+                            runCatching { startActivity(Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS)) }
+                        }
+                    }
+                    !UiUtil.isBatteryExempt(this) -> {
+                        status(R.string.onb_battery, ok = false)
+                        action(b.stepAction, R.string.onb_battery_action, true) { UiUtil.requestBatteryExemption(this) }
+                    }
+                    else -> status(R.string.onb_protect_on, ok = true)
+                }
             }
             2 -> {
                 b.pageTitle.setText(R.string.onb_checks_title)
