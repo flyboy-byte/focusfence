@@ -1,8 +1,8 @@
 // PROTOTYPE accountability backend. Built and tested by CI (`./gradlew -p server test`
 // from the repo root). Run locally with `../gradlew -p . run`.
 plugins {
-    kotlin("jvm") version "1.9.24"
-    kotlin("plugin.serialization") version "1.9.24"
+    kotlin("jvm") version "2.1.21"
+    kotlin("plugin.serialization") version "2.1.21"
     application
 }
 
@@ -16,7 +16,7 @@ dependencies {
     implementation("io.ktor:ktor-serialization-kotlinx-json-jvm:$ktor")
     implementation("io.ktor:ktor-server-status-pages-jvm:$ktor")
     implementation("io.ktor:ktor-client-cio-jvm:$ktor")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
     implementation("ch.qos.logback:logback-classic:1.5.38")
     // QR code for the admin's authenticator setup (drawn as inline SVG; no images, no scripts).
     implementation("com.google.zxing:core:3.5.3")
