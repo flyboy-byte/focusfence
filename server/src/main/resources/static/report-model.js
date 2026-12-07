@@ -21,7 +21,7 @@
     'Uninstall protection (is being )?turned off', 'Strict mode: (unlocked|a protected setting|changed)', 'Strict mode turned off',
     'Activity log cleared', 'Recording setting changed', 'A partner was removed', 'This phone is leaving the server',
     'Apps screen checks watch:', 'Managed mode', 'A goal was (removed|made easier|reworded)',
-  ].join('|') + ')|→ (off|Report|unavailable)$|\\(less strict\\)$');
+  ].join('|') + ')|blocked screenshots \\(usually|, which gets around the website filter$|→ (off|Report|unavailable)$|\\(less strict\\)$');
   var NETWORK = /^Filter problem: (degraded|upstream_down)$/;
 
   /** 'off', 'silent', 'good', 'look' or 'info'. Server alerts were sent because they mattered, so unknown ones are 'look'. */

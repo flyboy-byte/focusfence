@@ -294,6 +294,11 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
                     "A risky screen couldn't be checked for nudity" + ((f["detail"] as? String)?.takeIf { it.isNotBlank() }?.let { " in $it" } ?: "")
                 comp == "monitor" && state == "blind" ->
                     "Screen checks couldn't see " + ((f["detail"] as? String)?.takeIf { it.isNotBlank() } ?: "an app") + ", which blocks screenshots"
+                comp == "monitor" && state == "blind_browser" ->
+                    ((f["detail"] as? String)?.takeIf { it.isNotBlank() } ?: "A browser") +
+                        " blocked screenshots (usually a private tab), so pictures there weren't checked"
+                comp == "monitor" && state == "bypass_app" ->
+                    "Opened " + ((f["detail"] as? String)?.takeIf { it.isNotBlank() } ?: "an app") + ", which gets around the website filter"
                 comp == "partner" && state == "shot_expired" -> "A queued screenshot never reached the server"
                 comp == "goal" -> Goals.alertText(state, f["detail"] as? String)
                 comp == "block" && state == "repeated" -> {

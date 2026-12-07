@@ -270,8 +270,8 @@ class UrlFilterService : AccessibilityService() {
             // "All apps" capture is the one case that needs every package's events.
             // Its cost is measured, not assumed: diag a11y_ev per window.
             capturing && watchAll -> null
-            targets.isEmpty() -> arrayOf(packageName)
-            else -> targets.toTypedArray()
+            // Opening an app that gets around the filter is told to partners, whatever else is on.
+            else -> (targets.ifEmpty { setOf(packageName) } + app.focusfence.dns.BypassApps.PACKAGES).toTypedArray()
         }
         // Battery: content-changed events are the firehose (93k in 32 h on the
         // owner's phone, ~75% of the app's screen-on CPU across binder, main and
@@ -310,6 +310,7 @@ class UrlFilterService : AccessibilityService() {
         }
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && eventPackage !in overlayPkgs) {
             app.focusfence.monitor.ScreenCapture.onWindow(eventPackage, event.className)
+            noteBypassApp(eventPackage)
             onForegroundChanged(eventPackage)
         }
         if (eventPackage == packageName) return
@@ -477,7 +478,18 @@ class UrlFilterService : AccessibilityService() {
                 captureScreenshots && app.focusfence.dns.WatchScope.watches(active, watchMode, captureApps, watchExcluded, watchSkip),
             )
         }
+        noteBypassApp(active)
         onForegroundChanged(active)
+    }
+
+    private val bypassTold = HashMap<String, Long>()
+
+    private fun noteBypassApp(pkg: String) {
+        if (!app.focusfence.dns.BypassApps.isOne(pkg)) return
+        val now = System.currentTimeMillis()
+        if (now - (bypassTold[pkg] ?: 0L) < app.focusfence.dns.BypassApps.ALERT_EVERY_MS) return
+        bypassTold[pkg] = now
+        app.focusfence.data.StrictStore.noteComponent(this, "monitor", "bypass_app", app.focusfence.UiUtil.appLabel(this, pkg))
     }
 
     /**
@@ -505,6 +517,7 @@ class UrlFilterService : AccessibilityService() {
         val cpu0 = android.os.Debug.threadCpuTimeNanos()
         Monitor.perf.count("fg_tick")
         val isBrowser = pkg in URL_BAR_IDS
+        if (app.focusfence.dns.BypassApps.isOne(pkg)) TextCapture.markHot(pkg)
         if (logUrls && isBrowser) checkUrl(pkg)
         if (captureText && app.focusfence.dns.WatchScope.watches(pkg, watchMode, captureApps, watchExcluded, watchSkip)) {
             val now = SystemClock.uptimeMillis()

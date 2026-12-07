@@ -343,9 +343,15 @@ object ScreenCapture {
             return true
         }
         app.focusfence.data.CaptureStats.recordBlind(context, now, pkg)
+        // In a browser this is a private tab: partners hear at once, and its words are read often, being all that's left.
+        // Elsewhere (a banking app) it's a line in the report.
+        val browser = app.focusfence.dns.BypassApps.isOne(pkg) || group(context, pkg) == app.focusfence.dns.WatchScope.Group.BROWSERS
+        if (browser) TextCapture.markHot(pkg, now)
         if (now - (lastBlind[pkg] ?: 0L) >= UNCHECKED_EVERY_MS) {
             lastBlind[pkg] = now
-            EventLog.activity(LogEvents.service(now, "monitor", "blind", app.focusfence.UiUtil.appLabel(context, pkg)))
+            val label = app.focusfence.UiUtil.appLabel(context, pkg)
+            if (browser) app.focusfence.data.StrictStore.noteComponent(context, "monitor", "blind_browser", label)
+            else EventLog.activity(LogEvents.service(now, "monitor", "blind", label))
         }
         return true
     }

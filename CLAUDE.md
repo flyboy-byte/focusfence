@@ -68,7 +68,7 @@ Three enforcement layers, each covering what the others cannot:
 Everything in `dns/` is deliberately free of Android types (`Blocklist`/`BlockRule`, `Dns`,
 `Packets`, `UrlFilter`, `UsageTracker`, `StrictLock`, `StatsCodec`, `HostsParser`, `ShotContext`, and the
 logging core `LogJson`, `LogEvents`, `Battery`, `AppTimeline`, `LogSummary`, and `Categories`, `Pin`, `Ecies`, `CapturePolicy`, `Classification`, `GuardPolicy`, `VpnHealth`, `BlockTriage`, `UpdateCheck`, `AppTime`,
-`CaptureStatus`, `BlankShot`, `BlockHistory`, `InviteLink`, `AutoShare`, `GapAccount`, `BodyCheck`, `RiskTerms`, `ImageRegions`, `SecretFields`, `Faults`, `RestartGrace`, `VpnRevive`, `FeedCursor`, `AlertGroup`, `SiteTier`, `AlertBatch`, `Goals`, `ReaderExit`, `SyncSteps`, `ShareSeal`, `ShareState`, `RelayAge`, `VerifierInput`, `HomeStatus`, `Incident`, `RelayPool`, `Replies`) so it can be
+`CaptureStatus`, `BlankShot`, `BypassApps`, `BlockHistory`, `InviteLink`, `AutoShare`, `GapAccount`, `BodyCheck`, `RiskTerms`, `ImageRegions`, `SecretFields`, `Faults`, `RestartGrace`, `VpnRevive`, `FeedCursor`, `AlertGroup`, `SiteTier`, `AlertBatch`, `Goals`, `ReaderExit`, `SyncSteps`, `ShareSeal`, `ShareState`, `RelayAge`, `VerifierInput`, `HomeStatus`, `Incident`, `RelayPool`, `Replies`) so it can be
 unit-tested on the JVM. Keep new decision logic there and let the service/UI supply clocks,
 timestamps and context. `data/` holds the Android-side SharedPreferences wrappers.
 
@@ -207,8 +207,10 @@ scores under `Incident.VERIFY` (0.80). A flag on the same scene already told (cl
 30 min) sends nothing new. The face boost is off (`FEMALE_BOOST` 0).
 
 A picture that is one flat colour where the screen reader sees words (`dns/BlankShot`: the app blocks screenshots, as
-private browser tabs do) is not scored or counted; the second in a row is a `svc monitor blind` report line and a
-sentence on Checks. The word check still works there.
+private browser tabs do) is not scored or counted; the second in a row is a sentence on Checks and, in a browser, a
+partner alert (`svc monitor blind_browser`; elsewhere a `blind` report line). Words are then read every few seconds.
+Opening an app that gets around the DNS filter (`dns/BypassApps`: Tor, Orbot and the like) is a partner alert; nothing
+is blocked (the maintainer's choice, 2026-12-07).
 
 ### Screen text (plan 17)
 
