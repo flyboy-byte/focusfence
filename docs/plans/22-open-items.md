@@ -13,7 +13,7 @@ A step is done when its "done when" holds; strike it through and date it.
 | 1 | Screen checks | Second-model warning; speed by app type; other screen sizes; pause during a screensaver (built 2026-12-07) | Unit tests pass and each is seen on a phone | app 3.6.2 |
 | 2 | Report redo | The whole report page redone; the four states are part of it. Built 2026-12-07 on branch `report-redo`, waiting for the maintainer's look | Node tests for each state; screenshots of each case | server 2.6.0 (carries #205) |
 | 3 | Replies to alerts (built 2026-12-07 on `report-redo`) | A partner answers an alert, a goal or the report: five fixed replies plus an optional note sealed in their browser with the report key (maintainer's pick: buttons + private note). The owner sees it in Partners → From your partners and as a notification | Two phones and a browser: reply sent, shown once | app 3.7.0, server |
-| 4 | Toolchain | Kotlin 2, Android build tools, server library, image runtime; Dependabot security updates on | Tests, emulator job and a phone install over the old build; model scores unchanged | its own release |
+| 4 | Toolchain (built 2026-12-07 on `toolchain`, PR #213; waits for the phone install) | Kotlin 2, Android build tools, server library, image runtime; Dependabot security updates on | Tests, emulator job and a phone install over the old build; model scores unchanged | its own release |
 
 ## Step notes
 
