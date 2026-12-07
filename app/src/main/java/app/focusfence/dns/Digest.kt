@@ -189,7 +189,7 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
             if (comp == "partner" && state == "shot_shared") return false
             // Plan 23: a new or harder goal waits for the report; removing, easing or rewording one goes out at once.
             if (comp == "goal") return Goals.isUrgent(state as? String ?: "")
-            if (comp == "monitor" && (state == "suggestive" || state == "uncertain" || state == "body_unavailable" || state == "verifier_unavailable")) return false
+            if (comp == "monitor" && (state == "suggestive" || state == "uncertain" || state == "body_unavailable" || state == "verifier_unavailable" || state == "blind")) return false
             // Stricter is routine; less strict goes out at once.
             if (comp == "monitor" && state == "sensitivity") return Sensitivity.loosened(f["detail"] as? String)
             return true
@@ -292,6 +292,8 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
                     "A flagged picture couldn't be double-checked, so partners weren't alerted" + ((f["detail"] as? String)?.takeIf { it.isNotBlank() }?.let { " (in $it)" } ?: "")
                 comp == "monitor" && state == "body_unavailable" ->
                     "A risky screen couldn't be checked for nudity" + ((f["detail"] as? String)?.takeIf { it.isNotBlank() }?.let { " in $it" } ?: "")
+                comp == "monitor" && state == "blind" ->
+                    "Screen checks couldn't see " + ((f["detail"] as? String)?.takeIf { it.isNotBlank() } ?: "an app") + ", which blocks screenshots"
                 comp == "partner" && state == "shot_expired" -> "A queued screenshot never reached the server"
                 comp == "goal" -> Goals.alertText(state, f["detail"] as? String)
                 comp == "block" && state == "repeated" -> {

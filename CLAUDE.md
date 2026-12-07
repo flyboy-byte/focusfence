@@ -68,7 +68,7 @@ Three enforcement layers, each covering what the others cannot:
 Everything in `dns/` is deliberately free of Android types (`Blocklist`/`BlockRule`, `Dns`,
 `Packets`, `UrlFilter`, `UsageTracker`, `StrictLock`, `StatsCodec`, `HostsParser`, `ShotContext`, and the
 logging core `LogJson`, `LogEvents`, `Battery`, `AppTimeline`, `LogSummary`, and `Categories`, `Pin`, `Ecies`, `CapturePolicy`, `Classification`, `GuardPolicy`, `VpnHealth`, `BlockTriage`, `UpdateCheck`, `AppTime`,
-`CaptureStatus`, `BlockHistory`, `InviteLink`, `AutoShare`, `GapAccount`, `BodyCheck`, `RiskTerms`, `ImageRegions`, `SecretFields`, `Faults`, `RestartGrace`, `VpnRevive`, `FeedCursor`, `AlertGroup`, `SiteTier`, `AlertBatch`, `Goals`, `ReaderExit`, `SyncSteps`, `ShareSeal`, `ShareState`, `RelayAge`, `VerifierInput`, `HomeStatus`, `Incident`, `RelayPool`, `Replies`) so it can be
+`CaptureStatus`, `BlankShot`, `BlockHistory`, `InviteLink`, `AutoShare`, `GapAccount`, `BodyCheck`, `RiskTerms`, `ImageRegions`, `SecretFields`, `Faults`, `RestartGrace`, `VpnRevive`, `FeedCursor`, `AlertGroup`, `SiteTier`, `AlertBatch`, `Goals`, `ReaderExit`, `SyncSteps`, `ShareSeal`, `ShareState`, `RelayAge`, `VerifierInput`, `HomeStatus`, `Incident`, `RelayPool`, `Replies`) so it can be
 unit-tested on the JVM. Keep new decision logic there and let the service/UI supply clocks,
 timestamps and context. `data/` holds the Android-side SharedPreferences wrappers.
 
@@ -205,6 +205,10 @@ Since plan 21 (`dns/Incident.level`) these go to quiet review (a report line and
 own rules when NudeNet can't run, and any finding the second model (`monitor/Verifier`, Marqo, run on candidates only)
 scores under `Incident.VERIFY` (0.80). A flag on the same scene already told (close picture, within 10 min, at most
 30 min) sends nothing new. The face boost is off (`FEMALE_BOOST` 0).
+
+A picture that is one flat colour where the screen reader sees words (`dns/BlankShot`: the app blocks screenshots, as
+private browser tabs do) is not scored or counted; the second in a row is a `svc monitor blind` report line and a
+sentence on Checks. The word check still works there.
 
 ### Screen text (plan 17)
 

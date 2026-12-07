@@ -29,6 +29,8 @@ object CaptureStatus {
         val failed: Long,
         val aiLoadFailed: Boolean,
         val verifierFailed: Boolean = false,
+        /** The app whose pictures lately came out blank ([BlankShot]), or null. */
+        val blindApp: String? = null,
     )
 
     enum class Level { OFF, BLOCKED, WAITING, WORKING, WARNING }
@@ -47,6 +49,8 @@ object CaptureStatus {
                     "for the watched app (some apps block them), or the accessibility service needs restarting.",
             )
         }
+        val blind = i.blindApp?.let { "$it blocks screenshots, so pictures there aren't checked." }
+        if (i.lastShotAt == 0L && blind != null) return Status(Level.WORKING, blind)
         if (i.lastShotAt == 0L) {
             return Status(
                 Level.WAITING,
@@ -67,6 +71,7 @@ object CaptureStatus {
         }
         if (i.failed > 0) sb.append(" ${i.failed} couldn't be taken.")
         if (i.aiOn && i.verifierFailed) sb.append(" The second model failed to load, so partners aren't alerted to pictures.")
+        if (blind != null) sb.append(" ").append(blind)
         val warn = (i.aiOn && (i.aiLoadFailed || i.verifierFailed)) || (i.failed > 0 && i.failed >= i.taken)
         return Status(if (warn) Level.WARNING else Level.WORKING, sb.toString())
     }

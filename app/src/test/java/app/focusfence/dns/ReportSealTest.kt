@@ -31,4 +31,11 @@ class ReportSealTest {
 
     @Test fun freshIvEveryTime() =
         assertNotEquals(ReportSeal.seal(key, "x".toByteArray(), "d"), ReportSeal.seal(key, "x".toByteArray(), "d"))
+
+    /** Made by the report page's own sealNote (report.js) in node: what a partner's browser sends, the phone opens. */
+    @Test fun opensANoteSealedByTheReportPage() {
+        val note = ReportSeal.openReply("BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc",
+            "Rk7ihUBhxMwH3wLA0awKsGNoUKxWC-jfULi8zT8mjsGrCbflHm8bM5mnpjmKRKPQHHCZltoQ6eDGM2D0c--2W2E", "device-1")
+        org.junit.Assert.assertEquals("Proud of you \u2014 see you tonight \ud83d\ude42", note?.toString(Charsets.UTF_8))
+    }
 }

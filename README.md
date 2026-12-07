@@ -186,6 +186,8 @@ D-023 and D-042 in [`DECISIONS.md`](DECISIONS.md). Full
 - **One VPN at a time.** Don't turn on "Block connections without VPN": it cuts off everything that isn't DNS.
 - **Screen checks are samples:** a screenshot about every 1.5 minutes per app (faster after anything risky), text
   every 30 s. Something seen for a few seconds can be missed.
+- **Some screens can't be photographed:** private browser tabs and some banking apps block screenshots. The report
+  and Checks say so; the word check still reads them.
 - **Screenshots cover the whole screen,** so in split screen they can include an app you didn't pick.
 - **Word lists aren't understanding.** Disguises are caught; new slang isn't until it's added.
 - **YouTube and Twitch ads** come from the same servers as the videos.

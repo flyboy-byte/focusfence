@@ -288,6 +288,9 @@ object ScreenCapture {
         val out = ArrayList<app.focusfence.dns.ImageRegions.Box>()
         val r = android.graphics.Rect()
         var visited = 0
+        // Words inside the part of the screen BlankShot looks at: they say a flat picture hides something.
+        val height = service.resources.displayMetrics.heightPixels
+        var words = 0
         fun walk(n: android.view.accessibility.AccessibilityNodeInfo?) {
             if (n == null || visited >= MAX_PICTURE_NODES || out.size >= 30) return
             visited++
@@ -295,13 +298,57 @@ object ScreenCapture {
                 n.getBoundsInScreen(r)
                 out += app.focusfence.dns.ImageRegions.Box(r.left, r.top, r.right, r.bottom)
             }
+            if (n.isVisibleToUser && (!n.text.isNullOrBlank() || !n.contentDescription.isNullOrBlank())) {
+                n.getBoundsInScreen(r)
+                if (r.centerY() > height * app.focusfence.dns.BlankShot.TOP && r.centerY() < height * app.focusfence.dns.BlankShot.BOTTOM) words++
+            }
             for (i in 0 until n.childCount) walk(n.getChild(i))
         }
         walk(root)
+        wordsInView = words
         Monitor.perf.count("region_nodes", visited.toLong())
         return out
     }
     private const val MAX_PICTURE_NODES = 400
+    // Set just before each screenshot; capture is serialized (inFlight).
+    @Volatile private var wordsInView = 0
+    private val blankStreak = app.focusfence.dns.BlankShot.Streak()
+    private val lastBlind = HashMap<String, Long>()
+
+    private fun looksFlat(bitmap: Bitmap): Boolean {
+        val w = bitmap.width
+        val row = IntArray(w)
+        val luma = ArrayList<Int>()
+        var y = (bitmap.height * app.focusfence.dns.BlankShot.TOP).toInt()
+        while (y < (bitmap.height * app.focusfence.dns.BlankShot.BOTTOM).toInt()) {
+            bitmap.getPixels(row, 0, w, 0, y, w, 1)
+            for (x in 0 until w step BLANK_STEP) luma += app.focusfence.dns.ImageHash.luma(row[x])
+            y += BLANK_STEP
+        }
+        return app.focusfence.dns.BlankShot.flat(luma.toIntArray())
+    }
+    private const val BLANK_STEP = 6
+
+    /** True when the picture is blank because [pkg] blocks screenshots: not scored, and not counted as a check. */
+    private fun blank(context: android.content.Context, pkg: String, bitmap: Bitmap): Boolean {
+        val blank = wordsInView >= app.focusfence.dns.BlankShot.MIN_TEXT && runCatching { looksFlat(bitmap) }.getOrDefault(false)
+        val confirmed = blankStreak.confirmed(pkg, blank)
+        if (!blank) return false
+        Monitor.perf.count("shot_blank")
+        val now = System.currentTimeMillis()
+        if (!confirmed) {
+            // Look again soon rather than in a minute or two.
+            nextDueAt = CapturePolicy.retryTimerAt(now)
+            main.post { if (foregroundWatched && lastForeground == pkg) schedule() }
+            return true
+        }
+        app.focusfence.data.CaptureStats.recordBlind(context, now, pkg)
+        if (now - (lastBlind[pkg] ?: 0L) >= UNCHECKED_EVERY_MS) {
+            lastBlind[pkg] = now
+            EventLog.activity(LogEvents.service(now, "monitor", "blind", app.focusfence.UiUtil.appLabel(context, pkg)))
+        }
+        return true
+    }
 
     @Suppress("DEPRECATION")
     private fun onPicture(context: android.content.Context, boxes: List<app.focusfence.dns.ImageRegions.Box>, shot: Bitmap): List<app.focusfence.dns.ImageRegions.Box> {
@@ -399,6 +446,10 @@ object ScreenCapture {
     private fun processInner(context: AccessibilityService, pkg: String, result: AccessibilityService.ScreenshotResult, trigger: String, boxes: List<app.focusfence.dns.ImageRegions.Box>, scope: CapturePolicy.Window) {
         val bitmap = hardwareToSoftware(result) ?: run {
             Monitor.perf.count("shot_decode_fail")
+            return
+        }
+        if (blank(context, pkg, bitmap)) {
+            bitmap.recycle()
             return
         }
         Monitor.perf.count("shot")
