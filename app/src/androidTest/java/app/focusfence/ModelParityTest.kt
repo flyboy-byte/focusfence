@@ -19,7 +19,15 @@ import java.nio.channels.FileChannel
 @RunWith(AndroidJUnit4::class)
 class ModelParityTest {
 
-    private val golden: Map<String, DoubleArray> = emptyMap()
+    /** TensorFlow Lite 2.14.0, CI's x86_64 emulator, 2026-12-07. */
+    private val golden: Map<String, DoubleArray> = mapOf(
+        "nsfw_mobilenet_v2_f16:0" to doubleArrayOf(0.9999999199062586, 0.4861314296722412, 2.0),
+        "nsfw_mobilenet_v2_f16:1" to doubleArrayOf(1.0000000102445483, 0.946609377861023, 2.0),
+        "nudenet_320n_f16:0" to doubleArrayOf(958878.5906783927, 316.8604736328125, 3673.0),
+        "nudenet_320n_f16:1" to doubleArrayOf(1063370.5851055777, 319.7489013671875, 6234.0),
+        "marqo_384_f16:0" to doubleArrayOf(2.4400777220726013, 2.1211273670196533, 1.0),
+        "marqo_384_f16:1" to doubleArrayOf(1.7337796837091446, 1.913203477859497, 1.0),
+    )
 
     @Test
     fun modelsScoreAsRecorded() {

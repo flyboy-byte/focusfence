@@ -94,7 +94,7 @@ dependencies {
     // On-device screenshot classifier (optional at runtime: capture works with
     // no model present, it just produces score-less shots). Model is supplied
     // by the owner into filesDir, never bundled.
-    implementation("org.tensorflow:tensorflow-lite:2.14.0")
+    implementation("com.google.ai.edge.litert:litert:1.4.2")
 
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
