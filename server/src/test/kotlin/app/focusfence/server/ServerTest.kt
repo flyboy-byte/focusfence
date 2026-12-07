@@ -900,4 +900,14 @@ class ServerTest {
         assertEquals(HttpStatusCode.OK, enroll("boot"), "bootstrap token still works")
         assertEquals(HttpStatusCode.Unauthorized, enroll("zzzz"))
     }
+
+    /** 2.6.0 shipped a report page that asked for a script the server didn't serve; node tests read files directly. */
+    @Test
+    fun everyScriptAPageAsksForIsServed() = run { http ->
+        val names = listOf("report", "admin").flatMap { script ->
+            Regex("src=\"(/static/[^\"]+)\"").findAll(Web.page("t", "", script)).map { it.groupValues[1] }.toList()
+        }.toSet()
+        assertTrue("/static/report-model.js" in names, names.toString())
+        for (n in names) assertEquals(HttpStatusCode.OK, http.get(n).status, n)
+    }
 }

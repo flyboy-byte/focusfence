@@ -15,3 +15,9 @@ reports) and the app's data leaving the phone. Code reading plus the tests named
 | 8 | Server owner notices keep 100: a reply flood (30 per partner a day) could push a "partner left" notice out before the phone fetches it; phones fetch about every 15 min | Low | Open, noted |
 | 9 | Request bodies are read before size checks in the app server; the shipped nginx example caps bodies at 16k (replies fit: a sealed note is under 3k) | Low (pre-existing) | Open: servers without the nginx front aren't capped |
 | 10 | Goal streak alerts carry a number and day/week only, never the goal's words | — | OK (GoalsTest) |
+
+## Missed by this audit (found 2026-12-07, fixed in server 2.7.0)
+
+Server 2.6.0 did not serve `/static/report-model.js`, so the redone report page drew nothing. The node tests and the
+screenshots read the script files directly, never through the server. Now a server test fetches every script the pages
+ask for, and a release is checked by opening a report in a browser against the packaged server.
