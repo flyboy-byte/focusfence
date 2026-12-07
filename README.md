@@ -211,7 +211,7 @@ or screenshots: they show what you browse. Security problems go through private 
 
 ## Building
 
-JDK 17 or 21 and the Android SDK (platform 35).
+JDK 17 or 21 and the Android SDK (platform 36).
 
 ```sh
 ./gradlew testDebugUnitTest assembleDebug lint   # app
