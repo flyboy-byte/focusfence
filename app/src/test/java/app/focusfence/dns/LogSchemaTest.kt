@@ -45,6 +45,8 @@ class LogSchemaTest {
     fun diagRecords() {
         check("t type level plugged screen cpu up pid uah ua temp",
             LogEvents.battery(1, BatterySample(1, 50, false, true, 1, 1, 1, 1, 1, 1)))
+        check("t type level plugged screen cpu up pid uah ua temp power_save",
+            LogEvents.battery(1, BatterySample(1, 50, false, true, 1, 1, 1, 1, 1, 1, powerSave = true)))
         check("t type win q", LogEvents.perf(1, 1, mapOf("q" to 1L)))
         check("t type top total screen", LogEvents.threads(1, "a=1", 1, true))
         check("t type tr val roam metered down up sig ev", LogEvents.net(1, "wifi", true, false, false, 1, 1, -60, "up"))
