@@ -1,4 +1,4 @@
-# Handoff (2026-12-07): 3.7.0 released (server 2.6.0)
+# Handoff (2026-12-07): 3.8.0 released (server 2.7.1)
 
 Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 
@@ -6,12 +6,13 @@ Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 
 | | |
 |---|---|
-| Live | app `v3.7.0-accountable` (code 70), `server-v2.6.0` (protocol 3; level 2 apps still served) |
+| Live | app `v3.8.0-accountable` (code 71), `server-v2.7.1` (protocol 3; level 2 apps still served) |
+| 3.8.0 | [notes](releases/3.8.0.md): report page fix, private tabs and filter-dodging apps alert partners, newer build tools and runtime |
 | 3.7.0 | [notes](releases/3.7.0.md): goals, partner replies and cheers, report redo, words-only checks, backup off ([audit](audits/2026-12-07-pre-release-3.7.md)) |
 | 3.6.1 | [notes](releases/3.6.1.md): AI-chat word alerts (D-046), screenshot retry every 15 s instead of every second |
 | 3.6.0 | [notes](releases/3.6.0.md): alert receipts, report coverage, mixed-key history, restore check, detection fixtures and scorecard |
 | 3.5.x | [3.5.0](releases/3.5.0.md) reliability and quiet review; [3.5.1](releases/3.5.1.md) second-model and capture fixes |
-| Phone checks | None yet for 3.3.0 through 3.7.0; 3.2.x only in part |
+| Phone checks | Mostly none yet for 3.3.0 through 3.8.0; 3.2.x only in part |
 | Open PR | #195, screenshots of the watched window only (Android 14+). Not wanted for now: leave it |
 
 **Public-repo rule:** code, docs, tests, commits and PRs describe what the app does, never what the owner viewed, said
@@ -19,7 +20,7 @@ about it, or prefers. No times, apps, page descriptions or alert counts from an 
 
 ## Next, in order
 
-1. The phone checks in [3.7.0's notes](releases/3.7.0.md) (goals, a reply and a cheer from a browser, words only, a plain-blocker first run). Then use it and take an export. `tools/analyze_logs.py export.zip --detection-scorecard`, `--tiers`, and the
+1. The phone checks in [3.8.0's notes](releases/3.8.0.md) (a private tab, Tor, goals, a reply and a cheer, words only). Then use it and take an export. `tools/analyze_logs.py export.zip --detection-scorecard`, `--tiers`, and the
    "app & connection problems" section. Look for `ver_ms`, `ver_load_fail`, `flag_uncertain`, `alert_batches`, and `shot_scope_skipped` (should stay low since 3.6.1).
 2. Two phones and a browser: [`partner-phone-test.md`](partner-phone-test.md) and the phone checks in the 3.6.0 and
    3.5.0 notes. Include a lost-connection retry, a report key change and a silent phone.
@@ -32,7 +33,8 @@ about it, or prefers. No times, apps, page descriptions or alert counts from an 
 - What the quiet rules miss is not measured yet: wait for about 10 answered review cards before changing a bar. The 0.80 bar was chosen with a simpler resize than the app uses.
 - The log-counter recovery at start (`data/EventLog.init`) has no test of its own.
 - Plan 21's accepted deviations: [`plans/21-reliability.md`](plans/21-reliability.md).
-- Plan 15 audit items A3-A6 (pin `docker/login-action`, Dependabot, toolchain, crop coordinates on scaled displays).
+- Plan 15 audit items A3 (pin `docker/login-action`) and A6 (crop coordinates on scaled displays); AGP 9.
+- Words-only checks can't tell that a browser tab is private (that takes a screenshot).
 
 ## Standing facts
 
