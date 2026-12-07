@@ -1,8 +1,8 @@
 // PROTOTYPE accountability backend. Built and tested by CI (`./gradlew -p server test`
 // from the repo root). Run locally with `../gradlew -p . run`.
 plugins {
-    kotlin("jvm") version "2.1.21"
-    kotlin("plugin.serialization") version "2.1.21"
+    kotlin("jvm") version "2.2.21"
+    kotlin("plugin.serialization") version "2.2.21"
     application
 }
 
