@@ -3,6 +3,7 @@ package app.focusfence.monitor
 import android.content.Context
 import android.graphics.Bitmap
 import android.util.Log
+import app.focusfence.data.CaptureStats
 import app.focusfence.dns.VerifierInput
 import org.tensorflow.lite.Interpreter
 import java.io.FileInputStream
@@ -58,6 +59,22 @@ object Verifier {
         }
     }
 
+    private var checked = false
+
+    /**
+     * Once per process: can the model load at all? Without this a broken one is only found when the first candidate
+     * needs it. A model already in use is left alone; one loaded just for this is closed again.
+     */
+    @Synchronized
+    fun check(context: Context) {
+        if (checked) return
+        checked = true
+        if (interpreter != null) return
+        val model = load(context) ?: return
+        model.close()
+        interpreter = null
+    }
+
     private fun load(context: Context): Interpreter? {
         if (missing) return null
         return try {
@@ -65,9 +82,13 @@ object Verifier {
                 FileInputStream(fd.fileDescriptor).use { stream ->
                     Interpreter(stream.channel.map(FileChannel.MapMode.READ_ONLY, fd.startOffset, fd.declaredLength))
                 }
-            }.also { interpreter = it }
+            }.also {
+                interpreter = it
+                CaptureStats.setVerifierFailed(context, false)
+            }
         } catch (e: Throwable) {
             Monitor.perf.count("ver_load_fail")
+            CaptureStats.setVerifierFailed(context, true)
             missing = true
             null
         }

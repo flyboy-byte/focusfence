@@ -129,6 +129,7 @@ class MonitoringFragment : Fragment() {
                 flagged = snap.flagged,
                 failed = snap.failed,
                 aiLoadFailed = snap.aiLoadFailed,
+                verifierFailed = app.focusfence.data.CaptureStats.verifierFailed(requireContext()) == true,
             ),
             System.currentTimeMillis(),
         ) { t -> android.text.format.DateUtils.getRelativeTimeSpanString(t).toString() }

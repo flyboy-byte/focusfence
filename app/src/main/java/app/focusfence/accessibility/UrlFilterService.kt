@@ -491,6 +491,7 @@ class UrlFilterService : AccessibilityService() {
         val pkg = fgPkg ?: return
         val pm = getSystemService(android.os.PowerManager::class.java)
         if (pm != null && !pm.isInteractive) return
+        if (app.focusfence.monitor.Monitor.dreaming) return
         // Window-state events can be missed; trust what's actually in front.
         val active = runCatching { rootInActiveWindow?.packageName?.toString() }.getOrNull()
         if (active != null && active != pkg && active !in overlayPkgs) {

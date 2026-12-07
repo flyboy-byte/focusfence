@@ -30,5 +30,7 @@ class HomeStatusTest {
         assertEquals(Checks.UNSUPPORTED, c(supported = false))
         assertEquals(Checks.NO_APPS, c(apps = false))
         assertEquals(Checks.FAILING, c(failing = true))
+        assertEquals(Checks.NO_PICTURE_ALERTS, HomeStatus.checks(true, false, true, true, true, true, false, true))
+        assertEquals(Checks.ON, HomeStatus.checks(false, true, true, true, true, true, false, true)) // text only
     }
 }

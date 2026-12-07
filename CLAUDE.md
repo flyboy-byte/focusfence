@@ -195,6 +195,9 @@ Weak findings need more where nudity is moderated (plan 20, `dns/SiteTier`): the
 stays for older apps' records. The owner's review list (`dns/ReviewPolicy`) holds flags and body-check matches, and says
 which were queued for partners; a card that didn't flag has no label and says so, a flag is titled with what partners were told.
 
+The timed gap is 5 s shorter in browsers, video, photo and social apps and 5 s longer in games (`CapturePolicy.groupOffsetMs`); timed
+checks pause while a screensaver shows (`Monitor.dreaming`), and picture boxes are scaled when the screenshot's size differs from the screen's.
+
 Since plan 21 (`dns/Incident.level`) these go to quiet review (a report line and a review card, no alert or picture): a
 `repeat` (weak, seen twice), a words-only picture with no body finding (the words alerted already), the first model's
 own rules when NudeNet can't run, and any finding the second model (`monitor/Verifier`, Marqo, run on candidates only)

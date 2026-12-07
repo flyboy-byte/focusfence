@@ -56,4 +56,15 @@ class CapturePolicyTest {
         org.junit.Assert.assertEquals(4 * base, CapturePolicy.nextDueAt(0, l, 0.5, sameStreak = 2))
         org.junit.Assert.assertEquals("capped", 4 * base, CapturePolicy.nextDueAt(0, l, 0.5, sameStreak = 9))
     }
+
+    @Test
+    fun appTypesDifferByAtMostFiveSeconds() {
+        fun gap(g: WatchScope.Group, streak: Int = 0) = CapturePolicy.nextDueAt(0L, CapturePolicy.Level.STANDARD, 0.5, streak, g)
+        for (g in listOf(WatchScope.Group.BROWSERS, WatchScope.Group.VIDEO, WatchScope.Group.IMAGES, WatchScope.Group.SOCIAL)) {
+            assertEquals(85_000L, gap(g))
+        }
+        assertEquals(90_000L, gap(WatchScope.Group.OTHER))
+        assertEquals(95_000L, gap(WatchScope.Group.GAMES))
+        assertEquals(355_000L, gap(WatchScope.Group.BROWSERS, streak = 2)) // four times 90 s, still 5 s sooner
+    }
 }

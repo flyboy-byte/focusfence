@@ -42,6 +42,17 @@ object ImageRegions {
     fun isPictureClass(className: CharSequence?): Boolean =
         className != null && PICTURE_CLASSES.any { className.contains(it) }
 
+    /**
+     * Picture views report where they are on the screen; a screenshot can have a different size (a display running
+     * below its panel's resolution). [found] moved from a [screenW] x [screenH] screen onto a [shotW] x [shotH] picture.
+     */
+    fun fit(found: List<Box>, screenW: Int, screenH: Int, shotW: Int, shotH: Int): List<Box> {
+        if (screenW <= 0 || screenH <= 0 || (screenW == shotW && screenH == shotH)) return found
+        fun x(v: Int) = (v.toLong() * shotW / screenW).toInt()
+        fun y(v: Int) = (v.toLong() * shotH / screenH).toInt()
+        return found.map { Box(x(it.left), y(it.top), x(it.right), y(it.bottom)) }
+    }
+
     /** The regions to check for a [w] x [h] screenshot, given the picture views' [found] bounds and the [whole] score. */
     fun pick(w: Int, h: Int, found: List<Box>, whole: Double = 1.0): List<Box> {
         val screen = w.toLong() * h

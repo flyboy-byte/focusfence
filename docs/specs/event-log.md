@@ -98,6 +98,10 @@ export.
 | `data_saver` | `off`/`allowed`/`restricted`/`unknown` | Data Saver as it applies to the app. `restricted`: background mobile data is held back, so alerts can wait. Not a partner alert |
 | `private_dns` | `off`/`opportunistic`/`hostname`/`default`/`unknown` | Private DNS routes lookups around the filter |
 | `capture_screenshots`, `capture_text` | `true`/`false` | Experimental capture turned on/off (an accountability event) |
+| `capture_verifier` | `ok`/`unavailable` | Whether the second model loads. Unavailable means no picture alerts. Written once it has been tried; a change is a partner alert |
+
+`perf` counters added after 3.6.1: `dream_start` (a screensaver started; timed screen checks pause until it stops) and
+`region_scaled` (the screenshot's size differed from the screen's, so picture boxes were scaled to it).
 
 Integrity is checked when the app process starts (and again once it has settled), before each background sync when the filter is missing, when either service attaches or detaches, on
 every battery sample, and when the diagnostics screen opens or an export runs.

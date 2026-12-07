@@ -71,4 +71,11 @@ class CaptureStatusTest {
     fun allFailingWarns() {
         assertEquals(CaptureStatus.Level.WARNING, d(base.copy(lastShotAt = 1, taken = 0, failed = 4)).level)
     }
+
+    @Test
+    fun aMissingSecondModelIsAWarning() {
+        val broken = d(base.copy(lastShotAt = 1, taken = 1, verifierFailed = true))
+        assertEquals(CaptureStatus.Level.WARNING, broken.level)
+        assert(broken.text.contains("second model"))
+    }
 }

@@ -58,6 +58,7 @@ object ScreenCapture {
             classifier.close()
             classifier = Classifiers.load(context)
             classifierLoadedFor = classifier.modelName
+            if (MonitorSettings.screenshotsEnabled(context) && MonitorSettings.aiEnabled(context)) Verifier.check(context)
         }
     }
 
@@ -101,7 +102,7 @@ object ScreenCapture {
             frontSince = System.currentTimeMillis()
             sameStreak = 0
             // Arm from now, so entering an app doesn't instantly snapshot it.
-            nextDueAt = CapturePolicy.nextDueAt(System.currentTimeMillis(), MonitorSettings.level(service), Math.random())
+            nextDueAt = CapturePolicy.nextDueAt(System.currentTimeMillis(), MonitorSettings.level(service), Math.random(), group = group(service, pkg))
         }
         schedule()
     }
@@ -216,6 +217,7 @@ object ScreenCapture {
         if (!foregroundWatched || !MonitorSettings.screenshotsEnabled(svc)) return
         val pm = svc.getSystemService(android.os.PowerManager::class.java)
         if (pm != null && !pm.isInteractive) return // screen off: stop until the app is in front again
+        if (Monitor.dreaming) return // screensaver: resumed when it stops
         // Window events may not reach us for every app (chosen-apps mode filters
         // them), so confirm what's actually in front before a timed capture.
         val active = runCatching { svc.rootInActiveWindow?.packageName?.toString() }.getOrNull()
@@ -261,7 +263,7 @@ object ScreenCapture {
             if (trigger == "timer") nextDueAt = CapturePolicy.retryTimerAt(System.currentTimeMillis())
             return
         }
-        nextDueAt = hotCap(pkg, CapturePolicy.nextDueAt(System.currentTimeMillis(), MonitorSettings.level(service), Math.random(), sameStreak))
+        nextDueAt = hotCap(pkg, CapturePolicy.nextDueAt(System.currentTimeMillis(), MonitorSettings.level(service), Math.random(), sameStreak, group(service, pkg)))
         Monitor.perf.count("shot_req")
         val boxes = runCatching { pictureBoxes(service) }.getOrDefault(emptyList())
         // Plan 20: a browser's site decides its tier; read the address bar now, it may be gone by the next poll.
@@ -300,6 +302,15 @@ object ScreenCapture {
         return out
     }
     private const val MAX_PICTURE_NODES = 400
+
+    @Suppress("DEPRECATION")
+    private fun onPicture(context: android.content.Context, boxes: List<app.focusfence.dns.ImageRegions.Box>, shot: Bitmap): List<app.focusfence.dns.ImageRegions.Box> {
+        val screen = android.graphics.Point()
+        context.getSystemService(android.hardware.display.DisplayManager::class.java)
+            ?.getDisplay(Display.DEFAULT_DISPLAY)?.getRealSize(screen)
+        if (screen.x > 0 && (screen.x != shot.width || screen.y != shot.height)) Monitor.perf.count("region_scaled")
+        return app.focusfence.dns.ImageRegions.fit(boxes, screen.x, screen.y, shot.width, shot.height)
+    }
 
     /** Which raw hits become partner flags; text capture feeds it adult-word sightings. */
     internal val flagPolicy = app.focusfence.dns.FlagPolicy()
@@ -402,7 +413,7 @@ object ScreenCapture {
             Monitor.perf.count("shot_same")
             // Same screen again: wait longer before the next one (up to 4x), until something changes.
             sameStreak++
-            nextDueAt = CapturePolicy.nextDueAt(now, MonitorSettings.level(context), Math.random(), sameStreak)
+            nextDueAt = CapturePolicy.nextDueAt(now, MonitorSettings.level(context), Math.random(), sameStreak, group(context, pkg))
             EventLog.activity(
                 LogEvents.shot(now, pkg, lastScore, lastLabel, kept = false, shotId = null, model = classifier.modelName, trigger = trigger, same = true)
             )
@@ -422,7 +433,7 @@ object ScreenCapture {
         // Plan 17: right after alert-level words in this app, pictures face lower bars (FlagPolicy.inContext).
         val inContext = flagPolicy.inContext(pkg, now)
         val bodyFrom = if (inContext) app.focusfence.dns.FlagPolicy.CONTEXT_CHECK_FROM else app.focusfence.dns.BodyCheck.CHECK_FROM
-        val regions = if (scores != null) checkRegions(context, bitmap, boxes, wholeVerdict?.score ?: 0.0, bodyFrom) else null
+        val regions = if (scores != null) checkRegions(context, bitmap, onPicture(context, boxes, bitmap), wholeVerdict?.score ?: 0.0, bodyFrom) else null
         val partVerdict = regions?.best?.takeIf { it.score > (wholeVerdict?.score ?: 0.0) }
         val verdict = partVerdict ?: wholeVerdict
         sameStreak = 0

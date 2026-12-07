@@ -280,4 +280,11 @@ class DigestTest {
         assertEquals("Uninstall protection is being turned off. Focus Fence may be uninstalled next", Digest.urgentText(requested))
         assertEquals("Uninstall protection turned off", Digest.urgentText(mapOf("type" to "svc", "comp" to "admin", "state" to "admin_disabled")))
     }
+
+    @Test
+    fun losingTheSecondModelTellsPartners() {
+        val f = LogEvents.integrity(1, "capture_verifier", "unavailable", "ok")
+        assertEquals("Picture double-check: ok → unavailable", Digest.urgentText(f))
+        assertEquals(null, Digest.urgentText(LogEvents.integrity(1, "capture_verifier", "unavailable", null)))
+    }
 }

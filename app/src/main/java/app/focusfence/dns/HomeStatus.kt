@@ -19,11 +19,11 @@ object HomeStatus {
         else -> Filter.STOPPED
     }
 
-    enum class Checks { OFF, UNSUPPORTED, NO_ACCESSIBILITY, SERVICE_STOPPED, NO_APPS, FAILING, ON }
+    enum class Checks { OFF, UNSUPPORTED, NO_ACCESSIBILITY, SERVICE_STOPPED, NO_APPS, FAILING, NO_PICTURE_ALERTS, ON }
 
     fun checks(
         shots: Boolean, text: Boolean, shotsSupported: Boolean, accessibilityOn: Boolean, serviceRunning: Boolean,
-        anyAppWatched: Boolean, shotsFailing: Boolean,
+        anyAppWatched: Boolean, shotsFailing: Boolean, verifierFailed: Boolean = false,
     ): Checks = when {
         !shots && !text -> Checks.OFF
         !accessibilityOn -> Checks.NO_ACCESSIBILITY
@@ -31,6 +31,7 @@ object HomeStatus {
         shots && !shotsSupported -> Checks.UNSUPPORTED
         !anyAppWatched -> Checks.NO_APPS
         shots && shotsFailing -> Checks.FAILING
+        shots && verifierFailed -> Checks.NO_PICTURE_ALERTS
         else -> Checks.ON
     }
 }

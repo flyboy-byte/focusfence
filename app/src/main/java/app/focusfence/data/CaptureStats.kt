@@ -34,6 +34,14 @@ object CaptureStats {
         prefs(c).edit().putBoolean("ai_load_failed", failed).apply()
     }
 
+    fun setVerifierFailed(c: Context, failed: Boolean) {
+        prefs(c).edit().putBoolean("verifier_failed", failed).apply()
+    }
+
+    /** Null until the second model has been tried. */
+    fun verifierFailed(c: Context): Boolean? =
+        prefs(c).let { if (it.contains("verifier_failed")) it.getBoolean("verifier_failed", false) else null }
+
     data class Snapshot(
         val lastAt: Long, val lastPkg: String?, val lastLabel: String?, val lastScore: Double?,
         val lastFlagged: Boolean, val taken: Long, val flagged: Long, val failed: Long, val aiLoadFailed: Boolean,

@@ -329,6 +329,7 @@ class HomeFragment : Fragment() {
             MonitorSettings.watchMode(context) == app.focusfence.dns.WatchScope.Mode.ALL || MonitorSettings.watchedApps(context).isNotEmpty(),
             // As on the Checks screen: failures at least as many as pictures taken.
             snap.failed > 0 && snap.failed >= snap.taken,
+            MonitorSettings.aiEnabled(context) && app.focusfence.data.CaptureStats.verifierFailed(context) == true,
         )
         row(
             R.string.home_row_monitoring,
@@ -345,6 +346,7 @@ class HomeFragment : Fragment() {
                     app.focusfence.dns.HomeStatus.Checks.SERVICE_STOPPED -> R.string.home_mon_service_stopped
                     app.focusfence.dns.HomeStatus.Checks.NO_APPS -> R.string.home_mon_no_apps
                     app.focusfence.dns.HomeStatus.Checks.FAILING -> R.string.home_mon_failing
+                    app.focusfence.dns.HomeStatus.Checks.NO_PICTURE_ALERTS -> R.string.home_mon_no_picture_alerts
                     app.focusfence.dns.HomeStatus.Checks.ON ->
                         if (shots && text) R.string.home_mon_both else if (shots) R.string.home_mon_shots else R.string.home_mon_text
                 }

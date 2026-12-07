@@ -28,6 +28,7 @@ object CaptureStatus {
         val flagged: Long,
         val failed: Long,
         val aiLoadFailed: Boolean,
+        val verifierFailed: Boolean = false,
     )
 
     enum class Level { OFF, BLOCKED, WAITING, WORKING, WARNING }
@@ -65,7 +66,8 @@ object CaptureStatus {
             else -> sb.append(". Nothing found.")
         }
         if (i.failed > 0) sb.append(" ${i.failed} couldn't be taken.")
-        val warn = (i.aiOn && i.aiLoadFailed) || (i.failed > 0 && i.failed >= i.taken)
+        if (i.aiOn && i.verifierFailed) sb.append(" The second model failed to load, so partners aren't alerted to pictures.")
+        val warn = (i.aiOn && (i.aiLoadFailed || i.verifierFailed)) || (i.failed > 0 && i.failed >= i.taken)
         return Status(if (warn) Level.WARNING else Level.WORKING, sb.toString())
     }
 

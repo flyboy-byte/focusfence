@@ -74,12 +74,28 @@ object Monitor {
     @Volatile
     private var screenOn = true
 
+    /** A screensaver is showing: the screen counts as on, but no app can be seen, so timed screen checks pause. */
+    @Volatile
+    var dreaming = false
+        private set
+
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
                 Intent.ACTION_BATTERY_CHANGED -> worker.execute { onBattery(context, intent) }
                 PowerManager.ACTION_POWER_SAVE_MODE_CHANGED -> worker.execute { onBattery(context, stickyBattery(context)) }
+                Intent.ACTION_DREAMING_STARTED -> {
+                    dreaming = true
+                    perf.count("dream_start")
+                }
+                Intent.ACTION_DREAMING_STOPPED -> {
+                    dreaming = false
+                    ScreenCapture.onScreenOn()
+                    app.focusfence.accessibility.UrlFilterService.onScreenOn()
+                }
                 Intent.ACTION_SCREEN_ON, Intent.ACTION_SCREEN_OFF -> {
+                    // Not cleared on screen on, which can arrive after the screensaver has started.
+                    if (intent.action == Intent.ACTION_SCREEN_OFF) dreaming = false
                     screenOn = intent.action == Intent.ACTION_SCREEN_ON
                     DnsVpnService.onScreen(screenOn)
                     if (screenOn) {
@@ -152,6 +168,8 @@ object Monitor {
             addAction(Intent.ACTION_BATTERY_CHANGED)
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_DREAMING_STARTED)
+            addAction(Intent.ACTION_DREAMING_STOPPED)
             addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
         }
         // System broadcasts are delivered to non-exported receivers; the flag is
@@ -375,6 +393,8 @@ object Monitor {
         // Journey 5 (2026-11-25): with the AI off, screenshots are taken but nothing is ever flagged; and the core
         // lists (adult, bypass) going from Block to Report is a loosening partners should hear about.
         state["capture_ai"] = MonitorSettings.aiEnabled(context).toString()
+        // Without the second model no picture alerts anyone: a gap partners must hear about.
+        app.focusfence.data.CaptureStats.verifierFailed(context)?.let { state["capture_verifier"] = if (it) "unavailable" else "ok" }
         // Which apps are watched: excluding an app is loosening, and partners hear it in words.
         val pm = context.packageManager
         fun label(pkg: String) = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)

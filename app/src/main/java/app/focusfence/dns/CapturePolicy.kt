@@ -32,11 +32,22 @@ object CapturePolicy {
      * random draw. The gap is uniform in [minMs, 2*targetMs - minMs], so its
      * mean is exactly targetMs and it never dips below the floor.
      */
-    fun nextDueAt(lastAt: Long, level: Level, rnd: Double, sameStreak: Int = 0): Long {
+    fun nextDueAt(lastAt: Long, level: Level, rnd: Double, sameStreak: Int = 0, group: WatchScope.Group = WatchScope.Group.OTHER): Long {
         val span = 2 * (level.targetMs - level.minMs)
         val interval = level.minMs + (rnd.coerceIn(0.0, 1.0) * span).toLong()
-        return lastAt + interval * backoff(sameStreak)
+        return lastAt + interval * backoff(sameStreak) + groupOffsetMs(group)
     }
+
+    /**
+     * A little more often where pictures are likeliest, a little less in games. Added after the back-off, so two apps
+     * never differ from the usual gap by more than [GROUP_STEP_MS].
+     */
+    fun groupOffsetMs(group: WatchScope.Group): Long = when (group) {
+        WatchScope.Group.BROWSERS, WatchScope.Group.VIDEO, WatchScope.Group.IMAGES, WatchScope.Group.SOCIAL -> -GROUP_STEP_MS
+        WatchScope.Group.GAMES -> GROUP_STEP_MS
+        WatchScope.Group.OTHER -> 0L
+    }
+    const val GROUP_STEP_MS = 5_000L
 
     /**
      * Battery (2026-11-25): each capture copies a full-screen bitmap, and about a quarter of them showed the same

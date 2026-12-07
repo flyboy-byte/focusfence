@@ -202,6 +202,7 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
         private val INTEGRITY_WORDS = mapOf(
             "capture_screenshots" to "Screen checks",
             "capture_ai" to "Screen-check AI",
+            "capture_verifier" to "Picture double-check",
             "capture_text" to "On-screen text capture",
             "capture_scope" to "Apps screen checks watch",
             "list_adult" to "Adult sites list",

@@ -95,4 +95,12 @@ class ImageRegionsTest {
         org.junit.Assert.assertEquals(0.9, ImageRegions.pairedRisk(null, 0.5, regions, 0.9)!!, 1e-9)
         org.junit.Assert.assertEquals(0.9, ImageRegions.pairedRisk("r7", 0.5, regions, 0.9)!!, 1e-9)
     }
+
+    @Test
+    fun boxesFollowAScreenshotOfAnotherSize() {
+        val found = listOf(ImageRegions.Box(100, 200, 500, 600))
+        assertEquals(found, ImageRegions.fit(found, 1080, 2400, 1080, 2400))
+        assertEquals(found, ImageRegions.fit(found, 0, 0, 1080, 2400)) // screen size unknown
+        assertEquals(listOf(ImageRegions.Box(133, 266, 666, 800)), ImageRegions.fit(found, 1080, 2400, 1440, 3200))
+    }
 }
