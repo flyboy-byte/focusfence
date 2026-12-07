@@ -238,7 +238,6 @@ object ScreenCapture {
     private fun hotCap(pkg: String?, due: Long): Long =
         if (pkg != null && TextCapture.isHot(pkg)) minOf(due, System.currentTimeMillis() + HOT_SHOT_MS) else due
     private const val HOT_SHOT_MS = 10_000L
-    private const val SCOPE_RETRY_MS = 15_000L
 
     private fun schedule() {
         nextDueAt = hotCap(lastForeground, nextDueAt)
@@ -254,11 +253,12 @@ object ScreenCapture {
             Monitor.perf.count("shot_scope_skipped")
             // With another window over a watched app (System UI is let through onTimer), a timed capture is refused
             // here; retrying every second wasted battery for as long as it stayed there.
-            if (trigger == "timer") nextDueAt = System.currentTimeMillis() + SCOPE_RETRY_MS
+            if (trigger == "timer") nextDueAt = CapturePolicy.retryTimerAt(System.currentTimeMillis())
             return
         }
         if (!inFlight.compareAndSet(false, true)) {
             Monitor.perf.count("shot_busy")
+            if (trigger == "timer") nextDueAt = CapturePolicy.retryTimerAt(System.currentTimeMillis())
             return
         }
         nextDueAt = hotCap(pkg, CapturePolicy.nextDueAt(System.currentTimeMillis(), MonitorSettings.level(service), Math.random(), sameStreak))
