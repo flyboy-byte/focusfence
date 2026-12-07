@@ -78,6 +78,7 @@ object Monitor {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
                 Intent.ACTION_BATTERY_CHANGED -> worker.execute { onBattery(context, intent) }
+                PowerManager.ACTION_POWER_SAVE_MODE_CHANGED -> worker.execute { onBattery(context, stickyBattery(context)) }
                 Intent.ACTION_SCREEN_ON, Intent.ACTION_SCREEN_OFF -> {
                     screenOn = intent.action == Intent.ACTION_SCREEN_ON
                     DnsVpnService.onScreen(screenOn)
@@ -151,6 +152,7 @@ object Monitor {
             addAction(Intent.ACTION_BATTERY_CHANGED)
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
         }
         // System broadcasts are delivered to non-exported receivers; the flag is
         // required for context-registered receivers on Android 14+.
@@ -221,7 +223,8 @@ object Monitor {
         val pct = level * 100 / scale
         val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
         val now = System.currentTimeMillis()
-        if (!BatteryPolicy.shouldSample(lastSample, pct, plugged, screenOn, now)) return
+        val powerSave = context.getSystemService(PowerManager::class.java)?.isPowerSaveMode
+        if (!BatteryPolicy.shouldSample(lastSample, pct, plugged, screenOn, now, powerSave = powerSave)) return
 
         val bm = context.getSystemService(BatteryManager::class.java)
         val sample = BatterySample(
@@ -232,6 +235,7 @@ object Monitor {
             cpuMs = Process.getElapsedCpuTime(),
             uptimeMs = SystemClock.elapsedRealtime(),
             pid = Process.myPid(),
+            powerSave = powerSave,
             // Unsupported properties read as Long.MIN_VALUE (or 0 on some OEMs).
             chargeUah = bm?.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER)
                 ?.takeIf { it > 0 && it != Long.MIN_VALUE },
