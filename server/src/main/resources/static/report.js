@@ -239,6 +239,69 @@
     return card;
   }
 
+  // ---- replies (plan 22 step 3): a fixed reply the server words for the owner, and a note only their phone opens ----
+  var REPLIES = [['proud', 'Proud of you'], ['talk', 'Let’s talk tonight'], ['call', 'Call me when you can'], ['here', 'I’m here for you'], ['cheer', 'Cheering you on']];
+  var reply = { key: null, deviceId: null, sent: {} };
+  function replyButton(about, label, first) {
+    if (!reply.key) return null;
+    var done = reply.sent[about];
+    var b = el('button', done ? 'Sent ✓' : label, 'link reply' + (done ? ' sent' : '')); b.type = 'button';
+    b.setAttribute('aria-expanded', view.replyTo === about ? 'true' : 'false');
+    b.addEventListener('click', function () { view.replyTo = view.replyTo === about ? null : about; view.replyFirst = first || null; draw(); });
+    return b;
+  }
+  async function sealNote(text) {
+    var k = await crypto.subtle.importKey('raw', b64u(reply.key), 'AES-GCM', false, ['encrypt']);
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: new TextEncoder().encode('ff-reply|' + reply.deviceId) }, k, new TextEncoder().encode(text)));
+    var all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12);
+    return b64(all).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function replyPanel(about) {
+    if (view.replyTo !== about || !reply.key) return null;
+    var p = el('div', null, 'rp');
+    var picked = view.replyFirst || null;
+    var chips = el('div', null, 'rk');
+    var order = REPLIES.slice();
+    if (view.replyFirst) order.sort(function (a, b) { return (b[0] === view.replyFirst) - (a[0] === view.replyFirst); });
+    order.forEach(function (k) {
+      var c = el('button', k[1], 'rc' + (picked === k[0] ? ' on' : '')); c.type = 'button';
+      c.setAttribute('aria-pressed', picked === k[0] ? 'true' : 'false');
+      c.addEventListener('click', function () {
+        picked = k[0];
+        Array.prototype.forEach.call(chips.children, function (x) { x.className = 'rc'; x.setAttribute('aria-pressed', 'false'); });
+        c.className = 'rc on'; c.setAttribute('aria-pressed', 'true'); send.disabled = false;
+      });
+      chips.appendChild(c);
+    });
+    p.appendChild(chips);
+    var note = el('textarea', null, 'rn'); note.maxLength = 500; note.rows = 2;
+    note.placeholder = 'Add a note (optional)';
+    note.value = view.replyNote || '';
+    note.addEventListener('input', function () { view.replyNote = note.value; });
+    p.appendChild(note);
+    p.appendChild(el('p', 'Only ' + owner + '’s phone can read the note. The server sees which reply you picked.', 'muted small'));
+    var row = el('div', null, 'rrow');
+    var send = el('button', 'Send'); send.type = 'button'; send.disabled = !picked;
+    var cancel = el('button', 'Cancel', 'quiet'); cancel.type = 'button';
+    var msg = el('span', '', 'muted small');
+    cancel.addEventListener('click', function () { view.replyTo = null; view.replyNote = ''; draw(); });
+    send.addEventListener('click', async function () {
+      if (!picked) return;
+      send.disabled = true; msg.textContent = 'Sending…';
+      try {
+        var text = note.value.trim().slice(0, 500);
+        var body = { kind: picked, about: about, note: text ? await sealNote(text) : '' };
+        var r = await fetch(base + '/replies', { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        if (!r.ok) { msg.textContent = await errorText(r); send.disabled = false; return; }
+        reply.sent[about] = true; view.replyTo = null; view.replyNote = ''; draw();
+      } catch (e) { msg.textContent = 'Couldn’t send. Try again.'; send.disabled = false; }
+    });
+    row.appendChild(send); row.appendChild(cancel); row.appendChild(msg);
+    p.appendChild(row);
+    return p;
+  }
+
   // ---- goals (plan 23): the owner's own, ticked on the phone; each on the same 7 days as the week above ----
   function goalsSection(model) {
     if (!model.goals.length) return null;
@@ -255,7 +318,10 @@
       var streak = g.streak > 0 ? (g.streak + (g.daily ? (g.streak === 1 ? ' day' : ' days') : (g.streak === 1 ? ' week' : ' weeks')) + ' in a row') : null;
       top.appendChild(el('span', g.daily ? 'Every day' : g.week + ' of ' + g.perWeek + ' this week', 'gp' + (!g.daily && g.week >= g.perWeek ? ' met' : '')));
       row.appendChild(top);
-      if (streak) row.appendChild(el('span', streak, 'gs'));
+      var sub = el('div', null, 'gsub');
+      sub.appendChild(el('span', streak || '', 'gs'));
+      if (g.id) { var cb = replyButton('goal:' + g.id, 'Cheer', 'cheer'); if (cb) sub.appendChild(cb); }
+      row.appendChild(sub);
       var dots = el('div', null, 'gd');
       model.days.forEach(function (d) {
         var ed = M.epochDay(d.start), done = !!g.done[ed], before = ed < g.created;
@@ -265,6 +331,7 @@
         dots.appendChild(dot);
       });
       row.appendChild(dots);
+      if (g.id) { var gp = replyPanel('goal:' + g.id); if (gp) row.appendChild(gp); }
       sec.appendChild(row);
     });
     sec.appendChild(el('p', 'Goals are their own, in their words, ticked on their phone. Changing or removing one tells you.', 'muted small'));
@@ -328,6 +395,11 @@
     if (it.n > 1) sub.push(it.n + ' times since ' + hm(it.first));
     if (!it.exact) sub.push('around then, from the activity summary');
     if (sub.length) b.appendChild(el('span', sub.join(' · '), 'sub'));
+    // Replies go on what needs a look, and only on lines the phone sent as alerts (they have an exact time).
+    if (it.exact && (it.kind === 'look' || it.kind === 'off' || it.kind === 'silent')) {
+      var rb = replyButton('alert:' + it.t, 'Reply'); if (rb) b.appendChild(rb);
+      var rp = replyPanel('alert:' + it.t); if (rp) b.appendChild(rp);
+    }
     row.appendChild(b);
     return row;
   }
@@ -449,13 +521,25 @@
     return d;
   }
 
+  function noteCard() {
+    if (!reply.key) return null;
+    var c = el('section', null, 'card say');
+    var head = el('div', null, 'head');
+    head.appendChild(el('h2', 'Say something to ' + owner));
+    var b = replyButton('', 'Write', null); if (b) head.appendChild(b);
+    c.appendChild(head);
+    var p = replyPanel('');
+    if (p) c.appendChild(p); else c.appendChild(el('p', 'Encouragement counts. It reaches their phone as a notification.', 'muted small'));
+    return c;
+  }
+
   function draw() {
     if (!data) return;
     drawHero(data.verdict);
     var day = view.day == null ? null : data.days[view.day];
     var pics = day ? data.pictures.filter(function (s) { var t = +s.shot_t || +s.t || 0; return t >= day.start && t < day.end; }) : data.pictures;
     var foot = data.latest ? el('p', 'Latest summary ' + ago(data.latest) + ' (' + hm(data.latest) + '). Summaries arrive about every 15 minutes; alerts come at once.', 'foot') : null;
-    show([weekCard(data), goalsSection(data), picturesSection(pics), happenedSection(data), gapsSection(data), detailSection(data), foot]);
+    show([weekCard(data), goalsSection(data), picturesSection(pics), happenedSection(data), noteCard(), gapsSection(data), detailSection(data), foot]);
   }
 
   var truncated = false;
@@ -557,6 +641,7 @@
           var reports = res.reports || [];
           if (!reports.length) { render([], [], serverAlerts); return; }
           var readable = await window.readReport(crypto.subtle, keys, res.deviceId, reports);
+          reply.key = readable.key || null; reply.deviceId = res.deviceId;
           reportStatus.unreadable = readable.unreadable;
           var digests = readable.items;
           if (!digests.length && dk === 'none' && !appMode) return notADevice();

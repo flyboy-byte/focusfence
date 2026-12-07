@@ -55,13 +55,32 @@ object GoalStore {
         val list = all(ctx)
         val old = list.firstOrNull { it.id == id } ?: return
         save(ctx, list.filter { it.id != id })
+        prefs(ctx).edit().remove("told_$id").apply()
         note(ctx, old, null)
     }
 
     fun toggle(ctx: Context, id: String, day: Long) {
         val today = today()
-        save(ctx, all(ctx).map { if (it.id == id) Goals.toggle(it, day, today) else it })
+        val old = get(ctx, id) ?: return
+        val new = Goals.toggle(old, day, today)
+        save(ctx, all(ctx).map { if (it.id == id) new else it })
+        milestone(ctx, old, new, today)
         app.focusfence.sync.Sync.kick(ctx)
+    }
+
+    /**
+     * Plan 23: a streak milestone (7 days, 4 weeks, …) is a partner alert, once per run, so partners can cheer. The
+     * highest told so far is kept with the run's first day ("milestone|runStart"), so ticking today off and on again
+     * tells nobody twice.
+     */
+    private fun milestone(ctx: Context, old: Goal, new: Goal, today: Long) {
+        val run = Goals.runStart(new, today) ?: return
+        val key = "told_${new.id}"
+        val told = prefs(ctx).getString(key, "").orEmpty().split('|')
+        val already = if (told.getOrNull(1)?.toLongOrNull() == run) told[0].toIntOrNull() ?: 0 else 0
+        val m = Goals.milestone(new, Goals.streak(old, today), Goals.streak(new, today), already) ?: return
+        prefs(ctx).edit().putString(key, "$m|$run").apply()
+        StrictStore.noteComponent(ctx, "goal", Goals.STREAK, Goals.streakDetail(m, new.daily))
     }
 
     private fun note(ctx: Context, old: Goal?, new: Goal?) {

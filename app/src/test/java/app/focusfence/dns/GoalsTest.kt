@@ -74,6 +74,26 @@ class GoalsTest {
 
     @Test fun reportLinesCarryFourWeeksOfTicks() {
         val g = Goal("id1", "Walk", 7, mon - 60, setOf(thu, thu - 1, thu - 40))
-        assertEquals("Walk\t7\t2\t2\t${mon - 60}\t${thu - 1},$thu", Goals.reportLines(listOf(g), thu))
+        assertEquals("Walk\t7\t2\t2\t${mon - 60}\t${thu - 1},$thu\tid1", Goals.reportLines(listOf(g), thu))
+    }
+
+    @Test fun streakMilestonesAreToldOncePerRun() {
+        val g = Goal("a", "Walk", 7, mon - 60)
+        assertEquals(7, Goals.milestone(g, 6, 7, 0))
+        assertNull(Goals.milestone(g, 7, 8, 7))
+        assertNull("already told", Goals.milestone(g, 6, 7, 7))
+        assertNull("unticking", Goals.milestone(g, 7, 6, 0))
+        assertEquals(4, Goals.milestone(g.copy(perWeek = 3), 3, 4, 0))
+        assertEquals("A goal reached 7 days in a row", Goals.alertText(Goals.STREAK, Goals.streakDetail(7, true)))
+        assertEquals("A goal reached 4 weeks in a row", Goals.alertText(Goals.STREAK, Goals.streakDetail(4, false)))
+        assertTrue(Goals.isUrgent(Goals.STREAK))
+    }
+
+    @Test fun aRunKeepsItsStartWhenTodayIsUnticked() {
+        val g = Goal("a", "Walk", 7, mon - 60, done = (thu - 6..thu).toSet())
+        assertEquals(thu - 6, Goals.runStart(g, thu))
+        assertEquals("today still open: same run", thu - 6, Goals.runStart(g.copy(done = g.done - thu), thu))
+        assertEquals("after a break, a new run", thu, Goals.runStart(g.copy(done = g.done - (thu - 1)), thu))
+        assertNull(Goals.runStart(g.copy(done = emptySet()), thu))
     }
 }

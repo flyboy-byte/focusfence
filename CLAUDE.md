@@ -68,7 +68,7 @@ Three enforcement layers, each covering what the others cannot:
 Everything in `dns/` is deliberately free of Android types (`Blocklist`/`BlockRule`, `Dns`,
 `Packets`, `UrlFilter`, `UsageTracker`, `StrictLock`, `StatsCodec`, `HostsParser`, `ShotContext`, and the
 logging core `LogJson`, `LogEvents`, `Battery`, `AppTimeline`, `LogSummary`, and `Categories`, `Pin`, `Ecies`, `CapturePolicy`, `Classification`, `GuardPolicy`, `VpnHealth`, `BlockTriage`, `UpdateCheck`, `AppTime`,
-`CaptureStatus`, `BlockHistory`, `InviteLink`, `AutoShare`, `GapAccount`, `BodyCheck`, `RiskTerms`, `ImageRegions`, `SecretFields`, `Faults`, `RestartGrace`, `VpnRevive`, `FeedCursor`, `AlertGroup`, `SiteTier`, `AlertBatch`, `Goals`, `ReaderExit`, `SyncSteps`, `ShareSeal`, `ShareState`, `RelayAge`, `VerifierInput`, `HomeStatus`, `Incident`, `RelayPool`) so it can be
+`CaptureStatus`, `BlockHistory`, `InviteLink`, `AutoShare`, `GapAccount`, `BodyCheck`, `RiskTerms`, `ImageRegions`, `SecretFields`, `Faults`, `RestartGrace`, `VpnRevive`, `FeedCursor`, `AlertGroup`, `SiteTier`, `AlertBatch`, `Goals`, `ReaderExit`, `SyncSteps`, `ShareSeal`, `ShareState`, `RelayAge`, `VerifierInput`, `HomeStatus`, `Incident`, `RelayPool`, `Replies`) so it can be
 unit-tested on the JVM. Keep new decision logic there and let the service/UI supply clocks,
 timestamps and context. `data/` holds the Android-side SharedPreferences wrappers.
 
@@ -228,6 +228,17 @@ The owner's own goals: their text and how many days a week, ticked by hand for t
 `data/GoalStore`, its own prefs file; `GoalsActivity`, and a card on Home). The text leaves the phone only in the sealed
 report's `goals` field (`SyncWorker.serverReport`); `svc goal` records carry no text, and removing, easing or rewording
 a goal is a partner alert behind `GuardPolicy.Action.EASE_GOAL`. The report page draws them (`report-model.js` `goals`).
+A streak milestone (`Goals.milestone`, once per run via `Goals.runStart`) is a partner alert without the text.
+
+### Replies (plan 22 step 3)
+
+A partner answers from the report page (an alert line, a goal's Cheer, or "Say something"): one of `dns/Replies.Kind` plus
+an optional note, sealed in their browser with the report key and the `ff-reply|<deviceId>` label
+(`ReportSeal.sealReply`), so the server words the owner's notice ("Sam: Proud of you") but can't read the note. The
+server keeps it as an owner notice of kind `reply` (`POST /p/{token}/replies`, 30 a day per partner) and sends it only to
+apps whose heartbeat says `replies`; `SyncWorker.partnerReply` opens the note with the current or previous report key,
+stores it in `data/ReplyStore` (never the log) and notifies. Partners → From your partners lists them; a goal's card
+shows its latest cheer.
 
 ### Protocol versions (D-041)
 

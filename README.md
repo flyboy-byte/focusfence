@@ -63,7 +63,8 @@ What's been checked on a phone, versus what only passes tests.
 | 🧪 | **Alerts** when protection loosens or the phone goes silent | A retried upload isn't listed twice (server 2.5) |
 | 🧪 | **Encrypted report** that says when it is incomplete | Missing summaries or a silent phone don't read as "all quiet" |
 | 🧪 | **Strict mode** and **ask a partner** | A wait, your PIN or a partner's PIN; or one tap asks for an OK |
-| 🧪 | **Goals** in your own words, ticked each day | Partners see each one's week and streak in the report; easing or removing one tells them |
+| 🧪 | **Goals** in your own words, ticked each day | Partners see each one's week and streak, hear about streaks (7 days, 4 weeks…) and can cheer; easing or removing one tells them |
+| 🧪 | **Replies from partners** | A fixed reply ("Proud of you", "Let's talk tonight"…) plus a note only your phone can read |
 | 🧪 | **Flagged screenshots to partners** | Shrunk to 48 px at most, after a 10-minute note window |
 | 🧪 | **Block notices, uninstall protection, apps that skip the filter, three DNS choices** | |
 | ❌ | Hiding apps from reports; removing one person from a group | [`docs/parked.md`](docs/parked.md) |

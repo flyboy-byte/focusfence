@@ -31,6 +31,33 @@
             android:paddingTop="8dp"
             android:paddingBottom="24dp">
 
+            <!-- Plan 22 step 3: partners' replies, newest first; hidden until there is one. -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/repliesCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:visibility="gone"
+                app:cardCornerRadius="24dp"
+                app:contentPadding="18dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/reply_title"
+                        android:textAppearance="?attr/textAppearanceTitleMedium" />
+                    <LinearLayout
+                        android:id="@+id/repliesList"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
             <!-- Plan 14: groups first, as in the prototype (screen 9). -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/groupsCard"

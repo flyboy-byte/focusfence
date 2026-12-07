@@ -101,9 +101,9 @@ class ServerTest {
         return json.decodeFromString(JoinResponse.serializer(), r.bodyAsText())
     }
 
-    private suspend fun HttpClient.heartbeat(id: String, key: String = keyId, after: Long = 0): HeartbeatResponse {
+    private suspend fun HttpClient.heartbeat(id: String, key: String = keyId, after: Long = 0, replies: Boolean = false): HeartbeatResponse {
         clock += 1_000
-        val body = """{"deviceId":"$id","t":$clock,"lastSeq":0,"signature":"${sign(Integrity.requestMessage("heartbeat", id, clock, "0"))}","noticesAfter":$after,"keyId":"$key"}"""
+        val body = """{"deviceId":"$id","t":$clock,"lastSeq":0,"signature":"${sign(Integrity.requestMessage("heartbeat", id, clock, "0"))}","noticesAfter":$after,"keyId":"$key","replies":$replies}"""
         val r = postJson("/v1/heartbeat", body)
         assertEquals(HttpStatusCode.OK, r.status)
         return json.decodeFromString(HeartbeatResponse.serializer(), r.bodyAsText())
@@ -465,6 +465,31 @@ class ServerTest {
         // Settings are folded away, and open again after something was saved there.
         assertTrue(page().contains("<details class='card' id='settings'><summary>"))
         assertTrue(page("?prefs=saved").contains("<details class='card' id='settings' open>"))
+    }
+
+    @Test
+    fun aPartnerRepliesAndOnlyTheOwnersPhoneOpensTheNote() = run { http ->
+        val id = http.enroll()
+        suspend fun reply(token: String, body: String) = http.postJson("/p/$token/replies", body)
+        val kim = http.joined(code = http.invite(id).code, name = "Kim")
+        assertEquals(HttpStatusCode.Conflict, reply(kim.token, """{"kind":"proud"}""").status, "no key yet: nothing seen to answer")
+        val sam = http.appPartner(id)
+        val note = ReportSeal.sealReply(reportKey, "Made-up note".toByteArray(), id)
+        assertEquals(HttpStatusCode.OK, reply(sam.token, """{"kind":"cheer","about":"goal:ab12","note":"$note"}""").status)
+        assertEquals(HttpStatusCode.BadRequest, reply(sam.token, """{"kind":"shout"}""").status)
+        assertEquals(HttpStatusCode.BadRequest, reply(sam.token, """{"kind":"proud","about":"goal:<b>"}""").status)
+        assertEquals(HttpStatusCode.BadRequest, reply(sam.token, """{"kind":"proud","note":"not sealed!"}""").status)
+        assertEquals(HttpStatusCode.NotFound, reply("x".repeat(30), """{"kind":"proud"}""").status)
+
+        assertTrue(http.heartbeat(id).notices.none { it.kind == "reply" }, "an older app isn't sent replies")
+        val got = http.heartbeat(id, replies = true).notices.single { it.kind == "reply" }
+        assertEquals("Sam: Cheering you on", got.text)
+        assertEquals("goal:ab12", got.about)
+        assertEquals("Made-up note", String(ReportSeal.openReply(reportKey, got.note, id)!!))
+        assertTrue(http.get("/p/${sam.token}/alerts").bodyAsText().let { !it.contains("Cheering") && !it.contains(note) }, "partners' feeds don't carry replies")
+
+        repeat(app.focusfence.dns.Replies.PER_DAY - 1) { reply(sam.token, """{"kind":"here"}""") }
+        assertEquals(HttpStatusCode.TooManyRequests, reply(sam.token, """{"kind":"here"}""").status)
     }
 
     @Test

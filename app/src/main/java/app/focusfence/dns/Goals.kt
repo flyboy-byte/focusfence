@@ -70,6 +70,33 @@ object Goals {
         return n
     }
 
+    /** Streaks worth telling partners about: days for a daily goal, weeks for the others. */
+    val DAY_MILESTONES = listOf(7, 14, 30, 60, 100, 180, 365)
+    val WEEK_MILESTONES = listOf(4, 8, 12, 26, 52)
+
+    /**
+     * The milestone a tick just reached, or null: the streak went from [before] to [after] and crossed one that hasn't
+     * been announced for this goal yet ([announced], the highest so far; it resets when the streak breaks).
+     */
+    fun milestone(g: Goal, before: Int, after: Int, announced: Int): Int? {
+        if (after <= before) return null
+        val m = (if (g.daily) DAY_MILESTONES else WEEK_MILESTONES).lastOrNull { it in (before + 1)..after } ?: return null
+        return m.takeIf { it > announced }
+    }
+
+    /**
+     * The first day of the current run (its first Monday for a weekly goal), so a milestone is told once per run:
+     * unticking and ticking today again is the same run, a run after a break is a new one. Null with no streak.
+     */
+    fun runStart(g: Goal, today: Long): Long? {
+        val n = streak(g, today)
+        if (n == 0) return null
+        return if (g.daily) (if (today in g.done) today else today - 1) - n + 1
+        else (if (weekMet(g, today)) weekStart(today) else weekStart(today) - 7) - 7L * (n - 1)
+    }
+
+    fun streakDetail(n: Int, daily: Boolean) = "n=$n,unit=${if (daily) "day" else "week"}"
+
     /** What a change from [old] to [new] tells partners: "removed", "eased", "reworded" or null for none. */
     fun change(old: Goal?, new: Goal?): String? = when {
         old == null -> if (new != null) ADDED else null
@@ -85,6 +112,8 @@ object Goals {
     const val EASED = "eased"
     const val RAISED = "raised"
     const val REWORDED = "reworded"
+    /** A streak milestone ([milestone]): good news, sent at once so partners can cheer. */
+    const val STREAK = "streak"
 
     /** Partner-facing words for a goal record (no goal text: see the class comment). */
     fun alertText(state: String, detail: String?): String? = when (state) {
@@ -93,11 +122,16 @@ object Goals {
         EASED -> "A goal was made easier" + (detail?.let { d -> perWeekChange(d)?.let { " ($it)" } } ?: "")
         RAISED -> "A goal was made harder" + (detail?.let { d -> perWeekChange(d)?.let { " ($it)" } } ?: "")
         REWORDED -> "A goal was reworded"
+        STREAK -> detail?.let { d ->
+            val n = d.substringAfter("n=", "").substringBefore(',').toIntOrNull() ?: return@let null
+            val week = d.substringAfter("unit=", "").substringBefore(',') == "week"
+            "A goal reached $n ${if (week) (if (n == 1) "week" else "weeks") else (if (n == 1) "day" else "days")} in a row"
+        } ?: "A goal streak was reached"
         else -> null
     }
 
     /** Only easing, removing and rewording go out at once; a new or harder goal waits for the report. */
-    fun isUrgent(state: String) = state == REMOVED || state == EASED || state == REWORDED
+    fun isUrgent(state: String) = state == REMOVED || state == EASED || state == REWORDED || state == STREAK
 
     fun perWeekDetail(from: Int, to: Int) = "from=$from,to=$to"
 
@@ -110,13 +144,14 @@ object Goals {
     fun often(perWeek: Int) = if (perWeek >= 7) "every day" else "$perWeek days a week"
 
     /**
-     * The report's `goals` field: one line per goal, "title\tperWeek\tstreak\tweekCount\tcreatedDay\tday,day,…" with the
-     * last [REPORT_DAYS] of ticks. Titles are [cleanTitle]d, so they hold no tab or newline.
+     * The report's `goals` field: one line per goal, "title\tperWeek\tstreak\tweekCount\tcreatedDay\tday,day,…\tid" with
+     * the last [REPORT_DAYS] of ticks; the id lets a partner cheer that goal ([Replies]). Titles are [cleanTitle]d, so
+     * they hold no tab or newline.
      */
     fun reportLines(goals: List<Goal>, today: Long): String = goals.joinToString("\n") { g ->
         listOf(
             cleanTitle(g.title), g.perWeek, streak(g, today), weekCount(g, today), g.createdDay,
-            g.done.filter { it > today - REPORT_DAYS && it <= today }.sorted().joinToString(","),
+            g.done.filter { it > today - REPORT_DAYS && it <= today }.sorted().joinToString(","), g.id,
         ).joinToString("\t")
     }
 

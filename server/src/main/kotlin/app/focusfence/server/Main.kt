@@ -144,6 +144,8 @@ val serverVersion: String by lazy {
     val noticesAfter: Long = 0,
     /** Plan 21: as [noticesAfter], by number; used instead of it when sent. */
     val noticesAfterSeq: Long? = null,
+    /** Plan 22 step 3: this app shows partners' replies. Older apps aren't sent them (they'd read one as "a partner left"). */
+    val replies: Boolean = false,
     /**
      * Plan 13: a short id of the report key the phone uses now. Not signed: a wrong one only makes the phone seal the
      * key again to its own partners' devices, which the server can't open.
@@ -166,6 +168,7 @@ val serverVersion: String by lazy {
     /** Someone is joining one of this phone's groups: check in every minute. */
     val groupsBusy: Boolean = false,
 )
+@Serializable data class ReplyRequest(val kind: String, val about: String = "", val note: String = "")
 @Serializable data class UnlockStatus(val id: String, val action: String, val state: String, val by: String, val askedMs: Long, val decidedMs: Long)
 
 private fun Store.UnlockRequest.status(now: Long) =
@@ -619,7 +622,8 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
                 }
             }
             call.respond(HeartbeatResponse(
-                notices = d.ownerNotices.filter { n -> req.noticesAfterSeq?.let { n.seq > it } ?: (n.t > req.noticesAfter) },
+                notices = d.ownerNotices.filter { n -> req.noticesAfterSeq?.let { n.seq > it } ?: (n.t > req.noticesAfter) }
+                    .filter { req.replies || it.kind != app.focusfence.dns.Replies.NOTICE_KIND },
                 unlock = ask?.status(now),
                 seal = seal,
                 invitesOpen = d.invites.count { it.expiresMs > now },
@@ -872,6 +876,26 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
                 alerts.toPartners(it, if (approve) "a partner approved" else "a partner said no", listOf(app.focusfence.dns.UnlockAsk.answerLine(partner.name, approve, action)), minor = setOf(0))
             }
             call.respondRedirect("/p/$token?unlock=${if (approve) "approved" else "denied"}")
+        }
+
+        // Plan 22 step 3: a partner answers an alert or a goal. The fixed reply words the owner's notice; the note stays
+        // sealed. Partners who haven't got the key yet can't reply: they haven't seen anything to answer.
+        post("/p/{token}/replies") {
+            val (device, partner) = store.partnerByToken(call.parameters["token"].orEmpty())
+                ?: return@post call.respond(HttpStatusCode.NotFound, ErrorResponse("not found"))
+            if (!partner.ready) return@post call.respond(HttpStatusCode.Conflict, ErrorResponse("not ready"))
+            val req = runCatching { call.receive<ReplyRequest>() }.getOrNull()
+                ?: return@post call.respond(HttpStatusCode.BadRequest, ErrorResponse("bad request"))
+            val kind = app.focusfence.dns.Replies.Kind.fromKey(req.kind)
+            if (kind == null || !app.focusfence.dns.Replies.aboutOk(req.about) || !app.focusfence.dns.Replies.sealedOk(req.note))
+                return@post call.respond(HttpStatusCode.BadRequest, ErrorResponse("bad request"))
+            val now = cfg.now()
+            val today = device.ownerNotices.count { it.kind == app.focusfence.dns.Replies.NOTICE_KIND && it.by == partner.id && now - it.t < 86_400_000L }
+            if (today >= app.focusfence.dns.Replies.PER_DAY) return@post call.respond(HttpStatusCode.TooManyRequests, ErrorResponse("That's enough replies for today."))
+            store.addOwnerNotice(device.id, app.focusfence.dns.Replies.line(partner.name, kind), now, app.focusfence.dns.Replies.NOTICE_KIND,
+                about = req.about, note = req.note, by = partner.id)
+            partnerJournal.info("reply dev={} partner={} kind={} note={}", device.id.take(8), partner.id.take(8), kind.key, req.note.isNotEmpty())
+            call.respond(OkResponse())
         }
 
         post("/p/{token}/leave") {

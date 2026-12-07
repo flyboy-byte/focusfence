@@ -59,6 +59,10 @@ class GoalsActivity : AppCompatActivity() {
         val c = ItemGoalBinding.inflate(layoutInflater, b.goalsList, false)
         c.goalTitle.text = g.title
         c.goalProgress.text = progress(g, today)
+        val cheer = app.focusfence.data.ReplyStore.latestFor(this, "goal:" + g.id, System.currentTimeMillis())
+        c.goalCheer.visibility = if (cheer == null) android.view.View.GONE else android.view.View.VISIBLE
+        if (cheer != null) c.goalCheer.text = getString(R.string.goal_cheered,
+            cheer.note?.let { "${cheer.text} “$it”" } ?: cheer.text, android.text.format.DateUtils.getRelativeTimeSpanString(cheer.t))
         days(c.goalDays, g, today)
         val done = today in g.done
         c.goalDone.setText(if (done) R.string.goal_done_today else R.string.goal_mark_today)

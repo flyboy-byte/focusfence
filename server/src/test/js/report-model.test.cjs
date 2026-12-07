@@ -124,7 +124,9 @@ test('goals come from the newest summary only, and an epoch day matches the phon
   assert.equal(e, Date.UTC(2026, 11, 10) / 864e5);
   assert.equal(m.goals.length, 1);
   assert.deepEqual({ ...m.goals[0], done: Object.keys(m.goals[0].done).map(Number) },
-    { title: 'Walk after dinner', perWeek: 5, daily: false, streak: 2, week: 3, created: e - 30, done: [e - 2, e - 1, e] });
+    { title: 'Walk after dinner', perWeek: 5, daily: false, streak: 2, week: 3, created: e - 30, done: [e - 2, e - 1, e], id: null });
+  const withId = build({ digests: [{ ...digests[digests.length - 1], goals: line('Walk') + '\tab12-cd' + '\n' + line('Read') + '\t<b>' }], alerts: [] });
+  assert.deepEqual(withId.goals.map(g => g.id), ['ab12-cd', null], 'an id is only letters, digits and dashes');
   const gone = build({ digests: summaries(day(0), now).map((d, i) => i === 0 ? { ...d, goals: line('Old goal') } : d), alerts: [] });
   assert.equal(gone.goals.length, 0, 'removed since');
 });
@@ -135,4 +137,6 @@ test('goal changes read the way partners should take them', () => {
   assert.equal(model.kind('A goal was reworded', true), 'look');
   assert.equal(model.kind('A new goal was set', false), 'good');
   assert.equal(model.kind('A goal was made harder (3 days a week → every day)', false), 'good');
+  assert.equal(model.kind('A goal reached 7 days in a row', true), 'good');
+  assert.equal(model.kind('A goal reached 4 weeks in a row', true), 'good');
 });

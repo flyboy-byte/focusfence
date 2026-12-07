@@ -23,6 +23,7 @@ PROPOSED (Claude), for later: the new ID `com.flyboybyte.focusfence`, from the m
 | 2 | Goals in the report (built 2026-12-07) | Partners see each goal's week and streak; node tests; screenshots |
 | 3 | ~~F-Droid build~~ set aside 2026-12-07 | Scoped only: plan 11 → "Scoping, 2026-12-07". A two-flavour build was tried and rolled back (it drops the in-app updater) |
 | 4 | ~~New app ID~~ later | Decided (a new ID, plan 11 D1) but not now |
+| 2b | Cheers and streak alerts (built 2026-12-07) | Partners cheer a goal from the report (a reply about `goal:<id>`); a streak milestone (7/14/30/60/100/180/365 days, 4/8/12/26/52 weeks) is a partner alert, once per run, without the goal's text |
 | 5 | Polish (built 2026-12-07: setup checks Private DNS and background running; server help link) | Setup, adding a partner and updates walked through and the roughest spots fixed |
 
 ## Goals

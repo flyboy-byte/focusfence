@@ -15,7 +15,7 @@
   // The words are the phone's and the server's own (dns/Digest.alertText, server Alerts): change both together.
   var OFF = /^(Website filter stopped|Website filter is still off|Filter turned off|Filter VPN revoked|Filter failed to start|vpn changed: running → stopped)/;
   var SILENT = /^The phone hasn't checked in/;
-  var GOOD = /^(Website filter running again|The phone is checking in again|vpn changed: stopped → running|Strict mode turned on|Uninstall protection turned on|A new goal was set|A goal was made harder)|: (off|Report) → (on|Block)$/;
+  var GOOD = /^(Website filter running again|The phone is checking in again|vpn changed: stopped → running|Strict mode turned on|Uninstall protection turned on|A new goal was set|A goal was made harder|A goal reached \d+ (days?|weeks?) in a row)|: (off|Report) → (on|Block)$/;
   var LOOK = new RegExp('^(' + [
     'Explicit words on screen', 'A screenshot was flagged', 'Shared a blurred screenshot', 'Tried to open blocked',
     'Uninstall protection (is being )?turned off', 'Strict mode: (unlocked|a protected setting|changed)', 'Strict mode turned off',
@@ -179,8 +179,8 @@
   }
 
   /**
-   * The owner's goals (plan 23) from the newest summary: "title\tperWeek\tstreak\tweekCount\tcreatedDay\tday,day"
-   * per line, days as local epoch days on the phone. A newest summary without the field means no goals.
+   * The owner's goals (plan 23) from the newest summary: "title\tperWeek\tstreak\tweekCount\tcreatedDay\tday,day\tid"
+   * per line (the id, since replies, lets a partner cheer one), days as local epoch days on the phone. A newest summary without the field means no goals.
    */
   function goals(digests) {
     var last = digests[digests.length - 1];
@@ -192,7 +192,7 @@
       p[5].split(',').forEach(function (x) { var n = parseInt(x, 10); if (!isNaN(n)) done[n] = true; });
       var per = Math.min(7, Math.max(1, parseInt(p[1], 10) || 7));
       return { title: p[0], perWeek: per, daily: per >= 7, streak: parseInt(p[2], 10) || 0, week: parseInt(p[3], 10) || 0,
-        created: parseInt(p[4], 10) || 0, done: done };
+        created: parseInt(p[4], 10) || 0, done: done, id: /^[A-Za-z0-9-]{1,16}$/.test(p[6] || '') ? p[6] : null };
     }).filter(Boolean).slice(0, 20);
   }
 

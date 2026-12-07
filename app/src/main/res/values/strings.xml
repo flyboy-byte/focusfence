@@ -784,6 +784,17 @@
     <string name="goal_done_today">Done today ✓ (tap to undo)</string>
     <string name="goal_day_done">%1$s: done</string>
     <string name="goal_day_not_done">%1$s: not done</string>
+    <string name="goal_cheered">%1$s · %2$s</string>
+    <!-- Replies from partners (plan 22 step 3) -->
+    <string name="reply_title">From your partners</string>
+    <string name="reply_notify_goal">Cheered one of your goals</string>
+    <string name="reply_notify_plain">Replied to your report</string>
+    <string name="reply_about_goal">On your goal “%1$s”</string>
+    <string name="reply_about_goal_gone">On a goal you removed</string>
+    <string name="reply_about_alert">About %1$s</string>
+    <string name="reply_about_report">On your report</string>
+    <string name="reply_note_lost">They wrote a note this phone couldn’t open (it was sealed with an older key).</string>
+    <string name="reply_more">Show all %1$d</string>
     <plurals name="goal_streak_days">
         <item quantity="one">%d day in a row</item>
         <item quantity="other">%d days in a row</item>

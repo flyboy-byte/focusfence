@@ -35,23 +35,30 @@ object ReportSeal {
 
     fun aad(deviceId: String): ByteArray = "ff-report|$deviceId".toByteArray(Charsets.UTF_8)
 
-    fun seal(key: String, plain: ByteArray, deviceId: String): String {
+    /** A partner's reply note (plan 22 step 3): the same key, its own label, so a note can't pass for a report slice. */
+    fun replyAad(deviceId: String): ByteArray = "ff-reply|$deviceId".toByteArray(Charsets.UTF_8)
+
+    fun sealReply(key: String, plain: ByteArray, deviceId: String): String = seal(key, plain, deviceId, replyAad(deviceId))
+
+    fun openReply(key: String, blob: String, deviceId: String): ByteArray? = open(key, blob, deviceId, replyAad(deviceId))
+
+    fun seal(key: String, plain: ByteArray, deviceId: String, aad: ByteArray = aad(deviceId)): String {
         val k = requireNotNull(keyBytes(key)) { "bad report key" }
         val iv = ByteArray(IV).also { SecureRandom().nextBytes(it) }
         val c = Cipher.getInstance("AES/GCM/NoPadding")
         c.init(Cipher.ENCRYPT_MODE, SecretKeySpec(k, "AES"), GCMParameterSpec(TAG_BITS, iv))
-        c.updateAAD(aad(deviceId))
+        c.updateAAD(aad)
         return B64.encodeUrl(iv + c.doFinal(plain))
     }
 
     /** Null when the key is wrong, the blob was altered, or it belongs to another device. */
-    fun open(key: String, blob: String, deviceId: String): ByteArray? = runCatching {
+    fun open(key: String, blob: String, deviceId: String, aad: ByteArray = aad(deviceId)): ByteArray? = runCatching {
         val k = keyBytes(key) ?: return null
         val raw = java.util.Base64.getUrlDecoder().decode(blob)
         if (raw.size < IV + 16) return null
         val c = Cipher.getInstance("AES/GCM/NoPadding")
         c.init(Cipher.DECRYPT_MODE, SecretKeySpec(k, "AES"), GCMParameterSpec(TAG_BITS, raw.copyOfRange(0, IV)))
-        c.updateAAD(aad(deviceId))
+        c.updateAAD(aad)
         c.doFinal(raw, IV, raw.size - IV)
     }.getOrNull()
 }
