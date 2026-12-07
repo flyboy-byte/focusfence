@@ -105,12 +105,14 @@ object Monitor {
             val state = transport(caps) to caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
             val was = synchronized(states) { states.put(network, state) }
             if (was == state) return
+            DnsVpnService.onUnderlyingChanged()
             perf.count("net_change")
             EventLog.diag(netRecord(System.currentTimeMillis(), caps, if (was == null) "up" else "change"))
         }
 
         override fun onLost(network: Network) {
             val was = synchronized(states) { states.remove(network) } ?: return
+            DnsVpnService.onUnderlyingChanged()
             perf.count("net_change")
             EventLog.diag(LogEvents.net(System.currentTimeMillis(), was.first, false, false, false, 0, 0, null, "lost"))
         }
