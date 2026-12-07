@@ -8,7 +8,7 @@ plugins {
 
 repositories { mavenCentral() }
 
-val ktor = "2.3.13"
+val ktor = "3.6.2"
 dependencies {
     implementation("io.ktor:ktor-server-core-jvm:$ktor")
     implementation("io.ktor:ktor-server-cio-jvm:$ktor")
@@ -16,7 +16,7 @@ dependencies {
     implementation("io.ktor:ktor-serialization-kotlinx-json-jvm:$ktor")
     implementation("io.ktor:ktor-server-status-pages-jvm:$ktor")
     implementation("io.ktor:ktor-client-cio-jvm:$ktor")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
     implementation("ch.qos.logback:logback-classic:1.5.38")
     // QR code for the admin's authenticator setup (drawn as inline SVG; no images, no scripts).
     implementation("com.google.zxing:core:3.5.3")
