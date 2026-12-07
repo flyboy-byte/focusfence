@@ -128,4 +128,19 @@ class UpdateCheckTest {
         val r = UpdateCheck.Release("v2.15.0-accountable", false, false, listOf(apk("v2.15.0-accountable")), "", body)
         assertTrue(UpdateCheck.offer(r, "2.14.0-accountable")!!.notes.startsWith("Added"))
     }
+
+    @Test fun anUpdateMayInstallThisAppOrItsSuccessorOnly() {
+        assertTrue(UpdateCheck.acceptsPackage(UpdateCheck.OLD_ID, UpdateCheck.OLD_ID))
+        assertTrue(UpdateCheck.acceptsPackage(UpdateCheck.OLD_ID, UpdateCheck.SUCCESSOR_ID))
+        assertTrue(UpdateCheck.acceptsPackage(UpdateCheck.SUCCESSOR_ID, UpdateCheck.SUCCESSOR_ID))
+        assertFalse(UpdateCheck.acceptsPackage(UpdateCheck.OLD_ID, "com.example.other"))
+        assertFalse("never back to the old ID", UpdateCheck.acceptsPackage(UpdateCheck.SUCCESSOR_ID, UpdateCheck.OLD_ID))
+    }
+
+    @Test fun neverOffersTheFdroidReferenceApk() {
+        val t = "v3.7.0-accountable"
+        val o = UpdateCheck.offer(release(t, apk(t, "focusfence-fdroid-3.7.0-accountable.apk"), apk(t)), "3.6.1-accountable")!!
+        assertTrue(o.apkUrl.endsWith("/focus-fence-accountable-$t.apk"))
+        assertNull(UpdateCheck.offer(release(t, apk(t, "focusfence-fdroid-3.7.0-accountable.apk")), "3.6.1-accountable"))
+    }
 }

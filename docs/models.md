@@ -43,7 +43,7 @@ screens are made from public COCO photos.
 
 ## Detection change scorecard
 
-Run `./gradlew testDebugUnitTest --tests '*DetectionPolicyReplayTest'` to replay
+Run `./gradlew testGithubDebugUnitTest --tests '*DetectionPolicyReplayTest'` to replay
 [synthetic detector outputs](../app/src/test/resources/detection_policy_cases.jsonl). The fixtures cover a rejected
 crop where the whole screen scores high, the reverse case, a missing verifier, and a weak finding that repeats.
 They check policy routing to review or alert. They contain no real screenshots or private logs and cannot measure

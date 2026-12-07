@@ -38,28 +38,34 @@ jobs:
         run: sh server/deploy/test_install.sh
 
       - name: Run unit tests
-        run: ./gradlew testDebugUnitTest
+        run: ./gradlew testGithubDebugUnitTest
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleGithubDebug
 
       - name: Lint
-        run: ./gradlew lint
+        run: ./gradlew lintGithubDebug
 
       # The classifier is copied out with AssetManager.openFd, which fails on a
       # compressed asset. Fail the build rather than ship an AI that can't load.
       - name: Check bundled AI model is present and stored uncompressed
         run: |
-          unzip -v app/build/outputs/apk/debug/app-debug.apk | tee apk-list.txt | grep classifier/
+          unzip -v app/build/outputs/apk/github/debug/app-github-debug.apk | tee apk-list.txt | grep classifier/
           grep -E "Stored .*assets/classifier/nsfw_mobilenet_v2_f16.tflite" apk-list.txt
           grep -E "Stored .*assets/classifier/nudenet_320n_f16.tflite" apk-list.txt
           grep -E "Stored .*assets/classifier/marqo_384_f16.tflite" apk-list.txt
+
+      # Plan 23: the F-Droid build has no updater and its own app ID.
+      - name: Build and check the F-Droid flavour
+        run: |
+          ./gradlew assembleFdroidRelease
+          tools/check-fdroid.sh
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: focus-fence-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/github/debug/app-github-debug.apk
 
   # Plan 21, R17: the filter's lifecycle and share states on a real Android, in an emulator on CI's machine.
   android-integration:
@@ -88,7 +94,7 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: ./gradlew connectedDebugAndroidTest
+          script: ./gradlew connectedGithubDebugAndroidTest
 
       - name: Upload report on failure
         if: failure()

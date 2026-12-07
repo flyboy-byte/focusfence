@@ -102,11 +102,24 @@ object UpdateCheck {
     private fun isOurApk(a: Asset, tag: String): Boolean =
         a.name.endsWith(".apk") &&
             a.name.contains("accountable") &&
+            // The F-Droid reference APK sits on the same release (docs/fdroid.md); it has no updater, so never offer it.
+            !a.name.contains("fdroid") &&
             a.url.startsWith(DOWNLOAD_PREFIX + tag + "/")
 
     /** True when a check is due: never checked, [CHECK_EVERY_MS] has passed, or the clock went backwards. */
     fun isDue(lastCheckMs: Long, nowMs: Long): Boolean =
         lastCheckMs <= 0 || nowMs - lastCheckMs >= CHECK_EVERY_MS || nowMs < lastCheckMs
+
+    /** The app's ID from plan 23 on: F-Droid read the old one as a domain nobody here owns. */
+    const val SUCCESSOR_ID = "com.flyboybyte.focusfence"
+    /** The ID every release used before plan 23. The new app offers to remove it once it's set up. */
+    const val OLD_ID = "app.focusfence.accountable"
+
+    /**
+     * Whether an update may install [downloaded]: this app, or the app under its new ID (plan 23). The new one installs
+     * alongside; the owner sets it up and removes the old one. The signer must still match either way.
+     */
+    fun acceptsPackage(installed: String, downloaded: String): Boolean = downloaded == installed || downloaded == SUCCESSOR_ID
 
     /** Signing certificates match when the downloaded APK's set equals the installed app's (hex SHA-256, any case). */
     fun sameSigner(installed: Collection<String>, downloaded: Collection<String>): Boolean {

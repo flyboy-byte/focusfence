@@ -797,4 +797,8 @@
     <string name="home_goals_all_done">All done today</string>
     <string name="home_goals_open">Open</string>
     <string name="home_goals_add">Add</string>
+    <string name="update_from_fdroid">Updates come from F-Droid</string>
+    <string name="update_moved">The new Focus Fence is installed next to this one. Set it up (partners join it again by invite), then turn off uninstall protection here and uninstall this app.</string>
+    <string name="attention_old_app">The old Focus Fence app is still installed. Turn off its uninstall protection, then uninstall it, so two filters don\'t fight.</string>
+    <string name="attention_old_app_action">Open it</string>
 </resources>

@@ -125,6 +125,13 @@ class HomeFragment : Fragment() {
         binding.accessibilityActionButton.setOnClickListener {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
+        // Plan 23: the old app's uninstall protection must go first, so open it; its app info page is the fallback.
+        binding.oldAppActionButton.setOnClickListener {
+            val old = app.focusfence.dns.UpdateCheck.OLD_ID
+            val open = requireContext().packageManager.getLaunchIntentForPackage(old)
+                ?: Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$old"))
+            startActivity(open)
+        }
         binding.dataSaverActionButton.setOnClickListener {
             app.focusfence.UiUtil.openDataSaverSettings(requireContext())
         }
@@ -500,9 +507,14 @@ class HomeFragment : Fragment() {
         val dataHeld = app.focusfence.monitor.Monitor.dataSaver(context) == "restricted"
         b.dataSaverRow.visibility = if (dataHeld) View.VISIBLE else View.GONE
 
+        val oldApp = context.packageName != app.focusfence.dns.UpdateCheck.OLD_ID && runCatching {
+            context.packageManager.getPackageInfo(app.focusfence.dns.UpdateCheck.OLD_ID, 0)
+        }.isSuccess
+        b.oldAppRow.visibility = if (oldApp) View.VISIBLE else View.GONE
+
         b.attentionTitle.setTextColor(StatusColors.warn(b.attentionTitle))
         b.attentionCard.visibility =
-            if (needsAccessibility || needsAdList || dataHeld) View.VISIBLE else View.GONE
+            if (needsAccessibility || needsAdList || dataHeld || oldApp) View.VISIBLE else View.GONE
     }
 
     private fun requestVpn() {

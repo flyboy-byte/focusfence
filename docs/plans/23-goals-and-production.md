@@ -22,8 +22,8 @@ PROPOSED (Claude): the new ID is `com.flyboybyte.focusfence`, from the maintaine
 |---|---|---|
 | 1 | Goals in the app (built 2026-12-07) | Add, tick, edit and remove goals; unit tests for the rules |
 | 2 | Goals in the report (built 2026-12-07) | Partners see each goal's week and streak; node tests; screenshots |
-| 3 | F-Droid build | `fdroid` flavour with no updater code, store text, recipe draft, `docs/fdroid.md` |
-| 4 | New app ID | Both flavours build under the new ID; the old app tells its owner to install the new one |
+| 3 | F-Droid build (built 2026-12-07; screenshots and the MR are the maintainer's) | `fdroid` flavour with no updater code, store text, recipe draft, `docs/fdroid.md` |
+| 4 | New app ID (bridge built 2026-12-07; the GitHub flip waits for the bridge release, `docs/fdroid.md`) | Both flavours build under the new ID; the old app tells its owner to install the new one |
 | 5 | Polish | Setup, adding a partner and updates walked through and the roughest spots fixed |
 
 ## Goals

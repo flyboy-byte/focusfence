@@ -32,6 +32,9 @@ import java.util.concurrent.TimeUnit
  * Own prefs file: nothing in the VPN or accessibility listeners depends on it.
  */
 object Updates {
+    /** This build updates itself from GitHub releases; the F-Droid build's `Updates` says false. */
+    const val SELF_UPDATE = true
+
     private const val PREFS = "focusfence_update"
     private const val KEY_ENABLED = "enabled"
     private const val KEY_LAST_CHECK = "last_check"
