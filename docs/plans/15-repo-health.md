@@ -133,7 +133,7 @@ Secrets, personal data and signing files: none tracked (`git grep` for keys, hom
 | A2 | `android.yml` had no `permissions:` (default token); `release.yml`, which holds the signing key, used `softprops/action-gh-release@v2` by tag | **Fixed**: `contents: read`; that action pinned to a commit |
 | A3 | Other actions are by major tag (`actions/*`, `gradle/actions`, `docker/*`); `server-release.yml` logs in to a registry | Open, low: pin `docker/login-action` next time that file is touched |
 | A4 | Dependabot *security updates* are off (alerts are on) | Open: the maintainer's call (repo setting) |
-| A5 | Toolchain is aging: Kotlin 1.9.24, Ktor 2.3.13 (server), TensorFlow Lite 2.14. Newer AndroidX lines need compileSdk 36, AGP 8.9-9.1 and Kotlin 2 | Open: one upgrade plan when there's a reason (F-Droid, a CVE, or a library we need) |
+| A5 | Toolchain is aging: Kotlin 1.9.24, Ktor 2.3.13 (server), TensorFlow Lite 2.14. Newer AndroidX lines need compileSdk 36, AGP 8.9-9.1 and Kotlin 2 | Done 2026-12-07 on PR #213 (plan 22 step 4), unreleased. Left: AGP 9 |
 | A6 | Picture crops assume screenshot pixels equal screen coordinates (true on the Pixel 9); not checked on a scaled display | Open: watch the next export's `regions` field |
 | A7 | 3.1.5 not yet seen on a phone; picture checks' battery cost unknown | Open: next export |
 | A8 | STATE.md's status block was two days stale (still "groups not tried", "plan 13 not released") | **Fixed** with this audit |
