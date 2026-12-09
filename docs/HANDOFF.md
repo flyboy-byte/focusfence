@@ -1,4 +1,4 @@
-# Handoff (2026-12-09): 4.0.0 released (server 2.7.2)
+# Handoff (2026-12-09): 4.1.0 released (server 2.8.0)
 
 Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 
@@ -6,7 +6,8 @@ Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 
 | | |
 |---|---|
-| Live | app `v4.0.0-accountable` (code 72, `com.flyboybyte.focusfence`), `server-v2.7.2` (protocol 3; level 2 apps still served) |
+| Live | app `v4.1.0-accountable` (code 73, `com.flyboybyte.focusfence`), `server-v2.8.0` (protocol 3; level 2 apps still served) |
+| 4.1.0 | [notes](releases/4.1.0.md): green/red/blank goal days with week arrows, first-run and Guide on/off list, themes, fuller Blocking tab, renaming (server 2.8.0), uninstall-protection row, admin-crash fix, [Samsung audit](audits/2026-12-09-samsung.md) |
 | 4.0.0 | [notes](releases/4.0.0.md): new app ID and name (a new install, fresh start), private-tab alerts in Vanadium |
 | 3.8.0 | [notes](releases/3.8.0.md): report page fix, private tabs and filter-dodging apps alert partners, newer build tools and runtime |
 | 3.7.0 | [notes](releases/3.7.0.md): goals, partner replies and cheers, report redo, words-only checks, backup off ([audit](audits/2026-12-07-pre-release-3.7.md)) |
