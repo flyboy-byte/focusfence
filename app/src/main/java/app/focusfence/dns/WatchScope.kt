@@ -67,8 +67,19 @@ object WatchScope {
         "com.google.android.apps.photos" to Group.IMAGES,
     )
 
+    /**
+     * Browsers by name, for when Android's link-handler lookup misses one (it was read as an ordinary app, so a blocked
+     * screenshot in it reached no partner). Same set the address-bar reader knows.
+     */
+    val BROWSER_PACKAGES = setOf(
+        "com.android.chrome", "com.brave.browser", "com.brave.browser_beta", "com.brave.browser_nightly", "com.chrome.beta",
+        "com.chrome.dev", "com.chrome.canary", "com.vivaldi.browser", "app.vanadium.browser", "org.cromite.cromite",
+        "com.kiwibrowser.browser", "com.microsoft.emmx", "org.mozilla.firefox", "org.mozilla.focus", "org.mozilla.fenix",
+        "com.sec.android.app.sbrowser", "com.opera.browser", "com.duckduckgo.mobile.android",
+    )
+
     fun group(pkg: String, androidCategory: Int, isBrowser: Boolean): Group {
-        if (isBrowser) return Group.BROWSERS
+        if (isBrowser || pkg in BROWSER_PACKAGES) return Group.BROWSERS
         KNOWN[pkg]?.let { return it }
         return when (androidCategory) {
             CATEGORY_GAME -> Group.GAMES

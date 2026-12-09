@@ -54,4 +54,10 @@ class WatchScopeTest {
         assertEquals("1 chosen app", WatchScope.describe(Mode.CHOSEN, 1, 0))
         assertEquals("3 chosen apps", WatchScope.describe(Mode.CHOSEN, 3, 0))
     }
+
+    @Test
+    fun aKnownBrowserIsOneEvenWhenTheLinkLookupMissesIt() {
+        assertEquals(WatchScope.Group.BROWSERS, WatchScope.group("app.vanadium.browser", -1, false))
+        assertEquals(WatchScope.Group.OTHER, WatchScope.group("com.example.notes", -1, false))
+    }
 }
