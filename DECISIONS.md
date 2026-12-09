@@ -893,3 +893,17 @@ from a fixed list.
 **Why:** the ID could only get harder to change, and F-Droid needs it.
 
 **Cost accepted:** anyone on 3.8.0 reinstalls and sets up again; partners see the old phone go quiet or be removed.
+
+## D-049 — 4.1.0: goal days, uninstall protection as a status row, themes, renaming
+
+- **Goal days are three states** (done, missed, blank) and any of the last 7 days (today and 6 back) can be set. A blank
+  day still inside that window neither counts nor breaks a streak; once older it breaks the run like a missed one. For a
+  weekly goal a short week breaks the run only once its last day is out of the window. Partners see the same week view
+  (report page, week arrows, red days in the report's 8th goal field).
+- **Uninstall protection is a status row** in Settings: Android has its own off switch, so the app only shows On/Off and
+  sends the owner there. Turning it off is still recorded and still alerts partners.
+- **Themes are a small framework** (`ui/AppTheme`): wallpaper colours plus Terminal, 8-bit and 80s neon. State colours
+  keep their meaning in every theme and a test checks contrast. Retro themes need Android 10+. The report page is not themed.
+- **Names:** anyone renames themselves (`/v1/name`) and any member renames a group (`/v1/groups/rename`); members are told.
+  Protocol level stays 3 (new endpoints only).
+- **Setup and the Guide share one On/Off list** (`dns/SetupStatus`); "Block connections without VPN" is on it, with off as the good state.

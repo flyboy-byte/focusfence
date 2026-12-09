@@ -230,11 +230,18 @@ takes an invite code and explains; it has no sign-in.
 
 ### Goals (plan 23)
 
-The owner's own goals: their text and how many days a week, ticked by hand for today or yesterday (`dns/Goals`, pure;
+The owner's own goals: their text and how many days a week, marked by hand green, red or blank for today and the 6 days before (plan 25; a blank day in that window neither counts nor breaks a streak; `dns/Goals`, pure;
 `data/GoalStore`, its own prefs file; `GoalsActivity`, and a card on Home). The text leaves the phone only in the sealed
 report's `goals` field (`SyncWorker.serverReport`); `svc goal` records carry no text, and removing, easing or rewording
 a goal is a partner alert behind `GuardPolicy.Action.EASE_GOAL`. The report page draws them (`report-model.js` `goals`).
 A streak milestone (`Goals.milestone`, once per run via `Goals.runStart`) is a partner alert without the text.
+
+### Looks, setup, Blocking tab, names (plan 25)
+
+`ui/AppTheme` + `ThemeStore` choose wallpaper colours or a retro theme (palettes in `colors_retro.xml`, contrast tested;
+applied in `FocusFenceApp.onActivityPreCreated`). `dns/SetupStatus` + `ui/SetupRows` are the one On/Off list first run ends
+with and the Guide shows. `dns/BlockingSummary` feeds the Blocking tab's first screen. Uninstall protection is turned off in
+Android's settings, never in the app. `/v1/name` and `/v1/groups/rename` (server 2.8.0) rename a phone's owner and a group.
 
 ### Words only (plan 24)
 
