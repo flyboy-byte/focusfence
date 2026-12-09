@@ -366,6 +366,7 @@ object Monitor {
             }
             // Only knowable while the VPN runs; omitted (not "unknown") when stopped
             // so every stop doesn't log a second, meaningless change.
+            if (DnsVpnService.isRunning) DnsVpnService.refreshAlwaysOn()
             if (DnsVpnService.isRunning) state["vpn_always_on"] = DnsVpnService.alwaysOnState
             state["a11y_bound"] = a11yConnected.toString()
         }

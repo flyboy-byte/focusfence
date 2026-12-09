@@ -182,6 +182,16 @@ class DnsVpnService : VpnService() {
             instance?.underlyingGeneration?.incrementAndGet()
         }
 
+        /**
+         * Re-reads Android's always-on / "Block connections without VPN" setting. It is only read at tunnel start
+         * otherwise, so turning it off in system settings stayed on screen (and in the integrity trail) until a restart.
+         * Called from [Monitor]'s integrity check, so the change is recorded when it happens.
+         */
+        fun refreshAlwaysOn() {
+            val svc = instance ?: return
+            if (isRunning) alwaysOnState = svc.readAlwaysOn()
+        }
+
         /** From [Monitor]'s screen broadcasts (no receiver of our own). */
         fun onScreen(on: Boolean) {
             val svc = instance ?: return
@@ -514,15 +524,7 @@ class DnsVpnService : VpnService() {
         VpnWanted.set(this, true)
         VpnWanted.setRevoked(this, false)
         blockedCount.set(0)
-        alwaysOnState = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            when {
-                isLockdownEnabled -> "lockdown"
-                isAlwaysOn -> "on"
-                else -> "off"
-            }
-        } else {
-            "unknown"
-        }
+        alwaysOnState = readAlwaysOn()
         maybeNudgeAlwaysOn()
         EventLog.activity(
             LogEvents.service(
@@ -975,6 +977,16 @@ class DnsVpnService : VpnService() {
      * "Block connections without VPN". Our tunnel routes only DNS, so lockdown
      * drops every other packet: the phone has DNS but no internet.
      */
+    private fun readAlwaysOn(): String = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        when {
+            isLockdownEnabled -> "lockdown"
+            isAlwaysOn -> "on"
+            else -> "off"
+        }
+    } else {
+        "unknown"
+    }
+
     private fun lockdownOn(): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && isLockdownEnabled
 

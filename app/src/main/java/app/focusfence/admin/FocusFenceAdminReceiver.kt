@@ -25,16 +25,23 @@ class FocusFenceAdminReceiver : DeviceAdminReceiver() {
         Monitor.checkIntegrityAsync(context)
     }
 
-    override fun onDisableRequested(context: Context, intent: Intent): CharSequence {
+    override fun onDisableRequested(context: Context, intent: Intent): CharSequence? {
         // The removal is still allowed; we record the attempt and warn.
         log(context, "admin_disable_requested")
+        // The framework puts our returned warning into the broadcast's result extras after this returns, but after
+        // goAsync() there is no pending result and getResultExtras(true) is null: a NullPointerException that killed
+        // the process (seen on a Pixel 7). So the warning goes into the extras here, before goAsync(), and we return
+        // null so the framework leaves them alone.
+        getResultExtras(true)?.putCharSequence(
+            EXTRA_DISABLE_WARNING, context.getString(app.focusfence.R.string.admin_disable_warning),
+        )
         // "Deactivate & uninstall" can remove the app seconds from now, before any scheduled sync. Send the alert
         // straight away (goAsync keeps the process up for this; offline, the "phone went silent" alert still follows).
         val pending = goAsync()
         Thread {
             try { app.focusfence.sync.SyncWorker.pushAlertsNow(context.applicationContext) } finally { pending.finish() }
         }.start()
-        return context.getString(app.focusfence.R.string.admin_disable_warning)
+        return null
     }
 
     override fun onDisabled(context: Context, intent: Intent) {
