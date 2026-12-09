@@ -18,7 +18,7 @@ android {
     defaultConfig {
         // Separate app id from the original Focus Fence so this
         // accountability build installs alongside it, not over it.
-        applicationId = "app.focusfence.accountable"
+        applicationId = "com.flyboybyte.focusfence"
         minSdk = 26
         targetSdk = 35
         versionCode = 71

@@ -107,7 +107,7 @@ jobs:
             echo "## Install"
             echo
             echo "- Signing key: **$SIGNING_KIND** (cert SHA-256 \`$CERT_SHA256\`). Stable releases install over each other; a throwaway build needs the previous one uninstalled first."
-            echo "- App id \`app.focusfence.accountable\`. Works on its own; partners need a Focus Fence server (\`server/README.md\`)."
+            echo "- App id \`com.flyboybyte.focusfence\`. Works on its own; partners need a Focus Fence server (\`server/README.md\`)."
             echo "- Where every feature stands, and how far it's been tested: \`STATE.md\`."
           } > release-notes.md
 

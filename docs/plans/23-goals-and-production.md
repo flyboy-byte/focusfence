@@ -10,7 +10,7 @@ released until the maintainer has seen it.
 | What goals are | The owner's own goals, written by them. Not generated from app data |
 | Who sets them | The owner sets and changes them; partners see progress. Partners are told when one is removed or made easier |
 | F-Droid | ~~Prepare everything~~ changed the same day: scope it only and set it aside. Keep one build and the in-app updater (no flavours) |
-| App ID | A new ID for every build, eventually (plan 11, D1 = b): F-Droid would read `app.focusfence.accountable` as a domain nobody here owns. **Not now**: "we'll do that later" |
+| App ID | A new ID for every build, eventually (plan 11, D1 = b): F-Droid would read `app.focusfence.accountable` as a domain nobody here owns. **Done 2026-12-09 (D-048), for 4.0.0.** Earlier: **Not now**: "we'll do that later" |
 | Polish | Claude's pick: first-run setup, adding a partner, updates |
 
 PROPOSED (Claude), for later: the new ID `com.flyboybyte.focusfence`, from the maintainer's own domain.

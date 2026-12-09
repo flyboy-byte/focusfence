@@ -130,7 +130,7 @@ table.sort td.n,table.sort th.n{text-align:right;font-variant-numeric:tabular-nu
 .app .webonly{display:none}.app .hero{margin-top:4px}
 </style></head><body${if (script != null) " data-page=\"$script\"" else ""}>$body</body></html>"""
 
-    const val DEFAULT_PACKAGE = "app.focusfence.accountable"
+    const val DEFAULT_PACKAGE = "com.flyboybyte.focusfence"
 
     private const val GET_APP = "https://github.com/flyboy-byte/focusfence/releases/latest"
     private const val RUN_SERVER = "https://github.com/flyboy-byte/focusfence/blob/main/server/README.md"

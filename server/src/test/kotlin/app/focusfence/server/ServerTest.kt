@@ -425,7 +425,7 @@ class ServerTest {
         val inv = http.invite(id, from = "Lo'gan <b>")
         val page = http.get("/c/${inv.code.replace("-", "")}")
         val body = page.bodyAsText()
-        assertTrue(body.contains("data-package='app.focusfence.accountable'"))
+        assertTrue(body.contains("data-package='com.flyboybyte.focusfence'"))
         assertTrue(body.contains("Lo&#39;gan &lt;b&gt;") && !body.contains("<b>'s"), body)
         assertTrue(page.headers["Content-Security-Policy"]!!.contains("script-src 'self'"))
         assertTrue(body.contains("you see the report but get no alerts"), "a browser by code gets no alerts, and is told")

@@ -874,3 +874,21 @@ from a fixed list.
 **Cost accepted:** the server learns that a partner replied, which reply, and to which alert time or goal id.
 
 **What would reopen it:** a reason the reply kind itself is too revealing.
+
+## D-048 — A new app ID, `com.flyboybyte.focusfence`, from 4.0.0
+
+**Date:** 2026-12-09 · **By:** @flyboy-byte · **Status:** accepted, on `main`, not released. Plan 11 D1 = (b).
+
+- The app ID changes from `app.focusfence.accountable` to `com.flyboybyte.focusfence`, the maintainer's own domain
+  reversed. F-Droid reads an ID as a domain, and `focusfence.app` belongs to someone unknown.
+- Fresh start: nothing moves from the old app. The new app is a new install and a new device to the server (the device
+  key can't leave the phone's keystore), so it enrolls again and partners join again. The old app's updater can't
+  install it (package check), so 3.8.0 users install 4.0.0 by hand and remove the old app.
+- Server 2.7.2's invite page opens the new ID by default (`FF_ANDROID_PACKAGE` still overrides it).
+- Namespace (`app.focusfence`), tags (`vX.Y.Z-accountable`) and the signing key stay as they are.
+- Considered and not chosen: carrying settings over with a same-key transfer, or a server-side "moved to" handoff.
+  The maintainer is the only user, so neither was worth the work.
+
+**Why:** the ID could only get harder to change, and F-Droid needs it.
+
+**Cost accepted:** anyone on 3.8.0 reinstalls and sets up again; partners see the old phone go quiet or be removed.

@@ -124,7 +124,7 @@ FF_PUBLIC_URL=https://ff.example.com RESEND_API_KEY=... FF_MAIL_FROM=reports@exa
 | `FF_MAX_DEVICES`, `FF_MAX_DATA_MB` | `100`, `2048` | Hard bounds on enrolled phones and data |
 | `FF_DATA_DIR` | `./data` | Flat-file store |
 | `FF_STALE_MINUTES` | `60` | Silence before "phone went silent" (phones check in about every 15 min). Partners get it by app or email, and a "checking in again" message when the phone is back. |
-| `FF_ANDROID_PACKAGE` | `app.focusfence.accountable` | The app the invite page's "Open in the app" button opens; only a fork with its own app id changes it |
+| `FF_ANDROID_PACKAGE` | `com.flyboybyte.focusfence` (before server 2.7.2: `app.focusfence.accountable`) | The app the invite page's "Open in the app" button opens; only a fork with its own app id changes it |
 | `FF_ENROLL_TOKEN` | — | Optional bootstrap enroll code; more codes come from `admin codes` |
 | `FF_ADMIN_EMAILS` | — | Comma list. Turns on the admin page for these addresses; off when empty. Sign in with an emailed code, or with an authenticator code once one is set up (Activity tab): either one, not both |
 | `RESEND_API_KEY`, `FF_MAIL_FROM` | — | Email via Resend (preferred) |

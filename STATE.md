@@ -29,7 +29,7 @@ strict mode passes its tests but hasn't been field-tested. The repo went public 
 |---|---|
 | Repo | `flyboy-byte/focusfence` (owner: flyboy-byte since 2026-11-24, transferred from sidewinderzz; public, D-027) |
 | Branch | `main` is the only long-lived and default branch. Ordinary changes are pushed to it; risky ones and outside contributions go by squash-merged PR (D-043). |
-| App id | `app.focusfence.accountable` ("Focus Fence AC") — installs **alongside** the original `app.focusfence` |
+| App id | `com.flyboybyte.focusfence` ("Focus Fence AC") from 4.0.0 (D-048), on `main`, unreleased. 3.8.0 and earlier were `app.focusfence.accountable`; the new ID is a new install. Installs alongside the original `app.focusfence` |
 | Signing cert SHA-256 | `2ca769a523a0cf41bcba67abadc71c5abe5daddfeb130665f853c84476098671` |
 | Tests | about 430 app JVM unit tests, 5 Android integration tests (emulator job in CI), about 95 server tests, plus report-page (node) and log-tool (python) tests; CI runs them on every push to `main` and every PR |
 | Latest release | `v3.8.0-accountable` (2026-12-07, code 71), [notes](docs/releases/3.8.0.md); server `server-v2.7.1` (protocol 3). Earlier: [`CHANGELOG.md`](CHANGELOG.md). |

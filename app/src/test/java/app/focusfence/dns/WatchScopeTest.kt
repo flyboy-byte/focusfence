@@ -19,7 +19,7 @@ class WatchScopeTest {
     }
 
 
-    private val skip = setOf("com.android.systemui", "app.focusfence.accountable")
+    private val skip = setOf("com.android.systemui", "com.flyboybyte.focusfence")
 
     @Test
     fun allModeWatchesEverythingButSkipsAndExclusions() {
