@@ -44,7 +44,26 @@ class SettingsFragment : Fragment() {
 
         // Protection
         row(b.rowStrict, R.string.strict_title, R.string.settings_strict_summary) { open(StrictModeActivity::class.java) }
-        row(b.rowUninstall, R.string.admin_card_title, R.string.settings_uninstall_summary) { open(UninstallProtectionActivity::class.java) }
+        row(b.rowUninstall, R.string.admin_card_title, R.string.settings_uninstall_summary) {
+            val c = requireContext()
+            if (app.focusfence.admin.DeviceAdmin.isDeviceOwner(c)) {
+                open(UninstallProtectionActivity::class.java) // a phone still in the old managed mode: its own way out
+            } else if (app.focusfence.admin.DeviceAdmin.isAdminActive(c)) {
+                // On: Android has the off switch; no in-app one.
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(c)
+                    .setTitle(R.string.admin_card_title)
+                    .setMessage(R.string.admin_off_how)
+                    .setPositiveButton(R.string.admin_turn_off) { _, _ -> app.focusfence.admin.DeviceAdmin.openAndroidPage(c) }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            } else {
+                startActivity(
+                    Intent(android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
+                        .putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN, app.focusfence.admin.DeviceAdmin.component(c))
+                        .putExtra(android.app.admin.DevicePolicyManager.EXTRA_ADD_EXPLANATION, getString(R.string.admin_add_explanation)),
+                )
+            }
+        }
         row(b.rowAccessibility, R.string.section_service_label, R.string.settings_accessibility_summary) {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }

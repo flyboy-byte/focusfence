@@ -549,7 +549,8 @@
     <string name="block_screen_channel">Blocked sites</string>
     <string name="block_screen_notify_title">%1$s blocked by Focus Fence</string>
     <string name="block_screen_notify_text">Tap to see why.</string>
-    <string name="admin_turn_off">Turn off</string>
+    <string name="admin_turn_off">Open Android\'s settings</string>
+    <string name="admin_off_how">To turn it off, use Android\'s settings. Your partners are told.</string>
     <string name="admin_status_on">Uninstall protection is on</string>
     <string name="admin_status_off">Uninstall protection is off</string>
     <string name="block_notice_high_risk_summary">Only for lists you turned on</string>

@@ -3,6 +3,7 @@ package app.focusfence.admin
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.os.UserManager
 import android.util.Log
@@ -32,10 +33,18 @@ object DeviceAdmin {
     fun isDeviceOwner(context: Context): Boolean =
         dpm(context)?.isDeviceOwnerApp(context.packageName) == true
 
-    /** Turns uninstall protection off (an app may remove its own admin). The receiver logs `admin_disabled`. */
-    fun deactivate(context: Context) {
-        runCatching { dpm(context)?.removeActiveAdmin(component(context)) }
-            .onFailure { Log.w(TAG, "removeActiveAdmin failed", it) }
+    /**
+     * Android's own device-admin page, where protection is turned off (the app has no button for it: Android already
+     * has one, and the receiver records the change). There is no public intent for the page, so try the settings
+     * class, then the security page.
+     */
+    fun openAndroidPage(context: Context) {
+        val flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        val tries = listOf(
+            Intent().setClassName("com.android.settings", "com.android.settings.DeviceAdminSettings").addFlags(flags),
+            Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS).addFlags(flags),
+        )
+        for (i in tries) if (runCatching { context.startActivity(i) }.isSuccess) return
     }
 
     private const val KEY_LEGACY_CLEANED = "legacy_owner_cleaned"

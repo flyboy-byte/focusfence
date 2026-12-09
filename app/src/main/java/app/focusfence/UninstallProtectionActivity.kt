@@ -37,14 +37,8 @@ class UninstallProtectionActivity : AppCompatActivity() {
                     .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, getString(R.string.admin_add_explanation))
             )
         }
-        b.turnOff.setOnClickListener {
-            // Turning it off is a loosening: same friction as before; the receiver logs it and partners hear.
-            UiUtil.guard(this, GuardPolicy.Action.REMOVE_PROTECTION) {
-                DeviceAdmin.deactivate(this)
-                // removeActiveAdmin is asynchronous: re-read once Android has applied it.
-                b.status.postDelayed({ if (!isFinishing) bind() }, 800)
-            }
-        }
+        // Turning it off happens in Android's own settings (the receiver records it and partners hear).
+        b.turnOff.setOnClickListener { DeviceAdmin.openAndroidPage(this) }
         b.leaveOwner.setOnClickListener {
             UiUtil.guard(this, GuardPolicy.Action.REMOVE_PROTECTION) {
                 DeviceAdmin.relinquish(this)
