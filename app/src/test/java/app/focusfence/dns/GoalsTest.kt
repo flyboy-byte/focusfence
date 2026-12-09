@@ -21,11 +21,15 @@ class GoalsTest {
 
     @Test fun aWeekOfDaysCanBeSetAndNoFurther() {
         val g = Goal("a", "Walk", 7, mon - 30)
-        assertTrue(Goals.canSet(thu, thu, g.createdDay))
-        assertTrue("six days back is the last", Goals.canSet(thu - 6, thu, g.createdDay))
-        assertFalse(Goals.canSet(thu - 7, thu, g.createdDay))
-        assertFalse("the future", Goals.canSet(thu + 1, thu, g.createdDay))
-        assertFalse("before the goal began", Goals.canSet(thu - 3, thu, thu - 2))
+        assertTrue(Goals.canSet(thu, thu))
+        assertTrue("six days back is the last", Goals.canSet(thu - 6, thu))
+        assertFalse(Goals.canSet(thu - 7, thu))
+        assertFalse("the future", Goals.canSet(thu + 1, thu))
+        val fresh = Goal("b", "Read", 7, thu)
+        val back = Goals.cycle(fresh, thu - 3, thu)
+        assertEquals("a goal made today can be filled in for days just gone", setOf(thu - 3), back.done)
+        assertEquals("and begins on the earliest day marked", thu - 3, back.createdDay)
+        assertEquals("clearing a day doesn't move it back", thu, Goals.cycle(Goals.cycle(Goals.cycle(fresh, thu, thu), thu, thu), thu, thu).createdDay)
         assertEquals(g, Goals.cycle(g, thu - 7, thu))
         assertEquals(g, Goals.cycle(g, thu + 1, thu))
     }

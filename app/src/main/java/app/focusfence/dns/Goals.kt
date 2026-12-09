@@ -38,10 +38,14 @@ object Goals {
     /** Days back the owner can still set, today included: a week, so a forgotten evening or two can be caught up. */
     const val EDIT_DAYS = 7
 
-    /** A day can be set (green, red or blank) when it is today or one of the 6 before, and the goal existed. */
-    fun canSet(day: Long, today: Long, createdDay: Long) = day in (today - (EDIT_DAYS - 1))..today && day >= createdDay
+    /**
+     * A day can be set (green, red or blank) when it is today or one of the 6 before. A day before the goal was made is
+     * fine: marking it moves the goal's first day back to it ([set]), so a goal made today can still be filled in for the
+     * days just gone.
+     */
+    fun canSet(day: Long, today: Long) = day in (today - (EDIT_DAYS - 1))..today
 
-    fun canSet(g: Goal, day: Long, today: Long) = canSet(day, today, g.createdDay)
+    fun canSet(g: Goal, day: Long, today: Long) = canSet(day, today)
 
     /** The three states of one day. */
     enum class Mark { BLANK, DONE, MISSED }
@@ -57,8 +61,8 @@ object Goals {
         val done = (g.done - day).filter { it > keep }.toSet()
         val missed = (g.missed - day).filter { it > keep }.toSet()
         return when (to) {
-            Mark.DONE -> g.copy(done = done + day, missed = missed)
-            Mark.MISSED -> g.copy(done = done, missed = missed + day)
+            Mark.DONE -> g.copy(done = done + day, missed = missed, createdDay = minOf(g.createdDay, day))
+            Mark.MISSED -> g.copy(done = done, missed = missed + day, createdDay = minOf(g.createdDay, day))
             Mark.BLANK -> g.copy(done = done, missed = missed)
         }
     }

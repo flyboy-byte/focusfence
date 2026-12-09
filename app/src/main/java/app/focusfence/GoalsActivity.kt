@@ -55,7 +55,7 @@ class GoalsActivity : AppCompatActivity() {
         val today = GoalStore.today()
         b.goalsList.removeAllViews()
         // Back as far as the oldest goal began, so the arrows never page into weeks with nothing to show.
-        val oldest = goals.minOfOrNull { it.createdDay } ?: today
+        val oldest = minOf(goals.minOfOrNull { it.createdDay } ?: today, today - (Goals.EDIT_DAYS - 1))
         val maxBack = ((Goals.weekStart(today) - Goals.weekStart(oldest)) / 7).toInt()
         weekBack = weekBack.coerceIn(0, maxBack)
         b.weekPrev.isEnabled = weekBack < maxBack
@@ -89,7 +89,7 @@ class GoalsActivity : AppCompatActivity() {
                 menu.add(0, 1, 0, R.string.goal_edit)
                 menu.add(0, 2, 1, R.string.goal_remove)
                 setOnMenuItemClickListener { item ->
-                    if (item.itemId == 1) editDialog(g) else confirmRemove(g)
+                    if (item.itemId == 1) editDialog(g) else { GoalStore.remove(this@GoalsActivity, g.id); render() }
                     true
                 }
             }.show()
@@ -161,7 +161,7 @@ class GoalsActivity : AppCompatActivity() {
                     if (day == today && mark != Goals.Mark.BLANK) setStroke((2 * density).toInt(), MaterialColors.getColor(row, com.google.android.material.R.attr.colorOnSurface))
                 }
                 setTextColor(when (mark) { Goals.Mark.DONE -> onGood; Goals.Mark.MISSED -> onBad; Goals.Mark.BLANK -> muted })
-                alpha = if (!inGoal) 0.35f else if (editable) 1f else 0.6f
+                alpha = if (editable) 1f else if (!inGoal) 0.35f else 0.6f
                 val name = date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()) + " " +
                     date.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM))
                 contentDescription = getString(
@@ -213,16 +213,5 @@ class GoalsActivity : AppCompatActivity() {
             }
         }
         dialog.show()
-    }
-
-    private fun confirmRemove(g: Goal) {
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.goal_remove_title)
-            .setMessage(R.string.goal_remove_message)
-            .setPositiveButton(R.string.goal_remove) { _, _ ->
-                UiUtil.guard(this, GuardPolicy.Action.EASE_GOAL) { GoalStore.remove(this, g.id); render() }
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
     }
 }

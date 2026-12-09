@@ -39,6 +39,8 @@ class BlocklistFragment : Fragment() {
     private var history: List<BlockHistory.Entry>? = null
     private var usage: List<Pair<String, Long>>? = null
     private var loadedAt = 0L
+    /** The app bar tapped in today's usage graph; its Limit button shows. */
+    private var selectedApp: String? = null
     private val worker = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     override fun onCreateView(
@@ -66,6 +68,7 @@ class BlocklistFragment : Fragment() {
             onQuickAddSite = { text, result -> quickAdd(text, result) },
             onQuickAddApps = { UiUtil.chooseBlockedApps(requireContext()) { refresh() } },
             onLimitApp = { pkg -> UiUtil.editAppRule(requireActivity(), pkg) { refresh() } },
+            onSelectApp = { pkg -> selectedApp = if (selectedApp == pkg) null else pkg; refresh() },
             onHeaderClick = { key ->
                 if (!collapsedGroups.remove(key)) collapsedGroups.add(key)
                 refresh()
@@ -304,7 +307,10 @@ class BlocklistFragment : Fragment() {
             val mine = setOf(context.packageName)
             val top = BlockingSummary.topApps(u, mine)
             if (top.isEmpty()) rows.add(Row.Hint(getString(R.string.use_none), "use_none"))
-            top.forEach { (pkg, ms) -> rows.add(Row.AppUse(pkg, UiUtil.appLabel(context, pkg), app.focusfence.dns.AppTime.format(ms))) }
+            val biggest = (top.maxOfOrNull { it.second } ?: 1L).coerceAtLeast(1L)
+            top.forEach { (pkg, ms) ->
+                rows.add(Row.AppUse(pkg, UiUtil.appLabel(context, pkg), app.focusfence.dns.AppTime.format(ms), ms.toFloat() / biggest, pkg == selectedApp))
+            }
         }
     }
 

@@ -43,7 +43,7 @@ sealed class Row {
     data object QuickAdd : Row()
 
     /** One of today's biggest apps: [time] used, with a Limit button. */
-    data class AppUse(val pkg: String, val label: String, val time: String) : Row()
+    data class AppUse(val pkg: String, val label: String, val time: String, val fraction: Float, val selected: Boolean) : Row()
 
     /** Plain help text under an empty section; [key] only keeps rows apart. */
     data class Hint(val text: String, val key: String) : Row()
@@ -60,6 +60,7 @@ class GroupedBlocklistAdapter(
     private val onQuickAddSite: (String, (Int?) -> Unit) -> Unit = { _, _ -> },
     private val onQuickAddApps: () -> Unit = {},
     private val onLimitApp: (String) -> Unit = {},
+    private val onSelectApp: (String) -> Unit = {},
 ) : ListAdapter<Row, RecyclerView.ViewHolder>(DIFF) {
 
     companion object {
@@ -137,7 +138,7 @@ class GroupedBlocklistAdapter(
                 last -> Tiles.Pos.BOTTOM
                 else -> Tiles.Pos.MIDDLE
             }
-            Tiles.style(holder.itemView, pos, clickable = row !is Row.Hint && row !is Row.QuickAdd && row !is Row.AppUse)
+            Tiles.style(holder.itemView, pos, clickable = row !is Row.Hint && row !is Row.QuickAdd)
         }
         when (row) {
             is Row.Header -> (holder as HeaderHolder).bind(row)
@@ -260,7 +261,10 @@ class GroupedBlocklistAdapter(
         fun bind(row: Row.AppUse) {
             binding.useName.text = row.label
             binding.useTime.text = row.time
+            binding.useBar.progress = (row.fraction * 1000).toInt().coerceIn(15, 1000)
+            binding.useLimit.visibility = if (row.selected) View.VISIBLE else View.GONE
             binding.useLimit.setOnClickListener { onLimitApp(row.pkg) }
+            binding.root.setOnClickListener { onSelectApp(row.pkg) }
         }
     }
 }

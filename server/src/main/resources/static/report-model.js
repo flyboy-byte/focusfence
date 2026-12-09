@@ -126,7 +126,9 @@
       var state = offMin > 0 || mine.some(function (g) { return g.kind === 'off'; }) ? 'off'
         : mine.some(function (g) { return g.kind === 'look' || g.kind === 'silent'; }) || flagged > 0 ? 'look'
         : dd.length ? 'clear' : 'none';
-      days.push({ start: ds, end: de, today: i === n - 1, state: state, offMin: offMin, flagged: flagged,
+      var appMin = 0, apps = details(dd).apps;
+      for (var k in apps) appMin += +apps[k] || 0;
+      days.push({ start: ds, end: de, today: i === n - 1, state: state, offMin: offMin, flagged: flagged, appMin: Math.round(appMin),
         items: mine, digests: dd, blocked: dd.reduce(function (a, d) { return a + (+d.blocked || 0); }, 0) });
     }
 

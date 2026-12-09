@@ -218,6 +218,8 @@
     head.appendChild(el('span', view.day == null ? 'Tap a day' : '', 'muted'));
     card.appendChild(head);
     var row = el('div', null, 'wk');
+    // The graph: each day's phone time (minutes of apps in front) as a bar under its status. Tapping a bar is tapping the day.
+    var tallest = model.days.reduce(function (a, d) { return Math.max(a, d.appMin || 0); }, 0);
     model.days.forEach(function (d, i) {
       var b = el('button', null, 'wd ' + d.state + (view.day === i ? ' sel' : '') + (d.today ? ' today' : ''));
       b.type = 'button';
@@ -226,6 +228,12 @@
       b.appendChild(el('span', d.today ? 'Today' : new Date(d.start).toLocaleDateString(undefined, { weekday: 'short' }), 'wl'));
       var sq = el('span', null, 'sq'); sq.appendChild(icon(d.state)); b.appendChild(sq);
       b.appendChild(el('span', new Date(d.start).getDate(), 'wn'));
+      if (tallest > 0) {
+        var g = el('span', null, 'gb'); var fill = el('i'); fill.style.height = Math.max(d.appMin ? 6 : 0, Math.round(100 * (d.appMin || 0) / tallest)) + '%';
+        g.appendChild(fill); b.appendChild(g);
+        b.appendChild(el('span', d.appMin ? M.duration(d.appMin) : '–', 'gv'));
+        b.setAttribute('aria-label', b.getAttribute('aria-label') + (d.appMin ? ', ' + M.duration(d.appMin) + ' on the phone' : ''));
+      }
       b.addEventListener('click', function () { view.day = view.day === i ? null : i; view.routine = false; draw(); });
       row.appendChild(b);
     });
