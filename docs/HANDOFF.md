@@ -1,4 +1,4 @@
-# Handoff (2026-12-07): 3.8.0 released (server 2.7.1)
+# Handoff (2026-12-09): 4.0.0 released (server 2.7.2)
 
 Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 
@@ -6,7 +6,8 @@ Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 
 | | |
 |---|---|
-| Live | app `v3.8.0-accountable` (code 71), `server-v2.7.1` (protocol 3; level 2 apps still served) |
+| Live | app `v4.0.0-accountable` (code 72, `com.flyboybyte.focusfence`), `server-v2.7.2` (protocol 3; level 2 apps still served) |
+| 4.0.0 | [notes](releases/4.0.0.md): new app ID and name (a new install, fresh start), private-tab alerts in Vanadium |
 | 3.8.0 | [notes](releases/3.8.0.md): report page fix, private tabs and filter-dodging apps alert partners, newer build tools and runtime |
 | 3.7.0 | [notes](releases/3.7.0.md): goals, partner replies and cheers, report redo, words-only checks, backup off ([audit](audits/2026-12-07-pre-release-3.7.md)) |
 | 3.6.1 | [notes](releases/3.6.1.md): AI-chat word alerts (D-046), screenshot retry every 15 s instead of every second |
@@ -20,7 +21,7 @@ about it, or prefers. No times, apps, page descriptions or alert counts from an 
 
 ## Next, in order
 
-1. The phone checks in [3.8.0's notes](releases/3.8.0.md) (a private tab, Tor, goals, a reply and a cheer, words only). Then use it and take an export. `tools/analyze_logs.py export.zip --detection-scorecard`, `--tiers`, and the
+1. Install 4.0.0 beside the old app, set it up, remove the old one ([4.0.0's notes](releases/4.0.0.md)). Then the phone checks in [3.8.0's notes](releases/3.8.0.md) (a private tab, Tor, goals, a reply and a cheer, words only). Then use it and take an export. `tools/analyze_logs.py export.zip --detection-scorecard`, `--tiers`, and the
    "app & connection problems" section. Look for `ver_ms`, `ver_load_fail`, `flag_uncertain`, `alert_batches`, and `shot_scope_skipped` (should stay low since 3.6.1).
 2. Two phones and a browser: [`partner-phone-test.md`](partner-phone-test.md) and the phone checks in the 3.6.0 and
    3.5.0 notes. Include a lost-connection retry, a report key change and a silent phone.

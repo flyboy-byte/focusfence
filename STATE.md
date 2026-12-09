@@ -2,19 +2,19 @@
 
 > **What comes next:** [`docs/HANDOFF.md`](docs/HANDOFF.md). Plans: [`docs/plans/`](docs/plans); docs index: [`docs/README.md`](docs/README.md).
 
-> **Where it stands (2026-12-07): app 3.8.0 (code 71) and server 2.7.1 (protocol 3) are released. Most of 3.3.0 to
+> **Where it stands (2026-12-09): app 4.0.0 (code 72, new ID `com.flyboybyte.focusfence`, a new install) and server 2.7.2 (protocol 3) are released. Most of 3.3.0 to
 > 3.8.0 has not had its phone checks** (3.2.x only in part). Per-release detail: [`docs/releases/`](docs/releases) and
 > [`CHANGELOG.md`](CHANGELOG.md). **Next:** the phone checks in [3.8.0's notes](docs/releases/3.8.0.md), then an export.
 
 > Screenshots: a clear image never leaves the phone. A flagged shot goes to partners as a **tiny** (≤ 48 px)
 > thumbnail after a 10-minute note window (D-037, D-038); the owner can also send one.
 
-_Last updated: 2026-12-07 (3.8.0). Update a row in the same commit as a change that moves it, and the latest release in
+_Last updated: 2026-12-09 (4.0.0). Update a row in the same commit as a change that moves it, and the latest release in
 the release commit. It is the single place to answer "where are we?": keep it honest, short, and dated._
 
 ## In one paragraph
 
-**Focus Fence AC** is a free, open-source self-accountability app for Android, benchmarked against
+**Focus Fence** is a free, open-source self-accountability app for Android, benchmarked against
 **Ever Accountable** (EA). The core is the DNS-only filter, which works alone with no account or server. Optional
 layers add an activity log, filter-health detection, settings friction and strict mode, uninstall protection (device admin),
 opt-in text and screenshot capture with an on-device AI, and partners with end-to-end sealed reports through a
@@ -29,10 +29,10 @@ strict mode passes its tests but hasn't been field-tested. The repo went public 
 |---|---|
 | Repo | `flyboy-byte/focusfence` (owner: flyboy-byte since 2026-11-24, transferred from sidewinderzz; public, D-027) |
 | Branch | `main` is the only long-lived and default branch. Ordinary changes are pushed to it; risky ones and outside contributions go by squash-merged PR (D-043). |
-| App id | `com.flyboybyte.focusfence` ("Focus Fence AC") from 4.0.0 (D-048), on `main`, unreleased. 3.8.0 and earlier were `app.focusfence.accountable`; the new ID is a new install. Installs alongside the original `app.focusfence` |
+| App id | `com.flyboybyte.focusfence` ("Focus Fence") from 4.0.0 (D-048). 3.8.0 and earlier were `app.focusfence.accountable`; the new ID is a new install. Installs alongside the original `app.focusfence` |
 | Signing cert SHA-256 | `2ca769a523a0cf41bcba67abadc71c5abe5daddfeb130665f853c84476098671` |
 | Tests | about 430 app JVM unit tests, 5 Android integration tests (emulator job in CI), about 95 server tests, plus report-page (node) and log-tool (python) tests; CI runs them on every push to `main` and every PR |
-| Latest release | `v3.8.0-accountable` (2026-12-07, code 71), [notes](docs/releases/3.8.0.md); server `server-v2.7.1` (protocol 3). Earlier: [`CHANGELOG.md`](CHANGELOG.md). |
+| Latest release | `v4.0.0-accountable` (2026-12-09, code 72), [notes](docs/releases/4.0.0.md); server `server-v2.7.2` (protocol 3). Earlier: [`CHANGELOG.md`](CHANGELOG.md). |
 
 ## Verification levels
 
@@ -65,6 +65,7 @@ without evidence.
 ### Detection and logging (accountability record, local only)
 | Feature | Status | Notes |
 |---|---|---|
+| 4.0.0: new app ID `com.flyboybyte.focusfence` and name Focus Fence (D-048, a new install, fresh start); Vanadium and other known browsers count as browsers for private-tab alerts | 🧪 | |
 | 3.8.0: blank screenshots are noticed (private tabs); partners are alerted to those and to opening Tor, Orbot or similar (`dns/BypassApps`); server 2.6.0's blank report page fixed; Kotlin 2.2, AGP 8.13, SDK 36, LiteRT 1.4, Ktor 3.6 | 🧪 | Unit, server, node and emulator tests; report and replies run in a real browser against the packaged server. Not checked on a phone. |
 | Plan 22 step 1: a missing second model shows on Home and Checks and alerts partners; capture gap ±5 s by app type; picture boxes follow the screenshot size; timed checks pause during a screensaver | 🧪 | Released in 3.7.0. Unit tests only. |
 | Plan 22 steps 2-3, plans 23-24 (#212): report page redone; goals with cheers and streak alerts; partner replies with a sealed note (D-047); first run offers words only; Private DNS and background checks; Android backup off; report page errors journaled | 🧪 | Released in 3.7.0 / server 2.6.0. Unit, server and node tests; report screenshots from sample data only. F-Droid scoped and set aside (plan 11). Audit: `docs/audits/2026-12-07-pre-release-3.7.md` |
@@ -104,7 +105,7 @@ their data deleted; their history is in `docs/plans/` and [`CHANGELOG.md`](CHANG
 | Feature | Status | Notes |
 |---|---|---|
 | Plan 21: full alert backlog sent, numbered feeds with gaps said, email outbox, screenshots stored once, delivery state on review cards, email when a partner app can\'t notify, per-partner sync status | 🧪 | Released in 3.5.0, extended in 3.5.1 and 3.6.0. Unit and server tests only. |
-| Server (Kotlin/Ktor, flat files): enrollment, invites, groups, sealed report slices, alerts, weekly report, admin page | 📱 | `server-v2.7.1` at `ff.flyboybyte.com`; Docker Compose or tarball with `install.sh` (D-033). about 95 tests in CI, including `PartnerFlowTest`. Not done: off-box backups, key attestation at enroll. |
+| Server (Kotlin/Ktor, flat files): enrollment, invites, groups, sealed report slices, alerts, weekly report, admin page | 📱 | `server-v2.7.2` at `ff.flyboybyte.com`; Docker Compose or tarball with `install.sh` (D-033). about 95 tests in CI, including `PartnerFlowTest`. Not done: off-box backups, key attestation at enroll. |
 | Phone upload and heartbeat (WorkManager, about 15 min, hardware-backed P-256 key) | 📱 | `sync/SyncWorker`. Starts from enrollment, not old history. |
 | Partners by code, QR code or email invite; one key per device; report in the app or a browser | 📱 | Tried on two phones (3.0, 2026-11-26). |
 | Groups of up to 6, everyone sees everyone (plan 14, 3.1) | 📱 | Tried on two phones. |
