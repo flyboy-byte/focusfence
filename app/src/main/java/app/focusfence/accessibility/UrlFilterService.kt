@@ -67,6 +67,8 @@ class UrlFilterService : AccessibilityService() {
             "org.mozilla.firefox" to "org.mozilla.firefox:id/mozac_browser_toolbar_url_view",
             "org.mozilla.focus" to "org.mozilla.focus:id/mozac_browser_toolbar_url_view",
             "com.sec.android.app.sbrowser" to "com.sec.android.app.sbrowser:id/location_bar_edit_text",
+            // Samsung Internet beta: assumed to share the release build's bar id (unverified; see docs/audits/2026-12-09-samsung.md).
+            "com.sec.android.app.sbrowser.beta" to "com.sec.android.app.sbrowser.beta:id/location_bar_edit_text",
             "com.opera.browser" to "com.opera.browser:id/url_field",
             "com.duckduckgo.mobile.android" to "com.duckduckgo.mobile.android:id/omnibarTextInput",
         )

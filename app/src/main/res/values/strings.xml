@@ -495,7 +495,7 @@
     <string name="battery_exempt_title">Keep protection running</string>
     <string name="battery_exempt_body">Android\'s battery optimization can pause Focus Fence in the background, which can stop filtering and capture without warning. Allowing it to run unrestricted keeps it reliable. Focus Fence is built to use little battery: it only sees DNS lookups, and its cost is measured in Logs &amp; diagnostics.</string>
     <string name="battery_exempt_go">Allow</string>
-    <string name="oem_tip_samsung">Samsung also: Settings → Battery → Background usage limits → Never sleeping apps → add Focus Fence.</string>
+    <string name="oem_tip_samsung">Samsung also: Settings → Battery → Background usage limits → turn off \"Put unused apps to sleep\" and \"Auto optimize daily\", and add Focus Fence to \"Never sleeping apps\". In App info → Battery, choose Unrestricted and allow background activity.</string>
     <string name="oem_tip_xiaomi">Xiaomi/Redmi/POCO also: App info → Battery saver → No restrictions, and turn on Autostart.</string>
     <string name="oem_tip_oppo">OnePlus/OPPO/realme also: App info → Battery → Allow background activity (and Auto launch).</string>
     <string name="oem_tip_huawei">Huawei/Honor also: Settings → Battery → App launch → Focus Fence → Manage manually, all on.</string>

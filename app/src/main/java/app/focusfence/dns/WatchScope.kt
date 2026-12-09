@@ -75,7 +75,7 @@ object WatchScope {
         "com.android.chrome", "com.brave.browser", "com.brave.browser_beta", "com.brave.browser_nightly", "com.chrome.beta",
         "com.chrome.dev", "com.chrome.canary", "com.vivaldi.browser", "app.vanadium.browser", "org.cromite.cromite",
         "com.kiwibrowser.browser", "com.microsoft.emmx", "org.mozilla.firefox", "org.mozilla.focus", "org.mozilla.fenix",
-        "com.sec.android.app.sbrowser", "com.opera.browser", "com.duckduckgo.mobile.android",
+        "com.sec.android.app.sbrowser", "com.sec.android.app.sbrowser.beta", "com.opera.browser", "com.duckduckgo.mobile.android",
     )
 
     fun group(pkg: String, androidCategory: Int, isBrowser: Boolean): Group {
