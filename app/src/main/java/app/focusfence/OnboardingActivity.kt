@@ -15,21 +15,23 @@ import androidx.core.content.ContextCompat
 import app.focusfence.data.BlocklistStore
 import app.focusfence.data.MonitorSettings
 import app.focusfence.databinding.ActivityOnboardingBinding
+import app.focusfence.dns.SetupStatus
+import app.focusfence.ui.SetupRows
 import app.focusfence.ui.StatusColors
 import app.focusfence.vpn.DnsVpnService
 
 /**
- * First launch (plan 10, journeys 1 and 5, 2026-11-25): five short steps that end with the phone protected, instead of
+ * First launch (plan 10, journeys 1 and 5, 2026-11-25; plan 25 added the last screen): five short steps that end with the phone protected, instead of
  * seven pages of reading. What it's for (porn accountability), turn the filter on (Android's VPN prompt, then
  * notifications), screen checks (screenshots + AI, which need the accessibility permission), strict mode (changes that
- * loosen anything wait 10 minutes), then just me or with a partner. Every
+ * loosen anything wait 10 minutes), then just me or with a partner, then a screen that says what is on and what is not. Every
  * step can be skipped; the long guide stays under Help (SetupActivity).
  */
 class OnboardingActivity : AppCompatActivity() {
 
     companion object {
         const val KEY_ONBOARDED = "onboarded"
-        private const val STEPS = 5
+        private const val STEPS = 6
     }
 
     private lateinit var binding: ActivityOnboardingBinding
@@ -75,6 +77,7 @@ class OnboardingActivity : AppCompatActivity() {
         b.stepAction.visibility = View.GONE
         b.stepAction2.visibility = View.GONE
         b.stepStatus.visibility = View.GONE
+        b.setupRows.visibility = View.GONE
         when (index) {
             0 -> {
                 b.pageTitle.setText(R.string.onb_welcome_title)
@@ -94,6 +97,13 @@ class OnboardingActivity : AppCompatActivity() {
                         status(R.string.onb_private_dns, ok = false)
                         action(b.stepAction, R.string.onb_private_dns_action, true) {
                             runCatching { startActivity(Intent(android.provider.Settings.ACTION_WIRELESS_SETTINGS)) }
+                        }
+                    }
+                    DnsVpnService.alwaysOnState == "lockdown" -> {
+                        // Not blocking: some phones work fine with it. But it is the commonest reason the internet "stops".
+                        status(R.string.onb_lockdown, ok = false)
+                        action(b.stepAction, R.string.onb_lockdown_action, true) {
+                            runCatching { startActivity(Intent(android.provider.Settings.ACTION_VPN_SETTINGS)) }
                         }
                     }
                     !UiUtil.isBatteryExempt(this) -> {
@@ -133,11 +143,36 @@ class OnboardingActivity : AppCompatActivity() {
                 }
                 status(if (on) R.string.onb_strict_on else null, ok = true)
             }
-            else -> {
+            4 -> {
                 b.pageTitle.setText(R.string.onb_partner_title)
                 b.pageBody.setText(R.string.onb_partner_body)
-                action(b.stepAction, R.string.onb_partner_add, true) { done(partner = true) }
-                action(b.stepAction2, R.string.onb_partner_me, true) { done(partner = false) }
+                // Adding a partner opens its screen; coming back lands on the summary either way.
+                action(b.stepAction, R.string.onb_partner_add, true) {
+                    index = 5
+                    startActivity(Intent(this, AccountabilityActivity::class.java))
+                }
+                action(b.stepAction2, R.string.onb_partner_me, true) { index = 5; render() }
+            }
+            else -> {
+                // The same list the Guide shows: what is on, what is off, and a button on each off one.
+                b.pageTitle.setText(R.string.onb_done_title)
+                b.pageBody.setText(R.string.onb_done_body)
+                val rows = SetupRows.current(this)
+                b.setupRows.removeAllViews()
+                b.setupRows.visibility = View.VISIBLE
+                b.setupRows.addView(android.widget.TextView(this).apply {
+                    text = SetupRows.header(this@OnboardingActivity, rows)
+                    androidx.core.widget.TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_TitleMedium)
+                })
+                SetupRows.bind(b.setupRows, rows) { piece ->
+                    when (piece) {
+                        SetupStatus.Piece.FILTER -> { index = 1; render() }
+                        SetupStatus.Piece.SCREEN_CHECKS -> { index = 2; render() }
+                        SetupStatus.Piece.STRICT -> { index = 3; render() }
+                        else -> SetupRows.openScreen(this, piece)
+                    }
+                }
+                action(b.stepAction, R.string.onb_done_action, true) { done(partner = false) }
             }
         }
         b.bodyScroll.scrollTo(0, 0)

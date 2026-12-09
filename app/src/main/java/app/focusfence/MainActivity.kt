@@ -68,6 +68,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // Another screen (the Guide's "Set up" buttons) asks for a tab.
+        intent.getIntExtra(EXTRA_TAB, 0).takeIf { it != 0 }?.let { intent.removeExtra(EXTRA_TAB); selectTab(it) }
         if (showUpdateIfAsked(intent)) {
             // Re-create Home so its banner reads the offer again.
             if (binding.bottomNav.selectedItemId == R.id.nav_home) {
@@ -103,5 +105,10 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_SHOW_UPDATE = "show_update"
+        /** A bottom-nav item id (R.id.nav_settings...) to open on. */
+        const val EXTRA_TAB = "tab"
+
+        fun tabIntent(context: android.content.Context, itemId: Int) =
+            Intent(context, MainActivity::class.java).putExtra(EXTRA_TAB, itemId).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
 }

@@ -343,7 +343,7 @@
 
     <!-- Accountability partners -->
     <!-- Setup guide -->
-    <string name="setup_intro">All optional and independent. With everything off, this is the same light on-device blocker: no uploads, no capture, no server. Costs were measured on one Pixel 9 over five days.</string>
+    <string name="setup_intro">All optional and independent. With everything off, this is the same light on-device blocker: no uploads, no capture, no server.</string>
     <string name="setup_section_recommended">Recommended</string>
     <string name="setup_section_optional">Optional</string>
     <string name="setup_on">On</string>
@@ -372,7 +372,34 @@
     <string name="setup_shots">Screenshots and on-device AI</string>
     <string name="setup_shots_what">Samples the screen and scores it on this phone, and keeps flagged ones for review. A visible indicator is always shown while it runs.</string>
     <string name="setup_shots_cost">Cost: about a fifth to a third of this app\'s CPU in the measured export (screen on). A model can be wrong: the first real flag was a false alarm.</string>
-    <string name="setup_footnote">Tap a card to open the screen where that layer is switched on or off. Nothing changes from this list.</string>
+    <!-- Setup status rows (plan 25): first run's last screen and the Guide share them. -->
+    <string name="setup_count">%1$d of %2$d on</string>
+    <string name="setup_all_on">Everything is on.</string>
+    <string name="setup_row_filter">Blocks the sites and categories you choose, on this phone.</string>
+    <string name="setup_row_filter_btn">Turn on</string>
+    <string name="setup_row_checks_title">Screen checks</string>
+    <string name="setup_row_checks">Notices risky words, and screenshots if you allow them, and tells your partners.</string>
+    <string name="setup_row_checks_btn">Set up</string>
+    <string name="setup_row_strict">Anything that loosens protection waits 10 minutes.</string>
+    <string name="setup_row_strict_btn">Turn on</string>
+    <string name="setup_row_admin">Android asks before Focus Fence can be uninstalled. Turning it off is recorded.</string>
+    <string name="setup_row_admin_btn">Turn on</string>
+    <string name="setup_row_partner">Someone you pick gets alerts and a private weekly report.</string>
+    <string name="setup_row_partner_btn">Add a partner</string>
+    <string name="setup_row_ads_title">Blocks ads and trackers</string>
+    <string name="setup_row_ads">An extra list that blocks ad and tracker sites. Optional.</string>
+    <string name="setup_row_ads_btn">Open settings</string>
+    <string name="setup_row_lockdown_title">Block connections without VPN</string>
+    <string name="setup_row_lockdown">An Android setting. With it on, the phone can lose its internet while Focus Fence runs.</string>
+    <string name="setup_row_lockdown_btn">Open VPN settings</string>
+    <string name="setup_row_lockdown_ok">Off: good</string>
+    <string name="setup_row_lockdown_bad">On: turn it off</string>
+    <string name="onb_done_title">You\'re set up</string>
+    <string name="onb_done_body">This is what\'s on and off. You can change any of it later under Settings, or here in the Guide.</string>
+    <string name="onb_done_action">Done</string>
+    <string name="onb_lockdown">\"Block connections without VPN\" is on in Android. It can cut off apps\' internet while Focus Fence runs, so it is best off.</string>
+    <string name="onb_lockdown_action">Open VPN settings</string>
+    <string name="setup_footnote">Each Off row has a button to where it is switched on. This list only reads settings.</string>
     <!-- Accountability partners -->
     <string name="acc_title">Accountability partners</string>
     <string name="acc_server_title">Server</string>
