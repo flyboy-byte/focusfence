@@ -59,10 +59,17 @@ object GoalStore {
         note(ctx, old, null)
     }
 
-    fun toggle(ctx: Context, id: String, day: Long) {
+    /** Home's and the Goals card's one tap: green, or back to blank. */
+    fun toggle(ctx: Context, id: String, day: Long) = change(ctx, id) { g, today -> Goals.toggle(g, day, today) }
+
+    /** A tap on a day in the Goals screen: blank, green, red, blank. */
+    fun cycle(ctx: Context, id: String, day: Long) = change(ctx, id) { g, today -> Goals.cycle(g, day, today) }
+
+    private fun change(ctx: Context, id: String, how: (Goal, Long) -> Goal) {
         val today = today()
         val old = get(ctx, id) ?: return
-        val new = Goals.toggle(old, day, today)
+        val new = how(old, today)
+        if (new == old) return
         save(ctx, all(ctx).map { if (it.id == id) new else it })
         milestone(ctx, old, new, today)
         app.focusfence.sync.Sync.kick(ctx)

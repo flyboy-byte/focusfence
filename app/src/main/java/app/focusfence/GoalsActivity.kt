@@ -29,6 +29,8 @@ import java.util.Locale
  */
 class GoalsActivity : AppCompatActivity() {
     private lateinit var b: ActivityGoalsBinding
+    /** Weeks back from this one that every goal's row shows (0 = this week). */
+    private var weekBack = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,6 +41,8 @@ class GoalsActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         b.toolbar.setNavigationOnClickListener { finish() }
         b.goalsAdd.setOnClickListener { editDialog(null) }
+        b.weekPrev.setOnClickListener { weekBack++; render() }
+        b.weekNext.setOnClickListener { if (weekBack > 0) weekBack--; render() }
     }
 
     override fun onResume() {
@@ -50,6 +54,18 @@ class GoalsActivity : AppCompatActivity() {
         val goals = GoalStore.all(this)
         val today = GoalStore.today()
         b.goalsList.removeAllViews()
+        // Back as far as the oldest goal began, so the arrows never page into weeks with nothing to show.
+        val oldest = goals.minOfOrNull { it.createdDay } ?: today
+        val maxBack = ((Goals.weekStart(today) - Goals.weekStart(oldest)) / 7).toInt()
+        weekBack = weekBack.coerceIn(0, maxBack)
+        b.weekPrev.isEnabled = weekBack < maxBack
+        b.weekPrev.alpha = if (b.weekPrev.isEnabled) 1f else 0.3f
+        b.weekNext.isEnabled = weekBack > 0
+        b.weekNext.alpha = if (b.weekNext.isEnabled) 1f else 0.3f
+        val ws = Goals.weekStart(today) - 7L * weekBack
+        val fmt = java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)
+        b.weekLabel.text = getString(R.string.goals_week_range,
+            LocalDate.ofEpochDay(ws).format(fmt), LocalDate.ofEpochDay(ws + 6).format(fmt))
         for (g in goals) b.goalsList.addView(card(g, today))
         b.goalsEmpty.visibility = if (goals.isEmpty()) View.VISIBLE else View.GONE
         b.goalsAdd.isEnabled = goals.size < Goals.MAX_GOALS
@@ -93,46 +109,70 @@ class GoalsActivity : AppCompatActivity() {
         return if (tail == null) head else "$head · $tail"
     }
 
-    /** Monday to Sunday of this week as circles: filled when done; today and yesterday can be tapped. */
+    /**
+     * Monday to Sunday of the shown week as circles: green with a check (done), red with a cross (missed), a dashed
+     * outline (not marked). The shapes carry the meaning as well as the colours. Days in the last week
+     * ([Goals.canSet]) can be tapped: blank, green, red, blank.
+     */
     private fun days(row: LinearLayout, g: Goal, today: Long) {
-        val ws = Goals.weekStart(today)
+        val ws = Goals.weekStart(today) - 7L * weekBack
         val good = StatusColors.good(row)
         val onGood = MaterialColors.getColor(row, com.google.android.material.R.attr.colorOnPrimary)
+        val bad = StatusColors.bad(row)
+        val onBad = StatusColors.onBad(row)
         val muted = MaterialColors.getColor(row, com.google.android.material.R.attr.colorOnSurfaceVariant)
-        val empty = MaterialColors.getColor(row, com.google.android.material.R.attr.colorSurfaceContainerHighest)
-        val size = (36 * resources.displayMetrics.density).toInt()
+        val outline = MaterialColors.getColor(row, com.google.android.material.R.attr.colorOutline)
+        val density = resources.displayMetrics.density
+        val size = (36 * density).toInt()
+        row.removeAllViews()
         for (i in 0..6) {
             val day = ws + i
             val date = LocalDate.ofEpochDay(day)
+            val mark = Goals.mark(g, day)
+            val editable = Goals.canSet(g, day, today)
+            val inGoal = day >= g.createdDay && day <= today
             val cell = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
             val label = TextView(this).apply {
-                text = date.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault())
+                text = date.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault()) + " " + date.dayOfMonth
                 setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_LabelSmall)
                 setTextColor(muted)
+                if (day == today) setTypeface(typeface, android.graphics.Typeface.BOLD)
             }
-            val done = day in g.done
             val dot = TextView(this).apply {
                 layoutParams = LinearLayout.LayoutParams(size, size).apply { topMargin = size / 6 }
                 gravity = Gravity.CENTER
-                text = date.dayOfMonth.toString()
+                text = when (mark) { Goals.Mark.DONE -> "✓"; Goals.Mark.MISSED -> "✕"; Goals.Mark.BLANK -> "" }
                 setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_LabelLarge)
                 background = GradientDrawable().apply {
                     shape = GradientDrawable.OVAL
-                    setColor(if (done) good else empty)
-                    if (day == today) setStroke((2 * resources.displayMetrics.density).toInt(), good)
+                    when (mark) {
+                        Goals.Mark.DONE -> setColor(good)
+                        Goals.Mark.MISSED -> setColor(bad)
+                        Goals.Mark.BLANK -> {
+                            setColor(android.graphics.Color.TRANSPARENT)
+                            setStroke((2 * density).toInt(), outline, 6 * density, 4 * density)
+                        }
+                    }
+                    // Today gets a second, solid ring colour so it is findable in any state.
+                    if (day == today && mark != Goals.Mark.BLANK) setStroke((2 * density).toInt(), MaterialColors.getColor(row, com.google.android.material.R.attr.colorOnSurface))
                 }
-                setTextColor(if (done) onGood else if (day > today || day < g.createdDay) muted else
-                    MaterialColors.getColor(row, com.google.android.material.R.attr.colorOnSurface))
-                alpha = if (day > today) 0.45f else 1f
-                contentDescription = getString(if (done) R.string.goal_day_done else R.string.goal_day_not_done,
-                    date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()))
-                if (Goals.canTick(day, today)) {
+                setTextColor(when (mark) { Goals.Mark.DONE -> onGood; Goals.Mark.MISSED -> onBad; Goals.Mark.BLANK -> muted })
+                alpha = if (!inGoal) 0.35f else if (editable) 1f else 0.6f
+                val name = date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()) + " " +
+                    date.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM))
+                contentDescription = getString(
+                    when (mark) {
+                        Goals.Mark.DONE -> if (editable) R.string.goal_day_done else R.string.goal_day_locked_done
+                        Goals.Mark.MISSED -> if (editable) R.string.goal_day_missed else R.string.goal_day_locked_missed
+                        Goals.Mark.BLANK -> if (editable) R.string.goal_day_blank else R.string.goal_day_locked_blank
+                    }, name)
+                if (editable) {
                     isClickable = true
-                    setOnClickListener { GoalStore.toggle(this@GoalsActivity, g.id, day); render() }
+                    setOnClickListener { GoalStore.cycle(this@GoalsActivity, g.id, day); render() }
                 }
             }
             cell.addView(label); cell.addView(dot)

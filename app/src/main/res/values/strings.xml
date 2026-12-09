@@ -767,7 +767,7 @@
 
     <!-- Goals (plan 23) -->
     <string name="goals_title">Goals</string>
-    <string name="goals_intro">Your own goals, in your own words. Tick them off each day; your partners see how they\'re going in your report.</string>
+    <string name="goals_intro">Your own goals, in your own words. Mark each day green or red, up to a week back; your partners see how they\'re going in your report.</string>
     <string name="goals_empty">No goals yet. Add one your partners can cheer on.</string>
     <string name="goals_add">Add a goal</string>
     <string name="goal_menu">Goal options</string>
@@ -785,8 +785,15 @@
     <string name="goal_private_note">Partners see these words in your encrypted report. Making a goal easier, rewording or removing it tells them.</string>
     <string name="goal_mark_today">Done today</string>
     <string name="goal_done_today">Done today ✓ (tap to undo)</string>
-    <string name="goal_day_done">%1$s: done</string>
-    <string name="goal_day_not_done">%1$s: not done</string>
+    <string name="goal_day_done">%1$s: done. Tap to mark missed</string>
+    <string name="goal_day_missed">%1$s: missed. Tap to clear</string>
+    <string name="goal_day_blank">%1$s: not marked. Tap to mark done</string>
+    <string name="goal_day_locked_done">%1$s: done</string>
+    <string name="goal_day_locked_missed">%1$s: missed</string>
+    <string name="goal_day_locked_blank">%1$s: not marked</string>
+    <string name="goals_week_prev">Earlier week</string>
+    <string name="goals_week_next">Later week</string>
+    <string name="goals_week_range">%1$s – %2$s</string>
     <string name="goal_cheered">%1$s · %2$s</string>
     <!-- Replies from partners (plan 22 step 3) -->
     <string name="reply_title">From your partners</string>

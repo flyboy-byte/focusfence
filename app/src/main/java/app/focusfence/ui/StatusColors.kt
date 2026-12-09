@@ -24,6 +24,10 @@ object StatusColors {
     /** A check icon or headline that means "working". */
     fun good(v: View) = attr(v, androidx.appcompat.R.attr.colorPrimary)
 
+    /** A missed day or a broken thing: the theme's error colour, and the text on it. */
+    fun bad(v: View) = attr(v, androidx.appcompat.R.attr.colorError)
+    fun onBad(v: View) = attr(v, M.attr.colorOnError)
+
     /** An alert icon or title that means "needs you". */
     fun warn(v: View) = attr(v, M.attr.colorTertiary)
 }

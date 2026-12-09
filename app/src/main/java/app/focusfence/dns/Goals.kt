@@ -23,6 +23,8 @@ object Goals {
         /** The local day it was set: days before it neither count nor break a streak. */
         val createdDay: Long,
         val done: Set<Long> = emptySet(),
+        /** Days marked missed (red). A day is never in both [done] and [missed]; a day in neither is blank. */
+        val missed: Set<Long> = emptySet(),
     ) {
         val daily get() = perWeek >= 7
     }
@@ -33,12 +35,44 @@ object Goals {
 
     fun clampPerWeek(n: Int) = n.coerceIn(1, 7)
 
-    /** The owner may tick today and yesterday: a missed evening can be caught up the next morning, no further back. */
-    fun canTick(day: Long, today: Long) = day == today || day == today - 1
+    /** Days back the owner can still set, today included: a week, so a forgotten evening or two can be caught up. */
+    const val EDIT_DAYS = 7
 
+    /** A day can be set (green, red or blank) when it is today or one of the 6 before, and the goal existed. */
+    fun canSet(day: Long, today: Long, createdDay: Long) = day in (today - (EDIT_DAYS - 1))..today && day >= createdDay
+
+    fun canSet(g: Goal, day: Long, today: Long) = canSet(day, today, g.createdDay)
+
+    /** The three states of one day. */
+    enum class Mark { BLANK, DONE, MISSED }
+
+    fun mark(g: Goal, day: Long): Mark = when (day) {
+        in g.done -> Mark.DONE
+        in g.missed -> Mark.MISSED
+        else -> Mark.BLANK
+    }
+
+    private fun set(g: Goal, day: Long, to: Mark, today: Long): Goal {
+        val keep = today - KEEP_DAYS
+        val done = (g.done - day).filter { it > keep }.toSet()
+        val missed = (g.missed - day).filter { it > keep }.toSet()
+        return when (to) {
+            Mark.DONE -> g.copy(done = done + day, missed = missed)
+            Mark.MISSED -> g.copy(done = done, missed = missed + day)
+            Mark.BLANK -> g.copy(done = done, missed = missed)
+        }
+    }
+
+    /** A tap on a day: blank → green → red → blank. Days outside [canSet] don't change. */
+    fun cycle(g: Goal, day: Long, today: Long): Goal {
+        if (!canSet(g, day, today)) return g
+        return set(g, day, when (mark(g, day)) { Mark.BLANK -> Mark.DONE; Mark.DONE -> Mark.MISSED; Mark.MISSED -> Mark.BLANK }, today)
+    }
+
+    /** Home's one-tap card: green or back to blank (a red day becomes green). */
     fun toggle(g: Goal, day: Long, today: Long): Goal {
-        if (!canTick(day, today)) return g
-        return g.copy(done = if (day in g.done) g.done - day else (g.done + day).filter { it > today - KEEP_DAYS }.toSet())
+        if (!canSet(g, day, today)) return g
+        return set(g, day, if (day in g.done) Mark.BLANK else Mark.DONE, today)
     }
 
     /** Monday of the week [day] is in (epoch day 0, 1970-01-01, was a Thursday). */
@@ -53,22 +87,39 @@ object Goals {
     fun weekMet(g: Goal, today: Long) = weekCount(g, today) >= g.perWeek
 
     /**
-     * Days in a row ticked for a daily goal; weeks in a row with the target met for the others. Today, or this week,
-     * counts once it's done, and doesn't break the streak while it's still open.
+     * The units a run is made of, newest first: green days for a daily goal, weeks (their Monday) with the target met for
+     * the others. A blank day still inside the edit window ([EDIT_DAYS]) neither counts nor breaks (it may yet be
+     * filled in); a red day, or a blank one older than the window, ends the run. Today, or this week, counts once it's
+     * done and doesn't break the run while it's open. Nothing before the goal's first day counts.
      */
-    fun streak(g: Goal, today: Long): Int {
-        var n = 0
+    private fun run(g: Goal, today: Long): List<Long> {
+        val out = ArrayList<Long>()
+        val windowStart = today - (EDIT_DAYS - 1)
         if (g.daily) {
-            var d = if (today in g.done) today else today - 1
-            while (d >= g.createdDay && d in g.done) { n++; d-- }
+            var d = today
+            while (d >= g.createdDay && d > today - KEEP_DAYS) {
+                when {
+                    d in g.done -> out += d
+                    d in g.missed -> break
+                    d < windowStart -> break
+                }
+                d--
+            }
         } else {
             var ws = weekStart(today)
-            if (weekMet(g, today)) n++
+            if (weekMet(g, today)) out += ws
             ws -= 7
-            while (ws + 6 >= g.createdDay && g.done.count { it in ws..ws + 6 } >= g.perWeek) { n++; ws -= 7 }
+            while (ws + 6 >= g.createdDay && ws > today - KEEP_DAYS) {
+                if (g.done.count { it in ws..ws + 6 } >= g.perWeek) out += ws
+                else if (ws + 6 < windowStart) break // short of the target, and too old to be filled in
+                ws -= 7
+            }
         }
-        return n
+        return out
     }
+
+    /** Days in a row ticked for a daily goal; weeks in a row with the target met for the others. See [run]. */
+    fun streak(g: Goal, today: Long): Int = run(g, today).size
 
     /** Streaks worth telling partners about: days for a daily goal, weeks for the others. */
     val DAY_MILESTONES = listOf(7, 14, 30, 60, 100, 180, 365)
@@ -87,13 +138,9 @@ object Goals {
     /**
      * The first day of the current run (its first Monday for a weekly goal), so a milestone is told once per run:
      * unticking and ticking today again is the same run, a run after a break is a new one. Null with no streak.
+     * [run] lists newest first, so the last entry is the oldest.
      */
-    fun runStart(g: Goal, today: Long): Long? {
-        val n = streak(g, today)
-        if (n == 0) return null
-        return if (g.daily) (if (today in g.done) today else today - 1) - n + 1
-        else (if (weekMet(g, today)) weekStart(today) else weekStart(today) - 7) - 7L * (n - 1)
-    }
+    fun runStart(g: Goal, today: Long): Long? = run(g, today).lastOrNull()
 
     fun streakDetail(n: Int, daily: Boolean) = "n=$n,unit=${if (daily) "day" else "week"}"
 
@@ -144,14 +191,16 @@ object Goals {
     fun often(perWeek: Int) = if (perWeek >= 7) "every day" else "$perWeek days a week"
 
     /**
-     * The report's `goals` field: one line per goal, "title\tperWeek\tstreak\tweekCount\tcreatedDay\tday,day,…\tid" with
-     * the last [REPORT_DAYS] of ticks; the id lets a partner cheer that goal ([Replies]). Titles are [cleanTitle]d, so
+     * The report's `goals` field: one line per goal, "title\tperWeek\tstreak\tweekCount\tcreatedDay\tday,day,…\tid\tmissed,missed,…" with
+     * the last [REPORT_DAYS] of ticks and of red days (the 8th field: older report pages ignore it); the id lets a
+     * partner cheer that goal ([Replies]). Titles are [cleanTitle]d, so
      * they hold no tab or newline.
      */
     fun reportLines(goals: List<Goal>, today: Long): String = goals.joinToString("\n") { g ->
         listOf(
             cleanTitle(g.title), g.perWeek, streak(g, today), weekCount(g, today), g.createdDay,
             g.done.filter { it > today - REPORT_DAYS && it <= today }.sorted().joinToString(","), g.id,
+            g.missed.filter { it > today - REPORT_DAYS && it <= today }.sorted().joinToString(","),
         ).joinToString("\t")
     }
 
@@ -159,7 +208,8 @@ object Goals {
     private const val SEP = '\u001F'
 
     fun encode(g: Goal): String =
-        listOf(g.id, cleanTitle(g.title), clampPerWeek(g.perWeek), g.createdDay, g.done.sorted().joinToString(",")).joinToString(SEP.toString())
+        listOf(g.id, cleanTitle(g.title), clampPerWeek(g.perWeek), g.createdDay, g.done.sorted().joinToString(","),
+            g.missed.sorted().joinToString(",")).joinToString(SEP.toString())
 
     fun decode(s: String): Goal? {
         val p = s.split(SEP)
@@ -168,6 +218,9 @@ object Goals {
         val created = p[3].toLongOrNull() ?: return null
         val title = cleanTitle(p[1])
         if (p[0].isBlank() || title.isEmpty()) return null
-        return Goal(p[0], title, clampPerWeek(per), created, p[4].split(',').mapNotNull { it.toLongOrNull() }.toSet())
+        val done = p[4].split(',').mapNotNull { it.toLongOrNull() }.toSet()
+        // The 6th field (red days) is absent in goals saved by 4.0.0 and older, which in turn ignore it.
+        val missed = p.getOrNull(5).orEmpty().split(',').mapNotNull { it.toLongOrNull() }.toSet() - done
+        return Goal(p[0], title, clampPerWeek(per), created, done, missed)
     }
 }
