@@ -87,6 +87,8 @@ class Config(
 @Serializable data class InviteResponse(val id: String, val code: String, val expiresMs: Long, val qrUrl: String, val emailed: Boolean = false)
 /** Plan 13: the partner's side. Unsigned: the invite is the credential. [link] is an emailed link's secret, [code] a typed one. */
 @Serializable data class JoinRequest(val code: String = "", val link: String = "", val name: String = "", val kind: String, val label: String = "", val publicKeySpki: String)
+/** Plan 25: a phone's own name. Signed, like every device call. */
+@Serializable data class NameRequest(val deviceId: String, val t: Long, val signature: String, val name: String)
 @Serializable data class JoinResponse(val partnerId: String, val deviceId: String, val token: String, val reportUrl: String, val ownerName: String)
 @Serializable data class AddDeviceRequest(val kind: String, val label: String = "", val publicKeySpki: String)
 @Serializable data class AddDeviceResponse(val deviceId: String)
@@ -338,6 +340,7 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
     val enrollLimiter = RateLimiter(5, 3_600_000, cfg.now)
     val credEnrollLimiter = RateLimiter(30, 3_600_000, cfg.now)
     val inviteLimiter = RateLimiter(10, 3_600_000, cfg.now) // per owner phone
+    val renameLimiter = RateLimiter(10, 24 * 3_600_000L, cfg.now) // per phone, renames of itself and of groups
     val inviteEmailLimiter = RateLimiter(1, 3_600_000, cfg.now) // per address: an invite email is unasked-for mail
     val inviteEmailGlobal = RateLimiter(cfg.inviteEmailDailyCap, 24 * 3_600_000L, cfg.now)
 
@@ -498,6 +501,19 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
             call.respond(OkResponse())
         }
 
+        // Plan 25: "your name", as partners and group members see it. Names are readable on the server (README, Privacy).
+        post("/v1/name") {
+            val req = call.receive<NameRequest>()
+            val device = store.device(req.deviceId) ?: return@post call.unknownDevice()
+            if (!signedOk(device, "name", req.t, req.name, req.signature)) return@post call.unauthorized()
+            val name = clean(req.name, 40)
+            if (name.isEmpty()) return@post call.respond(HttpStatusCode.BadRequest, ErrorResponse("Give yourself a name."))
+            if (!renameLimiter.allow(device.id)) return@post call.respond(HttpStatusCode.TooManyRequests, ErrorResponse("Too many renames today. Try again tomorrow."))
+            groups.renameSelf(device, name)
+            partnerJournal.info("rename dev={}", device.id.take(8))
+            call.respond(OkResponse())
+        }
+
         // ---- groups (plan 14) ------------------------------------------------
         suspend fun ApplicationCall.group(action: String, extra: (GroupRequest) -> String, block: suspend (GroupRequest, Store.Device) -> Unit) {
             val req = receive<GroupRequest>()
@@ -526,6 +542,16 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
             call.group("group_leave", { it.groupId }) { req, d ->
                 groups.leave(d, req.groupId)
                 partnerJournal.info("group leave dev={} group={}", d.id.take(8), req.groupId.take(8))
+                call.respond(OkResponse())
+            }
+        }
+        post("/v1/groups/rename") {
+            call.group("group_rename", { "${it.groupId}|${it.name}" }) { req, d ->
+                val name = clean(req.name, 40)
+                if (name.isEmpty()) return@group call.respond(HttpStatusCode.BadRequest, ErrorResponse("Give the group a name."))
+                if (!renameLimiter.allow(d.id)) return@group call.respond(HttpStatusCode.TooManyRequests, ErrorResponse("Too many renames today. Try again tomorrow."))
+                groups.rename(d, req.groupId, name)
+                partnerJournal.info("group rename dev={} group={}", d.id.take(8), req.groupId.take(8))
                 call.respond(OkResponse())
             }
         }

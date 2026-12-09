@@ -211,7 +211,36 @@ class AccountabilityFragment : Fragment() {
 
     // ---- your partners ------------------------------------------------------
 
+    /** "Your name: Sam ✎": what partners and group members call you. Shown once this phone is on a server. */
+    private fun bindName() {
+        val ctx = requireContext()
+        val b = binding.nameButton
+        b.visibility = if (SyncStore.deviceId(ctx) != null) View.VISIBLE else View.GONE
+        val name = SyncStore.ownerName(ctx)
+        b.text = if (name.isBlank()) getString(R.string.acc_name_set) else getString(R.string.acc_name_row, name)
+        b.setOnClickListener {
+            val input = EditText(ctx).apply { setText(name); setSelection(name.length); isSingleLine = true; setHint(R.string.acc_your_name) }
+            val box = LinearLayout(ctx).apply {
+                setPadding(dp(24), dp(8), dp(24), 0)
+                addView(input, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+            }
+            MaterialAlertDialogBuilder(ctx)
+                .setTitle(R.string.acc_your_name)
+                .setView(box)
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    val n = input.text.toString().trim()
+                    if (n.isNotEmpty() && n != name) {
+                        val app = ctx.applicationContext
+                        background({ Accountability.renameSelf(app, n) }) { bindName(); refreshPartners() }
+                    }
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
+
     private fun refreshPartners(then: ((Accountability.Partners) -> Unit)? = null) {
+        bindName()
         if (SyncStore.serverUrl(requireContext()).isBlank() || SyncStore.deviceId(requireContext()) == null) return
         val ctx = requireContext().applicationContext
         background({ Accountability.partners(ctx) }) {

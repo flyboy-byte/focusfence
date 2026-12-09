@@ -180,4 +180,52 @@ class GroupsTest {
         clock += Groups.CODE_TTL_MS + 1
         assertEquals(HttpStatusCode.NotFound, http.join(http.phone(mapOf("X-FF-Enroll" to "boot")), g.code, "Late").status)
     }
+
+    private suspend fun HttpClient.rename(p: Phone, name: String): HttpResponse =
+        postJson("/v1/name", buildJsonObject { put("deviceId", p.id); put("t", clock); put("name", name); put("signature", sign(p.keys, "name|${p.id}|$clock|$name")) }.toString())
+
+    private suspend fun HttpClient.renameGroup(p: Phone, gid: String, name: String): HttpResponse =
+        group("/v1/groups/rename", p, "group_rename", "$gid|$name", buildJsonObject { put("groupId", gid); put("name", name) })
+
+    @Test
+    fun renamingYourselfReachesPartnerEntriesAndGroupMembers() = run { http ->
+        val alex = http.phone(); val sam = http.phone()
+        val g = http.create(alex)
+        assertEquals(HttpStatusCode.OK, http.join(sam, g.code, "Sam").status)
+        assertEquals(HttpStatusCode.OK, http.rename(sam, "  Samuel\u0007 ").status)
+        assertEquals("Samuel", store.device(sam.id)!!.ownerName)
+        assertEquals(listOf("Samuel"), partners(alex).map { it.name }, "the entry on Alex's phone for Sam's phone")
+        val list = json.decodeFromString(GroupsResponse.serializer(), http.group("/v1/groups/list", alex, "groups", "").bodyAsText()).groups.single()
+        assertEquals(listOf("Alex", "Samuel"), list.members.map { it.name })
+        // Empty names are refused, and a bad signature is too.
+        assertEquals(HttpStatusCode.BadRequest, http.rename(sam, "   ").status)
+        val forged = http.postJson("/v1/name", """{"deviceId":"${sam.id}","t":$clock,"name":"Eve","signature":"${sign(alex.keys, "name|${sam.id}|$clock|Eve")}"}""")
+        assertEquals(HttpStatusCode.Unauthorized, forged.status)
+        assertEquals("Samuel", store.device(sam.id)!!.ownerName)
+    }
+
+    @Test
+    fun aVeryLongNameIsCutAndRenamesAreLimitedPerDay() = run { http ->
+        val alex = http.phone()
+        assertEquals(HttpStatusCode.OK, http.rename(alex, "x".repeat(200)).status)
+        assertEquals(40, store.device(alex.id)!!.ownerName.length)
+        repeat(9) { assertEquals(HttpStatusCode.OK, http.rename(alex, "Name $it").status) }
+        assertEquals(HttpStatusCode.TooManyRequests, http.rename(alex, "One more").status)
+        clock += 25 * 3_600_000L
+        assertEquals(HttpStatusCode.OK, http.rename(alex, "Tomorrow").status)
+    }
+
+    @Test
+    fun anyMemberCanRenameTheGroupAndTheOthersAreTold() = run { http ->
+        val alex = http.phone(); val sam = http.phone(); val outsider = http.phone()
+        val g = http.create(alex)
+        assertEquals(HttpStatusCode.OK, http.join(sam, g.code, "Sam").status)
+        assertEquals(HttpStatusCode.OK, http.renameGroup(sam, g.groupId, "Wednesday group").status)
+        assertEquals("Wednesday group", store.group(g.groupId)!!.name)
+        assertTrue(store.device(alex.id)!!.ownerNotices.any { it.text == "Sam renamed Tuesday group to Wednesday group." && it.kind == "group_renamed" })
+        assertTrue(store.device(sam.id)!!.ownerNotices.none { it.kind == "group_renamed" }, "the one who renamed isn't told")
+        assertEquals(HttpStatusCode.NotFound, http.renameGroup(outsider, g.groupId, "Mine now").status)
+        assertEquals(HttpStatusCode.BadRequest, http.renameGroup(alex, g.groupId, "   ").status)
+        assertEquals("Wednesday group", store.group(g.groupId)!!.name)
+    }
 }

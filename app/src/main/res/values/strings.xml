@@ -678,6 +678,9 @@
     <string name="use_limit">Limit</string>
     <string name="use_need_access">Allow usage access to see which apps take your time. Tap to open Android\'s settings.</string>
     <string name="use_none">No app has had a minute yet today.</string>
+    <string name="grp_rename">Rename group</string>
+    <string name="acc_name_row">Your name: %1$s ✎</string>
+    <string name="acc_name_set">Set your name ✎</string>
     <string name="settings_group_blocking">Blocking</string>
     <string name="update_whats_new">What\'s new</string>
     <string name="update_size_whats_new">%1$s · What\'s new</string>

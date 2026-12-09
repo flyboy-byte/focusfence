@@ -126,6 +126,37 @@ class Groups(private val store: Store, private val cfg: Config) {
         }
     }
 
+    /**
+     * Plan 25 item 8: any member renames the group; the other members are told who did. Returns the new name.
+     */
+    fun rename(device: Store.Device, groupId: String, newName: String): String {
+        val name = newName.trim()
+        if (name.isEmpty()) err("Give the group a name.")
+        val g = member(store.group(groupId), device.id)
+        val me = memberName(g, device.id)
+        store.updateGroup(groupId) { it.name = name } ?: err("That group is gone.")
+        if (g.name != name) {
+            val now = cfg.now()
+            for (m in g.members) if (m.deviceId != device.id && store.device(m.deviceId) != null)
+                store.addOwnerNotice(m.deviceId, "$me renamed ${g.name} to $name.", now, "group_renamed")
+        }
+        return name
+    }
+
+    /**
+     * Plan 25 item 8: a phone's own name, as partners and group members see it. Sets what invites say ([Store.Device.ownerName]),
+     * the name on every partner entry that is this phone (a partner who joined with the app, or through a group), and its
+     * name in each group. Partners who joined in a browser chose their own name and are not touched.
+     */
+    fun renameSelf(device: Store.Device, name: String) {
+        store.updateDevice(device.id) { it.ownerName = name }
+        for (d in store.allDevices()) {
+            if (d.partners.none { it.isPhone(device.id) && it.name != name }) continue
+            store.updateDevice(d.id) { x -> x.partners.filter { it.isPhone(device.id) }.forEach { it.name = name } }
+        }
+        for (g in store.groupsOf(device.id)) store.updateGroup(g.id) { x -> x.members.filter { it.deviceId == device.id }.forEach { it.name = name } }
+    }
+
     fun leave(device: Store.Device, groupId: String) {
         val g = member(store.group(groupId), device.id)
         val me = memberName(g, device.id)

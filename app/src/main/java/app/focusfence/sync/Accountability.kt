@@ -350,6 +350,32 @@ object Accountability {
         Sync.kick(ctx)
     }
 
+    /**
+     * Plan 25 item 8: what partners and group members call this phone's owner. Saved here at once; sent to the server
+     * (which updates the partner entries and group lists that carry it) when this phone is on one. Not a loosening, so
+     * no friction.
+     */
+    fun renameSelf(ctx: Context, name: String) {
+        val n = name.trim().take(40)
+        require(n.isNotEmpty()) { "Give yourself a name." }
+        if (SyncStore.deviceId(ctx) != null) {
+            val r = api(ctx).post("/v1/name", signed(ctx, "name", n).put("name", n))
+            if (r.code == 404 && r.body == null) error("Your server needs updating to rename. Ask whoever runs it to update to 2.8.0 or later.")
+            if (r.code != 200) fail(r, "Couldn't change your name")
+        }
+        SyncStore.setOwnerName(ctx, n)
+        Sync.kick(ctx)
+    }
+
+    /** Renames a group; the other members are told by the server. */
+    fun renameGroup(ctx: Context, g: Group, name: String) {
+        val n = name.trim().take(40)
+        require(n.isNotEmpty()) { "Give the group a name." }
+        val r = api(ctx).post("/v1/groups/rename", signed(ctx, "group_rename", "${g.id}|$n").put("groupId", g.id).put("name", n))
+        if (r.code == 404 && r.body == null) error("Your server needs updating to rename. Ask whoever runs it to update to 2.8.0 or later.")
+        if (r.code != 200) fail(r, "Couldn't rename the group")
+    }
+
     /** How this phone hears about the group's members (plan 12 levels: all, important, daily). */
     fun setGroupLevel(ctx: Context, g: Group, level: String) {
         val r = api(ctx).post("/v1/groups/level", signed(ctx, "group_level", "${g.id}|$level").put("groupId", g.id).put("level", level))

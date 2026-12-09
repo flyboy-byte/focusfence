@@ -358,7 +358,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
                     .onFailure { EventLog.diag(LogEvents.error(t, "reply", "receive", "${it.javaClass.simpleName}: ${it.message}")) }
                 continue
             }
-            val state = when (kind) { "device" -> "device_removed"; "group_joined" -> "group_member_joined"; "group_left" -> "group_member_left"; else -> "partner_left" }
+            val state = when (kind) { "device" -> "device_removed"; "group_joined" -> "group_member_joined"; "group_left" -> "group_member_left"; "group_renamed" -> "group_renamed"; else -> "partner_left" }
             EventLog.activity(LogEvents.service(t, "partner", state, text), urgent = true)
             notifyOwner(ctx, t, ctx.getString(R.string.owner_notice_title), text)
         }

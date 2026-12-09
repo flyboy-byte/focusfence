@@ -31,6 +31,15 @@
             android:paddingTop="8dp"
             android:paddingBottom="24dp">
 
+            <!-- Plan 25 item 8: what partners call you; changing it updates their lists. -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/nameButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="start"
+                android:visibility="gone" />
+
             <!-- Plan 22 step 3: partners' replies, newest first; hidden until there is one. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/repliesCard"

@@ -37,6 +37,7 @@ class GroupActivity : AppCompatActivity() {
         binding.levelButton.setOnClickListener { pickLevel() }
         binding.addButton.setOnClickListener { addSomeone() }
         binding.leaveButton.setOnClickListener { leave() }
+        binding.renameButton.setOnClickListener { rename() }
     }
 
     override fun onResume() {
@@ -93,6 +94,29 @@ class GroupActivity : AppCompatActivity() {
         val g = group ?: return
         val ctx = applicationContext
         GroupUi.background(this, { Accountability.newGroupCode(ctx, g.id) }) { code -> GroupUi.showCode(this, code, g.spots) { load() } }
+    }
+
+    /** Any member can rename the group (plan 25 item 8); the others are told who did. Not a loosening, so no friction. */
+    private fun rename() {
+        val g = group ?: return
+        val input = android.widget.EditText(this).apply { setText(g.name); setSelection(g.name.length); isSingleLine = true }
+        val dp = resources.displayMetrics.density
+        val box = LinearLayout(this).apply {
+            setPadding((24 * dp).toInt(), (8 * dp).toInt(), (24 * dp).toInt(), 0)
+            addView(input, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.grp_rename)
+            .setView(box)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val name = input.text.toString().trim()
+                if (name.isNotEmpty() && name != g.name) {
+                    val ctx = applicationContext
+                    GroupUi.background(this, { Accountability.renameGroup(ctx, g, name) }) { load() }
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     /** Leaving stops others seeing this phone's report, so it's a loosening action like removing a partner. */
