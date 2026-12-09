@@ -885,6 +885,7 @@ from a fixed list.
   key can't leave the phone's keystore), so it enrolls again and partners join again. The old app's updater can't
   install it (package check), so 3.8.0 users install 4.0.0 by hand and remove the old app.
 - Server 2.7.2's invite page opens the new ID by default (`FF_ANDROID_PACKAGE` still overrides it).
+- The name people see drops "AC": **Focus Fence** (Claude's pick, which the maintainer asked for).
 - Namespace (`app.focusfence`), tags (`vX.Y.Z-accountable`) and the signing key stay as they are.
 - Considered and not chosen: carrying settings over with a same-key transfer, or a server-side "moved to" handoff.
   The maintainer is the only user, so neither was worth the work.

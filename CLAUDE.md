@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Focus Fence AC — an Android app (Kotlin, views + ViewBinding, no DI/Compose) that blocks distracting
+Focus Fence — an Android app (Kotlin, views + ViewBinding, no DI/Compose) that blocks distracting
 websites via a DNS-only `VpnService` and keeps a local activity/diagnostics log. The filter works alone:
 no account, no server. Allowed DNS is relayed to the network's own resolver (DoH to public resolvers as
 fallback). Optional accountability layers sync to a self-hostable Kotlin/Ktor server in `server/`, which

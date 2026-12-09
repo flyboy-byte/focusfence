@@ -1,5 +1,5 @@
 name: Feature request
-description: Something Focus Fence AC or its server could do, or do better.
+description: Something Focus Fence or its server could do, or do better.
 labels: [enhancement]
 body:
   - type: markdown

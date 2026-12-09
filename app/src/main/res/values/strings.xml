@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Focus Fence AC</string>
+    <string name="app_name">Focus Fence</string>
     <string name="blocking_switch_label">Protection</string>
     <string name="status_inactive">Not filtering. Turn it on to block sites.</string>
     <string name="domain_hint">Domain to block (e.g. reddit.com)</string>
@@ -468,11 +468,11 @@
     <string name="battery_exempt_title">Keep protection running</string>
     <string name="battery_exempt_body">Android\'s battery optimization can pause Focus Fence in the background, which can stop filtering and capture without warning. Allowing it to run unrestricted keeps it reliable. Focus Fence is built to use little battery: it only sees DNS lookups, and its cost is measured in Logs &amp; diagnostics.</string>
     <string name="battery_exempt_go">Allow</string>
-    <string name="oem_tip_samsung">Samsung also: Settings → Battery → Background usage limits → Never sleeping apps → add Focus Fence AC.</string>
+    <string name="oem_tip_samsung">Samsung also: Settings → Battery → Background usage limits → Never sleeping apps → add Focus Fence.</string>
     <string name="oem_tip_xiaomi">Xiaomi/Redmi/POCO also: App info → Battery saver → No restrictions, and turn on Autostart.</string>
     <string name="oem_tip_oppo">OnePlus/OPPO/realme also: App info → Battery → Allow background activity (and Auto launch).</string>
-    <string name="oem_tip_huawei">Huawei/Honor also: Settings → Battery → App launch → Focus Fence AC → Manage manually, all on.</string>
-    <string name="oem_tip_vivo">vivo also: Settings → Battery → Background power consumption → allow Focus Fence AC.</string>
+    <string name="oem_tip_huawei">Huawei/Honor also: Settings → Battery → App launch → Focus Fence → Manage manually, all on.</string>
+    <string name="oem_tip_vivo">vivo also: Settings → Battery → Background power consumption → allow Focus Fence.</string>
     <string name="review_title">Review screenshots</string>
     <string name="review_button">Review screenshots (%1$d)</string>
     <string name="review_switch">Keep a private copy for review</string>
@@ -595,7 +595,7 @@
 
     <!-- Self-update -->
     <string name="update_channel">App updates</string>
-    <string name="update_available_title">Focus Fence AC %1$s is out</string>
+    <string name="update_available_title">Focus Fence %1$s is out</string>
     <string name="update_available_text">Tap to update</string>
     <string name="update_title">Update</string>
     <string name="update_version">Focus Fence %1$s</string>
@@ -607,7 +607,7 @@
     <string name="update_installing">Android will ask you to confirm. If nothing appears, tap Try again.</string>
     <string name="update_failed_download">Download failed. Check your connection and try again.</string>
     <string name="update_failed_source">That download isn\'t from this app\'s releases, so it was skipped.</string>
-    <string name="update_failed_invalid">The download isn\'t a Focus Fence AC update.</string>
+    <string name="update_failed_invalid">The download isn\'t a Focus Fence update.</string>
     <string name="update_failed_not_newer">The download isn\'t newer than what you have.</string>
     <string name="update_failed_signer">The download is signed with a different key, so it wasn\'t installed.</string>
     <string name="update_failed_install">Update failed: %1$s</string>
@@ -623,7 +623,7 @@
     <string name="update_verifying">Checking it\'s a genuine Focus Fence update…</string>
     <string name="update_try_again">Try again</string>
     <string name="update_installed_size">You have %1$s · download %2$s</string>
-    <string name="update_banner_title">Focus Fence AC %1$s is available</string>
+    <string name="update_banner_title">Focus Fence %1$s is available</string>
     <string name="update_banner_action">Update</string>
     <string name="update_banner_dismiss">Hide until the next version</string>
     <string name="update_no_notes">No notes for this version.</string>

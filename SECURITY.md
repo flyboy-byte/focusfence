@@ -1,6 +1,6 @@
 # Security
 
-Focus Fence AC handles sensitive things: what someone browses, protection that's meant to be hard to switch off, and
+Focus Fence handles sensitive things: what someone browses, protection that's meant to be hard to switch off, and
 partner reports that whoever runs the server must not be able to read (decision D-023). Reports about any of that are
 very welcome.
 

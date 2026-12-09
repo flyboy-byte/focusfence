@@ -1,4 +1,4 @@
-# Focus Fence AC
+# Focus Fence
 
 Accountability for porn on Android. It blocks adult sites, can check the screen for nudity, and tells the people you
 trust when protection changes. It can block anything else you choose too.

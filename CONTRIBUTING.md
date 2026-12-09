@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for looking. Focus Fence AC is small and has one active maintainer, so a few habits keep things easy.
+Thanks for looking. Focus Fence is small and has one active maintainer, so a few habits keep things easy.
 
 ## Before you start
 

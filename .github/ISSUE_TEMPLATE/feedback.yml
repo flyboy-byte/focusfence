@@ -1,5 +1,5 @@
 name: Feedback
-description: What you think of Focus Fence AC: what works, what's confusing, what you'd change.
+description: What you think of Focus Fence: what works, what's confusing, what you'd change.
 labels: [feedback]
 body:
   - type: markdown
