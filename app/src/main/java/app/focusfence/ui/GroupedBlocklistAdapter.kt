@@ -4,11 +4,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupMenu
+import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import app.focusfence.R
 import app.focusfence.databinding.ItemActionBinding
+import app.focusfence.databinding.ItemAppUseBinding
+import app.focusfence.databinding.ItemCardBinding
+import app.focusfence.databinding.ItemQuickAddBinding
 import app.focusfence.databinding.ItemDomainCompactBinding
 import app.focusfence.databinding.ItemGroupHeaderBinding
 import app.focusfence.databinding.ItemHintBinding
@@ -32,6 +36,15 @@ sealed class Row {
     data class Domain(val rule: BlockRule, val summary: String) : Row()
     data class App(val pkg: String, val label: String, val summary: String) : Row()
 
+    /** A summary tile: a title and some lines. Taps call the link handler with [key] (Block lists, history, usage access). */
+    data class Card(val key: String, val title: String, val body: String) : Row()
+
+    /** The "Block a site…" field and the Apps picker button. Equal to itself always, so typing isn't wiped by a refresh. */
+    data object QuickAdd : Row()
+
+    /** One of today's biggest apps: [time] used, with a Limit button. */
+    data class AppUse(val pkg: String, val label: String, val time: String) : Row()
+
     /** Plain help text under an empty section; [key] only keeps rows apart. */
     data class Hint(val text: String, val key: String) : Row()
 }
@@ -44,6 +57,9 @@ class GroupedBlocklistAdapter(
     private val onDomainDelete: (BlockRule) -> Unit,
     private val onAppClick: (String) -> Unit,
     private val onAppRemove: (String) -> Unit,
+    private val onQuickAddSite: (String, (Int?) -> Unit) -> Unit = { _, _ -> },
+    private val onQuickAddApps: () -> Unit = {},
+    private val onLimitApp: (String) -> Unit = {},
 ) : ListAdapter<Row, RecyclerView.ViewHolder>(DIFF) {
 
     companion object {
@@ -55,6 +71,9 @@ class GroupedBlocklistAdapter(
         private const val TYPE_SECTION = 4
         private const val TYPE_LINK = 5
         private const val TYPE_ACTION = 6
+        private const val TYPE_CARD = 7
+        private const val TYPE_QUICK = 8
+        private const val TYPE_USE = 9
 
         private val DIFF = object : DiffUtil.ItemCallback<Row>() {
             override fun areItemsTheSame(oldItem: Row, newItem: Row): Boolean = when {
@@ -66,6 +85,9 @@ class GroupedBlocklistAdapter(
                 oldItem is Row.Section && newItem is Row.Section -> oldItem.key == newItem.key
                 oldItem is Row.Link && newItem is Row.Link -> oldItem.key == newItem.key
                 oldItem is Row.Action && newItem is Row.Action -> oldItem.key == newItem.key
+                oldItem is Row.Card && newItem is Row.Card -> oldItem.key == newItem.key
+                oldItem is Row.QuickAdd && newItem is Row.QuickAdd -> true
+                oldItem is Row.AppUse && newItem is Row.AppUse -> oldItem.pkg == newItem.pkg
                 else -> false
             }
 
@@ -81,6 +103,9 @@ class GroupedBlocklistAdapter(
         is Row.Section -> TYPE_SECTION
         is Row.Link -> TYPE_LINK
         is Row.Action -> TYPE_ACTION
+        is Row.Card -> TYPE_CARD
+        Row.QuickAdd -> TYPE_QUICK
+        is Row.AppUse -> TYPE_USE
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -91,12 +116,15 @@ class GroupedBlocklistAdapter(
             TYPE_SECTION -> SectionHolder(ItemSectionBinding.inflate(inflater, parent, false))
             TYPE_LINK -> LinkHolder(ItemLinkBinding.inflate(inflater, parent, false))
             TYPE_ACTION -> ActionHolder(ItemActionBinding.inflate(inflater, parent, false))
+            TYPE_CARD -> CardHolder(ItemCardBinding.inflate(inflater, parent, false))
+            TYPE_QUICK -> QuickHolder(ItemQuickAddBinding.inflate(inflater, parent, false))
+            TYPE_USE -> UseHolder(ItemAppUseBinding.inflate(inflater, parent, false))
             else -> EntryHolder(ItemDomainCompactBinding.inflate(inflater, parent, false))
         }
     }
 
     /** Rows between two headings form one rounded group (ui/Tiles). */
-    private fun isTile(r: Row?) = r is Row.Domain || r is Row.App || r is Row.Link || r is Row.Hint
+    private fun isTile(r: Row?) = r is Row.Domain || r is Row.App || r is Row.Link || r is Row.Hint || r is Row.Card || r is Row.QuickAdd || r is Row.AppUse
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val row = getItem(position)
@@ -109,7 +137,7 @@ class GroupedBlocklistAdapter(
                 last -> Tiles.Pos.BOTTOM
                 else -> Tiles.Pos.MIDDLE
             }
-            Tiles.style(holder.itemView, pos, clickable = row !is Row.Hint)
+            Tiles.style(holder.itemView, pos, clickable = row !is Row.Hint && row !is Row.QuickAdd && row !is Row.AppUse)
         }
         when (row) {
             is Row.Header -> (holder as HeaderHolder).bind(row)
@@ -119,6 +147,9 @@ class GroupedBlocklistAdapter(
             is Row.Section -> (holder as SectionHolder).bind(row)
             is Row.Link -> (holder as LinkHolder).bind(row)
             is Row.Action -> (holder as ActionHolder).bind(row)
+            is Row.Card -> (holder as CardHolder).bind(row)
+            Row.QuickAdd -> (holder as QuickHolder).bind()
+            is Row.AppUse -> (holder as UseHolder).bind(row)
         }
     }
 
@@ -197,6 +228,39 @@ class GroupedBlocklistAdapter(
         RecyclerView.ViewHolder(binding.root) {
         fun bind(row: Row.Hint) {
             binding.hintText.text = row.text
+        }
+    }
+
+    inner class CardHolder(private val binding: ItemCardBinding) : RecyclerView.ViewHolder(binding.root) {
+        fun bind(row: Row.Card) {
+            binding.cardTitle.text = row.title
+            binding.cardBody.text = row.body
+            binding.root.setOnClickListener { onLinkClick(row.key) }
+        }
+    }
+
+    inner class QuickHolder(private val binding: ItemQuickAddBinding) : RecyclerView.ViewHolder(binding.root) {
+        fun bind() {
+            fun submit() {
+                val text = binding.quickInput.text?.toString().orEmpty()
+                if (text.isBlank()) return
+                // The callback says what went wrong (a string resource) or null when the site was added.
+                onQuickAddSite(text) { error ->
+                    binding.quickLayout.error = error?.let { binding.root.context.getString(it) }
+                    if (error == null) binding.quickInput.setText("")
+                }
+            }
+            binding.quickInput.setOnEditorActionListener { _, _, _ -> submit(); true }
+            binding.quickInput.doAfterTextChanged { binding.quickLayout.error = null }
+            binding.quickApps.setOnClickListener { onQuickAddApps() }
+        }
+    }
+
+    inner class UseHolder(private val binding: ItemAppUseBinding) : RecyclerView.ViewHolder(binding.root) {
+        fun bind(row: Row.AppUse) {
+            binding.useName.text = row.label
+            binding.useTime.text = row.time
+            binding.useLimit.setOnClickListener { onLimitApp(row.pkg) }
         }
     }
 }
