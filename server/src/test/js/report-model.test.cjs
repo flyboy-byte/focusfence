@@ -123,8 +123,8 @@ test('goals come from the newest summary only, and an epoch day matches the phon
   const m = build({ digests, alerts: [] });
   assert.equal(e, Date.UTC(2026, 11, 10) / 864e5);
   assert.equal(m.goals.length, 1);
-  assert.deepEqual({ ...m.goals[0], done: Object.keys(m.goals[0].done).map(Number) },
-    { title: 'Walk after dinner', perWeek: 5, daily: false, streak: 2, week: 3, created: e - 30, done: [e - 2, e - 1, e], id: null });
+  assert.deepEqual({ ...m.goals[0], done: Object.keys(m.goals[0].done).map(Number), missed: Object.keys(m.goals[0].missed).map(Number) },
+    { title: 'Walk after dinner', perWeek: 5, daily: false, streak: 2, week: 3, created: e - 30, done: [e - 2, e - 1, e], missed: [], id: null });
   const withId = build({ digests: [{ ...digests[digests.length - 1], goals: line('Walk') + '\tab12-cd' + '\n' + line('Read') + '\t<b>' }], alerts: [] });
   assert.deepEqual(withId.goals.map(g => g.id), ['ab12-cd', null], 'an id is only letters, digits and dashes');
   const gone = build({ digests: summaries(day(0), now).map((d, i) => i === 0 ? { ...d, goals: line('Old goal') } : d), alerts: [] });
@@ -148,4 +148,30 @@ test('the report says what the phone checks, and nothing for older apps', () => 
   assert.match(at('filter,words').text, /words only/);
   assert.equal(at('filter,shots,words').shots, true);
   assert.match(at('filter').text, /off/);
+});
+
+test('red days come from the 8th field, are absent from older phones, and a done day wins', () => {
+  const e = model.epochDay(day(6));
+  const digests = summaries(day(0), now);
+  const last = (goals) => [{ ...digests[digests.length - 1], goals }];
+  const withRed = build({ digests: last(`Walk\t7\t2\t2\t${e - 30}\t${e},${e - 1}\tab12\t${e - 3},${e - 2},${e}`), alerts: [] });
+  assert.deepEqual(Object.keys(withRed.goals[0].missed).map(Number), [e - 3, e - 2], 'a day both done and missed is done');
+  const old = build({ digests: last(`Walk\t7\t2\t2\t${e - 30}\t${e},${e - 1}\tab12`), alerts: [] });
+  assert.deepEqual(old.goals[0].missed, {});
+});
+
+test('goal weeks page Monday to Sunday as far back as the report and the goal reach', () => {
+  const e = model.epochDay(day(6)); // Thursday 2026-12-10
+  const g = { created: e - 10, done: { [e]: true, [e - 4]: true }, missed: { [e - 1]: true } };
+  const weeks = model.goalWeeks(g, e);
+  const monday = Date.UTC(2026, 11, 7) / 864e5;
+  assert.equal(weeks[0].start, monday);
+  assert.equal(weeks[1].start, monday - 7);
+  assert.deepEqual(weeks[0].days.map(d => d.mark), ['blank', 'blank', 'missed', 'done', 'future', 'future', 'future']);
+  assert.equal(weeks[0].days[3].today, true);
+  assert.deepEqual(weeks[1].days.map(d => d.mark), ['blank', 'blank', 'blank', 'blank', 'blank', 'blank', 'done'], 'the goal began the Monday before');
+  assert.equal(weeks.length, 5, 'four weeks of days reach five calendar weeks at most');
+  assert.ok(weeks.every(w => w.days.length === 7));
+  const fresh = model.goalWeeks({ created: e, done: {}, missed: {} }, e);
+  assert.equal(fresh[0].days.filter(d => d.mark === 'before').length, 3, 'Mon-Wed were before the goal');
 });

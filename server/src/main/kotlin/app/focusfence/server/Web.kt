@@ -89,6 +89,10 @@ svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-l
 .dot{justify-self:center;width:24px;height:24px;border-radius:50%;background:var(--none-bg);display:grid;place-items:center;color:#fff}
 .dot svg{width:15px;height:15px;stroke-width:3}.dot.on{background:var(--clear)}.dot.today{box-shadow:0 0 0 2px var(--clear)}
 .dot.pre{opacity:.35}@media (prefers-color-scheme:dark){.dot{color:var(--bg)}}
+.dot.miss{background:var(--off)}.dot.blank{background:transparent;border:2px dashed var(--none)}
+.gc{display:grid;justify-items:center;gap:3px}.gl{font-size:.72em;color:var(--muted)}.gl.today{color:var(--fg,inherit);font-weight:700}
+.gnav{display:flex;align-items:center;justify-content:space-between;margin:2px 0 4px}.gwk{font-weight:600;font-size:.9em}
+.gnb{padding:4px 8px;min-width:44px;min-height:44px}.gnb svg{width:18px;height:18px;stroke-width:2.5}.gnb:disabled{opacity:.3}.flip{transform:scaleX(-1)}
 .small{font-size:.82em}
 .gsub{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-height:1.2em}
 /* replies */

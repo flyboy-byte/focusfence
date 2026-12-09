@@ -174,6 +174,7 @@
     silent: 'M9.2 9.5a2.8 2.8 0 1 1 3.9 2.6c-.7.3-1.1.9-1.1 1.6v.6M12 17.5v.01',
     partial: 'M5 12h3M10.5 12h3M16 12h3',
     none: 'M7 12h10',
+    missed: 'M7 7l10 10M17 7L7 17',
     picture: 'M4 6h16v12H4zM4 15l4.5-4 4 3.5 2.5-2 5 4.5M15.5 9.5v.01',
     chevron: 'M9 6l6 6-6 6',
   };
@@ -312,7 +313,31 @@
     var met = model.goals.filter(function (g) { return g.daily ? g.done[M.epochDay(model.days[model.days.length - 1].start)] : g.week >= g.perWeek; }).length;
     head.appendChild(el('span', met + ' of ' + model.goals.length + ' on track', 'muted'));
     sec.appendChild(head);
-    model.goals.forEach(function (g) {
+    // One set of weeks for every goal, paged together; as far back as the oldest goal and the report's days reach.
+    var todayEd = M.epochDay(model.days[model.days.length - 1].start);
+    var allWeeks = model.goals.map(function (g) { return M.goalWeeks(g, todayEd); });
+    var maxBack = 0;
+    allWeeks.forEach(function (w, i) {
+      var back = 0;
+      w.forEach(function (x, k) { if (x.days.some(function (d) { return d.mark !== 'before' && d.mark !== 'future'; })) back = k; });
+      maxBack = Math.max(maxBack, back);
+    });
+    var wk = Math.min(view.goalWeek || 0, maxBack);
+    var first = allWeeks[0][wk] || allWeeks[0][0];
+    if (maxBack > 0) {
+      var nav = el('div', null, 'gnav');
+      var prev = el('button', null, 'quiet gnb'); prev.type = 'button'; prev.setAttribute('aria-label', 'Earlier week');
+      prev.appendChild(icon('chevron', 'flip')); prev.disabled = wk >= maxBack;
+      prev.addEventListener('click', function () { view.goalWeek = wk + 1; draw(); });
+      var next = el('button', null, 'quiet gnb'); next.type = 'button'; next.setAttribute('aria-label', 'Later week');
+      next.appendChild(icon('chevron')); next.disabled = wk <= 0;
+      next.addEventListener('click', function () { view.goalWeek = wk - 1; draw(); });
+      var fmt = function (ed) { return new Date(ed * 864e5 + 12 * 36e5).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' }); };
+      nav.appendChild(prev); nav.appendChild(el('span', fmt(first.start) + ' – ' + fmt(first.start + 6), 'gwk')); nav.appendChild(next);
+      sec.appendChild(nav);
+    }
+    model.goals.forEach(function (g, gi) {
+      var weeks = allWeeks[gi];
       var row = el('div', null, 'goal');
       var top = el('div', null, 'gtop');
       top.appendChild(el('b', g.title, 'gt'));
@@ -324,18 +349,23 @@
       if (g.id) { var cb = replyButton('goal:' + g.id, 'Cheer', 'cheer'); if (cb) sub.appendChild(cb); }
       row.appendChild(sub);
       var dots = el('div', null, 'gd');
-      model.days.forEach(function (d) {
-        var ed = M.epochDay(d.start), done = !!g.done[ed], before = ed < g.created;
-        var dot = el('span', null, 'dot' + (done ? ' on' : '') + (d.today ? ' today' : '') + (before ? ' pre' : ''));
-        if (done) dot.appendChild(icon('clear'));
-        dot.setAttribute('title', dayName(d.start) + (done ? ': done' : before ? ': before this goal' : ': not done'));
-        dots.appendChild(dot);
+      (weeks[wk] || weeks[weeks.length - 1]).days.forEach(function (d) {
+        var cell = el('div', null, 'gc');
+        var dt = new Date(d.ed * 864e5 + 12 * 36e5);
+        cell.appendChild(el('span', dt.toLocaleDateString(undefined, { weekday: 'narrow', timeZone: 'UTC' }) + ' ' + dt.getUTCDate(), 'gl' + (d.today ? ' today' : '')));
+        var dot = el('span', null, 'dot' + (d.mark === 'done' ? ' on' : d.mark === 'missed' ? ' miss' : d.mark === 'blank' ? ' blank' : '') + (d.today ? ' today' : '') + (d.mark === 'before' || d.mark === 'future' ? ' pre' : ''));
+        if (d.mark === 'done') dot.appendChild(icon('clear'));
+        if (d.mark === 'missed') dot.appendChild(icon('missed'));
+        var name = dt.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
+        dot.setAttribute('title', name + (d.mark === 'done' ? ': done' : d.mark === 'missed' ? ': missed' : d.mark === 'before' ? ': before this goal' : d.mark === 'future' ? '' : ': not marked'));
+        cell.appendChild(dot);
+        dots.appendChild(cell);
       });
       row.appendChild(dots);
       if (g.id) { var gp = replyPanel('goal:' + g.id); if (gp) row.appendChild(gp); }
       sec.appendChild(row);
     });
-    sec.appendChild(el('p', 'Goals are their own, in their words, ticked on their phone. Changing or removing one tells you.', 'muted small'));
+    sec.appendChild(el('p', 'Goals are their own, in their words, marked on their phone: green done, red missed, outline not marked yet (they can fill in the last week). Changing or removing one tells you.', 'muted small'));
     return sec;
   }
 

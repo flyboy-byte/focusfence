@@ -179,8 +179,9 @@
   }
 
   /**
-   * The owner's goals (plan 23) from the newest summary: "title\tperWeek\tstreak\tweekCount\tcreatedDay\tday,day\tid"
-   * per line (the id, since replies, lets a partner cheer one), days as local epoch days on the phone. A newest summary without the field means no goals.
+   * The owner's goals (plan 23) from the newest summary: "title\tperWeek\tstreak\tweekCount\tcreatedDay\tday,day\tid\tmissed,missed"
+   * per line (the id, since replies, lets a partner cheer one; the 8th field, red days, is absent from apps before 4.1),
+   * days as local epoch days on the phone. A newest summary without the field means no goals.
    */
   function goals(digests) {
     var last = digests[digests.length - 1];
@@ -190,9 +191,11 @@
       if (p.length < 6 || !p[0]) return null;
       var done = {};
       p[5].split(',').forEach(function (x) { var n = parseInt(x, 10); if (!isNaN(n)) done[n] = true; });
+      var missed = {};
+      (p[7] || '').split(',').forEach(function (x) { var n = parseInt(x, 10); if (!isNaN(n) && !done[n]) missed[n] = true; });
       var per = Math.min(7, Math.max(1, parseInt(p[1], 10) || 7));
       return { title: p[0], perWeek: per, daily: per >= 7, streak: parseInt(p[2], 10) || 0, week: parseInt(p[3], 10) || 0,
-        created: parseInt(p[4], 10) || 0, done: done, id: /^[A-Za-z0-9-]{1,16}$/.test(p[6] || '') ? p[6] : null };
+        created: parseInt(p[4], 10) || 0, done: done, missed: missed, id: /^[A-Za-z0-9-]{1,16}$/.test(p[6] || '') ? p[6] : null };
     }).filter(Boolean).slice(0, 20);
   }
 
@@ -214,11 +217,33 @@
   }
 
   /** The epoch day (as the phone counts them) of the local calendar day starting at [t]. */
+  /**
+   * The weeks a goal row can page through (plan 25): Monday-based like the phone, newest first, as far back as the
+   * report carries days (REPORT_DAYS = 28) and the goal existed. Each day is "done", "missed", "blank", "before" (the goal
+   * had not begun) or "future". [today] is a local epoch day.
+   */
+  var REPORT_DAYS = 28;
+  function goalWeeks(g, today) {
+    var monday = function (d) { return d - (((d + 3) % 7) + 7) % 7; };
+    var oldest = Math.max(today - REPORT_DAYS + 1, 0);
+    var weeks = [];
+    for (var ws = monday(today); ws + 6 >= oldest; ws -= 7) {
+      var days = [];
+      for (var i = 0; i < 7; i++) {
+        var d = ws + i;
+        days.push({ ed: d, mark: d > today ? 'future' : d < g.created ? 'before' : g.done[d] ? 'done' : g.missed && g.missed[d] ? 'missed' : 'blank',
+          today: d === today });
+      }
+      weeks.push({ start: ws, days: days });
+    }
+    return weeks;
+  }
+
   function epochDay(t) { var d = new Date(t); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY); }
 
   function duration(min) { return min < 120 ? min + ' min' : Math.round(min / 60) + ' h'; }
 
-  var api = { build: build, kind: kind, details: details, duration: duration, epochDay: epochDay };
+  var api = { build: build, kind: kind, details: details, duration: duration, epochDay: epochDay, goalWeeks: goalWeeks };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.reportModel = api;
 })(typeof window === 'object' ? window : (typeof globalThis === 'object' ? globalThis : null));
