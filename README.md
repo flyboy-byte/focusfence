@@ -240,6 +240,7 @@ Focus Fence started as a plain website blocker by [@sidewinderzz](https://github
 The screenshot models are [GantMan/nsfw_model](https://github.com/GantMan/nsfw_model) (MIT),
 [NudeNet](https://github.com/notAI-tech/NudeNet) (AGPL-3.0) and
 [Marqo nsfw-image-detection-384](https://huggingface.co/Marqo/nsfw-image-detection-384) (Apache-2.0).
+The 8-bit theme's title font is Press Start 2P (SIL Open Font License 1.1, [copy](docs/licenses/PressStart2P-OFL.txt)).
 
 Copyright (c) 2026 sidewinderzz and Focus Fence contributors. Licensed under the
 [GNU Affero General Public License v3.0](LICENSE). Releases up to 2.21.0 were published under MIT and stay MIT.

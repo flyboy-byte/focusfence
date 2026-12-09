@@ -644,6 +644,14 @@
     <string name="update_checking">Checking…</string>
     <string name="update_none">You have the latest version.</string>
     <string name="update_check_failed">Couldn\'t reach GitHub. Try again later.</string>
+    <string name="settings_group_appearance">Appearance</string>
+    <string name="theme_title">Theme</string>
+    <string name="theme_summary">Colours and type</string>
+    <string name="theme_wallpaper">Wallpaper colours</string>
+    <string name="theme_terminal">Terminal</string>
+    <string name="theme_8bit">8-bit</string>
+    <string name="theme_neon">80s neon</string>
+    <string name="theme_preview_desc">%1$s theme preview</string>
     <string name="settings_group_blocking">Blocking</string>
     <string name="update_whats_new">What\'s new</string>
     <string name="update_size_whats_new">%1$s · What\'s new</string>

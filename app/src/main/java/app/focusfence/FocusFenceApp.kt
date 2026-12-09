@@ -14,7 +14,13 @@ class FocusFenceApp : Application() {
         super.onCreate()
         // Material You: derive the palette from the user's wallpaper on Android 12+;
         // older devices keep the static Material 3 theme.
-        DynamicColors.applyToActivitiesIfAvailable(this)
+        // Only for the wallpaper theme (plan 25): the retro themes bring their own colours.
+        DynamicColors.applyToActivitiesIfAvailable(
+            this,
+            com.google.android.material.color.DynamicColorsOptions.Builder()
+                .setPrecondition { _, _ -> app.focusfence.ui.ThemeStore.current(this) == app.focusfence.ui.AppTheme.WALLPAPER }
+                .build(),
+        )
 
         EventLog.init(this)
         app.focusfence.monitor.ProcessFaults.installCrashHandler()
@@ -57,8 +63,20 @@ class FocusFenceApp : Application() {
                 started--
                 rotating = a.isChangingConfigurations
             }
+            /** The theme version each open screen was built with (see [app.focusfence.ui.ThemeStore.version]). */
+            private val built = java.util.WeakHashMap<Activity, Int>()
+
+            override fun onActivityPreCreated(a: Activity, b: Bundle?) {
+                // Before the screen inflates anything, so every view gets the retro colours. Wallpaper keeps the base theme.
+                app.focusfence.ui.ThemeStore.current(a).style?.let { a.setTheme(it) }
+                built[a] = app.focusfence.ui.ThemeStore.version
+            }
             override fun onActivityCreated(a: Activity, b: Bundle?) {}
-            override fun onActivityResumed(a: Activity) {}
+            override fun onActivityResumed(a: Activity) {
+                // A theme picked on another screen: rebuild this one the next time it is shown.
+                val v = built[a]
+                if (v != null && v != app.focusfence.ui.ThemeStore.version) a.recreate()
+            }
             override fun onActivityPaused(a: Activity) {}
             override fun onActivitySaveInstanceState(a: Activity, b: Bundle) {}
             override fun onActivityDestroyed(a: Activity) {}

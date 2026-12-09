@@ -106,7 +106,65 @@ class SettingsFragment : Fragment() {
 
         // Advanced
         row(b.rowDns, R.string.dns_title, null) { chooseDnsServer() }
+        row(b.rowTheme, R.string.theme_title, R.string.theme_summary) { chooseTheme() }
         row(b.rowDiagnostics, R.string.diag_title, null) { open(DiagnosticsActivity::class.java) }
+    }
+
+    /** Plan 25 item 6: a list of the themes, each with a strip of its colours. Picking one rebuilds the screen. */
+    private fun chooseTheme() {
+        val ctx = requireContext()
+        val current = ThemeStore.current(ctx)
+        val dp = resources.displayMetrics.density
+        val box = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding((16 * dp).toInt(), (8 * dp).toInt(), (16 * dp).toInt(), 0)
+        }
+        lateinit var dialog: androidx.appcompat.app.AlertDialog
+        for (t in AppTheme.available()) {
+            val row = android.widget.LinearLayout(ctx).apply {
+                orientation = android.widget.LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                minimumHeight = (56 * dp).toInt()
+                isClickable = true
+                setBackgroundResource(android.R.drawable.list_selector_background)
+                contentDescription = getString(R.string.theme_preview_desc, getString(t.label))
+                setOnClickListener {
+                    dialog.dismiss()
+                    if (t != current) {
+                        ThemeStore.set(ctx, t)
+                        requireActivity().recreate()
+                    }
+                }
+            }
+            val colors = t.swatch?.map { androidx.core.content.ContextCompat.getColor(ctx, it) } ?: listOf(
+                // The wallpaper theme has no fixed colours: show this phone's current ones.
+                com.google.android.material.color.MaterialColors.getColor(row, com.google.android.material.R.attr.colorSurface),
+                StatusColors.good(row), StatusColors.warn(row), StatusColors.bad(row))
+            val strip = android.widget.LinearLayout(ctx).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
+            for (c in colors) strip.addView(android.view.View(ctx).apply {
+                layoutParams = android.widget.LinearLayout.LayoutParams((22 * dp).toInt(), (22 * dp).toInt()).apply { marginEnd = (4 * dp).toInt() }
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                    setColor(c)
+                    setStroke(dp.toInt().coerceAtLeast(1), com.google.android.material.color.MaterialColors.getColor(row, com.google.android.material.R.attr.colorOutline))
+                }
+            })
+            row.addView(strip)
+            row.addView(android.widget.TextView(ctx).apply {
+                text = getString(t.label)
+                androidx.core.widget.TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+                setPadding((12 * dp).toInt(), 0, 0, 0)
+                layoutParams = android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            if (t == current) row.addView(android.widget.TextView(ctx).apply { text = "✓"; setTextColor(StatusColors.good(row)) })
+            box.addView(row)
+        }
+        dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.theme_title)
+            .setView(box)
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        dialog.show()
     }
 
     private fun row(r: RowPrefBinding, title: Int, summary: Int?, onClick: () -> Unit) {
@@ -160,7 +218,8 @@ class SettingsFragment : Fragment() {
         b.rowCheckNow.prefSummary.text = getString(R.string.update_installed, app.focusfence.dns.UpdateCheck.shortVersion(app.focusfence.update.Updates.installedVersion(ctx)))
         b.rowCheckNow.prefSummary.visibility = View.VISIBLE
         b.rowAdUpdate.root.visibility = if (b.rowAds.prefSwitch.isChecked) View.VISIBLE else View.GONE
-        for (g in listOf(b.groupProtection, b.groupBlocking, b.groupUpdates, b.groupAbout, b.groupAdvanced)) Tiles.group(g)
+        value(b.rowTheme, getString(ThemeStore.current(ctx).label))
+        for (g in listOf(b.groupProtection, b.groupBlocking, b.groupAppearance, b.groupUpdates, b.groupAbout, b.groupAdvanced)) Tiles.group(g)
     }
 
     /**

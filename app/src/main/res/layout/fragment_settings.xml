@@ -47,6 +47,19 @@
 
         <TextView
             style="@style/FF.GroupLabel"
+            android:text="@string/settings_group_appearance" />
+
+        <LinearLayout
+            android:id="@+id/groupAppearance"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <include android:id="@+id/rowTheme" layout="@layout/row_pref" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/FF.GroupLabel"
             android:text="@string/settings_group_updates" />
 
         <LinearLayout

@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Retro themes (plan 25 item 6): full Material 3 colour sets on a dark base, so state colours (primary = good,
+     tertiary = needs you, error = broken) keep their meaning. Applied by FocusFenceApp through ui/AppTheme. -->
+<resources>
+    <style name="Theme.FocusFence.Terminal" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="materialCardViewStyle">@style/Widget.Material3.CardView.Filled</item>
+        <item name="colorSurface">@color/terminal_surface</item>
+        <item name="colorSurfaceDim">@color/terminal_surface</item>
+        <item name="colorSurfaceBright">@color/terminal_surfaceHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/terminal_surface</item>
+        <item name="colorSurfaceContainerLow">@color/terminal_surfaceLow</item>
+        <item name="colorSurfaceContainer">@color/terminal_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/terminal_surfaceHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/terminal_surfaceHighest</item>
+        <item name="colorSurfaceVariant">@color/terminal_surfaceHigh</item>
+        <item name="colorOnSurface">@color/terminal_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/terminal_onSurfaceVariant</item>
+        <item name="colorOutline">@color/terminal_outline</item>
+        <item name="colorOutlineVariant">@color/terminal_outlineVariant</item>
+        <item name="colorPrimary">@color/terminal_primary</item>
+        <item name="colorOnPrimary">@color/terminal_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/terminal_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/terminal_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/terminal_secondary</item>
+        <item name="colorOnSecondary">@color/terminal_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/terminal_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/terminal_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/terminal_tertiary</item>
+        <item name="colorOnTertiary">@color/terminal_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/terminal_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/terminal_onTertiaryContainer</item>
+        <item name="colorError">@color/terminal_error</item>
+        <item name="colorOnError">@color/terminal_onError</item>
+        <item name="colorErrorContainer">@color/terminal_errorContainer</item>
+        <item name="colorOnErrorContainer">@color/terminal_onErrorContainer</item>
+        <item name="colorSurfaceInverse">@color/terminal_inverseSurface</item>
+        <item name="colorOnSurfaceInverse">@color/terminal_inverseOnSurface</item>
+        <item name="colorPrimaryInverse">@color/terminal_inversePrimary</item>
+        <item name="android:colorBackground">@color/terminal_surface</item>
+        <item name="colorOnBackground">@color/terminal_onSurface</item>
+        <item name="colorPrimaryDark">@color/terminal_surface</item>
+        <item name="colorAccent">@color/terminal_primary</item>
+        <item name="android:statusBarColor">@color/terminal_surface</item>
+        <item name="android:navigationBarColor">@color/terminal_surface</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.FF.Mono.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.FF.Mono.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.FF.Mono.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.FF.Mono.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.FF.Mono.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.FF.Mono.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.FF.Mono.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.FF.Mono.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.FF.Mono.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.FF.Mono.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.FF.Mono.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.FF.Mono.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.FF.Mono.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.FF.Mono.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.FF.Mono.LabelSmall</item>
+    </style>
+    <style name="Theme.FocusFence.EightBit" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="materialCardViewStyle">@style/Widget.Material3.CardView.Filled</item>
+        <item name="colorSurface">@color/bit_surface</item>
+        <item name="colorSurfaceDim">@color/bit_surface</item>
+        <item name="colorSurfaceBright">@color/bit_surfaceHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/bit_surface</item>
+        <item name="colorSurfaceContainerLow">@color/bit_surfaceLow</item>
+        <item name="colorSurfaceContainer">@color/bit_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/bit_surfaceHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/bit_surfaceHighest</item>
+        <item name="colorSurfaceVariant">@color/bit_surfaceHigh</item>
+        <item name="colorOnSurface">@color/bit_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/bit_onSurfaceVariant</item>
+        <item name="colorOutline">@color/bit_outline</item>
+        <item name="colorOutlineVariant">@color/bit_outlineVariant</item>
+        <item name="colorPrimary">@color/bit_primary</item>
+        <item name="colorOnPrimary">@color/bit_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/bit_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/bit_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/bit_secondary</item>
+        <item name="colorOnSecondary">@color/bit_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/bit_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/bit_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/bit_tertiary</item>
+        <item name="colorOnTertiary">@color/bit_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/bit_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/bit_onTertiaryContainer</item>
+        <item name="colorError">@color/bit_error</item>
+        <item name="colorOnError">@color/bit_onError</item>
+        <item name="colorErrorContainer">@color/bit_errorContainer</item>
+        <item name="colorOnErrorContainer">@color/bit_onErrorContainer</item>
+        <item name="colorSurfaceInverse">@color/bit_inverseSurface</item>
+        <item name="colorOnSurfaceInverse">@color/bit_inverseOnSurface</item>
+        <item name="colorPrimaryInverse">@color/bit_inversePrimary</item>
+        <item name="android:colorBackground">@color/bit_surface</item>
+        <item name="colorOnBackground">@color/bit_onSurface</item>
+        <item name="colorPrimaryDark">@color/bit_surface</item>
+        <item name="colorAccent">@color/bit_primary</item>
+        <item name="android:statusBarColor">@color/bit_surface</item>
+        <item name="android:navigationBarColor">@color/bit_surface</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.FF.Pixel.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.FF.Pixel.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.FF.Pixel.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.FF.Pixel.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.FF.Pixel.TitleMedium</item>
+    </style>
+    <style name="Theme.FocusFence.Neon" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="materialCardViewStyle">@style/Widget.Material3.CardView.Filled</item>
+        <item name="colorSurface">@color/neon_surface</item>
+        <item name="colorSurfaceDim">@color/neon_surface</item>
+        <item name="colorSurfaceBright">@color/neon_surfaceHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/neon_surface</item>
+        <item name="colorSurfaceContainerLow">@color/neon_surfaceLow</item>
+        <item name="colorSurfaceContainer">@color/neon_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/neon_surfaceHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/neon_surfaceHighest</item>
+        <item name="colorSurfaceVariant">@color/neon_surfaceHigh</item>
+        <item name="colorOnSurface">@color/neon_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/neon_onSurfaceVariant</item>
+        <item name="colorOutline">@color/neon_outline</item>
+        <item name="colorOutlineVariant">@color/neon_outlineVariant</item>
+        <item name="colorPrimary">@color/neon_primary</item>
+        <item name="colorOnPrimary">@color/neon_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/neon_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/neon_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/neon_secondary</item>
+        <item name="colorOnSecondary">@color/neon_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/neon_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/neon_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/neon_tertiary</item>
+        <item name="colorOnTertiary">@color/neon_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/neon_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/neon_onTertiaryContainer</item>
+        <item name="colorError">@color/neon_error</item>
+        <item name="colorOnError">@color/neon_onError</item>
+        <item name="colorErrorContainer">@color/neon_errorContainer</item>
+        <item name="colorOnErrorContainer">@color/neon_onErrorContainer</item>
+        <item name="colorSurfaceInverse">@color/neon_inverseSurface</item>
+        <item name="colorOnSurfaceInverse">@color/neon_inverseOnSurface</item>
+        <item name="colorPrimaryInverse">@color/neon_inversePrimary</item>
+        <item name="android:colorBackground">@color/neon_surface</item>
+        <item name="colorOnBackground">@color/neon_onSurface</item>
+        <item name="colorPrimaryDark">@color/neon_surface</item>
+        <item name="colorAccent">@color/neon_primary</item>
+        <item name="android:statusBarColor">@color/neon_surface</item>
+        <item name="android:navigationBarColor">@color/neon_surface</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <style name="TextAppearance.FF.Mono.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge"><item name="android:fontFamily">monospace</item><item name="fontFamily">monospace</item></style>
+    <style name="TextAppearance.FF.Mono.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium"><item name="android:fontFamily">monospace</item><item name="fontFamily">monospace</item></style>
+    <style name="TextAppearance.FF.Mono.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall"><item name="android:fontFamily">monospace</item><item name="fontFamily">monospace</item></style>
+    <style name="TextAppearance.FF.Mono.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge"><item name="android:fontFamily">monospace</item><item name="fontFamily">monospace</item></style>
+    <style name="TextAppearance.FF.Mono.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium"><item name="android:fontFamily">monospace</item><item name="fontFamily">monospace</item></style>
+    <style name="TextAppearance.FF.Mono.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall"><item name="android:fontFamily">monospace</item><item name="fontFamily">monospace</item></style>
+    <style name="TextAppearance.FF.Mono.TitleLarge" parent="TextAppearance.Material3.TitleLarge"><item name="android:fontFamily">monospace</item><item name="fontFamily">monospace</item></style>
+    <style name="TextAppearance.FF.Mono.TitleMedium" parent="TextAppearance.Material3.TitleMedium"><item name="android:fontFamily">monospace</item><item name="fontFamily">monospace</item></style>
+    <style name="TextAppearance.FF.Mono.TitleSmall" parent="TextAppearance.Material3.TitleSmall"><item name="android:fontFamily">monospace</item><item name="fontFamily">monospace</item></style>
+    <style name="TextAppearance.FF.Mono.BodyLarge" parent="TextAppearance.Material3.BodyLarge"><item name="android:fontFamily">monospace</item><item name="fontFamily">monospace</item></style>
+    <style name="TextAppearance.FF.Mono.BodyMedium" parent="TextAppearance.Material3.BodyMedium"><item name="android:fontFamily">monospace</item><item name="fontFamily">monospace</item></style>
+    <style name="TextAppearance.FF.Mono.BodySmall" parent="TextAppearance.Material3.BodySmall"><item name="android:fontFamily">monospace</item><item name="fontFamily">monospace</item></style>
+    <style name="TextAppearance.FF.Mono.LabelLarge" parent="TextAppearance.Material3.LabelLarge"><item name="android:fontFamily">monospace</item><item name="fontFamily">monospace</item></style>
+    <style name="TextAppearance.FF.Mono.LabelMedium" parent="TextAppearance.Material3.LabelMedium"><item name="android:fontFamily">monospace</item><item name="fontFamily">monospace</item></style>
+    <style name="TextAppearance.FF.Mono.LabelSmall" parent="TextAppearance.Material3.LabelSmall"><item name="android:fontFamily">monospace</item><item name="fontFamily">monospace</item></style>
+    <style name="TextAppearance.FF.Pixel.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge"><item name="android:fontFamily">@font/press_start_2p</item><item name="fontFamily">@font/press_start_2p</item><item name="android:textSize">18sp</item><item name="android:letterSpacing">0</item></style>
+    <style name="TextAppearance.FF.Pixel.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium"><item name="android:fontFamily">@font/press_start_2p</item><item name="fontFamily">@font/press_start_2p</item><item name="android:textSize">16sp</item><item name="android:letterSpacing">0</item></style>
+    <style name="TextAppearance.FF.Pixel.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall"><item name="android:fontFamily">@font/press_start_2p</item><item name="fontFamily">@font/press_start_2p</item><item name="android:textSize">14sp</item><item name="android:letterSpacing">0</item></style>
+    <style name="TextAppearance.FF.Pixel.TitleLarge" parent="TextAppearance.Material3.TitleLarge"><item name="android:fontFamily">@font/press_start_2p</item><item name="fontFamily">@font/press_start_2p</item><item name="android:textSize">13sp</item><item name="android:letterSpacing">0</item></style>
+    <style name="TextAppearance.FF.Pixel.TitleMedium" parent="TextAppearance.Material3.TitleMedium"><item name="android:fontFamily">@font/press_start_2p</item><item name="fontFamily">@font/press_start_2p</item><item name="android:textSize">11sp</item><item name="android:letterSpacing">0</item></style>
+</resources>
