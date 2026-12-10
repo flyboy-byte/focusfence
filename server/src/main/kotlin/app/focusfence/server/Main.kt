@@ -784,6 +784,8 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
                 q["device"] == "last" -> "That's your only device. To stop seeing the report, use Stop being their partner."
                 else -> null
             }
+            // It names the partner and their devices: don't leave a copy in a browser's cache.
+            call.response.headers.append("Cache-Control", "no-store")
             val ask = device.unlockRequest?.takeIf { app.focusfence.dns.UnlockAsk.open(it.state, it.askedMs, cfg.now()) && partner.ready }
             // Only what this partner has been told, as /alerts gives it.
             val filterOff = if (!partner.ready) null else

@@ -112,6 +112,7 @@ class PartnerReportActivity : AppCompatActivity() {
         binding.reportWeb.settings.javaScriptEnabled = true
         binding.reportWeb.settings.domStorageEnabled = true
         binding.reportWeb.settings.allowFileAccess = false
+        binding.reportWeb.settings.allowContentAccess = false
         binding.reportWeb.webViewClient = object : android.webkit.WebViewClient() {
             override fun shouldOverrideUrlLoading(view: android.webkit.WebView, req: android.webkit.WebResourceRequest): Boolean {
                 val u = req.url

@@ -7,7 +7,8 @@
     android:background="@drawable/widget_background"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="16dp">
+    android:paddingHorizontal="16dp"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <ImageView
         android:id="@+id/widgetIcon"
@@ -15,7 +16,8 @@
         android:layout_height="28dp"
         android:importantForAccessibility="no"
         android:src="@drawable/ic_alert_circle"
-        android:tint="@color/widget_text" />
+        android:tint="@color/widget_text"
+        tools:ignore="UseAppTint" /> <!-- RemoteViews can't apply app:tint -->
 
     <LinearLayout
         android:layout_width="0dp"

@@ -213,6 +213,7 @@ class ServerTest {
         val listed = http.list(id).partners.single()
         assertEquals("Sam" to "app", listed.name to listed.alertsBy)
         assertEquals(listOf("Pixel 8" to false), listed.devices.map { it.label to it.ready })
+        assertEquals("no-store", http.get("/p/${j.token}").headers["Cache-Control"])
         assertEquals(false, json.decodeFromString(KeyResponse.serializer(), http.get("/p/${j.token}/key?d=${j.deviceId}").bodyAsText()).ready)
 
         // No key id: the phone hasn't said which key it uses, so it isn't asked to seal.

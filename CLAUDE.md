@@ -243,6 +243,14 @@ applied in `FocusFenceApp.onActivityPreCreated`). `dns/SetupStatus` + `ui/SetupR
 with and the Guide shows. `dns/BlockingSummary` feeds the Blocking tab's first screen. Uninstall protection is turned off in
 Android's settings, never in the app. `/v1/name` and `/v1/groups/rename` (server 2.8.0) rename a phone's owner and a group.
 
+### Health, themes, widget, gallery (2026-12-10)
+
+`dns/HomeStatus.overall` is the one answer to "is everything working" (`ui/Health` reads the live state): Home's big
+card and the widget (`ui/StatusWidget`, status and a goal count only) both use it, so broken screen checks are never
+shown as protected. Themes may change corner and gap tokens (`ffTileOuter/Inner/Gap`, `ffHeroCorner`; every theme sets
+all four). Debug builds have a component gallery (`app/src/debug/.../gallery`); `GalleryScreenshotTest` compares it per
+fixed theme (`./gradlew testDebugUnitTest -Proborazzi.record` after an intended change, then look at the pictures).
+
 ### Words only (plan 24)
 
 First run offers screenshots and words, words only, or neither; the sealed report's `checks` field ("filter,shots,words")
