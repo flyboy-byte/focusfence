@@ -1,4 +1,4 @@
-# Handoff (2026-12-09): 4.1.1 released (server 2.8.1)
+# Handoff (2026-12-10): 4.2.0 released (server 2.8.2)
 
 Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 
@@ -6,7 +6,8 @@ Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 
 | | |
 |---|---|
-| Live | app `v4.1.1-accountable` (code 74, `com.flyboybyte.focusfence`), `server-v2.8.1` (protocol 3; level 2 apps still served) |
+| Live | app `v4.2.0-accountable` (code 75, `com.flyboybyte.focusfence`), `server-v2.8.2` (protocol 3; level 2 apps still served) |
+| 4.2.0 | [notes](releases/4.2.0.md): health on Home, three themes, widget, who-sees-what page, screenshot tests, [report-page security review](reviews/2026-12-10-report-page-security.md) |
 | 4.1.1 | [notes](releases/4.1.1.md): goals removable at once and fillable for earlier days, phone-time graph on the report |
 | 4.1.0 | [notes](releases/4.1.0.md): green/red/blank goal days with week arrows, first-run and Guide on/off list, themes, fuller Blocking tab, renaming (server 2.8.0), uninstall-protection row, admin-crash fix, [Samsung audit](audits/2026-12-09-samsung.md) |
 | 4.0.0 | [notes](releases/4.0.0.md): new app ID and name (a new install, fresh start), private-tab alerts in Vanadium |
@@ -23,15 +24,20 @@ about it, or prefers. No times, apps, page descriptions or alert counts from an 
 
 ## Next, in order
 
-1. Install 4.0.0 beside the old app, set it up, remove the old one ([4.0.0's notes](releases/4.0.0.md)). Then the phone checks in [3.8.0's notes](releases/3.8.0.md) (a private tab, Tor, goals, a reply and a cheer, words only). Then use it and take an export. `tools/analyze_logs.py export.zip --detection-scorecard`, `--tiers`, and the
-   "app & connection problems" section. Look for `ver_ms`, `ver_load_fail`, `flag_uncertain`, `alert_batches`, and `shot_scope_skipped` (should stay low since 3.6.1).
+1. The phone checks in [4.2.0's notes](releases/4.2.0.md), then use it and take an export.
+   `tools/analyze_logs.py export.zip --detection-scorecard`, `--tiers`, and the "app & connection problems" section.
 2. Two phones and a browser: [`partner-phone-test.md`](partner-phone-test.md) and the phone checks in the 3.6.0 and
    3.5.0 notes. Include a lost-connection retry, a report key change and a silent phone.
-3. A staged restore with `admin verify-restore-access` ([`../server/README.md`](../server/README.md), Backups).
+3. Restore drill: done 2026-12-10 on a copy of the live data (checks passed). Still to try: a partner opening a report
+   from a restored copy.
 4. Further audits, then work from their findings.
 
 ## Known gaps
 
+- Reinstalling means adding every partner again: partner links are tied to a key that can't leave the phone. Worth
+  scoping before the next change that forces a reinstall.
+- No large-font or screen-reader pass has been done on the screens.
+- Detection misses are unmeasured: [`plans/27-detection-validation.md`](plans/27-detection-validation.md).
 - If the second model can't load, no picture alerts; only a report line says so.
 - What the quiet rules miss is not measured yet: wait for about 10 answered review cards before changing a bar. The 0.80 bar was chosen with a simpler resize than the app uses.
 - The log-counter recovery at start (`data/EventLog.init`) has no test of its own.
