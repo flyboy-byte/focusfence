@@ -258,6 +258,8 @@ class AccountabilityFragment : Fragment() {
     private fun renderGroups() {
         val c = binding.groupsList
         c.removeAllViews()
+        // How-to text is for someone with nothing here yet.
+        binding.groupsHint.visibility = if (groups.isNullOrEmpty()) View.VISIBLE else View.GONE
         for (g in groups.orEmpty()) {
             val names = g.members.joinToString(", ") { if (it.me) getString(R.string.grp_you) else it.name }
             c.addView(row(g.name, getString(R.string.grp_row, g.members.size, g.max, names), getString(R.string.grp_open)) { openGroup(g.id, g.name) })
@@ -307,6 +309,7 @@ class AccountabilityFragment : Fragment() {
         val c = binding.emailPartners
         c.removeAllViews()
         val all = partners ?: return
+        binding.emailHint.visibility = if (all.partners.isEmpty() && all.invites.isEmpty()) View.VISIBLE else View.GONE
         if (all.partners.isEmpty() && all.invites.isEmpty()) {
             c.addView(note(getString(R.string.acc_none)))
             return
@@ -470,6 +473,7 @@ class AccountabilityFragment : Fragment() {
         val c = binding.watchList
         c.removeAllViews()
         val seen = SyncStore.seen(requireContext())
+        binding.watchHint.visibility = if (seen.isEmpty()) View.VISIBLE else View.GONE
         if (seen.isEmpty()) {
             c.addView(note(getString(R.string.acc_none)))
             return

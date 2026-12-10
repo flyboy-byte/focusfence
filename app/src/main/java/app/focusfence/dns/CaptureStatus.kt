@@ -76,5 +76,24 @@ object CaptureStatus {
         return Status(if (warn) Level.WARNING else Level.WORKING, sb.toString())
     }
 
+    /** The word check on its own line, so "nothing found" can't be mistaken for "not checking". Null when it is off. */
+    fun words(on: Boolean, accessibilityOn: Boolean, lastAt: Long, lastApp: String?, ago: (Long) -> String): String? = when {
+        !on -> null
+        !accessibilityOn -> "Words: not being read (accessibility is off)."
+        lastAt == 0L -> "Words: on, nothing read yet."
+        else -> "Words: last read ${ago(lastAt)}" + (lastApp?.let { " in $it" } ?: "") + "."
+    }
+
+    /**
+     * The model that confirms a picture before a partner is alerted. It runs only on a likely finding, so [failed] is
+     * null until it has had a reason to. Null line when pictures aren't scored at all.
+     */
+    fun secondOpinion(shotsOn: Boolean, aiOn: Boolean, failed: Boolean?): String? = when {
+        !shotsOn || !aiOn -> null
+        failed == true -> "Second-opinion model: not running, so partners aren't alerted to pictures."
+        failed == false -> "Second-opinion model: working."
+        else -> "Second-opinion model: not needed yet."
+    }
+
     private fun pct(score: Double?): String = if (score == null) "" else "${(score * 100).toInt()}%"
 }

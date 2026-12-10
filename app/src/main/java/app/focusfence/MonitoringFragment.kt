@@ -137,6 +137,20 @@ class MonitoringFragment : Fragment() {
         ) { t -> android.text.format.DateUtils.getRelativeTimeSpanString(t).toString() }
         binding.captureStatus.text = status.text
         val ctx = requireContext()
+        val ago = { t: Long -> android.text.format.DateUtils.getRelativeTimeSpanString(t).toString() }
+        val (textAt, textPkg) = app.focusfence.data.CaptureStats.lastText(ctx)
+        val extra = listOfNotNull(
+            app.focusfence.dns.CaptureStatus.words(
+                MonitorSettings.textEnabled(ctx), app.focusfence.monitor.Monitor.a11yConnected, textAt,
+                textPkg?.let { app.focusfence.UiUtil.appLabel(ctx, it) }, ago,
+            ),
+            app.focusfence.dns.CaptureStatus.secondOpinion(
+                MonitorSettings.screenshotsEnabled(ctx) && ScreenCapture.available, MonitorSettings.aiEnabled(ctx),
+                app.focusfence.data.CaptureStats.verifierFailed(ctx),
+            ),
+        ).joinToString("\n")
+        binding.checkLines.text = extra
+        binding.checkLines.visibility = if (extra.isEmpty()) View.GONE else View.VISIBLE
         fun attr(a: Int) = com.google.android.material.color.MaterialColors.getColor(binding.statusCard, a)
         val sc = app.focusfence.ui.StatusColors
         val v = binding.statusCard
@@ -167,6 +181,7 @@ class MonitoringFragment : Fragment() {
         binding.statusCard.setCardBackgroundColor(container)
         binding.statusHeadline.setTextColor(if (good) sc.onGoodContainer(v) else fg)
         binding.captureStatus.setTextColor(fg)
+        binding.checkLines.setTextColor(fg)
         binding.reviewHint.setTextColor(muted)
         val nf = java.text.NumberFormat.getIntegerInstance()
         binding.statusCounts.visibility = if (snap.taken > 0) View.VISIBLE else View.GONE

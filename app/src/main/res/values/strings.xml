@@ -803,7 +803,7 @@
     <string name="acc_server_forgot">The server no longer knows this phone (it was reset). Enter an enrollment code under Server to reconnect.</string>
     <!-- Groups (plan 14) -->
     <string name="grp_title">Groups</string>
-    <string name="grp_hint">Up to 6 people who all see each other\'s report. Start one, or join with someone\'s code.</string>
+    <string name="grp_hint">Up to 6 people who all see each other\'s report. Start one, or join with a code under Reports you see.</string>
     <string name="grp_start">Start a group</string>
     <string name="grp_row">%1$d of %2$d · %3$s</string>
     <string name="grp_name_hint">Group name (everyone sees it)</string>

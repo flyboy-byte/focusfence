@@ -34,6 +34,13 @@ object CaptureStats {
     fun blindPkg(c: Context, now: Long): String? =
         prefs(c).let { p -> p.getString("blind_pkg", null)?.takeIf { now - p.getLong("blind_t", 0) < 24 * 3_600_000L } }
 
+    /** When screen text was last read, and where: no words are kept. */
+    fun recordText(c: Context, t: Long, pkg: String) {
+        prefs(c).edit().putLong("text_t", t).putString("text_pkg", pkg).apply()
+    }
+
+    fun lastText(c: Context): Pair<Long, String?> = prefs(c).let { it.getLong("text_t", 0L) to it.getString("text_pkg", null) }
+
     fun recordFailure(c: Context) {
         val p = prefs(c)
         p.edit().putLong("failed", p.getLong("failed", 0) + 1).apply()

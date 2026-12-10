@@ -100,6 +100,8 @@ object TextCapture {
             Monitor.perf.count("text_empty")
             return false
         }
+        // Before the duplicate check: an unchanged screen was still read.
+        app.focusfence.data.CaptureStats.recordText(context, System.currentTimeMillis(), pkg)
         val text = sb.toString().take(maxChars)
         // Dedup keyed by a short digest so near-identical screens collapse.
         if (!deduper.accept(pkg, "text", text.hashCode().toString())) return false

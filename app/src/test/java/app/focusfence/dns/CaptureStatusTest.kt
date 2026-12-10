@@ -2,6 +2,7 @@ package app.focusfence.dns
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class CaptureStatusTest {
@@ -77,5 +78,17 @@ class CaptureStatusTest {
         val broken = d(base.copy(lastShotAt = 1, taken = 1, verifierFailed = true))
         assertEquals(CaptureStatus.Level.WARNING, broken.level)
         assert(broken.text.contains("second model"))
+    }
+
+    @Test fun wordsAndSecondModelEachSayTheirOwnState() {
+        val ago = { _: Long -> "2 min ago" }
+        assertNull(CaptureStatus.words(false, true, 5, "Browser", ago))
+        assertTrue(CaptureStatus.words(true, false, 5, "Browser", ago)!!.contains("not being read"))
+        assertEquals("Words: on, nothing read yet.", CaptureStatus.words(true, true, 0, null, ago))
+        assertEquals("Words: last read 2 min ago in Browser.", CaptureStatus.words(true, true, 5, "Browser", ago))
+        assertNull(CaptureStatus.secondOpinion(shotsOn = false, aiOn = true, failed = true))
+        assertTrue(CaptureStatus.secondOpinion(true, true, true)!!.contains("not running"))
+        assertTrue(CaptureStatus.secondOpinion(true, true, false)!!.contains("working"))
+        assertTrue(CaptureStatus.secondOpinion(true, true, null)!!.contains("not needed yet"))
     }
 }

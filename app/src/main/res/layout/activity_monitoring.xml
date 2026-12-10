@@ -59,6 +59,14 @@
                         android:textAppearance="?attr/textAppearanceBodyMedium" />
 
                     <TextView
+                        android:id="@+id/checkLines"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:visibility="gone" />
+
+                    <TextView
                         android:id="@+id/statusCounts"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
