@@ -88,6 +88,15 @@ object Goals {
         return g.done.count { it in ws..today }
     }
 
+    /**
+     * Today's count, done to due. A goal not done every day is due today only until the week's target is met, unless it
+     * was done today.
+     */
+    fun today(goals: List<Goal>, today: Long): Pair<Int, Int> {
+        val due = goals.filter { it.daily || !weekMet(it, today) || today in it.done }
+        return due.count { today in it.done } to due.size
+    }
+
     fun weekMet(g: Goal, today: Long) = weekCount(g, today) >= g.perWeek
 
     /**

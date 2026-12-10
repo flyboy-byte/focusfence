@@ -893,4 +893,18 @@
     <string name="onb_battery_action">Keep it running</string>
     <string name="acc_server_how">No server? How to get one</string>
     <string name="acc_server_how_url" translatable="false">https://github.com/flyboy-byte/focusfence#running-your-own-server</string>
+    <string name="privacy_title">Who sees what</string>
+    <string name="privacy_phone_title">Stays on this phone</string>
+    <string name="privacy_phone">Your block list, logs, screen text and screenshots. They leave only if you export them. Android backup is off. Password, PIN and code fields are never read.</string>
+    <string name="privacy_partners_title">What your partners get</string>
+    <string name="privacy_partners">A report encrypted on this phone, which only they can open: what was blocked, app time, sites, protection on or off, and your goals. A flagged screenshot, or one you send, shrunk to 48 pixels. Alerts such as “filter turned off” or “phone went silent”.</string>
+    <string name="privacy_server_title">What the server can read</string>
+    <string name="privacy_server">Who partners whom (names, groups, and email addresses for email invites), the text of alerts (never a site name), your partners’ fixed replies, and when this phone checks in. It cannot open reports or reply notes. It keeps reports 9 days and alerts 14 days.</string>
+    <string name="privacy_stop_title">Taking access back</string>
+    <string name="privacy_stop">Remove a partner on the Partners tab, or leave a group. Your phone then makes a new report key, so they can’t open later reports. What they already saw stays seen.</string>
+    <string name="privacy_full">Full privacy page</string>
+    <string name="privacy_url" translatable="false">https://flyboy-byte.github.io/focusfence/privacy.html</string>
+    <string name="widget_description">Whether protection is working, and today\'s goals.</string>
+    <string name="widget_goals">Goals %1$d of %2$d today</string>
+    <string name="widget_no_goals">No goals yet</string>
 </resources>

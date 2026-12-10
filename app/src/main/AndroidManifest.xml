@@ -105,6 +105,10 @@
             android:exported="false"
             android:parentActivityName=".MainActivity" />
         <activity
+            android:name=".PrivacyActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+        <activity
             android:name=".StatsActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
@@ -152,6 +156,17 @@
         <receiver
             android:name=".monitor.AutoShareNoteReceiver"
             android:exported="false" />
+
+        <receiver
+            android:name=".ui.StatusWidget"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/status_widget" />
+        </receiver>
 
         <!-- Partner invites open in the app (LinkActivity) through the invite page's "Open in the app" button
              (focusfence://join). It works the same on every server: no server is built into the app. -->

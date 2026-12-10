@@ -153,4 +153,13 @@ class GoalsTest {
         assertEquals("after a red day, a new run", thu, Goals.runStart(g.copy(done = g.done - (thu - 1), missed = setOf(thu - 1)), thu))
         assertNull(Goals.runStart(g.copy(done = emptySet()), thu))
     }
+
+    @Test fun todaysCountLeavesOutAWeeklyGoalAlreadyMet() {
+        val thu = 20_000L
+        val daily = Goal("a", "Walk", 7, thu - 10, done = setOf(thu))
+        val metThisWeek = Goal("b", "Gym", 1, thu - 10, done = setOf(thu - 1))
+        val (done, due) = Goals.today(listOf(daily, metThisWeek), thu)
+        assertEquals(1, done)
+        assertEquals(if (Goals.weekMet(metThisWeek, thu)) 1 else 2, due)
+    }
 }

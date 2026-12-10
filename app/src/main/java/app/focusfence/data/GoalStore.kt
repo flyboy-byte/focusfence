@@ -26,6 +26,7 @@ object GoalStore {
 
     private fun save(ctx: Context, goals: List<Goal>) {
         prefs(ctx).edit().putString(KEY, goals.joinToString(RS.toString()) { Goals.encode(it) }).apply()
+        app.focusfence.ui.StatusWidget.refresh(ctx.applicationContext)
     }
 
     fun get(ctx: Context, id: String) = all(ctx).firstOrNull { it.id == id }

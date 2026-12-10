@@ -258,16 +258,14 @@ class HomeFragment : Fragment() {
         val b = _binding ?: return
         val goals = app.focusfence.data.GoalStore.all(requireContext())
         val today = app.focusfence.data.GoalStore.today()
-        // Goals not done every day count as due today only until the week's target is met.
-        val due = goals.filter { it.daily || !app.focusfence.dns.Goals.weekMet(it, today) || today in it.done }
-        val done = due.count { today in it.done }
+        val (done, due) = app.focusfence.dns.Goals.today(goals, today)
         b.goalsStatusText.text = when {
             goals.isEmpty() -> getString(R.string.home_goals_none)
-            due.isEmpty() || done == due.size -> getString(R.string.home_goals_all_done)
-            else -> getString(R.string.home_goals_today, done, due.size)
+            done == due -> getString(R.string.home_goals_all_done)
+            else -> getString(R.string.home_goals_today, done, due)
         }
         b.goalsActionButton.setText(if (goals.isEmpty()) R.string.home_goals_add else R.string.home_goals_open)
-        val allDone = goals.isNotEmpty() && (due.isEmpty() || done == due.size)
+        val allDone = goals.isNotEmpty() && done == due
         b.goalsIcon.imageTintList = android.content.res.ColorStateList.valueOf(
             if (allDone) app.focusfence.ui.StatusColors.good(b.goalsIcon)
             else com.google.android.material.color.MaterialColors.getColor(b.goalsIcon, com.google.android.material.R.attr.colorOnSurfaceVariant))

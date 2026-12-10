@@ -439,6 +439,7 @@ object Monitor {
         }
         // Last, so the change is recorded before it is repaired.
         if (ready) safely("vpn keeper") { VpnKeeper.check(context) }
+        safely("widget") { app.focusfence.ui.StatusWidget.refresh(context) }
     }
 
     private inline fun safely(what: String, block: () -> Unit) {

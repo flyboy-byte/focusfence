@@ -1105,6 +1105,7 @@ class DnsVpnService : VpnService() {
 
     private fun broadcastState() {
         sendBroadcast(Intent(ACTION_STATE_CHANGED).setPackage(packageName))
+        app.focusfence.ui.StatusWidget.refresh(applicationContext)
     }
 
     private fun buildNotification(): Notification {

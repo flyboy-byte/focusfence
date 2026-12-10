@@ -95,6 +95,7 @@ class SettingsFragment : Fragment() {
 
         // About
         row(b.rowGuide, R.string.settings_guide, null) { open(app.focusfence.SetupActivity::class.java) }
+        row(b.rowPrivacy, R.string.privacy_title, null) { open(app.focusfence.PrivacyActivity::class.java) }
         row(b.rowAbout, R.string.about_title, null) { showAbout() }
         row(b.rowBug, R.string.feedback_title, R.string.feedback_summary) { chooseFeedback() }
         row(b.rowGithub, R.string.github_title, null) {
