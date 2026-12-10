@@ -486,6 +486,9 @@
     <string name="hero_on">Protected</string>
     <string name="hero_off">Not protected</string>
     <string name="hero_problem">Needs attention</string>
+    <string name="hero_checks">Checks not working</string>
+    <string name="hero_checks_sub">Websites are filtered, but screen checks aren\'t running. Tap to fix.</string>
+    <string name="hero_switch_label">Website filter</string>
     <string name="monitor_section_capture">What it checks</string>
     <string name="restricted_settings_hint">Switch greyed out, or "Restricted setting"? Android 13+ blocks this for apps not from the Play Store until you allow it: tap App info below → ⋮ (top right) → Allow restricted settings, then come back and turn it on.</string>
     <string name="open_app_info">App info</string>
@@ -651,6 +654,9 @@
     <string name="theme_terminal">Terminal</string>
     <string name="theme_8bit">8-bit</string>
     <string name="theme_neon">80s neon</string>
+    <string name="theme_nord">Nord</string>
+    <string name="theme_amoled">Black (AMOLED)</string>
+    <string name="theme_paper">Paper</string>
     <string name="theme_preview_desc">%1$s theme preview</string>
     <!-- Blocking tab, first screen (plan 25 item 7) -->
     <string name="blocking_glance_title">What\'s blocked</string>
@@ -675,6 +681,7 @@
     <string name="today_count">%1$d sites stopped</string>
     <string name="today_top">Most: %1$s</string>
     <string name="use_title">Where your time went today</string>
+    <string name="use_need_title">See app time</string>
     <string name="use_limit">Limit</string>
     <string name="use_need_access">Allow usage access to see which apps take your time. Tap to open Android\'s settings.</string>
     <string name="use_none">No app has had a minute yet today.</string>

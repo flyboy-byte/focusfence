@@ -8,7 +8,7 @@ import app.focusfence.R
 
 /**
  * The app's looks (plan 25 item 6). [WALLPAPER] is the Material You colours from the phone's wallpaper (the app's own
- * green below Android 12); the others are fixed retro palettes in `colors_retro.xml` / `themes_retro.xml`.
+ * green below Android 12); the others are fixed palettes in `colors_retro.xml` / `themes_retro.xml`.
  *
  * Adding a theme later = a palette block in `colors_retro.xml`, a style in `themes_retro.xml` (copy one), and one entry
  * here with its four preview colours; `ThemePaletteTest` then checks the palette's contrast. State colours must keep
@@ -28,7 +28,13 @@ enum class AppTheme(
     EIGHT_BIT("8bit", R.string.theme_8bit, R.style.Theme_FocusFence_EightBit,
         intArrayOf(R.color.bit_surface, R.color.bit_primary, R.color.bit_tertiary, R.color.bit_error)),
     NEON("neon", R.string.theme_neon, R.style.Theme_FocusFence_Neon,
-        intArrayOf(R.color.neon_surface, R.color.neon_primary, R.color.neon_tertiary, R.color.neon_error));
+        intArrayOf(R.color.neon_surface, R.color.neon_primary, R.color.neon_tertiary, R.color.neon_error)),
+    NORD("nord", R.string.theme_nord, R.style.Theme_FocusFence_Nord,
+        intArrayOf(R.color.nord_surface, R.color.nord_primary, R.color.nord_tertiary, R.color.nord_error)),
+    AMOLED("amoled", R.string.theme_amoled, R.style.Theme_FocusFence_Amoled,
+        intArrayOf(R.color.amoled_surface, R.color.amoled_primary, R.color.amoled_tertiary, R.color.amoled_error)),
+    PAPER("paper", R.string.theme_paper, R.style.Theme_FocusFence_Paper,
+        intArrayOf(R.color.paper_surface, R.color.paper_primary, R.color.paper_tertiary, R.color.paper_error));
 
     companion object {
         /**

@@ -34,4 +34,19 @@ object HomeStatus {
         shots && verifierFailed -> Checks.NO_PICTURE_ALERTS
         else -> Checks.ON
     }
+
+    /** What the whole app is doing, for Home's big card and the widget. */
+    enum class Overall { PROTECTED, CHECKS_BROKEN, FILTER_PROBLEM, OFF }
+
+    /**
+     * A filter that is off or failing outranks everything. Checks the owner turned off, or a phone too old for them,
+     * are a choice or a fact, not a fault; any other state than [Checks.ON] means something they asked for isn't
+     * happening, so the card mustn't say all is well.
+     */
+    fun overall(running: Boolean, filterProblem: Boolean, checks: Checks): Overall = when {
+        !running -> Overall.OFF
+        filterProblem -> Overall.FILTER_PROBLEM
+        checks == Checks.ON || checks == Checks.OFF || checks == Checks.UNSUPPORTED -> Overall.PROTECTED
+        else -> Overall.CHECKS_BROKEN
+    }
 }

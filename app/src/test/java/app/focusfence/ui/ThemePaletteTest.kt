@@ -25,8 +25,8 @@ class ThemePaletteTest {
         return (hi + 0.05) / (lo + 0.05)
     }
 
-    @Test fun thereAreThreeRetroThemes() {
-        assertTrue(themes.toString(), themes.containsAll(listOf("terminal", "bit", "neon")))
+    @Test fun everyThemeHasAPalette() {
+        assertTrue(themes.toString(), themes.containsAll(listOf("terminal", "bit", "neon", "nord", "amoled", "paper")))
     }
 
     @Test fun textIsReadableOnItsBackground() {
@@ -56,6 +56,16 @@ class ThemePaletteTest {
             for (i in s.indices) for (j in i + 1 until s.size) {
                 assertTrue("$t: ${s[i]} and ${s[j]} are too close", distance(s[i], s[j]) > 120)
             }
+        }
+    }
+
+    /** Every theme must set every shape token, or a screen inflated under it crashes. */
+    @Test fun everyThemeSetsEveryShapeToken() {
+        val styles = File("src/main/res").walk().filter { it.name.startsWith("themes") && it.extension == "xml" }.joinToString("") { it.readText() }
+        val blocks = Regex("""<style name="Theme\.FocusFence[\w.]*"[^>]*>(.*?)</style>""", RegexOption.DOT_MATCHES_ALL).findAll(styles).toList()
+        assertTrue("${blocks.size}", blocks.size >= 7)
+        for (b in blocks) for (token in listOf("ffTileOuter", "ffTileInner", "ffTileGap", "ffHeroCorner")) {
+            assertTrue("${b.value.substringBefore('>')}> lacks shape token $token", token in b.groupValues[1])
         }
     }
 

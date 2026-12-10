@@ -3,6 +3,12 @@
      tertiary = needs you, error = broken) keep their meaning. Applied by FocusFenceApp through ui/AppTheme. -->
 <resources>
     <style name="Theme.FocusFence.Terminal" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="ffTileOuter">4dp</item>
+        <item name="ffTileInner">2dp</item>
+        <item name="ffTileGap">2dp</item>
+        <item name="ffHeroCorner">4dp</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.FF.R4</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.FF.R4</item>
         <item name="materialCardViewStyle">@style/Widget.Material3.CardView.Filled</item>
         <item name="colorSurface">@color/terminal_surface</item>
         <item name="colorSurfaceDim">@color/terminal_surface</item>
@@ -60,6 +66,12 @@
         <item name="textAppearanceLabelSmall">@style/TextAppearance.FF.Mono.LabelSmall</item>
     </style>
     <style name="Theme.FocusFence.EightBit" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="ffTileOuter">0dp</item>
+        <item name="ffTileInner">0dp</item>
+        <item name="ffTileGap">4dp</item>
+        <item name="ffHeroCorner">0dp</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.FF.R0</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.FF.R0</item>
         <item name="materialCardViewStyle">@style/Widget.Material3.CardView.Filled</item>
         <item name="colorSurface">@color/bit_surface</item>
         <item name="colorSurfaceDim">@color/bit_surface</item>
@@ -107,6 +119,12 @@
         <item name="textAppearanceTitleMedium">@style/TextAppearance.FF.Pixel.TitleMedium</item>
     </style>
     <style name="Theme.FocusFence.Neon" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="ffTileOuter">16dp</item>
+        <item name="ffTileInner">4dp</item>
+        <item name="ffTileGap">3dp</item>
+        <item name="ffHeroCorner">18dp</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.FF.R16</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.FF.R16</item>
         <item name="materialCardViewStyle">@style/Widget.Material3.CardView.Filled</item>
         <item name="colorSurface">@color/neon_surface</item>
         <item name="colorSurfaceDim">@color/neon_surface</item>
@@ -148,6 +166,150 @@
         <item name="android:navigationBarColor">@color/neon_surface</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
+    <style name="Theme.FocusFence.Nord" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="ffTileOuter">12dp</item>
+        <item name="ffTileInner">4dp</item>
+        <item name="ffTileGap">2dp</item>
+        <item name="ffHeroCorner">16dp</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.FF.R12</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.FF.R12</item>
+        <item name="materialCardViewStyle">@style/Widget.Material3.CardView.Filled</item>
+        <item name="colorSurface">@color/nord_surface</item>
+        <item name="colorSurfaceDim">@color/nord_surface</item>
+        <item name="colorSurfaceBright">@color/nord_surfaceHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/nord_surface</item>
+        <item name="colorSurfaceContainerLow">@color/nord_surfaceLow</item>
+        <item name="colorSurfaceContainer">@color/nord_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/nord_surfaceHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/nord_surfaceHighest</item>
+        <item name="colorSurfaceVariant">@color/nord_surfaceHigh</item>
+        <item name="colorOnSurface">@color/nord_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/nord_onSurfaceVariant</item>
+        <item name="colorOutline">@color/nord_outline</item>
+        <item name="colorOutlineVariant">@color/nord_outlineVariant</item>
+        <item name="colorPrimary">@color/nord_primary</item>
+        <item name="colorOnPrimary">@color/nord_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/nord_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/nord_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/nord_secondary</item>
+        <item name="colorOnSecondary">@color/nord_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/nord_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/nord_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/nord_tertiary</item>
+        <item name="colorOnTertiary">@color/nord_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/nord_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/nord_onTertiaryContainer</item>
+        <item name="colorError">@color/nord_error</item>
+        <item name="colorOnError">@color/nord_onError</item>
+        <item name="colorErrorContainer">@color/nord_errorContainer</item>
+        <item name="colorOnErrorContainer">@color/nord_onErrorContainer</item>
+        <item name="colorSurfaceInverse">@color/nord_inverseSurface</item>
+        <item name="colorOnSurfaceInverse">@color/nord_inverseOnSurface</item>
+        <item name="colorPrimaryInverse">@color/nord_inversePrimary</item>
+        <item name="android:colorBackground">@color/nord_surface</item>
+        <item name="colorOnBackground">@color/nord_onSurface</item>
+        <item name="colorPrimaryDark">@color/nord_surface</item>
+        <item name="colorAccent">@color/nord_primary</item>
+        <item name="android:statusBarColor">@color/nord_surface</item>
+        <item name="android:navigationBarColor">@color/nord_surface</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <style name="Theme.FocusFence.Amoled" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="ffTileOuter">24dp</item>
+        <item name="ffTileInner">6dp</item>
+        <item name="ffTileGap">2dp</item>
+        <item name="ffHeroCorner">28dp</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.FF.R24</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.FF.R24</item>
+        <item name="materialCardViewStyle">@style/Widget.Material3.CardView.Filled</item>
+        <item name="colorSurface">@color/amoled_surface</item>
+        <item name="colorSurfaceDim">@color/amoled_surface</item>
+        <item name="colorSurfaceBright">@color/amoled_surfaceHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/amoled_surface</item>
+        <item name="colorSurfaceContainerLow">@color/amoled_surfaceLow</item>
+        <item name="colorSurfaceContainer">@color/amoled_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/amoled_surfaceHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/amoled_surfaceHighest</item>
+        <item name="colorSurfaceVariant">@color/amoled_surfaceHigh</item>
+        <item name="colorOnSurface">@color/amoled_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/amoled_onSurfaceVariant</item>
+        <item name="colorOutline">@color/amoled_outline</item>
+        <item name="colorOutlineVariant">@color/amoled_outlineVariant</item>
+        <item name="colorPrimary">@color/amoled_primary</item>
+        <item name="colorOnPrimary">@color/amoled_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/amoled_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/amoled_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/amoled_secondary</item>
+        <item name="colorOnSecondary">@color/amoled_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/amoled_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/amoled_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/amoled_tertiary</item>
+        <item name="colorOnTertiary">@color/amoled_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/amoled_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/amoled_onTertiaryContainer</item>
+        <item name="colorError">@color/amoled_error</item>
+        <item name="colorOnError">@color/amoled_onError</item>
+        <item name="colorErrorContainer">@color/amoled_errorContainer</item>
+        <item name="colorOnErrorContainer">@color/amoled_onErrorContainer</item>
+        <item name="colorSurfaceInverse">@color/amoled_inverseSurface</item>
+        <item name="colorOnSurfaceInverse">@color/amoled_inverseOnSurface</item>
+        <item name="colorPrimaryInverse">@color/amoled_inversePrimary</item>
+        <item name="android:colorBackground">@color/amoled_surface</item>
+        <item name="colorOnBackground">@color/amoled_onSurface</item>
+        <item name="colorPrimaryDark">@color/amoled_surface</item>
+        <item name="colorAccent">@color/amoled_primary</item>
+        <item name="android:statusBarColor">@color/amoled_surface</item>
+        <item name="android:navigationBarColor">@color/amoled_surface</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <style name="Theme.FocusFence.Paper" parent="Theme.Material3.Light.NoActionBar">
+        <item name="ffTileOuter">10dp</item>
+        <item name="ffTileInner">3dp</item>
+        <item name="ffTileGap">2dp</item>
+        <item name="ffHeroCorner">12dp</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.FF.R10</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.FF.R10</item>
+        <item name="materialCardViewStyle">@style/Widget.Material3.CardView.Filled</item>
+        <item name="colorSurface">@color/paper_surface</item>
+        <item name="colorSurfaceDim">@color/paper_surface</item>
+        <item name="colorSurfaceBright">@color/paper_surfaceHighest</item>
+        <item name="colorSurfaceContainerLowest">@color/paper_surface</item>
+        <item name="colorSurfaceContainerLow">@color/paper_surfaceLow</item>
+        <item name="colorSurfaceContainer">@color/paper_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/paper_surfaceHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/paper_surfaceHighest</item>
+        <item name="colorSurfaceVariant">@color/paper_surfaceHigh</item>
+        <item name="colorOnSurface">@color/paper_onSurface</item>
+        <item name="colorOnSurfaceVariant">@color/paper_onSurfaceVariant</item>
+        <item name="colorOutline">@color/paper_outline</item>
+        <item name="colorOutlineVariant">@color/paper_outlineVariant</item>
+        <item name="colorPrimary">@color/paper_primary</item>
+        <item name="colorOnPrimary">@color/paper_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/paper_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/paper_onPrimaryContainer</item>
+        <item name="colorSecondary">@color/paper_secondary</item>
+        <item name="colorOnSecondary">@color/paper_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/paper_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/paper_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/paper_tertiary</item>
+        <item name="colorOnTertiary">@color/paper_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/paper_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/paper_onTertiaryContainer</item>
+        <item name="colorError">@color/paper_error</item>
+        <item name="colorOnError">@color/paper_onError</item>
+        <item name="colorErrorContainer">@color/paper_errorContainer</item>
+        <item name="colorOnErrorContainer">@color/paper_onErrorContainer</item>
+        <item name="colorSurfaceInverse">@color/paper_inverseSurface</item>
+        <item name="colorOnSurfaceInverse">@color/paper_inverseOnSurface</item>
+        <item name="colorPrimaryInverse">@color/paper_inversePrimary</item>
+        <item name="android:colorBackground">@color/paper_surface</item>
+        <item name="colorOnBackground">@color/paper_onSurface</item>
+        <item name="colorPrimaryDark">@color/paper_surface</item>
+        <item name="colorAccent">@color/paper_primary</item>
+        <item name="android:statusBarColor">@color/paper_surface</item>
+        <item name="android:navigationBarColor">@color/paper_surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
     <style name="TextAppearance.FF.Mono.DisplayLarge" parent="TextAppearance.Material3.DisplayLarge"><item name="android:fontFamily">monospace</item><item name="fontFamily">monospace</item></style>
     <style name="TextAppearance.FF.Mono.DisplayMedium" parent="TextAppearance.Material3.DisplayMedium"><item name="android:fontFamily">monospace</item><item name="fontFamily">monospace</item></style>
     <style name="TextAppearance.FF.Mono.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall"><item name="android:fontFamily">monospace</item><item name="fontFamily">monospace</item></style>
@@ -168,4 +330,10 @@
     <style name="TextAppearance.FF.Pixel.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall"><item name="android:fontFamily">@font/press_start_2p</item><item name="fontFamily">@font/press_start_2p</item><item name="android:textSize">14sp</item><item name="android:letterSpacing">0</item></style>
     <style name="TextAppearance.FF.Pixel.TitleLarge" parent="TextAppearance.Material3.TitleLarge"><item name="android:fontFamily">@font/press_start_2p</item><item name="fontFamily">@font/press_start_2p</item><item name="android:textSize">13sp</item><item name="android:letterSpacing">0</item></style>
     <style name="TextAppearance.FF.Pixel.TitleMedium" parent="TextAppearance.Material3.TitleMedium"><item name="android:fontFamily">@font/press_start_2p</item><item name="fontFamily">@font/press_start_2p</item><item name="android:textSize">11sp</item><item name="android:letterSpacing">0</item></style>
+    <style name="ShapeAppearance.FF.R0" parent=""><item name="cornerFamily">rounded</item><item name="cornerSize">0dp</item></style>
+    <style name="ShapeAppearance.FF.R4" parent=""><item name="cornerFamily">rounded</item><item name="cornerSize">4dp</item></style>
+    <style name="ShapeAppearance.FF.R10" parent=""><item name="cornerFamily">rounded</item><item name="cornerSize">10dp</item></style>
+    <style name="ShapeAppearance.FF.R12" parent=""><item name="cornerFamily">rounded</item><item name="cornerSize">12dp</item></style>
+    <style name="ShapeAppearance.FF.R16" parent=""><item name="cornerFamily">rounded</item><item name="cornerSize">16dp</item></style>
+    <style name="ShapeAppearance.FF.R24" parent=""><item name="cornerFamily">rounded</item><item name="cornerSize">24dp</item></style>
 </resources>

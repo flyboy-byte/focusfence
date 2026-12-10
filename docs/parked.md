@@ -19,6 +19,9 @@ Rejections that are permanent (rather than parked) live in `DECISIONS.md`.
 
 *Parked 2026-08-15. Raised by: the adult-content work (D-016, W14).*
 
+> **Superseded in part (noted 2026-12-10).** Optional on-device screenshot and screen-text checks ship today (D-025, D-037,
+> plan 17). The text below is the 2026-08-15 reasoning, kept as history; it is not current policy. Still true: Focus Fence blocks whole domains and paths, not parts of a feed.
+
 **What it is.** Reddit, X, TikTok, YouTube, Telegram, Discord and Imgur serve the content a user
 wants blocked from exactly the same hostnames as the content they don't. A domain list can only
 answer "all of reddit.com or none of it."
@@ -64,6 +67,9 @@ immediately. If it doesn't, it stays parked permanently and the UI should never 
 ## P-003 — Content inspection of any kind
 
 *Parked 2026-08-15 — effectively permanent; see D-016.*
+
+> **Superseded in part (noted 2026-12-10).** Optional on-device screenshot and screen-text checks ship today (D-025, D-037,
+> plan 17). The text below is the 2026-08-15 reasoning, kept as history; it is not current policy. Still parked: TLS inspection, full traffic routing and a scanning proxy.
 
 TLS/SNI inspection, full traffic routing, on-device image or text classification, a content-scanning
 proxy, keyword filtering. Recorded here because it is the most commonly suggested "obvious next

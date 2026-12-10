@@ -123,7 +123,7 @@
             android:id="@+id/heroCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="28dp"
+            app:cardCornerRadius="?attr/ffHeroCorner"
             app:contentPadding="20dp">
 
             <LinearLayout
@@ -177,11 +177,28 @@
                             android:textAppearance="?attr/textAppearanceBodyMedium" />
                     </LinearLayout>
 
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/vpnSwitch"
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:contentDescription="@string/blocking_switch_label" />
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical">
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/vpnSwitch"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/hero_switch_label" />
+
+                        <TextView
+                            android:id="@+id/vpnSwitchLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:importantForAccessibility="no"
+                            android:maxWidth="96dp"
+                            android:gravity="center_horizontal"
+                            android:text="@string/hero_switch_label"
+                            android:textAppearance="?attr/textAppearanceLabelSmall" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <!-- One plain line of numbers while the filter runs (it was three tiles: too dashboard). -->

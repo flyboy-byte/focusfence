@@ -201,9 +201,6 @@ class BlocklistFragment : Fragment() {
             )
         )
 
-        // Obvious on purpose (maintainer's call, 2026-11-25): what got blocked, sites and trackers.
-        rows.add(Row.Action("history", getString(R.string.history_open)))
-
         rows.add(Row.Section(SECTION_SITES, getString(R.string.blocking_sites), getString(R.string.blocking_add_site)))
         if (rules.isEmpty()) rows.add(Row.Hint(getString(R.string.blocking_sites_empty), "sites_empty"))
         // Group headings only help when there's more than one kind of rule.
@@ -246,12 +243,14 @@ class BlocklistFragment : Fragment() {
                 }
             }
         }
+        activityRows(context, rows)
+        // Obvious on purpose (maintainer's call, 2026-11-25): what got blocked, sites and trackers.
+        rows.add(rows.indexOfFirst { it is Row.Section && it.key == "usage" }, Row.Action("history", getString(R.string.history_open)))
         return rows
     }
 
     /**
-     * The first screen (plan 25 item 7): what is blocked, a field to block more, what is left today, what got blocked,
-     * and where the time went. [BlockingSummary] decides every number; this only words and orders them.
+     * The first screen (plan 25 item 7): what is blocked, a field to block more and what is left today. [BlockingSummary] decides every number; this only words and orders them.
      */
     private fun topRows(context: android.content.Context, rows: MutableList<Row>, rules: List<BlockRule>, dayKey: String) {
         // The core lists (adult, bypass) are always on; any other list that is on is a "more list".
@@ -265,7 +264,6 @@ class BlocklistFragment : Fragment() {
             getString(R.string.blocking_glance_sites, g.sites),
             getString(R.string.blocking_glance_apps, g.apps),
         ).filterNotNull()
-        rows.add(Row.Section("glance", getString(R.string.blocking_glance_title), addLabel = null))
         rows.add(Row.Card("categories", getString(R.string.blocking_glance_title), parts.joinToString(" · ")))
         rows.add(Row.QuickAdd)
 
@@ -290,7 +288,11 @@ class BlocklistFragment : Fragment() {
             }
             rows.add(Row.Card("left", getString(R.string.left_title), lines.joinToString("\n")))
         }
+    }
 
+    /** What got blocked and where the time went: below the rules, which are what this tab is for. */
+    private fun activityRows(context: android.content.Context, rows: MutableList<Row>) {
+        val zone = java.time.ZoneId.systemDefault()
         history?.let { h ->
             val today = java.time.LocalDate.now(zone)
             val t = BlockingSummary.blockedToday(h, today.atStartOfDay(zone).toInstant().toEpochMilli(), today.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli())
@@ -302,7 +304,7 @@ class BlocklistFragment : Fragment() {
         rows.add(Row.Section("usage", getString(R.string.use_title), addLabel = null))
         val u = usage
         if (!app.focusfence.monitor.UsageCollector.hasAccess(context)) {
-            rows.add(Row.Card("usage_access", getString(R.string.use_title), getString(R.string.use_need_access)))
+            rows.add(Row.Card("usage_access", getString(R.string.use_need_title), getString(R.string.use_need_access)))
         } else if (u != null) {
             val mine = setOf(context.packageName)
             val top = BlockingSummary.topApps(u, mine)

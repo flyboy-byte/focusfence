@@ -1,5 +1,6 @@
 package app.focusfence.ui
 
+import app.focusfence.dns.HomeStatus
 import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -177,30 +178,53 @@ class HomeFragment : Fragment() {
         val context = context ?: return
         val running = DnsVpnService.isRunning
         if (b.vpnSwitch.isChecked != running) b.vpnSwitch.isChecked = running
-        // A filter problem (bypassed, lockdown, failing) shows as "not protected"
-        // too: the hero must never look green while filtering isn't working.
-        val problem = running && DnsVpnService.health !in setOf("ok", "offline")
-        val good = running && !problem
+        // A filter problem (bypassed, lockdown, failing) or broken screen checks must never look green.
+        val overall = Health.overall(context)
+        val problem = overall == HomeStatus.Overall.FILTER_PROBLEM
+        val broken = overall == HomeStatus.Overall.CHECKS_BROKEN
+        val good = overall == HomeStatus.Overall.PROTECTED
         b.heroTitle.setText(
-            when {
-                good -> R.string.hero_on
-                problem -> R.string.hero_problem
-                else -> R.string.hero_off
+            when (overall) {
+                HomeStatus.Overall.PROTECTED -> R.string.hero_on
+                HomeStatus.Overall.CHECKS_BROKEN -> R.string.hero_checks
+                HomeStatus.Overall.FILTER_PROBLEM -> R.string.hero_problem
+                HomeStatus.Overall.OFF -> R.string.hero_off
             }
         )
         b.statusText.text = when {
             !running -> getString(R.string.status_inactive)
             problem -> getString(R.string.home_hero_problem_sub)
+            broken -> getString(R.string.hero_checks_sub)
             StrictStore.state(context) is StrictLock.State.Off -> getString(R.string.home_hero_on_sub)
             else -> getString(R.string.home_hero_on_strict_sub)
         }
         fun attr(a: Int) = com.google.android.material.color.MaterialColors.getColor(b.heroCard, a)
         val v = b.heroCard
-        val container = if (good) StatusColors.goodContainer(v) else attr(com.google.android.material.R.attr.colorErrorContainer)
-        val onContainer = if (good) StatusColors.onGoodContainer(v) else attr(com.google.android.material.R.attr.colorOnErrorContainer)
-        val muted = if (good) StatusColors.goodContainerMuted(v) else attr(com.google.android.material.R.attr.colorOnErrorContainer)
-        val accent = if (good) attr(androidx.appcompat.R.attr.colorPrimary) else attr(androidx.appcompat.R.attr.colorError)
-        val onAccent = if (good) attr(com.google.android.material.R.attr.colorOnPrimary) else attr(com.google.android.material.R.attr.colorOnError)
+        // Three looks: working (primary), needs you (tertiary), off or failing (error).
+        val container = when {
+            good -> StatusColors.goodContainer(v)
+            broken -> attr(com.google.android.material.R.attr.colorTertiaryContainer)
+            else -> attr(com.google.android.material.R.attr.colorErrorContainer)
+        }
+        val onContainer = when {
+            good -> StatusColors.onGoodContainer(v)
+            broken -> attr(com.google.android.material.R.attr.colorOnTertiaryContainer)
+            else -> attr(com.google.android.material.R.attr.colorOnErrorContainer)
+        }
+        val muted = if (good) StatusColors.goodContainerMuted(v) else onContainer
+        val accent = when {
+            good -> attr(androidx.appcompat.R.attr.colorPrimary)
+            broken -> attr(com.google.android.material.R.attr.colorTertiary)
+            else -> attr(androidx.appcompat.R.attr.colorError)
+        }
+        val onAccent = when {
+            good -> attr(com.google.android.material.R.attr.colorOnPrimary)
+            broken -> attr(com.google.android.material.R.attr.colorOnTertiary)
+            else -> attr(com.google.android.material.R.attr.colorOnError)
+        }
+        b.vpnSwitchLabel.setTextColor(onContainer)
+        v.setOnClickListener(if (broken) View.OnClickListener { startActivity(Intent(context, MonitoringActivity::class.java)) } else null)
+        v.isClickable = broken
         b.heroCard.setCardBackgroundColor(container)
         b.heroTitle.setTextColor(onContainer)
         b.statusText.setTextColor(muted)
@@ -346,15 +370,7 @@ class HomeFragment : Fragment() {
 
         val shots = MonitorSettings.screenshotsEnabled(context)
         val text = MonitorSettings.textEnabled(context)
-        val snap = app.focusfence.data.CaptureStats.snapshot(context)
-        val checks = app.focusfence.dns.HomeStatus.checks(
-            shots, text, app.focusfence.monitor.ScreenCapture.available, UiUtil.isUrlFilterEnabled(context),
-            app.focusfence.monitor.Monitor.a11yConnected,
-            MonitorSettings.watchMode(context) == app.focusfence.dns.WatchScope.Mode.ALL || MonitorSettings.watchedApps(context).isNotEmpty(),
-            // As on the Checks screen: failures at least as many as pictures taken.
-            snap.failed > 0 && snap.failed >= snap.taken,
-            MonitorSettings.aiEnabled(context) && app.focusfence.data.CaptureStats.verifierFailed(context) == true,
-        )
+        val checks = Health.checks(context)
         row(
             R.string.home_row_monitoring,
             when (checks) {

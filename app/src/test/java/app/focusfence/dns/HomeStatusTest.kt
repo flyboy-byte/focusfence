@@ -33,4 +33,17 @@ class HomeStatusTest {
         assertEquals(Checks.NO_PICTURE_ALERTS, HomeStatus.checks(true, false, true, true, true, true, false, true))
         assertEquals(Checks.ON, HomeStatus.checks(false, true, true, true, true, true, false, true)) // text only
     }
+
+    @Test fun brokenChecksAreNeverCalledProtected() {
+        fun overall(c: HomeStatus.Checks) = HomeStatus.overall(running = true, filterProblem = false, checks = c)
+        assertEquals(HomeStatus.Overall.PROTECTED, overall(HomeStatus.Checks.ON))
+        assertEquals("turned off is a choice", HomeStatus.Overall.PROTECTED, overall(HomeStatus.Checks.OFF))
+        assertEquals("an old phone is a fact", HomeStatus.Overall.PROTECTED, overall(HomeStatus.Checks.UNSUPPORTED))
+        listOf(
+            HomeStatus.Checks.NO_ACCESSIBILITY, HomeStatus.Checks.SERVICE_STOPPED, HomeStatus.Checks.NO_APPS,
+            HomeStatus.Checks.FAILING, HomeStatus.Checks.NO_PICTURE_ALERTS,
+        ).forEach { assertEquals(it.name, HomeStatus.Overall.CHECKS_BROKEN, overall(it)) }
+        assertEquals(HomeStatus.Overall.OFF, HomeStatus.overall(false, false, HomeStatus.Checks.FAILING))
+        assertEquals(HomeStatus.Overall.FILTER_PROBLEM, HomeStatus.overall(true, true, HomeStatus.Checks.FAILING))
+    }
 }

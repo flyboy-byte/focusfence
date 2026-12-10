@@ -1,7 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Shape tokens a theme may change (ui/Tiles, Home's hero card). Every theme must set all four. -->
+    <attr name="ffTileOuter" format="dimension" />
+    <attr name="ffTileInner" format="dimension" />
+    <attr name="ffTileGap" format="dimension" />
+    <attr name="ffHeroCorner" format="dimension" />
+
     <style name="Theme.FocusFence" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/brand_primary</item>
+        <item name="ffTileOuter">24dp</item>
+        <item name="ffTileInner">6dp</item>
+        <item name="ffTileGap">2dp</item>
+        <item name="ffHeroCorner">28dp</item>
         <!-- Soft filled cards instead of hairline outlines: calmer, more modern. -->
         <item name="materialCardViewStyle">@style/Widget.Material3.CardView.Filled</item>
         <!-- System bars blend into the app instead of a bright primary-coloured strip. -->
