@@ -4,6 +4,15 @@ plugins {
 }
 
 android {
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                // Compare screenshots by default; -Proborazzi.record writes new ones.
+                it.systemProperty(if (project.hasProperty("roborazzi.record")) "roborazzi.test.record" else "roborazzi.test.verify", "true")
+            }
+        }
+    }
     namespace = "app.focusfence"
     compileSdk = 36
 
@@ -97,6 +106,10 @@ dependencies {
     implementation("com.google.ai.edge.litert:litert:1.4.2")
 
     testImplementation("junit:junit:4.13.2")
+    // Screenshot test of the component gallery (JVM, no phone).
+    testImplementation("org.robolectric:robolectric:4.15.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.46.1")
+    testImplementation("androidx.test:core:1.6.1")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test:core-ktx:1.6.1")
