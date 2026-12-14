@@ -246,3 +246,26 @@ build with the updater, to weigh when this comes back:
 
 Estimate: the ID move and partner handover are the big parts (several days, plus a release cycle); the F-Droid side
 is the 2–3 days above, then weeks of review.
+
+## 2026-12-14: next up (replaces what above conflicts with it)
+
+**Decided:** F-Droid is built next. Licence wording: `AGPL-3.0-only`; the other copyright holder still has to agree.
+
+**Policy (read 2026-12-14).** F-Droid's inclusion policy and IzzyOnDroid's both allow an app to download its own
+updates when the person has opted in, declining is no harder than accepting, and it is clear that this skips the
+store's checks. So no flavour and no build switch is needed.
+
+**Proposed updater change (about half a day, a PR; not chosen yet):** ask once, off unless yes.
+
+- `update/Updates.isEnabled` defaults to true today. Make it unset until answered; nothing contacts GitHub while unset
+  or no (`schedule`, `launched`, `checkInBackground`).
+- One card with two equal buttons on Home, on the partner screen and at first run: updates come from GitHub and skip
+  the app store's checks. Installs that already have the app are asked once.
+- Settings' switch and Check now stay. `REQUEST_INSTALL_PACKAGES` stays in the manifest; if a reviewer objects to
+  that, fall back to a build switch that leaves the install code out.
+- Callers: `FocusFenceApp` (33, 59), `Monitor` (105), `HomeFragment` (157, 464), `PartnerHomeFragment` (41, 55),
+  `MainActivity` (148), `SettingsFragment` (90, 313).
+
+**Then:** `vcsInfo.include = false` on release; store text in `fastlane/` (drafts are in commit `0b0e16d`);
+screenshots with made-up data; the recipe with ID `com.flyboybyte.focusfence`; the two-run reproducible release;
+`docs/fdroid.md`. Versions are now Kotlin 2.2, AGP 8.13, SDK 36, LiteRT 1.4.

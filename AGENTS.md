@@ -92,8 +92,8 @@ short on time, and **cannot watch you work or review every diff**. That shapes e
 
 - **Verify, don't assert.** Before claiming something works, show the evidence: a test, a CI run,
   a log line, a source you checked. If you couldn't verify it, say so plainly.
-- **Label claims by verification level** (📱 phone / 🧪 CI / 📝 prototype / ❌ not built — see
-  `STATE.md`). Never describe phone behaviour you haven't seen confirmed.
+- **Say how far a claim was checked** (tests, CI, a log line). Never describe phone behaviour you haven't seen
+  confirmed. The maintainer tests releases on phones: don't add phone-check steps to plans or release notes.
 - **Review your own diff before pushing.** Twice this project shipped a change whose comments
   claimed one thing while the code did another.
 - **Report results, not process.** Short summaries; what changed, what's verified, what's needed
@@ -214,7 +214,7 @@ copy, each screen ordered by rank. Look at Home and Settings before inventing a 
 | Trusting `isPassword` | A web form's password box loses it once "show password" is tapped. `dns/SecretFields`. |
 | Waiting for a window event to know the front app | Android sometimes sends none when the app underneath comes back. `UrlFilterService.watchingAnything` polls. |
 | One guard word silencing a page | A long page mentions anything once. Guards in `RiskTerms` work by distance (`QUIT_REACH`). |
-| Assuming a 🧪 feature works | See the Incidents table in `STATE.md`. |
+| Assuming a tested feature works | See the Incidents table in `STATE.md`. |
 | A shortcut that returns before the flag rule | The same-screen skip once ran before `FlagPolicy.decide`, so a held finding on a still picture never confirmed. Anything that skips the models must check `FlagPolicy.holding`. |
 | Trusting a small bench | A 1,500-screen run said a covered-part bar of 0.55 was free; 22,000 screens showed it lost 13% of catches. Use `tools/bench/suite.py`. |
 | A pass rule that can't see the cost | Swimwear tests covered parts only, so a rule that removes exposed findings "keeps every catch" by construction. Ask what the stand-in can't show. |

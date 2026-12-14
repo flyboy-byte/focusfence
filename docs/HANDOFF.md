@@ -26,13 +26,12 @@ about it, or prefers. No times, apps, page descriptions or alert counts from an 
 
 ## Next
 
-The maintainer picks a direction; nothing below is started.
+Scoped in [plan 28](plans/28-next-directions.md), in this order. No app code yet.
 
-1. **F-Droid** ([plan 11](plans/11-fdroid.md)). Open choice: the in-app updater. F-Droid's inclusion policy and
-   IzzyOnDroid's both accept one that is opt-in (read 2026-12-14). The plan's tool versions are stale.
-2. **Keep partners on a reinstall or a new phone.** A protocol change (PR); the proof that the new phone is the same
-   owner is the whole feature, so a `DECISIONS.md` entry comes before code.
-3. **A longer lock option** (wait length, perhaps a lockdown). Extends D-012; uninstall stays possible.
+1. **F-Droid** ([plan 11](plans/11-fdroid.md), 2026-12-14 section). Licence decided: AGPL-3.0-only (the other
+   copyright holder has to agree). Open: the updater; proposed "ask once, off unless yes".
+2. **Keep partners on a new phone.** Decided: a partner can approve a lost phone's move with a code; groups move.
+3. **A longer wait.** Decided: no lockdown. Proposed: 10 minutes, 30 minutes or 1 hour.
 
 Still open from before: a partner opening a report from a restored copy, and further audits.
 
