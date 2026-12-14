@@ -193,7 +193,7 @@
     <string name="diag_save_failed">Couldn\'t save the file: %1$s</string>
     <string name="diag_clear">Clear</string>
     <string name="diag_clear_title">Clear all logs?</string>
-    <string name="diag_clear_message">This deletes the activity and diagnostics logs on this phone. The fact that they were cleared is recorded.</string>
+    <string name="diag_clear_message">This deletes the activity and diagnostics logs on this phone. Partners first get everything recorded so far, then a note that the logs were cleared.</string>
     <string name="diag_loading">Reading logs…</string>
     <string name="diag_storage">Log storage: %1$s. The report below covers all diagnostics and the last 24 hours of activity; export for the full history.</string>
     <string name="diag_error">Couldn\'t read the logs: %1$s</string>

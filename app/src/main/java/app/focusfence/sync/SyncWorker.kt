@@ -114,54 +114,6 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
 
     // ---- server path ---------------------------------------------------------
 
-    /**
-     * D-023: the partner's report is a [Digest] sealed with this phone's report key ([ReportSeal]); the server stores
-     * ciphertext and the partner's browser opens it. Hourly slices, merged by the report page, so each run reads at
-     * most an hour of log (the first one reads up to a week).
-     */
-    private fun serverReport(ctx: Context, api: Api, now: Long) {
-        val deviceId = SyncStore.deviceId(ctx) ?: return
-        // Delivery (2026-11-25): the open slice (from the last closed one to now) goes up at every sync, about every
-        // 15 min, and the server replaces the previous upload of it (same `from`). It closes after REPORT_EVERY_MS, so
-        // partners see data minutes old while the server still keeps one slice an hour.
-        val last = SyncStore.lastReportMs(ctx)
-        val from = if (last > 0) last else now - 7 * 24 * 3_600_000L
-        // A filter that has been off since before this slice leaves no record in it; the keeper's state says so.
-        val d = Digest(from, startsOff = app.focusfence.vpn.VpnWanted.reviveState(ctx).offSince in 1..from)
-        EventLog.scan(EventLog.Channel.ACTIVITY, sinceT = from) { line ->
-            val t = LogJson.peekT(line)
-            if (t != null && t >= from) LogJson.decode(line)?.let(d::add)
-            true
-        }
-        // Plan 23: the owner's goals ride along in the sealed report, never in an alert (their words are private).
-        val digest = d.build(now).toMutableMap().apply {
-            val goals = app.focusfence.data.GoalStore.all(ctx)
-            if (goals.isNotEmpty()) put("goals", app.focusfence.dns.Goals.reportLines(goals, app.focusfence.data.GoalStore.today()))
-            // Plan 24: what this phone checks, so a partner reads "words only, by choice" instead of guessing from silence.
-            put("checks", listOfNotNull("filter".takeIf { app.focusfence.vpn.DnsVpnService.isRunning },
-                "shots".takeIf { app.focusfence.data.MonitorSettings.screenshotsEnabled(ctx) },
-                "words".takeIf { app.focusfence.data.MonitorSettings.textEnabled(ctx) }).joinToString(","))
-            // Apps installed this week, and readable names for every app in the slice: partners see "Instagram",
-            // not com.instagram.android. Same sealed report, so only partners can read them.
-            val installs = runCatching { app.focusfence.monitor.AppInstalls.recent(ctx, now) }.getOrDefault(emptyList())
-            put("new_apps", app.focusfence.dns.AppWeek.installLines(installs))
-            val pkgs = Digest.parsePairs(this["apps_min"] as? String).map { it.first }
-            put("app_names", app.focusfence.dns.AppWeek.names(
-                pkgs.associateWith { UiUtilLabel.of(ctx, it) } + installs.associate { it.pkg to it.label }))
-        }
-        val blob = app.focusfence.dns.ReportSeal.seal(SyncStore.reportKey(ctx), LogJson.encode(digest).toByteArray(), deviceId)
-        val r = api.post("/v1/reports", JSONObject().apply {
-            put("deviceId", deviceId)
-            put("t", now)
-            put("from", from)
-            put("to", now)
-            put("blob", blob)
-            put("signature", DeviceKey.sign("report|$deviceId|$now|$from|$now|${sha256(blob)}".toByteArray()))
-        })
-        if (r.code != 200) throw IllegalStateException("report HTTP ${r.code} ${r.body?.optString("error")}")
-        if (last <= 0 || now - last >= REPORT_EVERY_MS) SyncStore.setLastReportMs(ctx, now)
-    }
-
     /** Owner-chosen blurred screenshots (Phase 2 level B), each sealed like a report and sent as its own slice. */
     private fun serverShares(ctx: Context, api: Api) {
         val deviceId = SyncStore.deviceId(ctx) ?: return
@@ -635,6 +587,72 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
 
     companion object {
         private val LOCK = Any()
+
+        /**
+         * Before the owner clears the logs (2026-12-13, no wait any more): whatever partners haven't had yet goes up
+         * first, the alerts and the summary so far, and that summary is closed so the next one can't replace it with
+         * the emptier log. Best effort: offline, the clear still happens and partners are told when it reconnects.
+         */
+        fun sendBeforeClear(ctx: Context) {
+            if (SyncStore.deviceId(ctx) == null) return
+            synchronized(LOCK) {
+                EventLog.init(ctx)
+                runCatching { EventLog.flushBlocking() }
+                val api = Api(SyncStore.serverUrl(ctx))
+                val now = System.currentTimeMillis()
+                runCatching { serverAlerts(ctx, api, now) }
+                runCatching { serverReport(ctx, api, now) }.onSuccess { SyncStore.setLastReportMs(ctx, now) }
+            }
+        }
+
+        /**
+         * D-023: the partner's report is a [Digest] sealed with this phone's report key ([ReportSeal]); the server stores
+         * ciphertext and the partner's browser opens it. Hourly slices, merged by the report page, so each run reads at
+         * most an hour of log (the first one reads up to a week).
+         */
+        internal fun serverReport(ctx: Context, api: Api, now: Long) {
+            val deviceId = SyncStore.deviceId(ctx) ?: return
+            // Delivery (2026-11-25): the open slice (from the last closed one to now) goes up at every sync, about every
+            // 15 min, and the server replaces the previous upload of it (same `from`). It closes after REPORT_EVERY_MS, so
+            // partners see data minutes old while the server still keeps one slice an hour.
+            val last = SyncStore.lastReportMs(ctx)
+            val from = if (last > 0) last else now - 7 * 24 * 3_600_000L
+            // A filter that has been off since before this slice leaves no record in it; the keeper's state says so.
+            val d = Digest(from, startsOff = app.focusfence.vpn.VpnWanted.reviveState(ctx).offSince in 1..from)
+            EventLog.scan(EventLog.Channel.ACTIVITY, sinceT = from) { line ->
+                val t = LogJson.peekT(line)
+                if (t != null && t >= from) LogJson.decode(line)?.let(d::add)
+                true
+            }
+            // Plan 23: the owner's goals ride along in the sealed report, never in an alert (their words are private).
+            val digest = d.build(now).toMutableMap().apply {
+                val goals = app.focusfence.data.GoalStore.all(ctx)
+                if (goals.isNotEmpty()) put("goals", app.focusfence.dns.Goals.reportLines(goals, app.focusfence.data.GoalStore.today()))
+                // Plan 24: what this phone checks, so a partner reads "words only, by choice" instead of guessing from silence.
+                put("checks", listOfNotNull("filter".takeIf { app.focusfence.vpn.DnsVpnService.isRunning },
+                    "shots".takeIf { app.focusfence.data.MonitorSettings.screenshotsEnabled(ctx) },
+                    "words".takeIf { app.focusfence.data.MonitorSettings.textEnabled(ctx) }).joinToString(","))
+                // Apps installed this week, and readable names for every app in the slice: partners see "Instagram",
+                // not com.instagram.android. Same sealed report, so only partners can read them.
+                val installs = runCatching { app.focusfence.monitor.AppInstalls.recent(ctx, now) }.getOrDefault(emptyList())
+                put("new_apps", app.focusfence.dns.AppWeek.installLines(installs))
+                val pkgs = Digest.parsePairs(this["apps_min"] as? String).map { it.first }
+                put("app_names", app.focusfence.dns.AppWeek.names(
+                    pkgs.associateWith { UiUtilLabel.of(ctx, it) } + installs.associate { it.pkg to it.label }))
+            }
+            val blob = app.focusfence.dns.ReportSeal.seal(SyncStore.reportKey(ctx), LogJson.encode(digest).toByteArray(), deviceId)
+            val r = api.post("/v1/reports", JSONObject().apply {
+                put("deviceId", deviceId)
+                put("t", now)
+                put("from", from)
+                put("to", now)
+                put("blob", blob)
+                put("signature", DeviceKey.sign("report|$deviceId|$now|$from|$now|${sha256(blob)}".toByteArray()))
+            })
+            if (r.code != 200) throw IllegalStateException("report HTTP ${r.code} ${r.body?.optString("error")}")
+            if (last <= 0 || now - last >= REPORT_EVERY_MS) SyncStore.setLastReportMs(ctx, now)
+        }
+
 
         /** Whether partner alerts can show: notifications on for the app and its partner category. */
         fun canNotify(ctx: Context): Boolean {

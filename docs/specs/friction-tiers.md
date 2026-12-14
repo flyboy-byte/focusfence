@@ -42,7 +42,7 @@ everywhere until the owner turns it on (e.g. setting *Unblock an app* to Partner
 
 Every loosening site calls `UiUtil.guard(context, action) { applyChange() }` instead of a bare
 strict-lock check: `BlocklistFragment` (remove rule / unblock app), `HomeFragment` (VPN off,
-disable strict), `DiagnosticsActivity` (disable logging, clear logs), `CategoriesActivity` (loosen
+disable strict), `DiagnosticsActivity` (disable logging; clearing logs has no guard since 2026-12-13, partners are told instead), `CategoriesActivity` (loosen
 bundle, remove allowlist), `MonitoringActivity` (disable capture, widen retention),
 `StrictModeActivity` (disable strict). Switch-driven sites revert their control immediately and
 re-apply only when the guard is satisfied.

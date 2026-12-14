@@ -320,7 +320,7 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
                     else -> null // "relocked": the owner cancelled their own request
                 }
                 comp == "app" && state == "updated" -> "App updated" + detail(f)
-                comp == "log" && state == "cleared" -> "Activity log cleared"
+                comp == "log" && state == "cleared" -> "Activity log cleared on the phone. What you were sent before is kept"
                 comp == "log" && state == "setting" -> "Recording setting changed" + detail(f)
                 comp == "partner" && state == "partner_removed" -> "A partner was removed" + detail(f)
                 // Plan 13: who can read the report is never a silent change for the others watching.

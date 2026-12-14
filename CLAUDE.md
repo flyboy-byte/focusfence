@@ -123,8 +123,9 @@ documented in `docs/specs/event-log.md`; change both together. Rules that matter
   on/off), never a timer, and closes a `PerfWindow` on each sample. Services count into
   `Monitor.perf`; a new sensor should add counters for its volume and miss rate.
 - Recording settings (`LogSettings`) live in the `focusfence` prefs file and are handled in the
-  services' prefs listeners, like rules. Turning recording off and clearing logs are loosening
-  actions and check strict mode.
+  services' prefs listeners, like rules. Turning recording off is a loosening
+  action and checks strict mode. Clearing logs doesn't wait (2026-12-13): `SyncWorker.sendBeforeClear` sends partners
+  the alerts and summary so far and closes that summary, then the clear is an alert at once.
 - `UsageCollector` *pulls* UsageStats (no wakeups) and turns it into a fg/bg timeline via the
   pure `AppTimeline`.
 
@@ -235,7 +236,7 @@ takes an invite code and explains; it has no sign-in.
 The owner's own goals: their text and how many days a week, marked by hand green, red or blank for today and the 6 days before (plan 25; a blank day in that window neither counts nor breaks a streak; `dns/Goals`, pure;
 `data/GoalStore`, its own prefs file; `GoalsActivity`, and a card on Home). The text leaves the phone only in the sealed
 report's `goals` field (`SyncWorker.serverReport`); `svc goal` records carry no text, and removing, easing or rewording
-a goal is a partner alert behind `GuardPolicy.Action.EASE_GOAL`. The report page draws them (`report-model.js` `goals`).
+a goal is an immediate partner alert with no wait (2026-12-13; `EASE_GOAL` stays only so older asks still read). The report page draws them (`report-model.js` `goals`).
 A streak milestone (`Goals.milestone`, once per run via `Goals.runStart`) is a partner alert without the text.
 
 ### Looks, setup, Blocking tab, names (plan 25)

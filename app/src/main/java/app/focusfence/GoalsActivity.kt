@@ -209,7 +209,9 @@ class GoalsActivity : AppCompatActivity() {
                 if (g == null) { GoalStore.add(this, title, per); render(); return@setOnClickListener }
                 val change = Goals.change(g, g.copy(title = title, perWeek = per))
                 val save = { GoalStore.edit(this, g.id, title, per); render() }
-                if (change == Goals.EASED || change == Goals.REWORDED) UiUtil.guard(this, GuardPolicy.Action.EASE_GOAL) { save() } else save()
+                // No wait or partner OK (owner's call, 2026-12-13), like removing: partners hear about an easier or
+                // reworded goal at once instead (GoalStore.edit's record).
+                save()
             }
         }
         dialog.show()

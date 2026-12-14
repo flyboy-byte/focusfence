@@ -325,9 +325,11 @@ class DiagnosticsActivity : AppCompatActivity() {
         startActivity(Intent.createChooser(send, getString(R.string.diag_export)))
     }
 
-    private fun confirmClear() {
-        UiUtil.guard(this, GuardPolicy.Action.DISABLE_LOGGING) { showClearConfirm() }
-    }
+    /**
+     * No wait or partner OK for clearing (owner's call, 2026-12-13): partners get what was recorded first, then a
+     * "log cleared" alert at once. Friction here only kept people from tidying their own phone.
+     */
+    private fun confirmClear() = showClearConfirm()
 
     private fun showClearConfirm() {
         MaterialAlertDialogBuilder(this)
@@ -336,6 +338,7 @@ class DiagnosticsActivity : AppCompatActivity() {
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.diag_clear) { _, _ ->
                 Thread {
+                    app.focusfence.sync.SyncWorker.sendBeforeClear(applicationContext)
                     EventLog.clearBlocking()
                     // Sequence numbers continue after a clear, and the clear itself is
                     // the first new line, so a wiped log is never mistaken for a quiet one.
@@ -343,6 +346,7 @@ class DiagnosticsActivity : AppCompatActivity() {
                         LogEvents.service(System.currentTimeMillis(), "log", "cleared"),
                         urgent = true,
                     )
+                    app.focusfence.sync.SyncWorker.pushAlertsNow(applicationContext)
                     runOnUiThread { refresh() }
                 }.start()
             }
