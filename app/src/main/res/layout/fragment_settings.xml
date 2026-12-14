@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Settings (2026-11-25): rounded groups like Android's own Settings (ui/Tiles), in order of how much each thing
-     matters: Protection, Blocking, Updates, About, Advanced. Titles and summaries are set in SettingsFragment. -->
+     matters: Updates first, then Protection, Blocking, About, Advanced. Titles and summaries are set in SettingsFragment. -->
 <androidx.core.widget.NestedScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -16,6 +16,21 @@
         <TextView
             style="@style/FF.GroupLabel"
             android:layout_marginTop="8dp"
+            android:text="@string/settings_group_updates" />
+
+        <LinearLayout
+            android:id="@+id/groupUpdates"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <include android:id="@+id/rowUpdates" layout="@layout/row_pref_switch" />
+            <include android:id="@+id/rowCheckNow" layout="@layout/row_pref" />
+            <include android:id="@+id/rowWhatsNew" layout="@layout/row_pref" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/FF.GroupLabel"
             android:text="@string/settings_group_protection" />
 
         <LinearLayout
@@ -57,21 +72,6 @@
 
             <include android:id="@+id/rowTheme" layout="@layout/row_pref" />
             <include android:id="@+id/rowPartnerScreen" layout="@layout/row_pref" />
-        </LinearLayout>
-
-        <TextView
-            style="@style/FF.GroupLabel"
-            android:text="@string/settings_group_updates" />
-
-        <LinearLayout
-            android:id="@+id/groupUpdates"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <include android:id="@+id/rowUpdates" layout="@layout/row_pref_switch" />
-            <include android:id="@+id/rowCheckNow" layout="@layout/row_pref" />
-            <include android:id="@+id/rowWhatsNew" layout="@layout/row_pref" />
         </LinearLayout>
 
         <TextView

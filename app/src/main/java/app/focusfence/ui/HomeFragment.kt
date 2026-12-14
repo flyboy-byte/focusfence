@@ -153,6 +153,7 @@ class HomeFragment : Fragment() {
         refreshAttention()
         refreshStatusRows()
         refreshUpdateBanner()
+        askAboutUpdates()
         // Like Tokalot: every launch looks for a new version (then every 20 minutes) and shows it right here.
         app.focusfence.update.Updates.checkInBackground(requireContext(), opened = true) {
             activity?.runOnUiThread { refreshUpdateBanner() }
@@ -456,6 +457,16 @@ class HomeFragment : Fragment() {
         )
         row(R.string.home_row_filter, state, value, if (running) DiagnosticsActivity::class.java else null,
             if (running) null else ({ requestVpn() }))
+    }
+
+    private fun askAboutUpdates() {
+        val slot = _binding?.updateAskSlot ?: return
+        if (slot.childCount > 0 || !app.focusfence.update.Updates.shouldAsk(requireContext())) return
+        app.focusfence.update.UpdateAsk.show(slot) {
+            app.focusfence.update.Updates.checkInBackground(requireContext(), opened = true) {
+                activity?.runOnUiThread { refreshUpdateBanner() }
+            }
+        }
     }
 
     private fun refreshUpdateBanner() {

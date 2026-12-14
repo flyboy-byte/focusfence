@@ -51,7 +51,7 @@ In the tables below ✅ is built and released, 📝 is code that CI doesn't buil
 | Per-domain rules, schedules, budgets, section rules (original app) | ✅ | Inherited from upstream; unchanged. |
 | Curated bundles (HaGeZi: security, threat, bypass on; adult/gambling/social/piracy/scam opt-in), Off/Report/Block | ✅ | `specs/bundles.md`. Download on first run. |
 | Block triage (D-024, D-034): a notification for own rules and adult/gambling/scam front doors, or nothing; Block history (sites / trackers); partner alert after 3 confirmed tries in 10 min | ✅ | `dns/BlockTriage`, `dns/BlockHistory`, Blocking → Block notices / Block history. Partner tier needs the accessibility service. |
-| Self-update (D-029 as amended): checks every time the app comes to the foreground, then every 20 min; notification + Home banner, What's new, one-tap install with signature check | ✅ | 2.18.1 offered 2.18.2 on switching back to the app, no tap (2026-11-25). Every update 2.14 → 2.20 installed this way. |
+| Self-update (D-029 as amended): automatic checks opt-in (next release); when on, checks every time the app comes to the foreground, then every 20 min; notification + Home banner, What's new, one-tap install with signature check | ✅ | 2.18.1 offered 2.18.2 on switching back to the app, no tap (2026-11-25). Every update 2.14 → 2.20 installed this way. |
 | User allowlist | ✅ | |
 | DoH-bypass guards | ✅ | Inherited. |
 | App blocking (accessibility bounce) | ✅ | Inherited. |

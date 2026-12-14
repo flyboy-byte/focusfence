@@ -8,6 +8,9 @@ package app.focusfence.dns
  * APK served from this repo's own release downloads, so a changed API answer can't point the phone elsewhere.
  */
 object UpdateCheck {
+    /** Ask once only where checks ran by default before: never chose, and a check is on record. */
+    fun askOnce(chose: Boolean, checkedBefore: Boolean): Boolean = !chose && checkedBefore
+
     /** Where releases come from. A fork that publishes its own releases changes this one line. */
     const val REPO = "flyboy-byte/focusfence"
     const val LATEST_URL = "https://api.github.com/repos/$REPO/releases/latest"

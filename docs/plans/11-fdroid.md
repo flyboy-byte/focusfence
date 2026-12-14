@@ -270,7 +270,7 @@ Today's default (check on, nobody asked) would not pass. No reviewer comment fou
 Other rule that touches this app: under 6 months of public development needs an exception. The policy lists an author
 who already maintains an app on F-Droid; disc-tracker's recipe is in fdroiddata.
 
-### Updater change (maintainer's direction 2026-12-14; a PR; not built)
+### Updater change (maintainer's direction 2026-12-14; built, not released)
 
 - Updates group moves to the top of Settings. Automatic checks are off by default.
 - Turning them on shows what that means first: checks and downloads come from GitHub, not the app store, and skip the
@@ -280,7 +280,7 @@ who already maintains an app on F-Droid; disc-tracker's recipe is in fdroiddata.
 - `update/Updates.isEnabled` defaults to false, so existing installs that never touched the switch stop checking.
 - Callers: `FocusFenceApp` (33, 59), `Monitor` (105), `HomeFragment` (157, 464), `PartnerHomeFragment` (41, 55),
   `MainActivity` (148), `SettingsFragment` (90, 313).
-- Open: a one-time card on Home for existing installs, so they can turn it back on.
+- A one-time card (Home and the partner screen) on installs that used to check, with two equal buttons.
 
 **Then:** `vcsInfo.include = false` on release; store text in `fastlane/` (drafts are in commit `0b0e16d`);
 screenshots with made-up data; the recipe with ID `com.flyboybyte.focusfence`; the two-run reproducible release;

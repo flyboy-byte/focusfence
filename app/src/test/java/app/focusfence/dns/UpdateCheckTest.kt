@@ -8,6 +8,13 @@ import org.junit.Test
 
 class UpdateCheckTest {
 
+    @Test
+    fun asksOnceOnlyWhereChecksRanWithoutAChoice() {
+        assertTrue(UpdateCheck.askOnce(chose = false, checkedBefore = true))
+        assertFalse(UpdateCheck.askOnce(chose = false, checkedBefore = false))
+        assertFalse(UpdateCheck.askOnce(chose = true, checkedBefore = true))
+    }
+
     private fun apk(tag: String, name: String = "focus-fence-accountable-$tag.apk") =
         UpdateCheck.Asset(name, UpdateCheck.DOWNLOAD_PREFIX + "$tag/$name", 9_000_000)
 

@@ -55,7 +55,7 @@ What's been checked on a phone, versus what only passes tests.
 | ✅ | **Block lists and apps** | Adult and bypass lists always on; extra lists for ads, malware, scams, gambling, social, piracy |
 | ✅ | **An on-phone record** of lookups, apps and protection changes | Exported only when you choose |
 | ✅ | **Screenshot capture and on-device AI** | The rules that decide what alerts changed in 3.5 and are 🧪 |
-| ✅ | **Updates itself** from GitHub releases | Shows what's new, installs when you tap |
+| ✅ | **Updates itself** from GitHub releases | Automatic checks are off until you turn them on. Shows what's new, installs when you tap |
 | 🧪 | **The filter restarts itself** if it stops | Never after you disconnect it, or over another VPN |
 | 🧪 | **Doubtful findings stay quiet** | Review list and report, no alert. [How it decides](#screen-checks) |
 | 🧪 | **Explicit words on screen** | Sees through `p0rn`, `p o r n` and fancy letters. Pages and AI chats about quitting or detection stay quiet. Password and code fields are never read |

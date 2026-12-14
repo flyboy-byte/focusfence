@@ -52,6 +52,12 @@ class PartnerHomeFragment : Fragment() {
         list.addView(text(getString(if (seen.isEmpty()) R.string.ph_intro_none else R.string.ph_intro),
             com.google.android.material.R.style.TextAppearance_Material3_BodyMedium).apply { setPadding(dp(4), 0, dp(4), dp(12)) })
 
+        if (app.focusfence.update.Updates.shouldAsk(ctx)) app.focusfence.update.UpdateAsk.show(list) {
+            app.focusfence.update.Updates.checkInBackground(ctx, opened = true) {
+                activity?.runOnUiThread { if (isResumed) render() }
+            }
+        }
+
         app.focusfence.update.Updates.pendingOffer(ctx)?.let { offer ->
             group(listOf(tile(getString(R.string.ph_update, offer.version), getString(R.string.ph_update_sub), StatusColors.good(list)) {
                 startActivity(app.focusfence.update.UpdateActivity.intent(ctx, offer))

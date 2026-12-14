@@ -16,6 +16,11 @@
         android:paddingTop="8dp"
         android:paddingBottom="24dp">
 
+        <!-- Asked once on installs that used to check on their own (update/UpdateAsk). -->
+        <FrameLayout
+            android:id="@+id/updateAskSlot"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
         <!-- Update banner, like Tokalot's: shown when the daily check found a newer release, until dismissed. -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/updateCard"
