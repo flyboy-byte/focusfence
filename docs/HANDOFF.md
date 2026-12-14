@@ -1,4 +1,4 @@
-# Handoff (2026-12-13): 4.3.1 released (server 2.9.0)
+# Handoff (2026-12-13): 4.3.2 released (server 2.9.0)
 
 Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 
@@ -6,7 +6,8 @@ Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 
 | | |
 |---|---|
-| Live | app `v4.3.1-accountable` (code 77, `com.flyboybyte.focusfence`), `server-v2.9.0` (protocol 3; level 2 apps still served) |
+| Live | app `v4.3.2-accountable` (code 78, `com.flyboybyte.focusfence`), `server-v2.9.0` (protocol 3; level 2 apps still served) |
+| 4.3.2 | [notes](releases/4.3.2.md): partner screen fix, Settings switch for it |
 | 4.3.1 | [notes](releases/4.3.1.md): owner's screenshot ranges and VPN protect, no wait to clear logs or ease a goal |
 | 4.3.0 | [notes](releases/4.3.0.md): partner screen, daily default for new partners, app time vs usual and installs, faster screen checks |
 | 4.2.0 | [notes](releases/4.2.0.md): health on Home, three themes, widget, who-sees-what page, screenshot tests, [report-page security review](reviews/2026-12-10-report-page-security.md) |
@@ -26,7 +27,7 @@ about it, or prefers. No times, apps, page descriptions or alert counts from an 
 
 ## Next, in order
 
-1. The phone checks in [4.3.1's notes](releases/4.3.1.md), [4.3.0's](releases/4.3.0.md) and [4.2.0's](releases/4.2.0.md), then use it and take an export.
+1. The phone checks in [4.3.2's notes](releases/4.3.2.md), [4.3.1's](releases/4.3.1.md), [4.3.0's](releases/4.3.0.md) and [4.2.0's](releases/4.2.0.md), then use it and take an export.
    `tools/analyze_logs.py export.zip --detection-scorecard`, `--tiers`, and the "app & connection problems" section.
 2. Two phones and a browser: [`partner-phone-test.md`](partner-phone-test.md) and the phone checks in the 3.6.0 and
    3.5.0 notes. Include a lost-connection retry, a report key change and a silent phone.
