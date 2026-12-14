@@ -255,16 +255,32 @@ is the 2–3 days above, then weeks of review.
 updates when the person has opted in, declining is no harder than accepting, and it is clear that this skips the
 store's checks. So no flavour and no build switch is needed.
 
-**Proposed updater change (about half a day, a PR; not chosen yet):** ask once, off unless yes.
+### What F-Droid allows (read 2026-12-14)
 
-- `update/Updates.isEnabled` defaults to true today. Make it unset until answered; nothing contacts GitHub while unset
-  or no (`schedule`, `launched`, `checkInBackground`).
-- One card with two equal buttons on Home, on the partner screen and at first run: updates come from GitHub and skip
-  the app store's checks. Installs that already have the app are asked once.
-- Settings' switch and Check now stay. `REQUEST_INSTALL_PACKAGES` stays in the manifest; if a reviewer objects to
-  that, fall back to a build switch that leaves the install code out.
+| Source | What it says |
+|---|---|
+| [Inclusion policy](https://f-droid.org/en/docs/Inclusion_Policy/) | Downloading updates needs explicit opt-in: declining no harder than accepting, and clear that it skips F-Droid's checks. |
+| [Anti-features, Tracking](https://f-droid.org/en/docs/Anti-Features/) | "Checking for updates without your knowledge or permission" earns the label. Not if opt-in, off by default, with informed consent and a privacy policy. |
+| Review [!61943](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/61943) | The reviewer asked whether the GitHub check was on by default; the author made it off, opt-in in Settings, manual check kept. |
+| Review [!62135](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/62135) | The reviewer: "Please disable the update check." |
+
+Today's default (check on, nobody asked) would not pass. No reviewer comment found demanding that
+`REQUEST_INSTALL_PACKAGES` be removed (a sample of merge-request threads, so not proof).
+
+Other rule that touches this app: under 6 months of public development needs an exception. The policy lists an author
+who already maintains an app on F-Droid; disc-tracker's recipe is in fdroiddata.
+
+### Updater change (maintainer's direction 2026-12-14; a PR; not built)
+
+- Updates group moves to the top of Settings. Automatic checks are off by default.
+- Turning them on shows what that means first: checks and downloads come from GitHub, not the app store, and skip the
+  store's checks. Cancel is as easy as accept.
+- Check now stays, as the person's own request.
+- The privacy page says the same.
+- `update/Updates.isEnabled` defaults to false, so existing installs that never touched the switch stop checking.
 - Callers: `FocusFenceApp` (33, 59), `Monitor` (105), `HomeFragment` (157, 464), `PartnerHomeFragment` (41, 55),
   `MainActivity` (148), `SettingsFragment` (90, 313).
+- Open: a one-time card on Home for existing installs, so they can turn it back on.
 
 **Then:** `vcsInfo.include = false` on release; store text in `fastlane/` (drafts are in commit `0b0e16d`);
 screenshots with made-up data; the recipe with ID `com.flyboybyte.focusfence`; the two-run reproducible release;
