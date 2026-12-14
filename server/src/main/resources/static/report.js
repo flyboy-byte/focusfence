@@ -313,6 +313,40 @@
   }
 
   // ---- goals (plan 23): the owner's own, ticked on the phone; each on the same 7 days as the week above ----
+  // ---- apps: the week's biggest by name, today against the usual day, and what was installed this week ----
+  function appsSection(model) {
+    var a = model.apps;
+    if (!a || (!a.top.length && !(a.installed && a.installed.length))) return null;
+    var c = el('section', null, 'card apps');
+    var head = el('div', null, 'head');
+    head.appendChild(el('h2', 'Apps this week'));
+    if (a.totalMin) head.appendChild(el('span', M.duration(a.totalMin) + ' in total', 'muted'));
+    c.appendChild(head);
+    var max = a.top.reduce(function (m, x) { return Math.max(m, x.min); }, 1);
+    a.top.forEach(function (x) {
+      var row = el('div', null, 'app');
+      var line = el('div', null, 'al');
+      line.appendChild(el('span', x.name, 'an'));
+      line.appendChild(el('span', M.duration(x.min), 'av'));
+      row.appendChild(line);
+      var bar = el('span', null, 'bar'); bar.style.width = Math.max(2, Math.round(100 * x.min / max)) + '%'; row.appendChild(bar);
+      if (x.change) row.appendChild(el('span', 'Today ' + M.duration(Math.abs(x.change)) + (x.change > 0 ? ' more' : ' less') +
+        ' than usual', x.change > 0 ? 'ac up' : 'ac down'));
+      c.appendChild(row);
+    });
+    if (a.installed) {
+      c.appendChild(el('h3', a.installed.length ? 'Installed this week' : 'No new apps this week'));
+      if (a.installed.length) {
+        var ul = el('ul', null, 'new');
+        a.installed.forEach(function (x) {
+          var li = el('li'); li.appendChild(el('span', x.name)); li.appendChild(el('span', ' · ' + ago(x.t), 'muted')); ul.appendChild(li);
+        });
+        c.appendChild(ul);
+      }
+    }
+    return c;
+  }
+
   function goalsSection(model) {
     if (!model.goals.length) return null;
     var sec = el('section', null, 'card goals');
@@ -549,7 +583,11 @@
       tabs.appendChild(b);
     });
     d.appendChild(tabs);
-    if (view.tab === 0) d.appendChild(list('App', x.apps, 'Minutes'));
+    if (view.tab === 0) {
+      var named = {};
+      Object.keys(x.apps).forEach(function (k) { var n = model.apps ? model.apps.name(k) : k; named[n] = (named[n] || 0) + x.apps[k]; });
+      d.appendChild(list('App', named, 'Minutes'));
+    }
     else if (view.tab === 1) d.appendChild(list('Site', x.sites, 'Visits'));
     else {
       d.appendChild(list('Category', x.cats, 'Blocked', 'By category'));
@@ -578,7 +616,7 @@
     var day = view.day == null ? null : data.days[view.day];
     var pics = day ? data.pictures.filter(function (s) { var t = +s.shot_t || +s.t || 0; return t >= day.start && t < day.end; }) : data.pictures;
     var foot = data.latest ? el('p', 'Latest summary ' + ago(data.latest) + ' (' + hm(data.latest) + '). Summaries arrive about every 15 minutes; alerts come at once.', 'foot') : null;
-    show([weekCard(data), goalsSection(data), picturesSection(pics), happenedSection(data), noteCard(), gapsSection(data), detailSection(data), foot]);
+    show([weekCard(data), goalsSection(data), picturesSection(pics), happenedSection(data), appsSection(data), noteCard(), gapsSection(data), detailSection(data), foot]);
   }
 
   var truncated = false;

@@ -175,3 +175,20 @@ test('goal weeks page Monday to Sunday as far back as the report and the goal re
   const fresh = model.goalWeeks({ created: e, done: {}, missed: {} }, e);
   assert.equal(fresh[0].days.filter(d => d.mark === 'before').length, 3, 'Mon-Wed were before the goal');
 });
+
+test('apps by name, today against the usual day, and installs this week', () => {
+  // 30 min of app A on each earlier day (one summary per day), 90 min today; B only today, 5 min.
+  const ds = [];
+  for (let i = 0; i < 6; i++) ds.push({ kind: 'digest', from: day(i) + H, to: day(i) + 2 * H, apps_min: 'com.a\t30' });
+  ds.push({ kind: 'digest', from: day(6) + H, to: day(6) + 2 * H, apps_min: 'com.a\t90\ncom.b\t5',
+    app_names: 'com.a\tApp A', new_apps: 'com.b\t' + (day(5) + H) });
+  const m = build({ digests: ds, alerts: [] });
+  assert.deepEqual(m.apps.top.map(a => a.name), ['App A', 'com.b']);
+  assert.equal(m.apps.top[0].min, 270);
+  assert.equal(m.apps.top[0].usual, 30);
+  assert.equal(m.apps.top[0].change, 60);
+  assert.equal(m.apps.top[1].change, undefined, 'under 10 minutes is no change');
+  assert.deepEqual(m.apps.installed.map(a => a.pkg), ['com.b']);
+  const old = build({ digests: summaries(day(0), now), alerts: [] });
+  assert.equal(old.apps.installed, null, 'older apps send no install list: say nothing');
+});

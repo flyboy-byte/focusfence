@@ -126,6 +126,9 @@ table.sort{width:100%}table.sort th{text-align:left;cursor:pointer;padding:6px 1
 table.sort td{padding:7px 12px 7px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere;font-size:.92em}
 table.sort td.n,table.sort th.n{text-align:right;font-variant-numeric:tabular-nums}
 .bar{display:block;height:4px;border-radius:2px;background:var(--accent);opacity:.3;margin-top:4px}
+.app{padding:8px 0;border-bottom:1px solid var(--line)}.app:last-of-type{border-bottom:0}.al{display:flex;justify-content:space-between;gap:8px}
+.av{color:var(--muted);font-variant-numeric:tabular-nums}.app .bar{opacity:.55;height:6px;border-radius:3px}.ac{display:block;font-size:.82em;margin-top:3px}
+.ac.up{color:var(--look)}.ac.down{color:var(--clear)}ul.new{margin:4px 0 0;padding-left:18px}ul.new li{padding:2px 0}
 /* the ask, settings */
 .ask{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions form{margin:0}
 .notice.bad h2{color:var(--off)}

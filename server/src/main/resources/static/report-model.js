@@ -177,7 +177,48 @@
 
     var latest = digests.reduce(function (a, d) { return Math.max(a, +d.to || 0); }, 0);
     return { start: start, days: days, items: grouped, verdict: verdict, coverage: coverage, net: net,
-      latest: latest || null, digests: digests, pictures: shots.map(function (x) { return x.s; }), goals: goals(digests), checks: checks(digests) };
+      latest: latest || null, digests: digests, pictures: shots.map(function (x) { return x.s; }), goals: goals(digests), checks: checks(digests), apps: appWeek(digests, days) };
+  }
+
+  /**
+   * 4.3: apps by readable name ("app_names" from any summary, newest wins), the week's biggest, today against the
+   * owner's usual day (the mean of earlier days that have any app time), and apps installed this week ("new_apps",
+   * newest summary; absent from older apps, so null there and the page says nothing).
+   */
+  function appWeek(digests, days) {
+    var names = {};
+    digests.forEach(function (d) {
+      String(d.app_names || '').split('\n').forEach(function (line) {
+        var i = line.indexOf('\t');
+        if (i > 0 && line.slice(i + 1)) names[line.slice(0, i)] = line.slice(i + 1);
+      });
+    });
+    function name(pkg) { return names[pkg] || pkg; }
+    var week = details(digests).apps, total = 0;
+    var top = Object.keys(week).map(function (k) { total += +week[k] || 0; return { pkg: k, name: name(k), min: Math.round(+week[k] || 0) }; })
+      .filter(function (a) { return a.min > 0; }).sort(function (a, b) { return b.min - a.min; }).slice(0, 5);
+    var today = days.length ? days[days.length - 1] : null;
+    var before = days.slice(0, -1).filter(function (d) { return d.appMin > 0; });
+    var todayApps = today ? details(today.digests).apps : {};
+    top.forEach(function (a) {
+      a.today = Math.round(+todayApps[a.pkg] || 0);
+      if (!before.length) return;
+      var sum = before.reduce(function (acc, d) { return acc + (+details(d.digests).apps[a.pkg] || 0); }, 0);
+      a.usual = Math.round(sum / before.length);
+      var diff = a.today - a.usual;
+      if (Math.abs(diff) >= 10 && today && today.appMin > 0) a.change = diff;
+    });
+    var last = digests[digests.length - 1], installed = null;
+    if (last && typeof last.new_apps === 'string') {
+      installed = [];
+      last.new_apps.split('\n').forEach(function (line) {
+        var i = line.lastIndexOf('\t');
+        var t = i > 0 ? parseInt(line.slice(i + 1), 10) : NaN;
+        if (!isNaN(t)) installed.push({ pkg: line.slice(0, i), name: name(line.slice(0, i)), t: t });
+      });
+      installed = installed.slice(0, 20);
+    }
+    return { top: top, totalMin: Math.round(total), installed: installed, name: name };
   }
 
   /**

@@ -43,7 +43,9 @@ sealed class Row {
     data object QuickAdd : Row()
 
     /** One of today's biggest apps: [time] used, with a Limit button. */
-    data class AppUse(val pkg: String, val label: String, val time: String, val fraction: Float, val selected: Boolean) : Row()
+    data class AppUse(val pkg: String, val label: String, val time: String, val fraction: Float, val selected: Boolean,
+                      /** "40 m more than usual", or null. */
+                      val change: String? = null, val more: Boolean = false) : Row()
 
     /** Plain help text under an empty section; [key] only keeps rows apart. */
     data class Hint(val text: String, val key: String) : Row()
@@ -262,6 +264,11 @@ class GroupedBlocklistAdapter(
             binding.useName.text = row.label
             binding.useTime.text = row.time
             binding.useBar.progress = (row.fraction * 1000).toInt().coerceIn(15, 1000)
+            binding.useChange.text = row.change
+            binding.useChange.visibility = if (row.change == null) View.GONE else View.VISIBLE
+            // More than usual is the one worth noticing; less is good news.
+            if (row.change != null) binding.useChange.setTextColor(
+                if (row.more) StatusColors.warn(binding.root) else StatusColors.good(binding.root))
             binding.useLimit.visibility = if (row.selected) View.VISIBLE else View.GONE
             binding.useLimit.setOnClickListener { onLimitApp(row.pkg) }
             binding.root.setOnClickListener { onSelectApp(row.pkg) }

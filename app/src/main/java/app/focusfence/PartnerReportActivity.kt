@@ -139,11 +139,14 @@ class PartnerReportActivity : AppCompatActivity() {
                 return true
             }
         }
-        binding.reportWeb.loadUrl("${s.reportUrl}#k=${s.reportKey}&app=1")
+        // "How often you're told" on the partner screen opens the report with its alert settings already open.
+        val prefs = if (intent.getBooleanExtra(EXTRA_SETTINGS, false)) "?prefs=1" else ""
+        binding.reportWeb.loadUrl("${s.reportUrl}$prefs#k=${s.reportKey}&app=1")
     }
 
     companion object {
         const val EXTRA_SEEN = "seen"
+        const val EXTRA_SETTINGS = "settings"
         private const val MENU_REMOVE = 2
     }
 }

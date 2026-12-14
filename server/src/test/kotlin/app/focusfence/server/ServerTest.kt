@@ -368,10 +368,20 @@ class ServerTest {
     }
 
     @Test
+    fun newPartnersStartOnImportantAtOnceAndTheRestDaily() = run { http ->
+        val id = http.enroll()
+        http.emailPartner(id)
+        http.appPartner(id)
+        assertEquals(listOf("daily", "daily"), store.device(id)!!.partners.map { it.alertLevel })
+    }
+
+    @Test
     fun aPartnerLeavingTellsTheOwnerAndTheOthers() = run { http ->
         val id = http.enroll()
         val jo = http.emailPartner(id)
         val sam = http.appPartner(id)
+        // New partners hear the rest once a day (2026-12-13); this test is about who's told, so: every alert at once.
+        store.updateDevice(id) { d -> d.partners.forEach { it.alertLevel = "all" } }
         notifier.emails.clear()
         assertTrue(http.heartbeat(id).notices.isEmpty())
 

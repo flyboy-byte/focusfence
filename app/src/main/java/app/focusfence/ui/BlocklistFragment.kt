@@ -38,6 +38,9 @@ class BlocklistFragment : Fragment() {
     /** Read off the main thread (the log, UsageStats) and kept a minute, so the tab opens at once and never polls. */
     private var history: List<BlockHistory.Entry>? = null
     private var usage: List<Pair<String, Long>>? = null
+    /** Each app's usual day over the week before today ([app.focusfence.dns.AppWeek.usual]); null without data. */
+    private var usual: Map<String, Long>? = null
+    private var installs: List<app.focusfence.dns.AppWeek.Install> = emptyList()
     private var loadedAt = 0L
     /** The app bar tapped in today's usage graph; its Limit button shows. */
     private var selectedApp: String? = null
@@ -129,20 +132,24 @@ class BlocklistFragment : Fragment() {
                 }
                 BlockHistory.entries(records.asSequence())
             }.getOrNull()
-            val u = if (app.focusfence.monitor.UsageCollector.hasAccess(ctx)) runCatching { todaysUsage(ctx) }.getOrNull() else null
+            val week = if (app.focusfence.monitor.UsageCollector.hasAccess(ctx)) runCatching { weekUsage(ctx) }.getOrNull() else null
+            val n = runCatching { app.focusfence.monitor.AppInstalls.recent(ctx) }.getOrDefault(emptyList())
             view?.post {
                 if (_binding == null) return@post
-                history = h; usage = u; loadedAt = System.currentTimeMillis()
+                history = h; usage = week?.first; usual = week?.second; installs = n; loadedAt = System.currentTimeMillis()
                 refresh()
             }
         }
     }
 
-    /** Foreground time per app since midnight, the same way "This week" counts it ([app.focusfence.dns.AppTime]). */
-    private fun todaysUsage(ctx: android.content.Context): List<Pair<String, Long>> {
+    /**
+     * Foreground time per app since midnight, the same way "This week" counts it ([app.focusfence.dns.AppTime]), and
+     * each app's usual day over the 7 days before.
+     */
+    private fun weekUsage(ctx: android.content.Context): Pair<List<Pair<String, Long>>, Map<String, Long>?> {
         val zone = java.time.ZoneId.systemDefault()
         val today = LocalDate.now(zone)
-        val from = today.atStartOfDay(zone).toInstant().toEpochMilli()
+        val from = today.minusDays(7).atStartOfDay(zone).toInstant().toEpochMilli()
         val now = System.currentTimeMillis()
         val pm = ctx.packageManager
         val home = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
@@ -154,7 +161,8 @@ class BlocklistFragment : Fragment() {
             while (events.hasNextEvent()) { events.getNextEvent(e); time.feed(e.timeStamp, e.eventType, e.packageName) }
         }
         time.finish(now)
-        return time.apps(today)
+        val before = (1L..7L).map { today.minusDays(it) }.map { d -> time.apps(d).toMap() }
+        return time.apps(today) to app.focusfence.dns.AppWeek.usual(before)
     }
 
     override fun onDestroyView() {
@@ -311,8 +319,19 @@ class BlocklistFragment : Fragment() {
             if (top.isEmpty()) rows.add(Row.Hint(getString(R.string.use_none), "use_none"))
             val biggest = (top.maxOfOrNull { it.second } ?: 1L).coerceAtLeast(1L)
             top.forEach { (pkg, ms) ->
-                rows.add(Row.AppUse(pkg, UiUtil.appLabel(context, pkg), app.focusfence.dns.AppTime.format(ms), ms.toFloat() / biggest, pkg == selectedApp))
+                val delta = app.focusfence.dns.AppWeek.change(ms, usual, pkg)
+                val change = delta?.let { d ->
+                    getString(if (d > 0) R.string.use_more else R.string.use_less, app.focusfence.dns.AppTime.format(kotlin.math.abs(d)))
+                }
+                rows.add(Row.AppUse(pkg, UiUtil.appLabel(context, pkg), app.focusfence.dns.AppTime.format(ms), ms.toFloat() / biggest, pkg == selectedApp, change, (delta ?: 0) > 0))
             }
+        }
+        // Apps first installed this week: a new app is often how a habit moves somewhere the rules don't reach yet.
+        if (installs.isNotEmpty()) {
+            val now = System.currentTimeMillis()
+            rows.add(Row.Card("installed", resources.getQuantityString(R.plurals.use_installed_title, installs.size, installs.size),
+                installs.joinToString("\n") { getString(R.string.use_installed_line, it.label,
+                    android.text.format.DateUtils.getRelativeTimeSpanString(it.firstInstallMs, now, android.text.format.DateUtils.DAY_IN_MILLIS)) }))
         }
     }
 

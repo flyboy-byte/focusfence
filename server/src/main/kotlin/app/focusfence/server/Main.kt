@@ -743,7 +743,10 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
                     else -> {
                         val name = clean(req.name, 60).ifEmpty { "Partner" }
                         val p = Store.Partner(java.util.UUID.randomUUID().toString(), name, newToken(), now,
-                            email = if (viaEmail) inv.email else "", devices = listOf(pd), inviteId = inv.id)
+                            email = if (viaEmail) inv.email else "", devices = listOf(pd), inviteId = inv.id,
+                            // 2026-12-13: a new partner hears important alerts at once and the rest once a day. Every
+                            // alert as it happens is what gets notifications switched off; they can choose it on the report.
+                            alertLevel = app.focusfence.dns.AlertPrefs.Level.DAILY.key)
                         d.partners = d.partners + p
                         d.invites = d.invites.filter { it.id != inv.id }
                         partner = p

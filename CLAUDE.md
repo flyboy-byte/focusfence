@@ -251,6 +251,16 @@ shown as protected. Themes may change corner and gap tokens (`ffTileOuter/Inner/
 all four). Debug builds have a component gallery (`app/src/debug/.../gallery`); `GalleryScreenshotTest` compares it per
 fixed theme (`./gradlew testDebugUnitTest -Proborazzi.record` after an intended change, then look at the pictures).
 
+### Partner screen, app week (2026-12-13)
+
+A phone that only follows others' reports (`dns/PartnerView.show`: no device of its own, filter off, not "full app") opens
+on `ui/PartnerHomeFragment` instead of the tabs: one tile per person (state from the alerts this phone got), Join, how
+often you're told (the report's settings) and "Protect this phone too" (`MainActivity.KEY_FULL_APP`, then first run).
+First run's "I'm here to support someone" sets `KEY_SUPPORT_ONLY`. Anyone protecting their own phone never sees it.
+New one-to-one partners start on `daily` (server `/v1/join`). The sealed report carries `new_apps` and `app_names`
+(`dns/AppWeek`, `monitor/AppInstalls`: launchable, non-system apps first installed in 7 days); the report page's Apps
+card and the Blocking tab show today against the usual day and installs this week.
+
 ### Words only (plan 24)
 
 First run offers screenshots and words, words only, or neither; the sealed report's `checks` field ("filter,shots,words")

@@ -141,6 +141,13 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
             put("checks", listOfNotNull("filter".takeIf { app.focusfence.vpn.DnsVpnService.isRunning },
                 "shots".takeIf { app.focusfence.data.MonitorSettings.screenshotsEnabled(ctx) },
                 "words".takeIf { app.focusfence.data.MonitorSettings.textEnabled(ctx) }).joinToString(","))
+            // Apps installed this week, and readable names for every app in the slice: partners see "Instagram",
+            // not com.instagram.android. Same sealed report, so only partners can read them.
+            val installs = runCatching { app.focusfence.monitor.AppInstalls.recent(ctx, now) }.getOrDefault(emptyList())
+            put("new_apps", app.focusfence.dns.AppWeek.installLines(installs))
+            val pkgs = Digest.parsePairs(this["apps_min"] as? String).map { it.first }
+            put("app_names", app.focusfence.dns.AppWeek.names(
+                pkgs.associateWith { UiUtilLabel.of(ctx, it) } + installs.associate { it.pkg to it.label }))
         }
         val blob = app.focusfence.dns.ReportSeal.seal(SyncStore.reportKey(ctx), LogJson.encode(digest).toByteArray(), deviceId)
         val r = api.post("/v1/reports", JSONObject().apply {
@@ -400,6 +407,8 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setContentIntent(open)
+                // Spelled out as a button too: not everyone knows a notification can be tapped.
+                .addAction(R.drawable.ic_shield, ctx.getString(R.string.partner_open_report), open)
                 .setAutoCancel(true)
                 .build(),
         )
@@ -568,7 +577,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
         val day = AlertPrefs.day(prefs, now)
         if (!AlertPrefs.flushDue(prefs, AlertPrefs.hour(prefs, now), day, w.heldDay, true)) return w
         app.focusfence.monitor.Monitor.perf.count("feed_flush")
-        notify(ctx, w, ctx.getString(R.string.partner_held_title, held.size) + "\n" + held.joinToString("\n") { it.substringAfter('\t') }, CH_HELD)
+        notify(ctx, w, ctx.resources.getQuantityString(R.plurals.partner_held_title, held.size, held.size) + "\n" + held.joinToString("\n") { it.substringAfter('\t') }, CH_HELD)
         return w.copy(held = "", heldDay = day)
     }
 
@@ -767,4 +776,12 @@ object Sync {
     fun kickIfDue(context: Context) {
         if (System.currentTimeMillis() - SyncStore.lastOk(context) > 20 * 60_000L) kick(context)
     }
+}
+
+/** An app's name from Android, or its package when it's gone. */
+private object UiUtilLabel {
+    fun of(ctx: Context, pkg: String): String = runCatching {
+        val pm = ctx.packageManager
+        pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
+    }.getOrDefault(pkg)
 }

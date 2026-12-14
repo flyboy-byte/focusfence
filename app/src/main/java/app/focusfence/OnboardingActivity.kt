@@ -82,6 +82,13 @@ class OnboardingActivity : AppCompatActivity() {
             0 -> {
                 b.pageTitle.setText(R.string.onb_welcome_title)
                 b.pageBody.setText(R.string.onb_welcome_body)
+                // A partner skips everything about protecting this phone: the simple partner screen and the Join box.
+                // Next goes on with the full setup, unchanged.
+                action(b.stepAction2, R.string.onb_support, true) {
+                    BlocklistStore.prefs(this).edit().putBoolean(MainActivity.KEY_SUPPORT_ONLY, true).putBoolean(KEY_ONBOARDED, true).apply()
+                    startActivity(Intent(this, AccountabilityActivity::class.java).putExtra(AccountabilityFragment.EXTRA_JOIN, true))
+                    finish()
+                }
             }
             1 -> {
                 b.pageTitle.setText(R.string.onb_protect_title)

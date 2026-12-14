@@ -104,6 +104,7 @@ class AccountabilityFragment : Fragment() {
         // An invite opened from a link (LinkActivity): the Join dialog, filled in, once.
         requireActivity().intent?.let { i ->
             i.getStringExtra(EXTRA_INVITE)?.let { invite -> i.removeExtra(EXTRA_INVITE); join(invite) }
+            if (i.getBooleanExtra(EXTRA_JOIN, false)) { i.removeExtra(EXTRA_JOIN); join() }
         }
     }
 
@@ -746,6 +747,8 @@ class AccountabilityFragment : Fragment() {
         const val ARG_TAB = "tab"
         /** An invite link from [LinkActivity] (focusfence://join…); opens Join, filled in. */
         const val EXTRA_INVITE = "invite"
+        /** Open the Join dialog, empty (the partner screen's "Join someone"). */
+        const val EXTRA_JOIN = "join"
         fun asTab() = AccountabilityFragment().apply { arguments = Bundle().apply { putBoolean(ARG_TAB, true) } }
     }
 }

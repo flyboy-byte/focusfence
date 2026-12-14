@@ -47,7 +47,9 @@ class MainActivity : AppCompatActivity() {
                 .commit()
             true
         }
-        if (savedInstanceState == null) {
+        partnerScreen = partnerOnly()
+        if (partnerScreen) showPartnerScreen()
+        else if (savedInstanceState == null) {
             showUpdateIfAsked(intent)
             binding.bottomNav.selectedItemId = R.id.nav_home
         }
@@ -61,13 +63,60 @@ class MainActivity : AppCompatActivity() {
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
 
-        if (!onboarded) {
+        // Someone who joined a report from an invite link before ever opening the app is a partner: no setup for them.
+        if (!onboarded && !partnerScreen) {
             startActivity(Intent(this, OnboardingActivity::class.java))
         }
     }
 
+    /** Whether this screen shows the partner screen; checked again on return (a join, the filter turned on). */
+    private var partnerScreen = false
+
+    private fun partnerOnly(): Boolean {
+        val prefs = BlocklistStore.prefs(this)
+        return app.focusfence.dns.PartnerView.show(
+            ownDevice = app.focusfence.sync.SyncStore.deviceId(this) != null,
+            filterOn = app.focusfence.vpn.DnsVpnService.isRunning,
+            choseFull = prefs.getBoolean(KEY_FULL_APP, false),
+            reports = app.focusfence.sync.SyncStore.seen(this).size,
+            choseSupport = prefs.getBoolean(KEY_SUPPORT_ONLY, false),
+        )
+    }
+
+    private fun showPartnerScreen() {
+        binding.bottomNav.visibility = android.view.View.GONE
+        supportActionBar?.title = getString(R.string.ph_title)
+        invalidateOptionsMenu()
+        supportFragmentManager.beginTransaction().replace(R.id.fragmentContainer, app.focusfence.ui.PartnerHomeFragment()).commit()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val now = partnerOnly()
+        if (now == partnerScreen) return
+        partnerScreen = now
+        if (now) showPartnerScreen() else showFullApp()
+    }
+
+    private fun showFullApp() {
+        binding.bottomNav.visibility = android.view.View.VISIBLE
+        invalidateOptionsMenu()
+        binding.bottomNav.selectedItemId = R.id.nav_home
+        supportFragmentManager.beginTransaction().replace(R.id.fragmentContainer, HomeFragment()).commit()
+    }
+
+    /** "Protect this phone too" on the partner screen: the full app from now on, and its first-run setup. */
+    fun useFullApp() {
+        BlocklistStore.prefs(this).edit().putBoolean(KEY_FULL_APP, true).apply()
+        partnerScreen = false
+        showFullApp()
+        startActivity(Intent(this, OnboardingActivity::class.java))
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // The partner screen has no tabs; it shows an update offer itself.
+        if (partnerScreen) { intent.removeExtra(EXTRA_TAB); intent.removeExtra(EXTRA_SHOW_UPDATE); return }
         // Another screen (the Guide's "Set up" buttons) asks for a tab.
         intent.getIntExtra(EXTRA_TAB, 0).takeIf { it != 0 }?.let { intent.removeExtra(EXTRA_TAB); selectTab(it) }
         if (showUpdateIfAsked(intent)) {
@@ -91,7 +140,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.menu_main, menu)
+        // The Guide is about protecting this phone; a partner doesn't need it.
+        if (!partnerScreen) menuInflater.inflate(R.menu.menu_main, menu)
         return true
     }
 
@@ -105,6 +155,10 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_SHOW_UPDATE = "show_update"
+        /** Chose the full app from the partner screen: never show the partner screen again. */
+        const val KEY_FULL_APP = "full_app"
+        /** Said at first run they're here to support someone: the partner screen, even before joining. */
+        const val KEY_SUPPORT_ONLY = "support_only"
         /** A bottom-nav item id (R.id.nav_settings...) to open on. */
         const val EXTRA_TAB = "tab"
 
