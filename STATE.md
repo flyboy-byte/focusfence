@@ -2,14 +2,14 @@
 
 > **What comes next:** [`docs/HANDOFF.md`](docs/HANDOFF.md). Plans: [`docs/plans/`](docs/plans); docs index: [`docs/README.md`](docs/README.md).
 
-> **Where it stands (2026-12-13): app 4.3.0 (code 76, ID `com.flyboybyte.focusfence`) and server 2.9.0 (protocol 3) are released. Most of 3.3.0 to
+> **Where it stands (2026-12-13): app 4.3.1 (code 77, ID `com.flyboybyte.focusfence`) and server 2.9.0 (protocol 3) are released. Most of 3.3.0 to
 > 3.8.0 has not had its phone checks** (3.2.x only in part). Per-release detail: [`docs/releases/`](docs/releases) and
 > [`CHANGELOG.md`](CHANGELOG.md). **Next:** the phone checks in [3.8.0's notes](docs/releases/3.8.0.md), then an export.
 
 > Screenshots: a clear image never leaves the phone. A flagged shot goes to partners as a **tiny** (≤ 48 px)
 > thumbnail after a 10-minute note window (D-037, D-038); the owner can also send one.
 
-_Last updated: 2026-12-13 (4.3.0). Update a row in the same commit as a change that moves it, and the latest release in
+_Last updated: 2026-12-13 (4.3.1). Update a row in the same commit as a change that moves it, and the latest release in
 the release commit. It is the single place to answer "where are we?": keep it honest, short, and dated._
 
 ## In one paragraph
@@ -32,7 +32,7 @@ strict mode passes its tests but hasn't been field-tested. The repo went public 
 | App id | `com.flyboybyte.focusfence` ("Focus Fence") from 4.0.0 (D-048). 3.8.0 and earlier were `app.focusfence.accountable`; the new ID is a new install. Installs alongside the original `app.focusfence` |
 | Signing cert SHA-256 | `2ca769a523a0cf41bcba67abadc71c5abe5daddfeb130665f853c84476098671` |
 | Tests | about 430 app JVM unit tests, 5 Android integration tests (emulator job in CI), about 95 server tests, plus report-page (node) and log-tool (python) tests; CI runs them on every push to `main` and every PR |
-| Latest release | `v4.3.0-accountable` (2026-12-13, code 76), [notes](docs/releases/4.3.0.md); server `server-v2.9.0` (protocol 3). Earlier: [`CHANGELOG.md`](CHANGELOG.md). |
+| Latest release | `v4.3.1-accountable` (2026-12-13, code 77), [notes](docs/releases/4.3.1.md); server `server-v2.9.0` (protocol 3). Earlier: [`CHANGELOG.md`](CHANGELOG.md). |
 
 ## Verification levels
 
