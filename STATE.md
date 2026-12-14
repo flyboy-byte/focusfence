@@ -2,9 +2,9 @@
 
 > **What comes next:** [`docs/HANDOFF.md`](docs/HANDOFF.md). Plans: [`docs/plans/`](docs/plans); docs index: [`docs/README.md`](docs/README.md).
 
-> **Where it stands (2026-12-13): app 4.3.2 (code 78, ID `com.flyboybyte.focusfence`) and server 2.9.0 (protocol 3) are released. Most of 3.3.0 to
-> 3.8.0 has not had its phone checks** (3.2.x only in part). Per-release detail: [`docs/releases/`](docs/releases) and
-> [`CHANGELOG.md`](CHANGELOG.md). **Next:** the phone checks in [3.8.0's notes](docs/releases/3.8.0.md), then an export.
+> **Where it stands (2026-12-13): app 4.3.2 (code 78, ID `com.flyboybyte.focusfence`) and server 2.9.0 (protocol 3) are released.** Per-release detail: [`docs/releases/`](docs/releases) and [`CHANGELOG.md`](CHANGELOG.md).
+> **Next:** the maintainer picks a direction: F-Droid ([plan 11](docs/plans/11-fdroid.md)), keeping partners on a new
+> phone, or a longer lock option.
 
 > Screenshots: a clear image never leaves the phone. A flagged shot goes to partners as a **tiny** (≤ 48 px)
 > thumbnail after a 10-minute note window (D-037, D-038); the owner can also send one.

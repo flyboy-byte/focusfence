@@ -19,21 +19,22 @@ Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 | 3.6.1 | [notes](releases/3.6.1.md): AI-chat word alerts (D-046), screenshot retry every 15 s instead of every second |
 | 3.6.0 | [notes](releases/3.6.0.md): alert receipts, report coverage, mixed-key history, restore check, detection fixtures and scorecard |
 | 3.5.x | [3.5.0](releases/3.5.0.md) reliability and quiet review; [3.5.1](releases/3.5.1.md) second-model and capture fixes |
-| Phone checks | Mostly none yet for 3.3.0 through 3.8.0; 3.2.x only in part |
 | Open PR | #195, screenshots of the watched window only (Android 14+). Not wanted for now: leave it |
 
 **Public-repo rule:** code, docs, tests, commits and PRs describe what the app does, never what the owner viewed, said
 about it, or prefers. No times, apps, page descriptions or alert counts from an export; test strings are made up.
 
-## Next, in order
+## Next
 
-1. The phone checks in [4.3.2's notes](releases/4.3.2.md), [4.3.1's](releases/4.3.1.md), [4.3.0's](releases/4.3.0.md) and [4.2.0's](releases/4.2.0.md), then use it and take an export.
-   `tools/analyze_logs.py export.zip --detection-scorecard`, `--tiers`, and the "app & connection problems" section.
-2. Two phones and a browser: [`partner-phone-test.md`](partner-phone-test.md) and the phone checks in the 3.6.0 and
-   3.5.0 notes. Include a lost-connection retry, a report key change and a silent phone.
-3. Restore drill: done 2026-12-10 on a copy of the live data (checks passed). Still to try: a partner opening a report
-   from a restored copy.
-4. Further audits, then work from their findings.
+The maintainer picks a direction; nothing below is started.
+
+1. **F-Droid** ([plan 11](plans/11-fdroid.md)). Open choice: the in-app updater. F-Droid's inclusion policy and
+   IzzyOnDroid's both accept one that is opt-in (read 2026-12-14). The plan's tool versions are stale.
+2. **Keep partners on a reinstall or a new phone.** A protocol change (PR); the proof that the new phone is the same
+   owner is the whole feature, so a `DECISIONS.md` entry comes before code.
+3. **A longer lock option** (wait length, perhaps a lockdown). Extends D-012; uninstall stays possible.
+
+Still open from before: a partner opening a report from a restored copy, and further audits.
 
 ## Known gaps
 
