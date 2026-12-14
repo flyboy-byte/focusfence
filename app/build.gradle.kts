@@ -3,6 +3,14 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// The Android runtime the gallery screenshot test runs on (@Config sdk 34), for Robolectric's offline mode.
+val robolectricAndroid: Configuration by configurations.creating
+val robolectricDir = layout.buildDirectory.dir("robolectric-deps")
+val robolectricRuntime = tasks.register<Sync>("robolectricRuntime") {
+    from(robolectricAndroid)
+    into(robolectricDir)
+}
+
 android {
     testOptions {
         unitTests {
@@ -10,6 +18,11 @@ android {
             all {
                 // Compare screenshots by default; -Proborazzi.record writes new ones.
                 it.systemProperty(if (project.hasProperty("roborazzi.record")) "roborazzi.test.record" else "roborazzi.test.verify", "true")
+                // Robolectric fetched its Android runtime itself during the test, and that download failed often on CI
+                // (2026-12-10 and 2026-12-13). Gradle fetches it instead (cached, with retries) and Robolectric runs offline.
+                it.dependsOn(robolectricRuntime)
+                it.systemProperty("robolectric.offline", "true")
+                it.systemProperty("robolectric.dependency.dir", robolectricDir.get().asFile.absolutePath)
             }
         }
     }
@@ -108,6 +121,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     // Screenshot test of the component gallery (JVM, no phone).
     testImplementation("org.robolectric:robolectric:4.15.1")
+    robolectricAndroid("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7") { isTransitive = false }
     testImplementation("io.github.takahirom.roborazzi:roborazzi:1.46.1")
     testImplementation("androidx.test:core:1.6.1")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
