@@ -179,6 +179,13 @@ object SyncStore {
     fun partnerCount(context: Context): Int = prefs(context).getInt("partner_count", -1)
     fun setPartnerCount(context: Context, n: Int) { prefs(context).edit().putInt("partner_count", n).apply() }
 
+    /**
+     * Whether this phone is watched itself: its owner connected it with the server's enrollment code, or someone follows
+     * its report. Not just a device id: a phone that only follows others enrolls on its own (enrollAsPartner) and gets
+     * one too, which hid the partner screen in 4.3.x.
+     */
+    fun watchedItself(context: Context): Boolean = enrollCode(context).isNotEmpty() || partnerCount(context) > 0
+
     fun lastOk(context: Context): Long = prefs(context).getLong(KEY_OK, 0)
     fun lastError(context: Context): String? = prefs(context).getString(KEY_ERROR, null)
 

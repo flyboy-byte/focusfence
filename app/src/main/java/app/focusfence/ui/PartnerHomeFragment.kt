@@ -92,7 +92,7 @@ class PartnerHomeFragment : Fragment() {
         }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(16) })
 
         // A phone that protects itself shows how it's doing here too, and "Full app" brings its tabs back.
-        val protecting = app.focusfence.vpn.DnsVpnService.isRunning || SyncStore.deviceId(ctx) != null
+        val protecting = app.focusfence.vpn.DnsVpnService.isRunning || SyncStore.watchedItself(ctx)
         if (protecting) {
             val (word, color) = when (Health.overall(ctx)) {
                 app.focusfence.dns.HomeStatus.Overall.PROTECTED -> getString(R.string.hero_on) to StatusColors.good(list)

@@ -135,9 +135,9 @@ class AccountabilityFragment : Fragment() {
 
     private var editingServer = false
 
-    /** Joined someone's report but never connected as a watched phone itself (plan 13: joining doesn't enroll). */
+    /** Joined someone's report but isn't watched itself (its own background enrollment as a partner doesn't count). */
     private fun partnerOnly(): Boolean =
-        SyncStore.deviceId(requireContext()) == null && SyncStore.seen(requireContext()).isNotEmpty()
+        !SyncStore.watchedItself(requireContext()) && SyncStore.seen(requireContext()).isNotEmpty()
 
     private fun bindServer() {
         // Rank: before there's a server nothing else works, so its card leads; once connected it's a status line at

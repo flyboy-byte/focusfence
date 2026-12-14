@@ -75,7 +75,7 @@ class MainActivity : AppCompatActivity() {
     private fun partnerOnly(): Boolean {
         val prefs = BlocklistStore.prefs(this)
         return app.focusfence.dns.PartnerView.show(
-            ownDevice = app.focusfence.sync.SyncStore.deviceId(this) != null,
+            ownDevice = app.focusfence.sync.SyncStore.watchedItself(this),
             filterOn = app.focusfence.vpn.DnsVpnService.isRunning,
             choseFull = prefs.getBoolean(KEY_FULL_APP, false),
             reports = app.focusfence.sync.SyncStore.seen(this).size,
@@ -113,7 +113,7 @@ class MainActivity : AppCompatActivity() {
     fun useFullApp() {
         val prefs = BlocklistStore.prefs(this)
         val setUp = !prefs.getBoolean(KEY_SUPPORT_ONLY, false) || app.focusfence.vpn.DnsVpnService.isRunning ||
-            app.focusfence.sync.SyncStore.deviceId(this) != null
+            app.focusfence.sync.SyncStore.watchedItself(this)
         prefs.edit().putBoolean(KEY_FULL_APP, true).putBoolean(KEY_PARTNER_SCREEN, false).apply()
         partnerScreen = false
         showFullApp()
