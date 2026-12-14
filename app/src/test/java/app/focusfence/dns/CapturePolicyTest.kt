@@ -26,13 +26,15 @@ class CapturePolicyTest {
     }
 
 
-    @Test fun intervalStaysWithinBoundsAndCentersOnTarget() {
-        val lo = CapturePolicy.nextDueAt(0, Level.STANDARD, 0.0)
-        val hi = CapturePolicy.nextDueAt(0, Level.STANDARD, 0.999999)
-        val mid = CapturePolicy.nextDueAt(0, Level.STANDARD, 0.5)
-        assertEquals(Level.STANDARD.minMs, lo)                 // floor at rnd=0
-        assertTrue(hi <= 2 * Level.STANDARD.targetMs - Level.STANDARD.minMs)
-        assertEquals(Level.STANDARD.targetMs, mid)             // mean at rnd=0.5
+    @Test fun gapsAreTheOwnersRanges() {
+        fun range(l: Level, off: Boolean = false) = CapturePolicy.nextDueAt(0, l, 0.0, filterOff = off) to CapturePolicy.nextDueAt(0, l, 1.0, filterOff = off)
+        assertEquals(45_000L to 50_000L, range(Level.STANDARD))
+        assertEquals(30_000L to 35_000L, range(Level.HIGH))
+        assertEquals(30_000L to 35_000L, range(Level.VPN_PROTECT))
+        assertEquals(15_000L to 20_000L, range(Level.VPN_PROTECT, off = true))
+        assertEquals("only VPN protect goes faster with the filter off", 30_000L to 35_000L, range(Level.HIGH, off = true))
+        assertEquals(Level.VPN_PROTECT, Level.fromName("VERY_HIGH"))
+        assertEquals(Level.STANDARD, Level.fromName(null))
     }
 
     @Test fun clampsOutOfRangeRandom() {
@@ -61,24 +63,11 @@ class CapturePolicyTest {
     fun appTypesDifferByAtMostFiveSeconds() {
         fun gap(g: WatchScope.Group, streak: Int = 0) = CapturePolicy.nextDueAt(0L, CapturePolicy.Level.STANDARD, 0.5, streak, g)
         for (g in listOf(WatchScope.Group.BROWSERS, WatchScope.Group.VIDEO, WatchScope.Group.IMAGES, WatchScope.Group.SOCIAL)) {
-            assertEquals(55_000L, gap(g))
+            assertEquals(42_500L, gap(g))
         }
-        assertEquals(60_000L, gap(WatchScope.Group.OTHER))
-        assertEquals(65_000L, gap(WatchScope.Group.GAMES))
-        assertEquals(235_000L, gap(WatchScope.Group.BROWSERS, streak = 2)) // four times 60 s, still 5 s sooner
-    }
-
-    @Test fun filterOffChecksThreeTimesAsOftenWithAFloor() {
-        val l = CapturePolicy.Level.STANDARD
-        val normal = CapturePolicy.nextDueAt(0L, l, 0.5)
-        assertEquals(normal / CapturePolicy.FILTER_OFF_DIVISOR, CapturePolicy.nextDueAt(0L, l, 0.5, filterOff = true))
-        assertEquals(CapturePolicy.FILTER_OFF_FLOOR_MS, CapturePolicy.nextDueAt(0L, CapturePolicy.Level.VERY_HIGH, 0.0, filterOff = true))
-    }
-
-    @Test fun levelsGetFasterInOrder() {
-        val t = CapturePolicy.Level.values().map { it.targetMs }
-        assertEquals(t.sortedDescending(), t)
-        assertEquals(60_000L, CapturePolicy.Level.STANDARD.targetMs)
+        assertEquals(47_500L, gap(WatchScope.Group.OTHER))
+        assertEquals(52_500L, gap(WatchScope.Group.GAMES))
+        assertEquals(185_000L, gap(WatchScope.Group.BROWSERS, streak = 2)) // four times 47.5 s, still 5 s sooner
     }
 
 }

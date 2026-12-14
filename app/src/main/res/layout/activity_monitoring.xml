@@ -104,7 +104,6 @@
 
                 <include android:id="@+id/rowShots" layout="@layout/row_pref_switch" />
                 <include android:id="@+id/rowFrequency" layout="@layout/row_pref" />
-                <include android:id="@+id/rowFasterOff" layout="@layout/row_pref_switch" />
                 <include android:id="@+id/rowFlag" layout="@layout/row_pref_switch" />
             </LinearLayout>
 

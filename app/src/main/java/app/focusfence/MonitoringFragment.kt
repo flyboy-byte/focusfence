@@ -44,7 +44,6 @@ class MonitoringFragment : Fragment() {
 
         switchRow(binding.rowShots, R.string.monitor_shots,
             if (ScreenCapture.available) R.string.monitor_shots_hint else R.string.monitor_shots_unavailable)
-        switchRow(binding.rowFasterOff, R.string.monitor_faster_off, R.string.monitor_faster_off_summary)
         switchRow(binding.rowFlag, R.string.monitor_ai, R.string.monitor_ai_hint)
         switchRow(binding.rowText, R.string.monitor_text, R.string.monitor_text_hint)
         binding.rowFrequency.prefTitle.setText(R.string.monitor_how_often)
@@ -52,7 +51,6 @@ class MonitoringFragment : Fragment() {
         binding.rowWatched.prefTitle.setText(R.string.monitor_watched_title)
         binding.rowWatched.root.setOnClickListener { UiUtil.chooseWatchScope(requireContext()) { bind() } }
         indent(binding.rowFrequency.root)
-        indent(binding.rowFasterOff.root)
         indent(binding.rowFlag.root)
         for (g in listOf(binding.groupShots, binding.groupText, binding.groupWatched)) app.focusfence.ui.Tiles.group(g)
 
@@ -63,15 +61,6 @@ class MonitoringFragment : Fragment() {
             } else {
                 MonitorSettings.setScreenshots(requireContext(), true)
                 bind()
-            }
-        }
-        // Turning it off loosens the checks, so it asks like the other screenshot switches.
-        binding.rowFasterOff.prefSwitch.setOnCheckedChangeListener { _, on ->
-            if (!on) {
-                bind()
-                UiUtil.guard(requireContext(), GuardPolicy.Action.DISABLE_CAPTURE) { MonitorSettings.setFasterWhenFilterOff(requireContext(), false); bind() }
-            } else {
-                MonitorSettings.setFasterWhenFilterOff(requireContext(), true)
             }
         }
         binding.rowFlag.prefSwitch.setOnCheckedChangeListener { _, on ->
@@ -214,8 +203,6 @@ class MonitoringFragment : Fragment() {
         enable(binding.rowFrequency.root, null, shots)
         binding.rowFrequency.prefSummary.setText(levelLabel(MonitorSettings.level(ctx)))
         binding.rowFrequency.prefSummary.visibility = View.VISIBLE
-        binding.rowFasterOff.prefSwitch.isChecked = MonitorSettings.fasterWhenFilterOff(ctx)
-        enable(binding.rowFasterOff.root, binding.rowFasterOff.prefSwitch, shots)
         binding.rowText.prefSwitch.isChecked = MonitorSettings.textEnabled(ctx)
         val pm = ctx.packageManager
         fun name(pkg: String) = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
@@ -265,7 +252,7 @@ class MonitoringFragment : Fragment() {
         CapturePolicy.Level.LOW -> R.string.monitor_level_low
         CapturePolicy.Level.STANDARD -> R.string.monitor_level_standard
         CapturePolicy.Level.HIGH -> R.string.monitor_level_high
-        CapturePolicy.Level.VERY_HIGH -> R.string.monitor_level_very_high
+        CapturePolicy.Level.VPN_PROTECT -> R.string.monitor_level_vpn_protect
     }
 
     companion object {

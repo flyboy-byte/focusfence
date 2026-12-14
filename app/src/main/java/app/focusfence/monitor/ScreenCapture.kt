@@ -160,7 +160,7 @@ object ScreenCapture {
         // A new window in the watched app is a new screen: drop any back-off and come back to the normal pace.
         if (sameStreak > 0) {
             sameStreak = 0
-            nextDueAt = minOf(nextDueAt, System.currentTimeMillis() + MonitorSettings.level(service).minMs / (if (filterOff(service)) CapturePolicy.FILTER_OFF_DIVISOR else 1))
+            nextDueAt = minOf(nextDueAt, System.currentTimeMillis() + MonitorSettings.level(service).min(filterOff(service)))
         }
         if (!CapturePolicy.shouldCapture(true, true, System.currentTimeMillis(), nextDueAt)) return
         capture(service, pkg, "event")
@@ -218,6 +218,8 @@ object ScreenCapture {
         val pm = svc.getSystemService(android.os.PowerManager::class.java)
         if (pm != null && !pm.isInteractive) return // screen off: stop until the app is in front again
         if (Monitor.dreaming) return // screensaver: resumed when it stops
+        // Not due yet: only a VPN protect re-check (below), no window lookup.
+        if (System.currentTimeMillis() < nextDueAt) { schedule(); return }
         // Window events may not reach us for every app (chosen-apps mode filters
         // them), so confirm what's actually in front before a timed capture.
         val active = runCatching { svc.rootInActiveWindow?.packageName?.toString() }.getOrNull()
@@ -240,11 +242,20 @@ object ScreenCapture {
     private fun hotCap(pkg: String?, due: Long): Long =
         if (pkg != null && TextCapture.isHot(pkg)) minOf(due, System.currentTimeMillis() + HOT_SHOT_MS) else due
     private const val HOT_SHOT_MS = 10_000L
+    private const val VPN_RECHECK_MS = 10_000L
 
     private fun schedule() {
         nextDueAt = hotCap(lastForeground, nextDueAt)
+        val now = System.currentTimeMillis()
+        val level = service?.let { MonitorSettings.level(it) }
+        // VPN protect: the moment the filter is found off, the faster range applies to the shot already waiting.
+        if (level != null && level.fasterWhenOff && !app.focusfence.vpn.DnsVpnService.isRunning) {
+            nextDueAt = minOf(nextDueAt, now + level.offMaxMs)
+        }
         main.removeCallbacks(tick)
-        val delay = (nextDueAt - System.currentTimeMillis()).coerceAtLeast(1_000L)
+        var delay = (nextDueAt - now).coerceAtLeast(1_000L)
+        // ...and to notice it going off, look again every 10 s at most (a timer post, no capture).
+        if (level != null && level.fasterWhenOff) delay = minOf(delay, VPN_RECHECK_MS)
         main.postDelayed(tick, delay)
     }
 
@@ -815,8 +826,7 @@ object ScreenCapture {
         }
     }
 
-    /** The website filter is off and the owner wants faster checks then ([CapturePolicy.FILTER_OFF_DIVISOR]). */
-    private fun filterOff(c: android.content.Context): Boolean =
-        MonitorSettings.fasterWhenFilterOff(c) && !app.focusfence.vpn.DnsVpnService.isRunning
+    /** The website filter isn't running (only [CapturePolicy.Level.VPN_PROTECT] goes faster then). */
+    private fun filterOff(c: android.content.Context): Boolean = !app.focusfence.vpn.DnsVpnService.isRunning
 
 }

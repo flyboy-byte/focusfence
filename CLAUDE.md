@@ -197,8 +197,9 @@ Weak findings need more where nudity is moderated (plan 20, `dns/SiteTier`): the
 stays for older apps' records. The owner's review list (`dns/ReviewPolicy`) holds flags and body-check matches, and says
 which were queued for partners; a card that didn't flag has no label and says so, a flag is titled with what partners were told.
 
-Frequency levels (`CapturePolicy.Level`): Low ~4 min, Standard ~60 s, High ~30 s, Very high ~15 s; with the website filter off
-the gap is a third (floor 5 s; `MonitorSettings.fasterWhenFilterOff`, on by default, turning it off is guarded). The timed gap is 5 s shorter in browsers, video, photo and social apps and 5 s longer in games (`CapturePolicy.groupOffsetMs`); timed
+Frequency levels (`CapturePolicy.Level`, owner's ranges 2026-12-13): Low 2-6 min, Standard 45-50 s, High 30-35 s, VPN
+protect 30-35 s and 15-20 s while the website filter is off (`ScreenCapture.schedule` re-checks every 10 s, so it applies
+at once). Floor 5 s. The timed gap is 5 s shorter in browsers, video, photo and social apps and 5 s longer in games (`CapturePolicy.groupOffsetMs`); timed
 checks pause while a screensaver shows (`Monitor.dreaming`), and picture boxes are scaled when the screenshot's size differs from the screen's.
 
 Since plan 21 (`dns/Incident.level`) these go to quiet review (a report line and a review card, no alert or picture): a
