@@ -56,6 +56,7 @@
             android:orientation="vertical">
 
             <include android:id="@+id/rowTheme" layout="@layout/row_pref" />
+            <include android:id="@+id/rowPartnerScreen" layout="@layout/row_pref" />
         </LinearLayout>
 
         <TextView

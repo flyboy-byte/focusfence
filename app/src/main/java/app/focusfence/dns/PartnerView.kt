@@ -8,12 +8,17 @@ object PartnerView {
     private const val WEEK_MS = 7 * 86_400_000L
 
     /**
-     * Whether to show the partner screen instead of the full app. Never once this phone protects itself (it has its own
-     * device on a server, or the filter is on) or its owner asked for the full app; otherwise when it follows someone's
-     * report or its owner said at first run they're here to support someone.
+     * Whether to show the partner screen instead of the full app. On its own, never once this phone protects itself (it
+     * has its own device on a server, or the filter is on) or its owner asked for the full app; then when it follows
+     * someone's report or its owner said at first run they're here to support someone. [chosePartner] is the owner
+     * turning it on in Settings (2026-12-13): that wins while they follow anyone, even on a protected phone, whose
+     * filter and checks keep running.
      */
-    fun show(ownDevice: Boolean, filterOn: Boolean, choseFull: Boolean, reports: Int, choseSupport: Boolean): Boolean =
-        !ownDevice && !filterOn && !choseFull && (reports > 0 || choseSupport)
+    fun show(ownDevice: Boolean, filterOn: Boolean, choseFull: Boolean, reports: Int, choseSupport: Boolean,
+             chosePartner: Boolean = false): Boolean = when {
+        chosePartner && reports > 0 -> true
+        else -> !ownDevice && !filterOn && !choseFull && (reports > 0 || choseSupport)
+    }
 
     enum class State { CLEAR, LOOK, OFF, WAITING, GONE }
 

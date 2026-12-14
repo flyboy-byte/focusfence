@@ -80,6 +80,7 @@ class MainActivity : AppCompatActivity() {
             choseFull = prefs.getBoolean(KEY_FULL_APP, false),
             reports = app.focusfence.sync.SyncStore.seen(this).size,
             choseSupport = prefs.getBoolean(KEY_SUPPORT_ONLY, false),
+            chosePartner = prefs.getBoolean(KEY_PARTNER_SCREEN, false),
         )
     }
 
@@ -105,12 +106,25 @@ class MainActivity : AppCompatActivity() {
         supportFragmentManager.beginTransaction().replace(R.id.fragmentContainer, HomeFragment()).commit()
     }
 
-    /** "Protect this phone too" on the partner screen: the full app from now on, and its first-run setup. */
+    /**
+     * "Protect this phone too" / "Full app" on the partner screen: the full app from now on. First-run setup only for
+     * someone who skipped it as a partner; a phone that's already protected just gets its tabs back.
+     */
     fun useFullApp() {
-        BlocklistStore.prefs(this).edit().putBoolean(KEY_FULL_APP, true).apply()
+        val prefs = BlocklistStore.prefs(this)
+        val setUp = !prefs.getBoolean(KEY_SUPPORT_ONLY, false) || app.focusfence.vpn.DnsVpnService.isRunning ||
+            app.focusfence.sync.SyncStore.deviceId(this) != null
+        prefs.edit().putBoolean(KEY_FULL_APP, true).putBoolean(KEY_PARTNER_SCREEN, false).apply()
         partnerScreen = false
         showFullApp()
-        startActivity(Intent(this, OnboardingActivity::class.java))
+        if (!setUp) startActivity(Intent(this, OnboardingActivity::class.java))
+    }
+
+    /** Settings → Simple partner screen. */
+    fun usePartnerScreen() {
+        BlocklistStore.prefs(this).edit().putBoolean(KEY_PARTNER_SCREEN, true).putBoolean(KEY_FULL_APP, false).apply()
+        partnerScreen = partnerOnly()
+        if (partnerScreen) showPartnerScreen()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -159,6 +173,8 @@ class MainActivity : AppCompatActivity() {
         const val KEY_FULL_APP = "full_app"
         /** Said at first run they're here to support someone: the partner screen, even before joining. */
         const val KEY_SUPPORT_ONLY = "support_only"
+        /** Turned the partner screen on in Settings: shown while this phone follows anyone, protected or not. */
+        const val KEY_PARTNER_SCREEN = "partner_screen"
         /** A bottom-nav item id (R.id.nav_settings...) to open on. */
         const val EXTRA_TAB = "tab"
 

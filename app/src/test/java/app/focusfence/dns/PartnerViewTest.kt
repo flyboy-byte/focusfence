@@ -17,6 +17,9 @@ class PartnerViewTest {
         assertFalse(PartnerView.show(ownDevice = false, filterOn = true, choseFull = false, reports = 1, choseSupport = true))
         assertFalse(PartnerView.show(ownDevice = false, filterOn = false, choseFull = true, reports = 1, choseSupport = true))
         assertFalse(PartnerView.show(ownDevice = false, filterOn = false, choseFull = false, reports = 0, choseSupport = false))
+        // Turned on in Settings: shown even on a protected phone, but only while it follows someone.
+        assertTrue(PartnerView.show(ownDevice = true, filterOn = true, choseFull = false, reports = 1, choseSupport = false, chosePartner = true))
+        assertFalse(PartnerView.show(ownDevice = true, filterOn = true, choseFull = false, reports = 0, choseSupport = false, chosePartner = true))
     }
 
     @Test fun personStates() {

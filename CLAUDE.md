@@ -259,7 +259,9 @@ fixed theme (`./gradlew testDebugUnitTest -Proborazzi.record` after an intended 
 A phone that only follows others' reports (`dns/PartnerView.show`: no device of its own, filter off, not "full app") opens
 on `ui/PartnerHomeFragment` instead of the tabs: one tile per person (state from the alerts this phone got), Join, how
 often you're told (the report's settings) and "Protect this phone too" (`MainActivity.KEY_FULL_APP`, then first run).
-First run's "I'm here to support someone" sets `KEY_SUPPORT_ONLY`. Anyone protecting their own phone never sees it.
+First run's "I'm here to support someone" sets `KEY_SUPPORT_ONLY`. Anyone protecting their own phone sees it only by
+turning it on (Settings → Simple partner screen, `KEY_PARTNER_SCREEN`); its filter and checks keep running and a "This
+phone" tile shows their state.
 New one-to-one partners start on `daily` (server `/v1/join`). The sealed report carries `new_apps` and `app_names`
 (`dns/AppWeek`, `monitor/AppInstalls`: launchable, non-system apps first installed in 7 days); the report page's Apps
 card and the Blocking tab show today against the usual day and installs this week.

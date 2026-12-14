@@ -941,6 +941,14 @@
     <string name="ph_update_sub">Tap to see what\'s new and install it</string>
     <string name="ph_how_often">How often you\'re told</string>
     <string name="ph_how_often_sub">Every alert, important ones at once and the rest daily, or important ones only</string>
+    <string name="ph_setting">Simple partner screen</string>
+    <string name="ph_setting_sub">Just the people you support, no tabs</string>
+    <string name="ph_setting_confirm">The app opens on the people you support, with no tabs. If this phone is protected, its filter and checks keep running, and a tap on This phone brings the full app back.</string>
+    <string name="ph_setting_on">Turn on</string>
+    <string name="ph_this_phone">This phone</string>
+    <string name="ph_this_phone_sub">Tap for the full app</string>
+    <string name="ph_full_app">Full app</string>
+    <string name="ph_full_app_sub">Back to the tabs: Home, Blocking, Partners, Checks and Settings</string>
     <string name="ph_full">Protect this phone too</string>
     <string name="ph_full_sub">Opens the full app and its setup. You keep seeing these reports.</string>
 </resources>

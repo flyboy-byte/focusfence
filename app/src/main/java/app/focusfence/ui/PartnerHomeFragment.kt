@@ -91,6 +91,20 @@ class PartnerHomeFragment : Fragment() {
             setOnClickListener { startActivity(Intent(ctx, AccountabilityActivity::class.java).putExtra(AccountabilityFragment.EXTRA_JOIN, true)) }
         }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(16) })
 
+        // A phone that protects itself shows how it's doing here too, and "Full app" brings its tabs back.
+        val protecting = app.focusfence.vpn.DnsVpnService.isRunning || SyncStore.deviceId(ctx) != null
+        if (protecting) {
+            val (word, color) = when (Health.overall(ctx)) {
+                app.focusfence.dns.HomeStatus.Overall.PROTECTED -> getString(R.string.hero_on) to StatusColors.good(list)
+                app.focusfence.dns.HomeStatus.Overall.CHECKS_BROKEN -> getString(R.string.hero_checks) to StatusColors.warn(list)
+                app.focusfence.dns.HomeStatus.Overall.FILTER_PROBLEM -> getString(R.string.hero_problem) to StatusColors.warn(list)
+                app.focusfence.dns.HomeStatus.Overall.OFF -> getString(R.string.hero_off) to StatusColors.bad(list)
+            }
+            list.addView(header(getString(R.string.ph_this_phone)))
+            group(listOf(tile(getString(R.string.ph_this_phone), word, color, getString(R.string.ph_this_phone_sub)) {
+                (activity as? app.focusfence.MainActivity)?.useFullApp()
+            }))
+        }
         list.addView(header(getString(R.string.ph_more)))
         val more = mutableListOf<View>()
         seen.firstOrNull { it.reportKey.isNotEmpty() && !it.linkGone }?.let { s ->
@@ -99,7 +113,8 @@ class PartnerHomeFragment : Fragment() {
                     .putExtra(PartnerReportActivity.EXTRA_SETTINGS, true))
             }
         }
-        more += tile(getString(R.string.ph_full), getString(R.string.ph_full_sub), null) {
+        more += tile(getString(if (protecting) R.string.ph_full_app else R.string.ph_full),
+            getString(if (protecting) R.string.ph_full_app_sub else R.string.ph_full_sub), null) {
             (activity as? app.focusfence.MainActivity)?.useFullApp()
         }
         group(more)

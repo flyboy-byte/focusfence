@@ -108,6 +108,14 @@ class SettingsFragment : Fragment() {
         // Advanced
         row(b.rowDns, R.string.dns_title, null) { chooseDnsServer() }
         row(b.rowTheme, R.string.theme_title, R.string.theme_summary) { chooseTheme() }
+        row(b.rowPartnerScreen, R.string.ph_setting, R.string.ph_setting_sub) {
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.ph_setting)
+                .setMessage(R.string.ph_setting_confirm)
+                .setPositiveButton(R.string.ph_setting_on) { _, _ -> (activity as? app.focusfence.MainActivity)?.usePartnerScreen() }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
         row(b.rowDiagnostics, R.string.diag_title, null) { open(DiagnosticsActivity::class.java) }
     }
 
@@ -220,6 +228,8 @@ class SettingsFragment : Fragment() {
         b.rowCheckNow.prefSummary.visibility = View.VISIBLE
         b.rowAdUpdate.root.visibility = if (b.rowAds.prefSwitch.isChecked) View.VISIBLE else View.GONE
         value(b.rowTheme, getString(ThemeStore.current(ctx).label))
+        // Only for a phone that follows someone's report: otherwise the partner screen would be empty.
+        b.rowPartnerScreen.root.visibility = if (app.focusfence.sync.SyncStore.seen(ctx).isNotEmpty()) View.VISIBLE else View.GONE
         for (g in listOf(b.groupProtection, b.groupBlocking, b.groupAppearance, b.groupUpdates, b.groupAbout, b.groupAdvanced)) Tiles.group(g)
     }
 
