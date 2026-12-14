@@ -61,10 +61,24 @@ class CapturePolicyTest {
     fun appTypesDifferByAtMostFiveSeconds() {
         fun gap(g: WatchScope.Group, streak: Int = 0) = CapturePolicy.nextDueAt(0L, CapturePolicy.Level.STANDARD, 0.5, streak, g)
         for (g in listOf(WatchScope.Group.BROWSERS, WatchScope.Group.VIDEO, WatchScope.Group.IMAGES, WatchScope.Group.SOCIAL)) {
-            assertEquals(85_000L, gap(g))
+            assertEquals(55_000L, gap(g))
         }
-        assertEquals(90_000L, gap(WatchScope.Group.OTHER))
-        assertEquals(95_000L, gap(WatchScope.Group.GAMES))
-        assertEquals(355_000L, gap(WatchScope.Group.BROWSERS, streak = 2)) // four times 90 s, still 5 s sooner
+        assertEquals(60_000L, gap(WatchScope.Group.OTHER))
+        assertEquals(65_000L, gap(WatchScope.Group.GAMES))
+        assertEquals(235_000L, gap(WatchScope.Group.BROWSERS, streak = 2)) // four times 60 s, still 5 s sooner
     }
+
+    @Test fun filterOffChecksThreeTimesAsOftenWithAFloor() {
+        val l = CapturePolicy.Level.STANDARD
+        val normal = CapturePolicy.nextDueAt(0L, l, 0.5)
+        assertEquals(normal / CapturePolicy.FILTER_OFF_DIVISOR, CapturePolicy.nextDueAt(0L, l, 0.5, filterOff = true))
+        assertEquals(CapturePolicy.FILTER_OFF_FLOOR_MS, CapturePolicy.nextDueAt(0L, CapturePolicy.Level.VERY_HIGH, 0.0, filterOff = true))
+    }
+
+    @Test fun levelsGetFasterInOrder() {
+        val t = CapturePolicy.Level.values().map { it.targetMs }
+        assertEquals(t.sortedDescending(), t)
+        assertEquals(60_000L, CapturePolicy.Level.STANDARD.targetMs)
+    }
+
 }

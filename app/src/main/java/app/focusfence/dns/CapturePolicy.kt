@@ -23,19 +23,30 @@ object CapturePolicy {
     /** targetMs = mean gap between captures; minMs = hard floor (also the API's own rate limit guard). */
     enum class Level(val targetMs: Long, val minMs: Long) {
         LOW(4 * 60_000, 2 * 60_000),
-        STANDARD(90_000, 45_000),
-        HIGH(45_000, 20_000),
+        // 2026-12-13: Standard and High twice as often as before (90 s and 45 s), and Very high added.
+        STANDARD(60_000, 30_000),
+        HIGH(30_000, 15_000),
+        VERY_HIGH(15_000, 8_000),
     }
+
+    /**
+     * With the website filter off nothing is blocked, so the screen check is all that's left: gaps are this many times
+     * shorter (owner's setting, on by default), never under [FILTER_OFF_FLOOR_MS].
+     */
+    const val FILTER_OFF_DIVISOR = 3
+    const val FILTER_OFF_FLOOR_MS = 5_000L
 
     /**
      * The next time a capture is due after one at [lastAt]. [rnd] in [0,1) is a
      * random draw. The gap is uniform in [minMs, 2*targetMs - minMs], so its
      * mean is exactly targetMs and it never dips below the floor.
      */
-    fun nextDueAt(lastAt: Long, level: Level, rnd: Double, sameStreak: Int = 0, group: WatchScope.Group = WatchScope.Group.OTHER): Long {
+    fun nextDueAt(lastAt: Long, level: Level, rnd: Double, sameStreak: Int = 0, group: WatchScope.Group = WatchScope.Group.OTHER,
+                  filterOff: Boolean = false): Long {
         val span = 2 * (level.targetMs - level.minMs)
         val interval = level.minMs + (rnd.coerceIn(0.0, 1.0) * span).toLong()
-        return lastAt + interval * backoff(sameStreak) + groupOffsetMs(group)
+        val gap = interval * backoff(sameStreak) + groupOffsetMs(group)
+        return lastAt + if (filterOff) maxOf(FILTER_OFF_FLOOR_MS, gap / FILTER_OFF_DIVISOR) else gap
     }
 
     /**

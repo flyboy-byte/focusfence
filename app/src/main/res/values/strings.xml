@@ -244,8 +244,11 @@
     <string name="monitor_how_often">How often</string>
     <string name="monitor_watched_title">Watched apps</string>
     <string name="monitor_level_low">Low (~every 4 min)</string>
-    <string name="monitor_level_standard">Standard (~every 90 s)</string>
-    <string name="monitor_level_high">High (~every 45 s)</string>
+    <string name="monitor_level_standard">Standard (~every 60 s)</string>
+    <string name="monitor_level_high">High (~every 30 s)</string>
+    <string name="monitor_level_very_high">Very high (~every 15 s, more battery)</string>
+    <string name="monitor_faster_off">Faster when the filter is off</string>
+    <string name="monitor_faster_off_summary">3 times as often while the website filter is off, since nothing is blocked then</string>
     <string name="watched_dialog_title">Apps to monitor</string>
 
     <!-- Strict mode configuration + PIN unlock -->

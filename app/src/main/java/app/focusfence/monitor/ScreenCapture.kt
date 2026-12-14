@@ -102,7 +102,7 @@ object ScreenCapture {
             frontSince = System.currentTimeMillis()
             sameStreak = 0
             // Arm from now, so entering an app doesn't instantly snapshot it.
-            nextDueAt = CapturePolicy.nextDueAt(System.currentTimeMillis(), MonitorSettings.level(service), Math.random(), group = group(service, pkg))
+            nextDueAt = CapturePolicy.nextDueAt(System.currentTimeMillis(), MonitorSettings.level(service), Math.random(), group = group(service, pkg), filterOff = filterOff(service))
         }
         schedule()
     }
@@ -160,7 +160,7 @@ object ScreenCapture {
         // A new window in the watched app is a new screen: drop any back-off and come back to the normal pace.
         if (sameStreak > 0) {
             sameStreak = 0
-            nextDueAt = minOf(nextDueAt, System.currentTimeMillis() + MonitorSettings.level(service).minMs)
+            nextDueAt = minOf(nextDueAt, System.currentTimeMillis() + MonitorSettings.level(service).minMs / (if (filterOff(service)) CapturePolicy.FILTER_OFF_DIVISOR else 1))
         }
         if (!CapturePolicy.shouldCapture(true, true, System.currentTimeMillis(), nextDueAt)) return
         capture(service, pkg, "event")
@@ -263,7 +263,7 @@ object ScreenCapture {
             if (trigger == "timer") nextDueAt = CapturePolicy.retryTimerAt(System.currentTimeMillis())
             return
         }
-        nextDueAt = hotCap(pkg, CapturePolicy.nextDueAt(System.currentTimeMillis(), MonitorSettings.level(service), Math.random(), sameStreak, group(service, pkg)))
+        nextDueAt = hotCap(pkg, CapturePolicy.nextDueAt(System.currentTimeMillis(), MonitorSettings.level(service), Math.random(), sameStreak, group(service, pkg), filterOff(service)))
         Monitor.perf.count("shot_req")
         val boxes = runCatching { pictureBoxes(service) }.getOrDefault(emptyList())
         // Plan 20: a browser's site decides its tier; read the address bar now, it may be gone by the next poll.
@@ -470,7 +470,7 @@ object ScreenCapture {
             Monitor.perf.count("shot_same")
             // Same screen again: wait longer before the next one (up to 4x), until something changes.
             sameStreak++
-            nextDueAt = CapturePolicy.nextDueAt(now, MonitorSettings.level(context), Math.random(), sameStreak, group(context, pkg))
+            nextDueAt = CapturePolicy.nextDueAt(now, MonitorSettings.level(context), Math.random(), sameStreak, group(context, pkg), filterOff(context))
             EventLog.activity(
                 LogEvents.shot(now, pkg, lastScore, lastLabel, kept = false, shotId = null, model = classifier.modelName, trigger = trigger, same = true)
             )
@@ -814,4 +814,9 @@ object ScreenCapture {
             hardware?.recycle()
         }
     }
+
+    /** The website filter is off and the owner wants faster checks then ([CapturePolicy.FILTER_OFF_DIVISOR]). */
+    private fun filterOff(c: android.content.Context): Boolean =
+        MonitorSettings.fasterWhenFilterOff(c) && !app.focusfence.vpn.DnsVpnService.isRunning
+
 }

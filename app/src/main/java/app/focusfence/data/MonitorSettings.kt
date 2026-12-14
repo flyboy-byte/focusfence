@@ -58,6 +58,10 @@ object MonitorSettings {
 
     fun setLevel(c: Context, level: CapturePolicy.Level) = prefs(c).edit().putString(KEY_LEVEL, level.name).apply()
 
+    /** Screenshots [CapturePolicy.FILTER_OFF_DIVISOR] times as often while the website filter is off. On by default. */
+    fun fasterWhenFilterOff(c: Context) = prefs(c).getBoolean("capture_faster_filter_off", true)
+    fun setFasterWhenFilterOff(c: Context, on: Boolean) = prefs(c).edit().putBoolean("capture_faster_filter_off", on).apply()
+
     /** Owner-only local copies of risky screenshots; see [app.focusfence.dns.ReviewPolicy]. */
     fun reviewEnabled(c: Context) = prefs(c).getBoolean(KEY_REVIEW_ON, true)
     fun setReviewEnabled(c: Context, on: Boolean) = prefs(c).edit().putBoolean(KEY_REVIEW_ON, on).apply()
