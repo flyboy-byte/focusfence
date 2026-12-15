@@ -53,6 +53,8 @@ class AccountabilityFragment : Fragment() {
         binding.serverSave.setOnClickListener {
             // Once connected, the server fields fold away behind "Change server": set once, rarely touched.
             if (!editingServer && SyncStore.deviceId(requireContext()) != null) { editingServer = true; bindServer(); return@setOnClickListener }
+            // No server yet: the first tap only shows the fields.
+            if (freshStart()) { editingServer = true; bindServer(); return@setOnClickListener }
             // A phone that only reads others' reports isn't watched itself; this opens the fields to make it watched too.
             if (!editingServer && partnerOnly()) {
                 if (binding.serverInput.text.isNullOrBlank()) binding.serverInput.setText(SyncStore.seen(requireContext()).first().server)
@@ -139,7 +141,17 @@ class AccountabilityFragment : Fragment() {
     private fun partnerOnly(): Boolean =
         !SyncStore.watchedItself(requireContext()) && SyncStore.seen(requireContext()).isNotEmpty()
 
+    /** Nothing about partners is set up: the tab explains itself instead of opening on a server address. */
+    private fun freshStart() = !editingServer && !partnerOnly() && SyncStore.deviceId(requireContext()) == null &&
+        SyncStore.serverUrl(requireContext()).isBlank()
+
     private fun bindServer() {
+        val fresh = freshStart()
+        binding.groupsCard.visibility = if (fresh) View.GONE else View.VISIBLE
+        binding.inviteCard.visibility = if (fresh) View.GONE else View.VISIBLE
+        binding.serverTitle.setText(if (fresh) R.string.acc_fresh_title else R.string.acc_server_title)
+        binding.serverHint.setText(if (fresh) R.string.acc_fresh_hint else R.string.acc_server_hint)
+        (binding.syncStatus as View).visibility = if (fresh) View.GONE else View.VISIBLE
         // Rank: before there's a server nothing else works, so its card leads; once connected it's a status line at
         // the bottom and the partners come first.
         val list = binding.partnersList
@@ -157,17 +169,18 @@ class AccountabilityFragment : Fragment() {
             topMargin = if (connected) dp(12) else 0
             bottomMargin = if (connected) 0 else dp(12)
         }
-        val open = editingServer || (SyncStore.deviceId(requireContext()) == null && !partnerOnly())
+        val open = !fresh && (editingServer || (SyncStore.deviceId(requireContext()) == null && !partnerOnly()))
         val v = if (open) View.VISIBLE else View.GONE
         (binding.serverInput.parent.parent as View).visibility = v
         (binding.enrollInput.parent.parent as View).visibility = v
         binding.serverSave.setText(when {
+            fresh -> R.string.acc_fresh_button
             open -> R.string.acc_save
             partnerOnly() -> R.string.acc_watch_me_too
             else -> R.string.acc_change_server
         })
         binding.serverLeave.visibility = if (!open && SyncStore.deviceId(requireContext()) != null) View.VISIBLE else View.GONE
-        binding.serverHow.visibility = if (open) View.VISIBLE else View.GONE
+        binding.serverHow.visibility = if (open || fresh) View.VISIBLE else View.GONE
         binding.serverHow.setOnClickListener {
             runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(getString(R.string.acc_server_how_url)))) }
         }

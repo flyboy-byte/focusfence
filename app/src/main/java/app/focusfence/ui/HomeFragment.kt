@@ -59,7 +59,7 @@ class HomeFragment : Fragment() {
         override fun onReceive(context: Context?, intent: Intent?) {
             refreshState()
             // Health changes arrive as state broadcasts too.
-            if (_binding != null && isAdded) refreshStatusRows()
+            if (_binding != null && isAdded) { refreshGoals(); refreshStatusRows() }
         }
     }
 
@@ -260,6 +260,11 @@ class HomeFragment : Fragment() {
         val goals = app.focusfence.data.GoalStore.all(requireContext())
         val today = app.focusfence.data.GoalStore.today()
         val (done, due) = app.focusfence.dns.Goals.today(goals, today)
+        // Until the filter is on, Home asks for one thing. Goals someone already set stay.
+        val started = DnsVpnService.isRunning
+        b.goalsCard.visibility = if (started || goals.isNotEmpty()) View.VISIBLE else View.GONE
+        b.weekCard.visibility = if (started) View.VISIBLE else View.GONE
+        b.layersCount.visibility = if (started) View.VISIBLE else View.GONE
         b.goalsStatusText.text = when {
             goals.isEmpty() -> getString(R.string.home_goals_none)
             done == due -> getString(R.string.home_goals_all_done)

@@ -123,7 +123,7 @@
     <string name="settings_guide">Guide</string>
     <string name="onboarding_next">Next</string>
     <string name="onboarding_back">Back</string>
-    <string name="onb_welcome_title">Accountability for porn</string>
+    <string name="onb_welcome_title">Block porn. Stay accountable.</string>
     <string name="onb_welcome_body">Focus Fence blocks adult sites on this phone, notices what gets past, and, if you want, tells someone you trust when protection changes.\n\nEverything is decided on the phone. Nothing leaves it unless you add a partner.\n\nSetting this up for someone else? Do it on their phone, with them.</string>
     <string name="onb_support">I\'m here to support someone</string>
     <string name="onb_protect_title">Turn on protection</string>
@@ -404,6 +404,9 @@
     <string name="setup_footnote">Each Off row has a button to where it is switched on. This list only reads settings.</string>
     <!-- Accountability partners -->
     <string name="acc_title">Accountability partners</string>
+    <string name="acc_fresh_title">Partners are optional</string>
+    <string name="acc_fresh_hint">The filter works without one. To have someone see how you\'re doing, you need a Focus Fence server: your own, or a friend\'s.</string>
+    <string name="acc_fresh_button">I have a server</string>
     <string name="acc_server_title">Server</string>
     <string name="acc_server_hint">Partners go through a Focus Fence server. It stores your report encrypted and passes alerts on; it can\'t read the report.</string>
     <string name="acc_enroll_code">Enrollment code (only if your server asks for one)</string>
@@ -604,7 +607,7 @@
     <string name="home_strict_turn_on">Turn on</string>
     <string name="home_strict_unlock">Unlock</string>
     <string name="home_strict_relock">Lock</string>
-    <string name="home_layers_title">Your layers</string>
+    <string name="home_layers_title">What\'s on</string>
     <string name="home_layers_count">%1$d of %2$d on</string>
     <string name="home_lists_blocking">%1$d blocking</string>
     <string name="home_on">On</string>
