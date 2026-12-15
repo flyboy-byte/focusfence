@@ -246,4 +246,4 @@ The screenshot models are [GantMan/nsfw_model](https://github.com/GantMan/nsfw_m
 The 8-bit theme's title font is Press Start 2P (SIL Open Font License 1.1, [copy](docs/licenses/PressStart2P-OFL.txt)).
 
 Copyright (c) 2026 sidewinderzz and Focus Fence contributors. Licensed under the
-[GNU Affero General Public License v3.0](LICENSE). Releases up to 2.21.0 were published under MIT and stay MIT.
+[GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`). Releases up to 2.21.0 were published under MIT and stay MIT.

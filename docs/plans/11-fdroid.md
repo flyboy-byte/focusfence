@@ -90,7 +90,7 @@ recipes:
 ```yaml
 Categories:
   - Security          # (check) current category list
-License: AGPL-3.0-only  # (check) the README badge says AGPL-3.0 with no version rule; agree -only or -or-later with both copyright holders
+License: AGPL-3.0-only  # D-050
 AuthorName: Focus Fence contributors
 SourceCode: https://github.com/flyboy-byte/focusfence
 IssueTracker: https://github.com/flyboy-byte/focusfence/issues
@@ -249,7 +249,7 @@ is the 2–3 days above, then weeks of review.
 
 ## 2026-12-14: next up (replaces what above conflicts with it)
 
-**Decided:** F-Droid is built next. Licence wording: `AGPL-3.0-only`; the other copyright holder still has to agree.
+**Decided:** F-Droid is built next. Licence wording: `AGPL-3.0-only`; agreed by both copyright holders (D-050).
 
 **Policy (read 2026-12-14).** F-Droid's inclusion policy and IzzyOnDroid's both allow an app to download its own
 updates when the person has opted in, declining is no harder than accepting, and it is clear that this skips the
@@ -285,3 +285,5 @@ who already maintains an app on F-Droid; disc-tracker's recipe is in fdroiddata.
 **Then:** `vcsInfo.include = false` on release; store text in `fastlane/` (drafts are in commit `0b0e16d`);
 screenshots with made-up data; the recipe with ID `com.flyboybyte.focusfence`; the two-run reproducible release;
 `docs/fdroid.md`. Versions are now Kotlin 2.2, AGP 8.13, SDK 36, LiteRT 1.4.
+
+**The runbook and what was checked are now in [`../fdroid.md`](../fdroid.md)** (2026-12-14). Where the two differ, it wins.

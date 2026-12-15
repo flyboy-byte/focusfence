@@ -912,3 +912,9 @@ from a fixed list.
 - **Names:** anyone renames themselves (`/v1/name`) and any member renames a group (`/v1/groups/rename`); members are told.
   Protocol level stays 3 (new endpoints only).
 - **Setup and the Guide share one On/Off list** (`dns/SetupStatus`); "Block connections without VPN" is on it, with off as the good state.
+
+## D-050 — The licence is AGPL-3.0-only
+
+**Date:** 2026-12-14 · **By:** both copyright holders, as reported by the maintainer · **Status:** accepted
+
+The project is AGPL version 3, with no "or later" clause. Store listings and recipes say `AGPL-3.0-only`.
