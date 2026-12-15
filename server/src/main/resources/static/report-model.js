@@ -13,9 +13,9 @@
   var DAY = 864e5;
 
   // The words are the phone's and the server's own (dns/Digest.alertText, server Alerts): change both together.
-  var OFF = /^(Website filter stopped|Website filter is still off|Filter turned off|Filter VPN revoked|Filter failed to start|vpn changed: running → stopped)/;
+  var OFF = /^(Website filter stopped|Website filter is still off|New phone: website filter off|Filter turned off|Filter VPN revoked|Filter failed to start|vpn changed: running → stopped)/;
   var SILENT = /^The phone hasn't checked in/;
-  var GOOD = /^(Website filter running again|The phone is checking in again|vpn changed: stopped → running|Strict mode turned on|Uninstall protection turned on|A new goal was set|A goal was made harder|A goal reached \d+ (days?|weeks?) in a row)|: (off|Report) → (on|Block)$/;
+  var GOOD = /^(Website filter running again|New phone: website filter on|The phone is checking in again|vpn changed: stopped → running|Strict mode turned on|Uninstall protection turned on|A new goal was set|A goal was made harder|A goal reached \d+ (days?|weeks?) in a row)|: (off|Report) → (on|Block)$/;
   var LOOK = new RegExp('^(' + [
     'Explicit words on screen', 'A screenshot was flagged', 'Shared a blurred screenshot', 'Tried to open blocked',
     'Uninstall protection (is being )?turned off', 'Strict mode: (unlocked|a protected setting|changed)', 'Strict mode turned off',
@@ -97,7 +97,8 @@
     var offAt = 0;
     items.forEach(function (it) {
       if (it.kind === 'off' && !/^Website filter is still off/.test(it.text)) offAt = offAt || it.t;
-      else if (/^Website filter running again|^vpn changed: stopped → running/.test(it.text) && offAt) {
+      else if (/^Moved to a new phone/.test(it.text)) offAt = 0;
+      else if (/^Website filter running again|^New phone: website filter on|^vpn changed: stopped → running/.test(it.text) && offAt) {
         it.offMin = Math.max(1, Math.round((it.t - offAt) / 60000));
         offAt = 0;
       }

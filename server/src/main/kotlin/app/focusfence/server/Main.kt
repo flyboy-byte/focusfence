@@ -1,5 +1,6 @@
 package app.focusfence.server
 
+import app.focusfence.dns.PhoneMove
 import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
@@ -169,6 +170,8 @@ val serverVersion: String by lazy {
     val groupPairs: List<GroupPair> = emptyList(),
     /** Someone is joining one of this phone's groups: check in every minute. */
     val groupsBusy: Boolean = false,
+    /** Plan 28: a partner approved another phone in this one's place, and it can still be stopped. */
+    val move: MoveNotice? = null,
 )
 @Serializable data class OopsRequest(val what: String = "", val where: String = "")
 
@@ -350,6 +353,7 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
             call.application.log.warn("enrollment code storage is unreadable")
             call.respond(HttpStatusCode.ServiceUnavailable, ErrorResponse("Enrollment code storage is unavailable. Contact the server operator."))
         }
+        exception<MoveError> { call, e -> call.respond(HttpStatusCode.fromValue(e.status), ErrorResponse(e.message.orEmpty())) }
         exception<Throwable> { call, cause ->
             // Never echo the exception text: it can carry class names or file paths. Keep it in our log only.
             call.application.log.warn("request failed: ${cause::class.simpleName}: ${(cause.message ?: "").filter { !it.isISOControl() }.take(120)}")
@@ -358,6 +362,9 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
     }
     val alerts = Alerts(store, notifier, cfg)
     val groups = Groups(store, cfg)
+    val moves = Moves(store, cfg)
+    val moveLimiter = RateLimiter(10, 3_600_000, cfg.now) // per address, the new phone's unsigned start
+    val moveCodeLimiter = RateLimiter(10, 3_600_000, cfg.now) // per partner and per address, typed codes
     val joinLimiter = RateLimiter(10, 3_600_000, cfg.now)
     val codePageLimiter = RateLimiter(60, 3_600_000, cfg.now) // opening /c/CODE says whether the code is live
     val enrollLimiter = RateLimiter(5, 3_600_000, cfg.now)
@@ -376,11 +383,12 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
         respond(HttpStatusCode.InsufficientStorage, ErrorResponse("server full"))
     }
 
-    fun signedOk(device: Store.Device, action: String, t: Long, extra: String, sig: String): Boolean {
+    fun signedBy(spki: String, id: String, action: String, t: Long, extra: String, sig: String): Boolean {
         if (abs(cfg.now() - t) > cfg.clockSkewMs) return false
-        val key = runCatching { Integrity.publicKeyFromBase64Spki(device.publicKeySpki) }.getOrNull() ?: return false
-        return Integrity.verifySignature(key, Integrity.requestMessage(action, device.id, t, extra), sig)
+        val key = runCatching { Integrity.publicKeyFromBase64Spki(spki) }.getOrNull() ?: return false
+        return Integrity.verifySignature(key, Integrity.requestMessage(action, id, t, extra), sig)
     }
+    fun signedOk(device: Store.Device, action: String, t: Long, extra: String, sig: String) = signedBy(device.publicKeySpki, device.id, action, t, extra, sig)
 
     suspend fun ApplicationCall.unauthorized() = respond(HttpStatusCode.Unauthorized, ErrorResponse("bad signature or stale request"))
     suspend fun ApplicationCall.unknownDevice() = respond(HttpStatusCode.NotFound, ErrorResponse("unknown device"))
@@ -633,6 +641,80 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
             call.respond(r.status(now))
         }
 
+        // ---- a new phone (plan 28, D-054) --------------------------------------
+
+        // Every partner hears that the phone changed, whoever approved it.
+        suspend fun tellMoved(done: Moves.Done) {
+            partnerJournal.info("moved dev={} by={}", done.deviceId.take(8), if (done.by.isEmpty()) "phone" else "partner")
+            store.device(done.deviceId)?.let { alerts.toPartners(it, "moved to a new phone", listOf(PhoneMove.movedLine(done.label, done.by))) }
+        }
+
+        suspend fun ApplicationCall.move(action: String, extra: (MoveSignedRequest) -> String, block: suspend (MoveSignedRequest, Store.Device) -> Unit) {
+            val req = receive<MoveSignedRequest>()
+            val device = store.device(req.deviceId) ?: return unknownDevice()
+            if (!signedOk(device, action, req.t, extra(req), req.signature)) return unauthorized()
+            block(req, device)
+        }
+
+        post("/v1/move/offer") { call.move(PhoneMove.OFFER, { "" }) { _, d ->
+            if (!inviteLimiter.allow("move:" + d.id)) return@move call.respond(HttpStatusCode.TooManyRequests, ErrorResponse("Too many codes. Try again in an hour."))
+            call.respond(moves.offer(d))
+        } }
+        post("/v1/move/status") { call.move(PhoneMove.STATUS, { it.moveId }) { req, d -> call.respond(moves.status(d, req.moveId)) } }
+        post("/v1/move/confirm") {
+            call.move(PhoneMove.CONFIRM, { PhoneMove.confirmExtra(it.moveId, it.publicKeySpki, it.listSpki, it.sealed) }) { req, d ->
+                if (req.sealed.length > PhoneMove.MAX_SEALED) return@move call.respond(HttpStatusCode.PayloadTooLarge, ErrorResponse("too large"))
+                tellMoved(moves.confirm(d, req.moveId, req.publicKeySpki, req.listSpki, req.sealed))
+                call.respond(OkResponse())
+            }
+        }
+        post("/v1/move/stop") { call.move(PhoneMove.STOP, { it.moveId }) { req, d ->
+            val m = moves.stop(d, req.moveId)
+            store.device(d.id)?.let { alerts.toPartners(it, "a move was stopped", listOf(PhoneMove.stoppedLine(m.label))) }
+            call.respond(OkResponse())
+        } }
+
+        // The new phone has no id here yet. It proves nothing at this point: the old phone or a partner decides.
+        post("/v1/move/start") {
+            val req = call.receive<MoveStartRequest>()
+            if (!moveLimiter.allow(call.client())) return@post call.respond(HttpStatusCode.TooManyRequests, ErrorResponse("Too many tries. Try again in an hour."))
+            if (!keyOk(req.publicKeySpki) || (req.code.isNotEmpty() && !keyOk(req.listSpki))) return@post call.respond(HttpStatusCode.BadRequest, ErrorResponse("bad key"))
+            if (full()) return@post call.serverFull()
+            call.respond(moves.start(req, clean(req.label, 40).ifEmpty { "Phone" }))
+        }
+        post("/v1/move/result") {
+            val req = call.receive<MoveResultRequest>()
+            val (answer, done) = moves.result(req.moveId) { spki -> signedBy(spki, req.moveId, PhoneMove.RESULT, req.t, "", req.signature) }
+            done?.let { tellMoved(it) }
+            call.respond(answer)
+        }
+
+        post("/p/{token}/move/check") {
+            val (device, partner) = store.partnerByToken(call.parameters["token"].orEmpty())
+                ?: return@post call.respond(HttpStatusCode.NotFound, ErrorResponse("not found"))
+            if (!moveCodeLimiter.allow("p:" + partner.id) || !moveCodeLimiter.allow(call.client()))
+                return@post call.respond(HttpStatusCode.TooManyRequests, ErrorResponse("Too many tries. Try again in an hour."))
+            call.response.headers.append("Cache-Control", "no-store")
+            call.respond(moves.check(device, partner, call.receive()))
+        }
+        post("/p/{token}/move/approve") {
+            val (device, partner) = store.partnerByToken(call.parameters["token"].orEmpty())
+                ?: return@post call.respond(HttpStatusCode.NotFound, ErrorResponse("not found"))
+            val (m, done) = moves.approve(device, partner, call.receive())
+            if (done != null) tellMoved(done)
+            else {
+                store.addOwnerNotice(device.id, PhoneMove.waitingNotice(m.label, m.by), cfg.now(), "move")
+                store.device(device.id)?.let { alerts.toPartners(it, "a new phone was approved", listOf(PhoneMove.waitingLine(m.label, m.by))) }
+                partnerJournal.info("move waiting dev={} partner={}", device.id.take(8), partner.id.take(8))
+            }
+            call.respond(MoveApproveResponse(m.state, m.atMs))
+        }
+
+        // The old phone's QR code, opened with a camera app instead of Focus Fence.
+        get("/m/{code}") {
+            call.respondText(Web.message("Moving to a new phone", "Open Focus Fence on the new phone, choose \u201cI'm moving from another phone\u201d, and scan this code there."), ContentType.Text.Html)
+        }
+
         post("/v1/batches") {
             val req = call.receive<BatchRequest>()
             val device = store.device(req.deviceId) ?: return@post call.unknownDevice()
@@ -668,7 +750,12 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
         post("/v1/heartbeat") {
             val req = call.receive<HeartbeatRequest>()
             val device = store.device(req.deviceId) ?: return@post call.unknownDevice()
-            if (!signedOk(device, "heartbeat", req.t, req.lastSeq.toString(), req.signature)) return@post call.unauthorized()
+            if (!signedOk(device, "heartbeat", req.t, req.lastSeq.toString(), req.signature)) {
+                // Plan 28: a phone this one replaced. "unknown device" is what apps from before moves understand.
+                val old = device.movedFrom.lastOrNull { signedBy(it.publicKeySpki, device.id, "heartbeat", req.t, req.lastSeq.toString(), req.signature) }
+                    ?: return@post call.unauthorized()
+                return@post call.respond(HttpStatusCode.NotFound, MovedResponse("unknown device", true, old.label, old.by))
+            }
             val gap = req.gap?.takeIf { g -> req.gapSignature != null && signedOk(device, "gap", req.t, Integrity.sha256(g), req.gapSignature) }
             alerts.checkedIn(device.id, gap?.filter { !it.isISOControl() }?.take(300))
             val keyId = req.keyId.filter { it.isLetterOrDigit() || it == '-' || it == '_' }.take(64)
@@ -691,6 +778,7 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
                 rotateKey = d.rotateKey,
                 groupPairs = groups.pending(d.id),
                 groupsBusy = groups.busy(d.id),
+                move = moves.waiting(d.id),
             ))
         }
 

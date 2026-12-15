@@ -299,6 +299,8 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
                         " blocked screenshots (usually a private tab), so pictures there weren't checked"
                 comp == "monitor" && state == "bypass_app" ->
                     "Opened " + ((f["detail"] as? String)?.takeIf { it.isNotBlank() } ?: "an app") + ", which gets around the website filter"
+                // Plan 28: the first thing a new phone says, so partners know what protects it.
+                comp == "partner" && state == "moved_in" -> (f["detail"] as? String).orEmpty().let { PhoneMove.arrivedLine("filter=on" in it, "checks=on" in it) }
                 comp == "partner" && state == "shot_expired" -> "A queued screenshot never reached the server"
                 comp == "goal" -> Goals.alertText(state, f["detail"] as? String)
                 comp == "block" && state == "repeated" -> {
@@ -344,8 +346,8 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
         const val FILTER_STILL_OFF = "Website filter is still off"
 
         /** Lines that say the filter is off, in this and in older apps' words (their change line was unworded). */
-        private val FILTER_OFF_LINES = listOf(FILTER_STOPPED, FILTER_STILL_OFF, "vpn changed: running → stopped")
-        private val FILTER_ON_LINES = listOf(FILTER_RUNNING, "vpn changed: stopped → running")
+        private val FILTER_OFF_LINES = listOf(FILTER_STOPPED, FILTER_STILL_OFF, PhoneMove.ARRIVED_OFF, "vpn changed: running → stopped")
+        private val FILTER_ON_LINES = listOf(FILTER_RUNNING, PhoneMove.ARRIVED_ON, PhoneMove.MOVED, "vpn changed: stopped → running")
 
         /**
          * When partners were first told the filter is off, or null if the latest word is that it runs. Only the

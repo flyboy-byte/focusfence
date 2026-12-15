@@ -60,14 +60,14 @@
     return { priv: kp.privateKey, spki: b64(await crypto.subtle.exportKey('spki', kp.publicKey)) };
   }
   // dns/Ecies with the "focusfence-key-v1" label: "FFS1" | u16 len | ephemeral SPKI | iv[12] | AES-GCM ciphertext.
-  async function unseal(priv, sealed) {
+  async function unseal(priv, sealed, label) {
     var raw = b64u(sealed);
     if (raw.length < 6 || String.fromCharCode(raw[0], raw[1], raw[2], raw[3]) !== 'FFS1') throw new Error('not sealed');
     var n = (raw[4] << 8) | raw[5], eph = raw.slice(6, 6 + n), iv = raw.slice(6 + n, 18 + n), ct = raw.slice(18 + n);
     var pub = await crypto.subtle.importKey('spki', eph, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
     var shared = await crypto.subtle.deriveBits({ name: 'ECDH', public: pub }, priv, 256);
     var hk = await crypto.subtle.importKey('raw', shared, 'HKDF', false, ['deriveBits']);
-    var k = await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: new TextEncoder().encode('focusfence-key-v1') }, hk, 256);
+    var k = await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: new TextEncoder().encode(label || 'focusfence-key-v1') }, hk, 256);
     var aes = await crypto.subtle.importKey('raw', k, 'AES-GCM', false, ['decrypt']);
     return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, aes, ct));
   }
@@ -747,5 +747,45 @@
         });
     }).catch(function () { show([note('Couldn’t load the report', 'Try again in a minute.', 'bad')]); });
   }
+
+  // Plan 28: approving a new phone when the old one is gone. The server seals a number to this browser's key, and opening
+  // it shows the approval comes from a device the old phone trusted, not from anyone who has the link.
+  (async function () {
+    var area = document.getElementById('newphone');
+    var rec = area && !appMode && window.crypto && crypto.subtle ? await devGet(token) : null;
+    if (!rec || !rec.priv) return;
+    area.hidden = false;
+    var code = document.getElementById('mcode'), go = document.getElementById('mgo'), yes = document.getElementById('myes');
+    var msg = document.getElementById('mmsg'), confirmBox = document.getElementById('mconfirm'), found = null;
+    function post(path, body) {
+      return fetch(base + path, { method: 'POST', credentials: 'omit', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    }
+    code.addEventListener('input', function () { found = null; confirmBox.hidden = true; });
+    go.addEventListener('click', async function () {
+      go.disabled = true; found = null; confirmBox.hidden = true; msg.textContent = 'Checking\u2026';
+      try {
+        var r = await post('/move/check', { code: code.value, device: rec.deviceId });
+        if (!r.ok) { msg.textContent = await errorText(r); return; }
+        var m = await r.json();
+        found = { id: m.moveId, answer: await unseal(rec.priv, m.proof, 'focusfence-move-proof-v1') };
+        msg.textContent = 'New phone: ' + m.label + '. The old phone last checked in ' + ago(+m.lastSeenMs) + '.' +
+          (m.waits ? ' That is recent, so if you approve, it gets an hour to stop this.' : '') + ' Every partner is told you approved it.';
+        confirmBox.hidden = false;
+      } catch (e) { msg.textContent = 'Something went wrong. Try again.'; }
+      finally { go.disabled = false; }
+    });
+    yes.addEventListener('click', async function () {
+      if (!found) return;
+      yes.disabled = true;
+      try {
+        var r = await post('/move/approve', { moveId: found.id, device: rec.deviceId, answer: found.answer });
+        if (!r.ok) { msg.textContent = await errorText(r); return; }
+        var d = await r.json();
+        msg.textContent = d.state === 'waiting' ? 'Approved. It happens in an hour, unless the old phone stops it.' : 'Approved. The new phone takes over now.';
+        confirmBox.hidden = true; code.value = '';
+      } catch (e) { msg.textContent = 'Something went wrong. Try again.'; }
+      finally { yes.disabled = false; }
+    });
+  })();
   load();
 })();

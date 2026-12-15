@@ -31,6 +31,10 @@ Background: D-023 and D-042 in [`../DECISIONS.md`](../DECISIONS.md), and the
   partner too if they use email.
 - **Can keep what they saw.** After they leave or are removed the server refuses their link and the phone starts a new key.
 - **Can answer an "ask a partner" request.** One yes is enough. They can't change any other setting.
+- **Can approve a new phone for you** (plan 28). One partner is enough, from a device your old phone gave the report key to; the
+  link alone can't. If the old phone checked in within the hour it gets an hour to stop it. Every partner is told who
+  approved it. A wrong approval puts another phone in your place; it opens no earlier report, and nothing undoes it but
+  inviting your partners again.
 
 ## The server's operator
 
@@ -41,6 +45,8 @@ Reports are safe from an operator who looks at the stored files. They are **not*
 - **Can add a partner or a device of their own**, because they hold the links and invites. The owner's phone notifies. In
   a group it only records it and tells the other partners, because the group already announced the person.
 - **Can't swap a key quietly.** The phone remembers each device's key and refuses a different one (since 2026-12-15).
+- **Can put another phone in your place.** Who your phone is, is the server's word. A partner sees a move only because the
+  server says so.
 - **Can hide, delay or invent alerts.** Alert lines aren't encrypted. The report can be withheld but not forged.
 - **Can delete a phone.** It stops reading its groups, and the others are told (since 2026-12-15).
 
@@ -62,6 +68,7 @@ If that matters, run the server yourself: [`../server/README.md`](../server/READ
 | Request body | 128 KB; 1 MB for the old batch upload. Refused before it is read |
 | Report slice | 64 KB, about 340 per phone, 9 days |
 | Joining and code lookups | 10 an hour per address; opening code pages 60 |
+| Moving to a new phone | 10 starts an hour per address; 10 typed codes an hour per partner and per address; codes last 30 minutes |
 | Enrolling | 5 an hour per address, 30 with a partner or group credential; 100 phones in all |
 | Invites | 10 an hour per phone; 30 invite emails a day for the server |
 | Admin sign-in | 10 tries an hour per address; 5 guesses per emailed code; 60 authenticator tries an hour per admin |

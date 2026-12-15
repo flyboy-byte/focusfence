@@ -945,3 +945,18 @@ In Automatic, public DNS (Cloudflare, Google) answers when the network's own is 
 
 **Why:** one slow moment could send lookups to public DNS for hours. **Cost:** where the network's DNS is really down, one
 lookup in each 10 minutes waits about 0.6 seconds longer.
+
+## D-054 — A new phone keeps the server's id and changes its key
+
+**Date:** 2026-12-15 · **By:** the maintainer (plan 28) · **Status:** accepted
+
+Moving to a new phone puts the new phone's public key on the existing server record. Partners, groups, links and earlier
+reports stay where they are. The old phone signs the move, behind the same strict-mode wait as leaving the server. If it's
+gone, any one partner who can read the report approves with a code from the new phone, and their device proves it holds its
+key. If the old phone checked in within the last hour, it gets an hour to stop it. Groups move. There is no undo.
+
+**Why:** copying everything to a new id would rewrite every partner and group record and lose the reports, which are sealed
+to the id. A partner's browser can only decrypt, so it opens a sealed number instead of signing.
+
+**Cost accepted:** a wrong approval replaces the real phone until its owner invites their partners again. A server restored
+from a backup made before a move trusts the old phone, so the move has to be done again. Protocol level stays 3.

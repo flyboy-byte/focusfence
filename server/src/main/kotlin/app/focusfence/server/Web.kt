@@ -281,6 +281,11 @@ table.sort td.n,table.sort th.n{text-align:right;font-variant-numeric:tabular-nu
             (if (partner.devices.size > 1) "<form method='post' action='/p/$t/devices/${esc(d.id)}/remove'><button class='quiet'>Remove</button></form>" else "") +
             "</div>")
         append("<p class='muted'>To read on another device, open this page there: it offers to add that browser.</p>")
+        // Plan 28: their old phone is gone. report.js shows it in a browser that can prove it holds its key.
+        append("<div id='newphone' hidden><h2>${esc(owner)} has a new phone</h2><p class='muted'>Only if their old phone is gone. " +
+            "Ask ${esc(owner)} for the code on the new one, by voice or in person.</p>" +
+            "<label for='mcode'>Code</label> <input id='mcode' autocomplete='off' autocapitalize='characters' maxlength='12'> <button type='button' id='mgo'>Continue</button>" +
+            "<p id='mmsg' role='status'></p><div id='mconfirm' hidden><button type='button' id='myes'>Approve this phone</button></div></div>")
         append("<h2>Leave</h2><form method='post' action='/p/$t/leave'><button class='danger'>Stop being their partner</button></form>")
         append("</details>")
         append("<p class='privacy'>${esc(owner)} can see when you last opened this report, not what you looked at. " +

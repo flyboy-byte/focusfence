@@ -20,5 +20,8 @@
   ["A new partner joined (Sam)", "info"],
   ["Sam approved: turn off the filter", "info"],
   ["Activity log cleared on the phone. What you were sent before is kept", "look"],
+  ["Moved to a new phone (Pixel)", "look"],
+  ["New phone: website filter off, screen checks off", "off"],
+  ["New phone: website filter on, screen checks off", "good"],
   ["Something this version has never heard of", "look"]
 ]
