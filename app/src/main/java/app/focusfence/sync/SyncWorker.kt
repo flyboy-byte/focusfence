@@ -223,6 +223,11 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
             val pdev = t.optString("deviceId").takeIf { it.isNotEmpty() } ?: continue
             val pub = runCatching { app.focusfence.dns.Ecies.publicKeyFromSpki(B64.decode(t.optString("publicKeySpki"))) }.getOrNull()
                 ?: continue.also { EventLog.diag(LogEvents.error(now, "seal", "bad_key", pdev.take(8))) }
+            val name = t.optString("name").take(40).ifEmpty { "A partner" }
+            val keyHash = sha256(java.util.Base64.getEncoder().encodeToString(pub.encoded))
+            val pins = sealPins(ctx)
+            val verdict = app.focusfence.dns.SealPins.check(pins, pdev, keyHash)
+            if (verdict == app.focusfence.dns.SealPins.Verdict.CHANGED) { keyRefused(ctx, pdev, keyHash, name, now); continue }
             val sealed = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(app.focusfence.dns.Ecies.encrypt(key.toByteArray(), pub, app.focusfence.dns.Ecies.INFO_KEY))
             val r = api.post("/v1/seal", JSONObject().apply {
                 put("deviceId", deviceId); put("t", now); put("partnerDeviceId", pdev); put("keyId", keyId); put("sealed", sealed)
@@ -230,10 +235,10 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
             })
             if (r.code != 200) { EventLog.diag(LogEvents.error(now, "seal", "http_${r.code}", pdev.take(8))); continue }
             app.focusfence.monitor.Monitor.perf.count("sealed")
-            val name = t.optString("name").take(40).ifEmpty { "A partner" }
             val label = t.optString("label").take(40)
-            val known = resealing(ctx, pdev)
-            if (known) continue
+            sealPrefs(ctx).edit().putStringSet("sealed_devices", app.focusfence.dns.SealPins.add(pins, pdev, keyHash)).apply()
+            // Sealed again after a key change: only a device never sealed to before is news.
+            if (verdict == app.focusfence.dns.SealPins.Verdict.KNOWN) continue
             val group = t.optString("groupName")
             if (t.optBoolean("firstDevice") && group.isNotEmpty()) {
                 // The group's own notice ("Sam joined Tuesday group") already told the person; this records the key going over.
@@ -387,16 +392,18 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
 
     // ---- reports this user sees ----------------------------------------------
 
-    /**
-     * A device sealed once is sealed again after every key change: only a device never sealed before is news. Kept as
-     * the set of partner-device ids this phone has ever sealed to.
-     */
-    private fun resealing(ctx: Context, pdev: String): Boolean {
-        val p = ctx.getSharedPreferences("focusfence_sync_diag", Context.MODE_PRIVATE)
-        val known = p.getStringSet("sealed_devices", emptySet()).orEmpty()
-        if (pdev in known) return true
-        p.edit().putStringSet("sealed_devices", (known + pdev).toList().takeLast(50).toSet()).apply()
-        return false
+    private fun sealPrefs(ctx: Context) = ctx.getSharedPreferences("focusfence_sync_diag", Context.MODE_PRIVATE)
+
+    /** The partner devices this phone has sealed its report key to, with their keys ([app.focusfence.dns.SealPins]). */
+    private fun sealPins(ctx: Context): Set<String> = sealPrefs(ctx).getStringSet("sealed_devices", emptySet()).orEmpty()
+
+    /** The server gave a known device another key: nothing was sealed. Told once per key, not at every check-in. */
+    private fun keyRefused(ctx: Context, pdev: String, keyHash: String, name: String, now: Long) {
+        val p = sealPrefs(ctx)
+        if (p.getString("refused_key", null) == "$pdev:$keyHash") return
+        p.edit().putString("refused_key", "$pdev:$keyHash").apply()
+        EventLog.activity(LogEvents.service(now, "partner", "key_refused", name), urgent = true)
+        notifyOwner(ctx, now, ctx.getString(R.string.owner_key_title, name), ctx.getString(R.string.owner_key_text, name))
     }
 
     /** One report this phone reads: fetches its key and alerts, and says how that went. Null when it was forgotten. */

@@ -52,4 +52,12 @@ class TrustedProxiesTest {
         assertEquals("203.0.113.9", clientKey("172.18.0.3", "203.0.113.9", t))
         assertEquals("198.51.100.4", clientKey("198.51.100.4", "203.0.113.9", t), "outside the range the header is ignored")
     }
+
+    @Test
+    fun limitsCountAnIpv6HomeAsOne() {
+        assertEquals(limitKey("2001:db8:1:2::1"), limitKey("2001:db8:1:2:ffff:1:2:3"))
+        assertEquals(false, limitKey("2001:db8:1:2::1") == limitKey("2001:db8:1:3::1"))
+        assertEquals("203.0.113.9", limitKey("203.0.113.9"))
+        assertEquals("not:an_address", limitKey("not:an_address"))
+    }
 }

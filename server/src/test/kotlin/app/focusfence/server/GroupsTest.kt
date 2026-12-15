@@ -228,4 +228,30 @@ class GroupsTest {
         assertEquals(HttpStatusCode.BadRequest, http.renameGroup(alex, g.groupId, "   ").status)
         assertEquals("Wednesday group", store.group(g.groupId)!!.name)
     }
+
+    /** The operator deletes a phone: it never leaves its groups itself, so its links must stop here. */
+    @Test
+    fun aDeletedPhoneStopsReadingItsGroup() = run { http ->
+        val alex = http.phone(); val sam = http.phone(); val jo = http.phone()
+        val g = http.create(alex)
+        http.join(sam, g.code, "Sam"); http.join(jo, g.code, "Jo")
+        val token = partners(alex).first { it.memberDeviceId == sam.id }.token
+        assertEquals(HttpStatusCode.OK, http.get("/p/$token/data").status)
+        assertEquals(0, store.dropOrphanPairs(clock), "a whole group is left alone")
+
+        val file = store.dir.resolve("groups/${g.groupId}.json"); val good = file.readText()
+        file.writeText("damaged")
+        assertEquals(0, store.dropOrphanPairs(clock), "a damaged group file ends nothing")
+        file.writeText(good)
+
+        assertTrue(store.deleteDevice(sam.id))
+        assertEquals(2, store.dropOrphanPairs(clock))
+        assertEquals(HttpStatusCode.NotFound, http.get("/p/$token/data").status)
+        for (p in listOf(alex, jo)) {
+            assertEquals(1, partners(p).size, "the others still see each other")
+            val beat = http.heartbeat(p, keyId = "")
+            assertTrue(beat.rotateKey)
+            assertTrue(beat.notices.any { it.kind == "group_left" && it.text.startsWith("Sam's phone was removed") })
+        }
+    }
 }

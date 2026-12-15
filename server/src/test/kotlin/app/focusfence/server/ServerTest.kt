@@ -921,4 +921,36 @@ class ServerTest {
         assertTrue("/static/report-model.js" in names, names.toString())
         for (n in names) assertEquals(HttpStatusCode.OK, http.get(n).status, n)
     }
+
+    @Test
+    fun aHugeBodyIsRefusedUnread() = run { http ->
+        val big = "{\"x\":\"" + "a".repeat(200_000) + "\"}"
+        for (path in listOf("/v1/heartbeat", "/v1/enroll", "/v1/reports", "/v1/join", "/p/${"t".repeat(32)}/replies"))
+            assertEquals(HttpStatusCode.PayloadTooLarge, http.post(path) { contentType(ContentType.Application.Json); header(app.focusfence.dns.Protocol.HEADER_APP, "3"); setBody(big) }.status, path)
+        assertEquals(true, maxBody("/v1/reports") > Store.REPORT_MAX_CHARS + 1024, "a full report fits")
+        assertEquals(true, maxBody("/v1/batches") > 512 * 1024)
+    }
+
+    @Test
+    fun openingCodePagesIsLimited() = run { http ->
+        repeat(60) { assertEquals(HttpStatusCode.NotFound, http.get("/c/AAAAAAA${it % 10}").status) }
+        assertEquals(HttpStatusCode.TooManyRequests, http.get("/c/AAAAAAA1").status)
+        clock += 3_600_001
+        assertEquals(HttpStatusCode.NotFound, http.get("/c/AAAAAAA1").status)
+    }
+
+    /** docs: reports go after 9 days, alert lines after 14. */
+    @Test
+    fun reportsAndAlertsAgeOut() {
+        val day = 24 * 3_600_000L
+        val id = store.createDevice("k", clock).id
+        store.saveReport(id, Store.SealedReport(clock, clock - 1000, clock, "old"), clock)
+        store.addAlerts(id, listOf("old"), clock)
+        val later = clock + 9 * day + 1
+        store.saveReport(id, Store.SealedReport(later, later - 1000, later, "new"), later)
+        assertEquals(listOf("new"), store.readReports(id).map { it.blob })
+        val latest = clock + 14 * day + 1
+        store.addAlerts(id, listOf("new"), latest)
+        assertEquals(listOf("new"), store.device(id)!!.alerts.map { it.text })
+    }
 }

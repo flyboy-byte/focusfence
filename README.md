@@ -179,7 +179,8 @@ downloading the other lists (ads included) and update checks are each off until 
 
 The server does see who partners whom (names, groups, and email addresses for email invites), alert text, and when
 your phone checks in. Someone who runs a server and changes its code could serve a page that steals a browser's key:
-D-023 and D-042 in [`DECISIONS.md`](DECISIONS.md). Full
+[who can read, change or fake what](docs/threat-model.md). Every permission and
+promise, with the code and the test behind it: [`docs/audit.md`](docs/audit.md). Full
 [privacy page](https://flyboy-byte.github.io/focusfence/privacy.html).
 
 ---
@@ -191,7 +192,7 @@ uninstall protection is a device admin with no policies.
 
 - **DNS-level blocking.** Apps with their own encrypted DNS or hard-coded IPs can get around it.
 - **One VPN at a time.** Don't turn on "Block connections without VPN": it cuts off everything that isn't DNS.
-- **Screen checks are samples:** a screenshot about every 1.5 minutes per app (faster after anything risky), text
+- **Screen checks are samples:** a screenshot about every 45 seconds by default (faster after anything risky), text
   every 30 s. Something seen for a few seconds can be missed.
 - **Some screens can't be photographed:** private browser tabs and some banking apps block screenshots. Partners are
   told when a browser does; the word check still reads it.

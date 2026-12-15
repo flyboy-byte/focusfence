@@ -68,7 +68,7 @@ Three enforcement layers, each covering what the others cannot:
 Everything in `dns/` is deliberately free of Android types (`Blocklist`/`BlockRule`, `Dns`,
 `Packets`, `UrlFilter`, `UsageTracker`, `StrictLock`, `StatsCodec`, `HostsParser`, `ShotContext`, and the
 logging core `LogJson`, `LogEvents`, `Battery`, `AppTimeline`, `LogSummary`, and `Categories`, `Pin`, `Ecies`, `CapturePolicy`, `Classification`, `GuardPolicy`, `VpnHealth`, `BlockTriage`, `UpdateCheck`, `AppTime`, `AlertKind`,
-`CaptureStatus`, `BlankShot`, `BypassApps`, `BlockHistory`, `InviteLink`, `AutoShare`, `GapAccount`, `BodyCheck`, `RiskTerms`, `ImageRegions`, `SecretFields`, `Faults`, `RestartGrace`, `VpnRevive`, `FeedCursor`, `AlertGroup`, `SiteTier`, `AlertBatch`, `Goals`, `ReaderExit`, `SyncSteps`, `ShareSeal`, `ShareState`, `RelayAge`, `VerifierInput`, `HomeStatus`, `Incident`, `RelayPool`, `Replies`, `Connections`) so it can be
+`CaptureStatus`, `BlankShot`, `BypassApps`, `BlockHistory`, `InviteLink`, `AutoShare`, `GapAccount`, `BodyCheck`, `RiskTerms`, `ImageRegions`, `SecretFields`, `Faults`, `RestartGrace`, `VpnRevive`, `FeedCursor`, `AlertGroup`, `SiteTier`, `AlertBatch`, `Goals`, `ReaderExit`, `SyncSteps`, `ShareSeal`, `ShareState`, `RelayAge`, `VerifierInput`, `HomeStatus`, `Incident`, `RelayPool`, `Replies`, `Connections`, `SealPins`) so it can be
 unit-tested on the JVM. Keep new decision logic there and let the service/UI supply clocks,
 timestamps and context. `data/` holds the Android-side SharedPreferences wrappers.
 
@@ -137,6 +137,11 @@ off until the owner turns them on. `docs/network.md` names every host the code c
 if the code gains one it doesn't. A new connection needs a row there, a `dns/Connections.Kind` (Settings → Connections draws them), a `data/ConnectionLog.mark`
 where it opens (tested) and an off-by-default switch. The report's WebView has Safe Browsing and usage statistics off.
 
+### Audit pages
+
+`docs/audit.md` maps every permission and promise to its code and test; `docs/threat-model.md` says who can read, change or
+fake what. A new permission, exported component or VPN route fails `AuditPageTest`/`PermissionsPageTest` until it's there.
+
 ### Battery-sensitive code
 
 Several non-obvious details exist purely for battery/CPU and should not be "cleaned up" without
@@ -167,7 +172,8 @@ side `sync/PartnerKey` (software key wrapped by a keystore AES key) opens it, `S
 `PartnerReportActivity` opens the server's report page in a WebView with the key in the fragment. Groups (`GroupActivity`,
 `GroupUi`; server `Groups.kt`) are partner pairs made both ways, marked with the group (`Partner.groupIds`); the
 heartbeat's `groupPairs` tells a member which reports to send a device key for (`/v1/groups/key`). Removing or leaving
-makes the owner's phone start a new report key (`rotateKey`). `dns/InviteLink` parses codes, links and the admin
+makes the owner's phone start a new report key (`rotateKey`). `dns/SealPins` remembers each partner device's key and refuses a
+different one for a known id. A phone the operator deletes ends its group pairs in `Store.dropOrphanPairs` (also at start). `dns/InviteLink` parses codes, links and the admin
 page's Server message.
 
 ### Alert delivery and the report page (3.6.0)
