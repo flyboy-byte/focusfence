@@ -89,7 +89,7 @@ class CategoriesActivity : AppCompatActivity() {
                 CategoryStore.setPolicy(this, bundle.id, chosen)
                 show(chosen)
                 refreshRow(bundle)
-                if (chosen != Categories.Policy.OFF && !CategoryStore.file(this, bundle.id).exists()) download(listOf(bundle))
+                if (chosen != Categories.Policy.OFF && !CategoryStore.file(this, bundle.id).exists() && app.focusfence.data.ListDownloads.isOn(this)) download(listOf(bundle))
             }
             // Off/Report are looser than Block: moving down from Block goes through the guard.
             if (current == Categories.Policy.BLOCK && chosen != Categories.Policy.BLOCK) {
@@ -114,8 +114,13 @@ class CategoriesActivity : AppCompatActivity() {
         }
         val count = CategoryStore.entryCount(this, bundle.id)
         row.categoryStatus.visibility = if (on) View.VISIBLE else View.GONE
-        row.categoryStatus.text = if (count <= 0) getString(R.string.category_not_downloaded)
-        else getString(R.string.category_downloaded, NumberFormat.getIntegerInstance().format(count))
+        val downloads = app.focusfence.data.ListDownloads.isOn(this)
+        row.categoryStatus.text = when {
+            count > 0 -> getString(R.string.category_downloaded, NumberFormat.getIntegerInstance().format(count))
+            bundle.builtIn != null -> getString(R.string.category_built_in)
+            !downloads -> getString(R.string.category_needs_downloads)
+            else -> getString(R.string.category_not_downloaded)
+        }
     }
 
     /** Strength of the base list: plain names with one line each, instead of HaGeZi's tier names. */
@@ -131,12 +136,18 @@ class CategoriesActivity : AppCompatActivity() {
                 CategoryStore.setBaseTier(this, tiers[which])
                 refreshRow(bundle)
                 // The base list must be fetched again at the new strength.
-                if (CategoryStore.policy(this, bundle.id) != Categories.Policy.OFF) download(listOf(bundle))
+                if (CategoryStore.policy(this, bundle.id) != Categories.Policy.OFF && app.focusfence.data.ListDownloads.isOn(this)) download(listOf(bundle))
             }
             .show()
     }
 
-    private fun updateAll() = download(Categories.BUNDLES.filter { CategoryStore.policy(this, it.id) != Categories.Policy.OFF })
+    private fun updateAll() {
+        if (!app.focusfence.data.ListDownloads.isOn(this)) {
+            app.focusfence.ui.ListDownloadsAsk.show(this, onTurnedOn = { updateAll(); refreshUpdated() })
+            return
+        }
+        download(Categories.BUNDLES.filter { CategoryStore.policy(this, it.id) != Categories.Policy.OFF })
+    }
 
     private fun download(bundles: List<Categories.Bundle>) {
         if (bundles.isEmpty()) return
@@ -161,6 +172,12 @@ class CategoriesActivity : AppCompatActivity() {
     }
 
     private fun refreshUpdated() {
+        val downloads = app.focusfence.data.ListDownloads.isOn(this)
+        binding.updateAll.setText(if (downloads) R.string.categories_update_now else R.string.categories_get_full)
+        if (!downloads) {
+            binding.listsUpdated.setText(R.string.categories_downloads_off)
+            return
+        }
         val oldest = ListRefresh.oldestUpdate(this)
         binding.listsUpdated.text = if (oldest == null) getString(R.string.categories_updated_never)
         else getString(R.string.categories_updated, DateUtils.getRelativeTimeSpanString(oldest, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS))

@@ -4,6 +4,7 @@ import android.content.Context
 import app.focusfence.dns.Categories
 import app.focusfence.dns.Categories.Bundle
 import app.focusfence.dns.HostsParser
+import app.focusfence.dns.ListSource
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -33,6 +34,13 @@ object CategoryStore {
     private const val KEY_BASE_TIER = "category_base_tier"
 
     fun file(context: Context, id: String) = File(context.filesDir, "category_$id.txt")
+
+    private fun appUpdatedAt(context: Context): Long = try {
+        context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
+    } catch (e: Exception) { 0L }
+
+    /** A list that works without any download: its snapshot is in the app. */
+    fun isBuiltIn(id: String): Boolean = Categories.bundle(id)?.builtIn != null
 
     fun entryCount(context: Context, id: String): Int =
         BlocklistStore.prefs(context).getInt(KEY_COUNT_PREFIX + id, 0)
@@ -98,9 +106,15 @@ object CategoryStore {
         for (bundle in Categories.BUNDLES) {
             if (policy(context, bundle.id) == Categories.Policy.OFF) continue
             val f = file(context, bundle.id)
-            if (!f.exists()) continue
+            val useFile = ListSource.useDownloaded(
+                if (f.exists()) f.lastModified() else null, appUpdatedAt(context), bundle.builtIn != null,
+            )
             out[bundle.id] = try {
-                f.useLines { HostsParser.parse(it) }
+                when {
+                    useFile -> f.useLines { HostsParser.parse(it) }
+                    bundle.builtIn != null -> context.assets.open(bundle.builtIn).bufferedReader().useLines { HostsParser.parse(it) }
+                    else -> continue
+                }
             } catch (e: IOException) {
                 continue
             }
@@ -115,6 +129,7 @@ object CategoryStore {
      * reload thread does). Returns how many bundles were fetched.
      */
     fun ensureDefaultsDownloaded(context: Context): Int {
+        if (!ListDownloads.isOn(context)) return 0
         var fetched = 0
         for (bundle in Categories.BUNDLES) {
             if (policy(context, bundle.id) == Categories.Policy.OFF) continue
@@ -133,6 +148,7 @@ object CategoryStore {
     /** Downloads one bundle's list. Blocking; returns the entry count. Bumps [KEY_VERSION] last. */
     @Throws(IOException::class)
     fun download(context: Context, bundle: Bundle): Int {
+        if (!ListDownloads.isOn(context)) throw IOException("List downloads are off")
         val target = url(context, bundle)
         if (target.isBlank()) throw IOException("No list URL set for ${bundle.label}")
         val tmp = File(context.filesDir, "category_${bundle.id}.tmp")

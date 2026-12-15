@@ -25,6 +25,7 @@
             android:orientation="vertical">
 
             <include android:id="@+id/rowUpdates" layout="@layout/row_pref_switch" />
+            <include android:id="@+id/rowLists" layout="@layout/row_pref_switch" />
             <include android:id="@+id/rowCheckNow" layout="@layout/row_pref" />
             <include android:id="@+id/rowWhatsNew" layout="@layout/row_pref" />
         </LinearLayout>

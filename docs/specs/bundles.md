@@ -14,8 +14,11 @@ classification stays separate from enforcement (a list calling a domain "adult" 
 
 ## The set
 
-All lists are HaGeZi (GPL-3.0), downloaded at runtime — never bundled into the APK, so they impose
-no license on this repo. On-device defaults use the size-optimised `*-onlydomains` / `.mini`
+All lists are HaGeZi (GPL-3.0). The two core ones (adult, bypass) ship as a snapshot in the APK (`assets/lists/`,
+refreshed by `tools/update_core_lists.py`; GPL-3.0 is compatible with this project's AGPL-3.0), so the filter works
+with no network. The rest are downloaded, and only after the owner turns on Settings → Download full block lists
+(`data/ListDownloads`, off by default; `CategoryStore.download` refuses while it is off). A downloaded copy replaces a
+snapshot only if it is newer than the installed app (`dns/ListSource`). On-device defaults use the size-optimised `*-onlydomains` / `.mini`
 variants to keep the matcher small; heavier full variants are opt-in.
 
 | id | default | source (mini/default) |

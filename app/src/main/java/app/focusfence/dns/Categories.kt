@@ -34,8 +34,8 @@ object Categories {
      * small); [fullUrl] is a heavier opt-in variant. [defaultPolicy] is applied
      * until the owner changes it, so security-class bundles are on out of the
      * box. [tiered] bundles take their URL from the chosen [BaseTier] instead
-     * of [url]. All HaGeZi lists are GPL-3.0 and downloaded at runtime (never
-     * bundled into the APK), so they impose no license on this repo.
+     * of [url]. All HaGeZi lists are GPL-3.0. The two core ones ([builtIn]) ship as a snapshot in the APK (GPL-3.0 is compatible
+     * with this project's AGPL-3.0); the rest are downloaded, and only once the owner turns list downloads on.
      */
     data class Bundle(
         val id: String,
@@ -53,6 +53,8 @@ object Categories {
          * is Report or Block, never Off: [effectivePolicy].
          */
         val core: Boolean = false,
+        /** Asset path of the snapshot shipped in the app, so the list works with no download. */
+        val builtIn: String? = null,
     )
 
     /** What a stored policy means: a core list stored as Off (older versions allowed it) counts as Report. */
@@ -95,6 +97,7 @@ object Categories {
             "bypass", "Ways around the filter",
             "Private DNS, VPNs, proxies and Tor. Keep this on Block for accountability.",
             Kind.BYPASS, Policy.BLOCK, url = "$RAW/doh-vpn-proxy-bypass-onlydomains.txt", core = true,
+            builtIn = "lists/bypass.txt",
         ),
         Bundle(
             "adult", "Adult",
@@ -102,6 +105,7 @@ object Categories {
             // BLOCK by default since 2.25 (maintainer's call, 2026-11-25): blocking adult sites is the app's purpose. Report stays
             // one tap away, behind the strict-mode guard.
             Kind.CONTENT, Policy.BLOCK, url = "$RAW/nsfw-onlydomains.txt", core = true,
+            builtIn = "lists/adult.txt",
         ),
         Bundle(
             "gambling", "Gambling",

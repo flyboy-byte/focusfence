@@ -215,6 +215,16 @@
     <string name="policy_report">Report</string>
     <string name="policy_block">Block</string>
     <string name="category_downloading">Downloading…</string>
+    <string name="category_built_in">Built in</string>
+    <string name="category_needs_downloads">Needs list downloads (off)</string>
+    <string name="categories_get_full">Get full lists</string>
+    <string name="categories_downloads_off">Adult and bypass lists are built in and work with no internet. The full lists are off until you turn on downloads.</string>
+    <string name="lists_switch">Download full block lists</string>
+    <string name="lists_summary">Off unless you turn it on. The adult and bypass lists are already built in.</string>
+    <string name="lists_ask_title">Download the full lists?</string>
+    <string name="lists_ask_body">The adult and bypass lists are already in the app. The rest (ads and trackers, malware, scams and the extra categories) come from raw.githubusercontent.com, where GitHub sees your IP address. They download now, then every week on Wi-Fi, and refresh the built-in two. Turn it off any time in Settings.</string>
+    <string name="lists_ask_yes">Turn on</string>
+    <string name="lists_ask_no">Not now</string>
     <string name="category_not_downloaded">List not downloaded yet</string>
     <string name="category_downloaded">%1$s sites</string>
     <string name="allowlist_title">Always allow</string>

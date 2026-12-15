@@ -26,6 +26,11 @@ object ListRefresh {
 
     fun schedule(c: Context) {
         val wm = WorkManager.getInstance(c)
+        if (!ListDownloads.isOn(c)) { // downloads are the owner's choice, off until they turn them on
+            wm.cancelUniqueWork(DAILY)
+            wm.cancelUniqueWork(MISSING)
+            return
+        }
         wm.enqueueUniquePeriodicWork(
             DAILY, ExistingPeriodicWorkPolicy.KEEP,
             PeriodicWorkRequestBuilder<ListRefreshWorker>(1, TimeUnit.DAYS)
@@ -61,6 +66,7 @@ object ListRefresh {
 class ListRefreshWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result {
         val c = applicationContext
+        if (!ListDownloads.isOn(c)) return Result.success()
         EventLog.init(c)
         // The one-off run (any network) only fills in missing lists; the daily one (Wi-Fi) also refreshes stale ones.
         val daily = inputData.getBoolean(ListRefresh.KEY_STALE, false)

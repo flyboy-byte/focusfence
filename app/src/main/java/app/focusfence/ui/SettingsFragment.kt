@@ -106,6 +106,29 @@ class SettingsFragment : Fragment() {
                 }
                 .show()
         }
+        switchRow(b.rowLists, R.string.lists_switch)
+        b.rowLists.prefSummary.setText(R.string.lists_summary)
+        b.rowLists.prefSummary.visibility = View.VISIBLE
+        b.rowLists.prefSwitch.isChecked = app.focusfence.data.ListDownloads.isOn(ctx)
+        b.rowLists.prefSwitch.setOnCheckedChangeListener { switch, on ->
+            val c = requireContext()
+            if (on == app.focusfence.data.ListDownloads.isOn(c)) return@setOnCheckedChangeListener
+            if (!on) {
+                app.focusfence.data.ListDownloads.setOn(c, false)
+                return@setOnCheckedChangeListener
+            }
+            switch.isChecked = false // stays off until the question is accepted
+            ListDownloadsAsk.show(c, onTurnedOn = {
+                switch.isChecked = true
+                val appCtx = c.applicationContext
+                Thread { // fetch what is on now instead of waiting for the next reload
+                    for (bundle in app.focusfence.dns.Categories.BUNDLES) {
+                        if (app.focusfence.data.CategoryStore.policy(appCtx, bundle.id) == app.focusfence.dns.Categories.Policy.OFF) continue
+                        try { app.focusfence.data.CategoryStore.download(appCtx, bundle) } catch (e: IOException) { /* next weekly run */ }
+                    }
+                }.start()
+            })
+        }
         row(b.rowCheckNow, R.string.update_check_now, null) { checkForUpdate() }
         b.rowCheckNow.prefChevron.visibility = View.GONE
         row(b.rowWhatsNew, R.string.whats_new_title, null) { open(app.focusfence.update.WhatsNewActivity::class.java) }

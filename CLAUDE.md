@@ -129,6 +129,13 @@ documented in `docs/specs/event-log.md`; change both together. Rules that matter
 - `UsageCollector` *pulls* UsageStats (no wakeups) and turns it into a fg/bg timeline via the
   pure `AppTimeline`.
 
+### Network contacts
+
+With no partner server and every switch left alone the app opens no connection of its own: the adult and bypass lists are
+built in (`assets/lists/`, `dns/ListSource`), and list downloads (`data/ListDownloads`), the ad list and update checks are
+off until the owner turns them on. `docs/network.md` names every host the code can contact and `NetworkContactsTest` fails
+if the code gains one it doesn't. A new connection needs a row there and an off-by-default switch.
+
 ### Battery-sensitive code
 
 Several non-obvious details exist purely for battery/CPU and should not be "cleaned up" without

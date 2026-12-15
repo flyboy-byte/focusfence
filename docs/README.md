@@ -5,6 +5,7 @@ is [`../CLAUDE.md`](../CLAUDE.md). Why things are the way they are: [`../DECISIO
 
 | Path | What it is |
 |---|---|
+| [`network.md`](network.md) | Every network connection the app can make, with its switch and default; a test keeps it complete. |
 | [`fdroid.md`](fdroid.md) | F-Droid playbook: blockers, what was checked, the submission and release steps. |
 | [`models.md`](models.md) | The screen-check models: what ships, how they decide, how candidates are judged, and why none was added (D-045). |
 | [`HANDOFF.md`](HANDOFF.md) | The latest session's handoff: what's live, what's next, what's parked. Read after `STATE.md`. |
