@@ -139,6 +139,13 @@
             android:exported="false"
             android:parentActivityName=".MainActivity"
             android:windowSoftInputMode="adjustResize" />
+        <!-- Turning the phone must not make a new code while the other one is typing this one. -->
+        <activity
+            android:name=".PhoneMoveActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".PartnerReportActivity"
             android:exported="false"
@@ -200,6 +207,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="focusfence" android:host="join" />
+                <data android:scheme="focusfence" android:host="move" />
             </intent-filter>
         </activity>
         <activity

@@ -196,12 +196,23 @@ table.sort td.n,table.sort th.n{text-align:right;font-variant-numeric:tabular-nu
         page("Join ${name}", buildString {
             append("<h1>Join ${esc(name)}</h1>")
             append("<p>${esc(members.joinToString(", "))}. Everyone in the group sees each other's report.</p>")
-            val q = "server=" + java.net.URLEncoder.encode(server, "UTF-8") + "&code=" + java.net.URLEncoder.encode(code, "UTF-8")
-            val fallback = java.net.URLEncoder.encode(GET_APP, "UTF-8")
-            append("<p><b><a href='${esc("intent://join?$q#Intent;scheme=focusfence;package=${pkg.filter { it.isLetterOrDigit() || it == '.' || it == '_' }};S.browser_fallback_url=$fallback;end")}'>Open in the Focus Fence app</a></b></p>")
+            append(openInApp("join", server, code, pkg))
             append("<p class='muted'>A group is joined from the app on your phone. No app yet? The link above gets it. Or type ")
             append("<b>${esc(code.chunked(4).joinToString("-"))}</b> under Partners → Join with a code.</p>")
         })
+
+    /** "Open in the app": no server is built into the app, so the link carries this one. */
+    private fun openInApp(host: String, server: String, code: String, pkg: String): String {
+        val q = "server=" + java.net.URLEncoder.encode(server, "UTF-8") + "&code=" + java.net.URLEncoder.encode(code, "UTF-8")
+        val fallback = java.net.URLEncoder.encode(GET_APP, "UTF-8")
+        val link = "intent://$host?$q#Intent;scheme=focusfence;package=${pkg.filter { it.isLetterOrDigit() || it == '.' || it == '_' }};S.browser_fallback_url=$fallback;end"
+        return "<p><b><a href='${esc(link)}'>Open in the Focus Fence app</a></b></p>"
+    }
+
+    /** Plan 28: the old phone's QR code, opened with the new phone's camera. Says nothing about whether the code is good. */
+    fun movePage(server: String, code: String, pkg: String): String = page("Moving to a new phone", "<h1>Moving to a new phone</h1>" +
+        openInApp("move", server, code, pkg) + "<p class='muted'>Do this on the new phone. No app yet? The link gets it. Or choose " +
+        "\u201cI'm moving from another phone\u201d in the app and type <b>${esc(code.chunked(4).joinToString("-"))}</b>.</p>")
 
     fun message(title: String, text: String): String =
         page(title, "<h1>${esc(title)}</h1><p>${esc(text)}</p>")

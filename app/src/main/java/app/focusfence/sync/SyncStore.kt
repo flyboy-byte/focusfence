@@ -89,7 +89,7 @@ object SyncStore {
     fun setEnrolled(context: Context, deviceId: String?, startSeq: Long) {
         prefs(context).edit().putString(KEY_DEVICE, deviceId).putLong(KEY_SEQ, startSeq).putString(KEY_HASH, "GENESIS")
             // A new device on the server numbers its notices from the start again.
-            .remove("owner_notice_seq").remove(KEY_PENDING_ALERT).commit()
+            .remove("owner_notice_seq").remove(KEY_PENDING_ALERT).remove("moved_to").commit()
     }
 
     /**
@@ -212,7 +212,7 @@ object SyncStore {
 
     /** Anything configured that the worker should run for. */
     fun hasWork(context: Context): Boolean =
-        (serverUrl(context).isNotBlank() && deviceId(context) != null) || seen(context).isNotEmpty()
+        (serverUrl(context).isNotBlank() && deviceId(context) != null) || seen(context).isNotEmpty() || PhoneMover.hasWork(context)
 
     // ---- reports this user sees (plan 13) -------------------------------------
 

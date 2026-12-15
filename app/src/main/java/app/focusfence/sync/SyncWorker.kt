@@ -51,6 +51,11 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
         if (!SyncStore.hasWork(ctx)) return Result.success()
         val cpu0 = android.os.Debug.threadCpuTimeNanos()
         val wall0 = android.os.SystemClock.elapsedRealtime()
+        // Plan 28: a move this phone asked for, finished here if its screen is closed; then the reports the old phone followed.
+        if (PhoneMover.hasWork(ctx)) {
+            runCatching { PhoneMover.poll(ctx) }.onFailure { logStepError("move", it) }
+            runCatching { PhoneMover.follow(ctx) }.onFailure { logStepError("move", it) }
+        }
         // Periodic and kicked runs can overlap; uploads must not interleave.
         synchronized(LOCK) {
             EventLog.init(ctx)
@@ -181,6 +186,15 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
                 put("gapSignature", DeviceKey.sign("gap|$deviceId|$now|${sha256(gap)}".toByteArray()))
             }
         })
+        if (r.code == 404 && r.body?.optBoolean("moved") == true) {
+            // Plan 28: another phone took this one's place, from here or with a partner's approval.
+            val by = r.body.optString("by").take(40)
+            val label = r.body.optString("label").take(40)
+            PhoneMover.movedAway(ctx, label, byPartner = by.isNotEmpty())
+            notifyOwner(ctx, now, ctx.getString(R.string.mv_moved_title, label),
+                if (by.isEmpty()) ctx.getString(R.string.mv_moved_body) else ctx.getString(R.string.mv_moved_by, by))
+            throw IllegalStateException(ctx.getString(R.string.mv_moved_title, label))
+        }
         if (r.code == 404 && r.body?.optString("error") == "unknown device") {
             // The server no longer knows this phone (reset, or the operator removed it). Forget the enrollment so the
             // Partners screen opens the Server card to reconnect, instead of failing here at every sync.
@@ -190,6 +204,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
         }
         if (r.code != 200) throw IllegalStateException("heartbeat HTTP ${r.code}")
         ownerNotices(ctx, r.body?.optJSONArray("notices"))
+        PhoneMover.saveStoppable(ctx, r.body?.optJSONObject("move"))
         unlockAnswer(ctx, r.body?.optJSONObject("unlock"), now)
         if (r.body?.optBoolean("rotateKey") == true) {
             // A partner left or dropped a device: a new key now, sealed to everyone left at the next check-in (at once).
@@ -238,7 +253,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
             val label = t.optString("label").take(40)
             sealPrefs(ctx).edit().putStringSet("sealed_devices", app.focusfence.dns.SealPins.add(pins, pdev, keyHash)).apply()
             // Sealed again after a key change: only a device never sealed to before is news.
-            if (verdict == app.focusfence.dns.SealPins.Verdict.KNOWN) continue
+            if (verdict == app.focusfence.dns.SealPins.Verdict.KNOWN || PhoneMover.knew(ctx, pdev)) continue
             val group = t.optString("groupName")
             if (t.optBoolean("firstDevice") && group.isNotEmpty()) {
                 // The group's own notice ("Sam joined Tuesday group") already told the person; this records the key going over.
@@ -322,7 +337,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
                     .onFailure { EventLog.diag(LogEvents.error(t, "reply", "receive", "${it.javaClass.simpleName}: ${it.message}")) }
                 continue
             }
-            val state = when (kind) { "device" -> "device_removed"; "group_joined" -> "group_member_joined"; "group_left" -> "group_member_left"; "group_renamed" -> "group_renamed"; else -> "partner_left" }
+            val state = when (kind) { "device" -> "device_removed"; "group_joined" -> "group_member_joined"; "group_left" -> "group_member_left"; "group_renamed" -> "group_renamed"; "move" -> "move_approved"; else -> "partner_left" }
             EventLog.activity(LogEvents.service(t, "partner", state, text), urgent = true)
             notifyOwner(ctx, t, ctx.getString(R.string.owner_notice_title), text)
         }

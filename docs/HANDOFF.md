@@ -33,8 +33,8 @@ about it, or prefers. No times, apps, page descriptions or alert counts from an 
 In this order (maintainer, 2026-12-15). [Plan 29](plans/29-easier-everywhere.md) is done and released. [Plan 30](plans/30-pause-blocking.md) (pause blocking for
 10 minutes) is scoped and comes after the new-phone move.
 
-1. **Keep partners on a new phone** ([plan 28](plans/28-next-directions.md)). Decided: a partner can approve a lost
-   phone's move with a code; groups move. Then **a longer wait**: no lockdown; proposed 10 minutes, 30 minutes or 1 hour.
+1. ~~Keep partners on a new phone~~ built 2026-12-15, unreleased: needs server 2.10.0 live before the app. Then the pause
+   (plan 30), then **a longer wait** ([plan 28](plans/28-next-directions.md)): no lockdown; proposed 10 minutes, 30 minutes or 1 hour.
 2. **F-Droid** ([playbook](fdroid.md); on hold). 4.6.0 cleared its first blocker; the age rule passes 2027-01-23.
 
 Still open from before: a partner opening a report from a restored copy, and further audits.

@@ -307,6 +307,15 @@ apps whose heartbeat says `replies`; `SyncWorker.partnerReply` opens the note wi
 stores it in `data/ReplyStore` (never the log) and notifies. Partners → From your partners lists them; a goal's card
 shows its latest cheer.
 
+### A new phone (plan 28, D-054)
+
+The server keeps the phone's id and changes its public key (`Store.replaceKey`, one write), so partners, groups and reports
+stay; `Moves.kt` holds the short-lived move in `moves.json`. Proof is the old phone's signature, or a number sealed to a
+partner device that already had the report key (`dns/PhoneMove`, shared: what is signed, the 4 digits, partner wording).
+`sync/PhoneMover` is the phone's side for the old phone, the new one and an approving partner; `PhoneMoveActivity` its
+screens. `SyncWorker` finishes a move whose screen was closed (`poll`) and adds this phone to the reports the old one followed
+(`follow`, kept until each succeeds). Moving away is behind `LEAVE_SERVER`. Rules, lists, goals and logs don't move.
+
 ### Protocol versions (D-041)
 
 `dns/Protocol` (compiled by app and server) holds `LEVEL` (3) and `WINDOW` (2). The app sends `X-FF-Protocol` on every

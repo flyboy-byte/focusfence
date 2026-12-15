@@ -58,9 +58,11 @@ object PhoneMove {
 
     private val LINK = Regex("""(https://[A-Za-z0-9.-]+(?::\d+)?)/m/([A-Za-z0-9-]{8,12})""")
 
-    /** The old phone's QR code (`https://server/m/CODE`), as server and code. */
+    /** The old phone's QR code (`https://server/m/CODE`) or that page's button (`focusfence://move?server=…&code=…`), as server and code. */
     fun parseLink(text: String): Pair<String, String>? =
-        LINK.find(text)?.let { m -> InviteLink.normalizeCode(m.groupValues[2]).takeIf { it.length == 8 }?.let { m.groupValues[1] to it } }
+        if (text.startsWith("focusfence://move?")) InviteLink.fromOpened(text.replaceFirst("://move?", "://join?"))
+            ?.takeIf { it.code.isNotEmpty() }?.let { it.server to it.code }
+        else LINK.find(text)?.let { m -> InviteLink.normalizeCode(m.groupValues[2]).takeIf { it.length == 8 }?.let { m.groupValues[1] to it } }
 
     // ---- what partners read ---------------------------------------------------
 
