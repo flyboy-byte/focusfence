@@ -7,7 +7,7 @@
 
 | # | Blocker | Fix |
 |---|---|---|
-| 1 | The published APK (4.3.2) carries Google's "dependency metadata" signing block; `fdroid scanner` fails it | `android { dependenciesInfo { includeInApk = false; includeInBundle = false } }` |
+| 1 | The published APK (4.3.2) carries Google's "dependency metadata" signing block; `fdroid scanner` fails it | `android { dependenciesInfo { includeInApk = false; includeInBundle = false } }` (tried in a scratch copy signed with a throwaway key: scanner passes) |
 | 2 | Automatic update checks must be opt-in | On `main`, needs a release |
 | 3 | Under 6 months of public development (since 2026-07-23) | Wait until 2027-01-23, or meet an exception: proven users, or an author with another app on F-Droid. disc-tracker's recipe is merged but **not listed**: its builds ran out of memory, an Expo-specific cause that doesn't apply here (checked 2026-12-14; [its fix notes](https://github.com/flyboy-byte/disc-tracker/pull/1), recipe change not yet submitted) |
 
@@ -20,12 +20,40 @@
 | `fdroid scanner` on the published APK | One problem: the extra signing block |
 | Size | 57 MB: models 28 MB, native libraries 19 MB (four ABIs, of which x86 and x86_64 are 12 MB), dex 13 MB |
 
-Not checked: the build on F-Droid's own server (Debian, its JDK), a signed build against an unsigned one, how reviewers
-treat the bundled models.
+Not checked: the build on F-Droid's own server (Debian, its JDK), JDK 17 (not installed here), a signed build compared
+with F-Droid's unsigned one, how reviewers treat the bundled models.
+
+## Permissions in the release APK
+
+| Permission | Why (for the description and reviewers) |
+|---|---|
+| `INTERNET`, `ACCESS_NETWORK_STATE` | DNS forwarding, block lists, partners, updates |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK` | The filter keeps running and comes back after a restart |
+| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Optional prompt so Android doesn't pause the filter |
+| `POST_NOTIFICATIONS` | Alerts and the capture indicator |
+| `PACKAGE_USAGE_STATS` | Which app is in front, for the on-phone record |
+| `REQUEST_INSTALL_PACKAGES` | The opt-in updater |
+
+VPN, accessibility and device admin are services declared by the app, granted by the person in Android's settings.
+
+## What the app contacts, and the anti-feature reading
+
+| Contact | When | Reading (not a reviewer's ruling) |
+|---|---|---|
+| The network's DNS; Cloudflare or Google DoH as fallback; Cloudflare for Families or Quad9 if chosen | Filter on | Possible `NonFreeNet` question; the filter doesn't depend on any one of them |
+| `raw.githubusercontent.com` (HaGeZi, StevenBlack lists; data, not code) | First start, then weekly on Wi-Fi | Common for blockers. It happens before any choice, so a reviewer could ask |
+| `api.github.com`, `github.com` | Only if update checks are on, or on Check now / What's new | Covered by opt-in |
+| A partner server the person enters | Partners set up | No default server, self-hostable: no `TetheredNet` |
+
+## Store text (proposed)
+
+The drafts in `0b0e16d` still fit, with these changes: title `Focus Fence` (was "Focus Fence AC"); short description
+`Block porn. Stay accountable. Filter, on-device checks, trusted partners.` (73 characters); add a line that update
+checks are off until turned on; drop "with their licences in the app" unless that is checked.
 
 ## Before the first submission
 
-1. Add `dependenciesInfo` (blocker 1). Signing-related, so a PR. Check the next signed APK with `fdroid scanner`.
+1. Add `dependenciesInfo` (blocker 1). Signing-related, so a PR. Check the next signed release with `fdroid scanner`.
 2. Match the JDK: the release workflow builds with Temurin 17; test with 17, not 21.
 3. Release it (blocker 2).
 4. Store text and pictures in `fastlane/metadata/android/en-US/` (drafts in commit `0b0e16d`), screenshots with made-up
@@ -56,6 +84,12 @@ UpdateCheckMode: Tags ^v[\d.]+-accountable$
    Never attach a locally built APK as the reference. This changes how releases are signed: `release.yml` builds and
    signs today. Needs both maintainers' yes.
 8. Run `check-fastlane.py` and `check-recipe.py` (the `fdroid` skill's scripts) before opening the merge request.
+
+## Waiting on the maintainer
+
+- "Cut it": release what is on `main`. Not yet on the list for it: the `dependenciesInfo` fix (blocker 1).
+- Both maintainers: whether release signing moves to the two-run process (step 7).
+- ABIs (step 5). Suggested: keep all four for the first submission, one less thing to change.
 
 ## Releasing once listed
 
