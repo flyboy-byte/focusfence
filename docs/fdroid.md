@@ -7,7 +7,7 @@
 
 | # | Blocker | Fix |
 |---|---|---|
-| 1 | ~~The extra signing block~~ Fixed on `main` 2026-12-15, in the first release after 4.5.0; CI's `release-apk` job runs `fdroid scanner` on every change. APKs up to 4.5.0 carry Google's "dependency metadata" signing block; `fdroid scanner` fails it | `android { dependenciesInfo { includeInApk = false; includeInBundle = false } }` (tried in a scratch copy signed with a throwaway key: scanner passes) |
+| 1 | ~~The extra signing block~~ Fixed in 4.6.0; CI's `release-apk` job runs `fdroid scanner` on every change. APKs up to 4.5.0 carry Google's "dependency metadata" signing block; `fdroid scanner` fails it | `android { dependenciesInfo { includeInApk = false; includeInBundle = false } }` (tried in a scratch copy signed with a throwaway key: scanner passes) |
 | 2 | ~~Automatic update checks must be opt-in~~ | Released in 4.4.0 |
 | 3 | Under 6 months of public development (since 2026-07-23) | Wait until 2027-01-23, or meet an exception: proven users, or an author with another app on F-Droid. disc-tracker's recipe is merged but **not listed**: its builds ran out of memory, an Expo-specific cause that doesn't apply here (checked 2026-12-14; [its fix notes](https://github.com/flyboy-byte/disc-tracker/pull/1), recipe change not yet submitted) |
 

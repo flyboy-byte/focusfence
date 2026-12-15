@@ -1,4 +1,4 @@
-# Plan 29: easier to set up, use, trust and audit (A, B and C released in 4.5.0, 2026-12-15; D, E and F built, unreleased)
+# Plan 29: easier to set up, use, trust and audit (done: A, B and C released in 4.5.0, D, E and F in 4.6.0, both 2026-12-15)
 
 **Decided (maintainer, 2026-12-15):** items 1 to 5, including one ad blocker (HaGeZi stays, StevenBlack goes), and a
 much better partner-only screen. Store screenshots and public detection evidence are out. **Proposed** marks a default the
@@ -111,7 +111,7 @@ server 2.9.1; the key pin (`dns/SealPins`) ships with the app. They don't depend
 | ~~E audit pages and server pass~~ | done 2026-12-15 | PR |
 | ~~F verify~~ | done 2026-12-15 | PR |
 
-A to C went out in 4.5.0. **Next release:** D to F. After that: plan 28, then F-Droid (its age rule passes 2027-01-23).
+A to C went out in 4.5.0, D to F in 4.6.0. Next: plan 28, then F-Droid (its age rule passes 2027-01-23).
 
 ## Not in this plan
 

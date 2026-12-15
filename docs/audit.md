@@ -1,6 +1,6 @@
 # Check it yourself: permissions and promises
 
-**Last checked 2026-12-15 against the code on `main` (after 4.5.0).** Each row names the code that does it and the test
+**Last checked 2026-12-15 against the code of 4.6.0.** Each row names the code that does it and the test
 that proves it. "No test" means exactly that: read the code. `AuditPageTest` and `PermissionsPageTest` fail if the app
 asks for a permission that isn't here, or if this page names a file or test that no longer exists.
 

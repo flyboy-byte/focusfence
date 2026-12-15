@@ -32,7 +32,7 @@ strict mode passes its tests but hasn't been field-tested. The repo went public 
 | App id | `com.flyboybyte.focusfence` ("Focus Fence") from 4.0.0 (D-048). 3.8.0 and earlier were `app.focusfence.accountable`; the new ID is a new install. Installs alongside the original `app.focusfence` |
 | Signing cert SHA-256 | `2ca769a523a0cf41bcba67abadc71c5abe5daddfeb130665f853c84476098671` |
 | Tests | about 430 app JVM unit tests, 5 Android integration tests (emulator job in CI), about 95 server tests, plus report-page (node) and log-tool (python) tests; CI runs them on every push to `main` and every PR |
-| Latest release | `v4.5.0-accountable` (2026-12-15, code 80), [notes](docs/releases/4.5.0.md); server `server-v2.9.1` (protocol 3). Earlier: [`CHANGELOG.md`](CHANGELOG.md). |
+| Latest release | `v4.6.0-accountable` (2026-12-15, code 81), [notes](docs/releases/4.6.0.md); server `server-v2.9.1` (protocol 3). Earlier: [`CHANGELOG.md`](CHANGELOG.md). |
 
 ## Marks
 

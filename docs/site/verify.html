@@ -8,7 +8,7 @@
 <p><code>com.flyboybyte.focusfence</code><br><code style="overflow-wrap:anywhere">2C:A7:69:A5:23:A0:CF:41:BC:BA:67:AB:AD:C7:1C:5A:BE:5D:AD:DF:EB:13:06:65:F8:53:C8:44:76:09:86:71</code></p>
 <h2>On a computer</h2>
 <ol class="steps">
-<li><h3>The file is complete and unchanged</h3><p>Releases after 4.5.0 come with a <code>.apk.sha256</code> file. With both files in one folder:</p><p><code>sha256sum -c focus-fence-accountable-*.apk.sha256</code></p><p class="note">On a Mac, use <code>shasum -a 256 -c</code>. GitHub also shows this number next to each file.</p></li>
+<li><h3>The file is complete and unchanged</h3><p>Releases from 4.6.0 on come with a <code>.apk.sha256</code> file. With both files in one folder:</p><p><code>sha256sum -c focus-fence-accountable-*.apk.sha256</code></p><p class="note">On a Mac, use <code>shasum -a 256 -c</code>. GitHub also shows this number next to each file.</p></li>
 <li><h3>It is signed with our key</h3><p>With Android's build tools installed:</p><p><code>apksigner verify --print-certs focus-fence-accountable-*.apk</code></p><p>The line with <strong>SHA-256 digest</strong> must end in:</p><p><code style="overflow-wrap:anywhere">2ca769a523a0cf41bcba67abadc71c5abe5daddfeb130665f853c84476098671</code></p></li>
 </ol>
 <h2>What this does not prove</h2>

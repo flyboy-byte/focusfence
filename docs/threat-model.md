@@ -1,6 +1,6 @@
 # Who could read, change or fake what
 
-**Last checked 2026-12-15 against the code on `main` (after 4.5.0) and the server.** Read from the code, not a
+**Last checked 2026-12-15 against the code of 4.6.0 and the server.** Read from the code, not a
 penetration test. Focus Fence is a tool someone puts on their own phone with people they chose. It makes getting around
 it visible. It doesn't make it impossible, and it doesn't defend against a determined expert holding the phone.
 
