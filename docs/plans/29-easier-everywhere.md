@@ -93,8 +93,8 @@ the network changes (`Upstreams.preferredKey`, D-053).
 3. A check that each manifest permission has a row.
 4. Server pass against that model: input sizes, rate limits, token handling. Findings are fixed by PR.
 
-What the pass found and fixed is listed in [`threat-model.md`](../threat-model.md). The server fixes need a server
-release (2.9.1); the key pin (`dns/SealPins`) ships with the app. They don't depend on each other.
+What the pass found and fixed is listed in [`threat-model.md`](../threat-model.md). The server fixes are in
+server 2.9.1; the key pin (`dns/SealPins`) ships with the app. They don't depend on each other.
 
 ## F. Verify (PR: build and release files)
 
