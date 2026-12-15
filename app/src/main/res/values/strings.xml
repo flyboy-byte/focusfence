@@ -370,10 +370,10 @@
     <string name="setup_data_cost">Cost: only this app\'s own uploads, which are small.</string>
     <string name="setup_text">Read on-screen text</string>
     <string name="setup_text_what">Notices risky words and sites named on screen. Needs the accessibility service.</string>
-    <string name="setup_text_cost">Cost: the biggest one, about a fifth of this app\'s CPU in the measured export.</string>
+    <string name="setup_text_cost">Cost: some extra battery while the screen is on.</string>
     <string name="setup_shots">Screenshots and on-device AI</string>
     <string name="setup_shots_what">Samples the screen and scores it on this phone, and keeps flagged ones for review. A visible indicator is always shown while it runs.</string>
-    <string name="setup_shots_cost">Cost: about a fifth to a third of this app\'s CPU in the measured export (screen on). A model can be wrong: the first real flag was a false alarm.</string>
+    <string name="setup_shots_cost">Cost: some extra battery while the screen is on. It can be wrong and flag something harmless.</string>
     <!-- Setup status rows (plan 25): first run's last screen and the Guide share them. -->
     <string name="setup_count">%1$d of %2$d on</string>
     <string name="setup_all_on">Everything is on.</string>

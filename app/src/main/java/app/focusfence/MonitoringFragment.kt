@@ -195,6 +195,10 @@ class MonitoringFragment : Fragment() {
         binding.reviewButton.text = if (toReview > 0) getString(R.string.review_button, toReview) else getString(R.string.review_button_none)
         val ctx = requireContext()
         val shots = MonitorSettings.screenshotsEnabled(ctx) && ScreenCapture.available
+        // Nothing to review and no screenshots being taken: the button would be the loudest thing on an idle screen.
+        val review = if (toReview > 0 || shots) View.VISIBLE else View.GONE
+        binding.reviewButton.visibility = review
+        binding.reviewHint.visibility = review
         // The switches show what's stored, also while a guard is asking before turning one off.
         binding.rowShots.prefSwitch.isChecked = shots
         enable(binding.rowShots.root, binding.rowShots.prefSwitch, ScreenCapture.available)

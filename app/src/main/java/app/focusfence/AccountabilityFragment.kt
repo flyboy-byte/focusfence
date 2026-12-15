@@ -149,9 +149,13 @@ class AccountabilityFragment : Fragment() {
         if (list.indexOfChild(card) != want) {
             list.removeView(card)
             list.addView(card, if (connected) list.childCount else 0)
-            (card.layoutParams as ViewGroup.MarginLayoutParams).topMargin = if (connected) dp(12) else 0
-            (list.getChildAt(if (connected) 0 else 1).layoutParams as ViewGroup.MarginLayoutParams).topMargin = if (connected) 0 else dp(12)
+            if (connected) (list.getChildAt(0).layoutParams as ViewGroup.MarginLayoutParams).topMargin = 0
             list.requestLayout()
+        }
+        // Whichever cards are hidden, the server card keeps its own gap to its neighbour.
+        (card.layoutParams as ViewGroup.MarginLayoutParams).apply {
+            topMargin = if (connected) dp(12) else 0
+            bottomMargin = if (connected) 0 else dp(12)
         }
         val open = editingServer || (SyncStore.deviceId(requireContext()) == null && !partnerOnly())
         val v = if (open) View.VISIBLE else View.GONE
