@@ -11,7 +11,7 @@ trust when protection changes. It can block anything else you choose too.
 
 [Install](#install) · [What works](#what-works) · [Screen checks](#screen-checks) ·
 [Partners](#partners-and-groups) · [How it works](#how-it-works) · [Privacy](#privacy) ·
-[Limitations](#limitations) · [Your own server](#running-your-own-server) · [Building](#building)
+[Limitations](#limitations) · [Your own server](https://flyboy-byte.github.io/focusfence/server.html) · [Building](#building)
 
 ---
 

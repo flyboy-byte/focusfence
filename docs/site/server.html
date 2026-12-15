@@ -1,9 +1,46 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Run your own server - Focus Fence</title><link rel="stylesheet" href="style.css"></head><body><main><nav><a href="index.html">Home</a> <a href="privacy.html">Privacy</a> <a href="limits.html">Limits</a> <a href="server.html">Run your own server</a></nav>
-<h1>Run your own server</h1>
-<p>The accountability server is optional and self-hostable. It needs HTTPS (the app only talks to <code>https://</code> servers).</p>
-<pre>cd server/deploy
-cp .env.example .env     # FF_PUBLIC_URL, RESEND_API_KEY, FF_MAIL_FROM, FF_DOMAIN
-docker compose --profile https up -d</pre>
-<p>Full instructions, environment settings, backups and security notes are in <code>server/README.md</code> in the repository. The Docker Compose setup has been run end to end from source; fetching a real public certificate with Caddy has <strong>not been tested</strong>.</p>
-<p>In the app: Partners, then Join with a code (an enrollment code from your server's admin page), or enter the address and code under Server.</p>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Partners and servers - Focus Fence</title><link rel="stylesheet" href="style.css"></head><body><main><nav><a href="index.html">Home</a> <a href="setup.html">Set up</a> <a href="server.html">Partners and servers</a> <a href="privacy.html">Privacy</a> <a href="limits.html">Limits</a></nav>
+<h1>Partners and servers</h1>
+<p>Partners are optional; the filter works without them. They connect through a small <strong>server</strong> that passes alerts along and stores your report encrypted, so it cannot read it. Find your case:</p>
+<table>
+<tr><th>You are</th><th>What to do</th></tr>
+<tr><td>Asked to be someone's partner</td><td>Nothing to run. Open their link or scan their QR code. In the app: <strong>Partners</strong>, <strong>Join with a code</strong>.</td></tr>
+<tr><td>Using a friend's server</td><td>Ask them for a server message or an enrollment code, and paste it under <strong>Join with a code</strong>. Then add partners.</td></tr>
+<tr><td>Running your own</td><td>Follow the steps below. It helps to have used a Linux command line.</td></tr>
+</table>
+
+<h2>What you need</h2>
+<ul>
+<li>A Linux server reachable from the internet, with <a href="https://docs.docker.com/engine/install/">Docker</a> and ports 80 and 443 open.</li>
+<li>A domain name (or subdomain) pointing at it. The app only connects over <code>https://</code>.</li>
+<li>Only for email invites and alerts: a <a href="https://resend.com">Resend</a> account with your domain verified, or any SMTP account. Partners using the app need no email.</li>
+</ul>
+
+<h2>1. Get the files</h2>
+<pre>git clone https://github.com/flyboy-byte/focusfence.git
+cd focusfence/server/deploy
+cp .env.example .env</pre>
+
+<h2>2. Say where it lives</h2>
+<p>Open <code>.env</code> in an editor and set these two to your domain. Fill in the email settings if you want email.</p>
+<pre>FF_PUBLIC_URL=https://ff.example.com
+FF_DOMAIN=ff.example.com</pre>
+
+<h2>3. Start it</h2>
+<pre>docker compose --profile https up -d</pre>
+<p>Open <code>https://your.domain/healthz</code> in a browser. It should say <code>ok</code>.</p>
+
+<h2>4. Connect your phone</h2>
+<pre>docker compose exec server /opt/focusfence-server/bin/focusfence-server admin codes add me --uses 1</pre>
+<p>Paste what it prints into the app: <strong>Partners</strong>, <strong>Join with a code</strong>.</p>
+
+<h2>5. Add a partner</h2>
+<p>In the app: <strong>Partners</strong>, <strong>Add a partner</strong>. They type the code or scan the QR code, or you enter their email.</p>
+
+<h2>If it does not work</h2>
+<ul>
+<li><strong>No <code>ok</code>:</strong> check that the domain points at the server and ports 80 and 443 are open, then run <code>docker compose logs</code>.</li>
+<li><strong>No email arrives:</strong> with no email settings, messages are only printed in the server log.</li>
+<li><strong>The app will not connect:</strong> the address must start with <code>https://</code>.</li>
+</ul>
+<p>Back up the server's data: it holds partner links and the encrypted reports. Backups, running without Docker and every setting are in the <a href="https://github.com/flyboy-byte/focusfence/blob/main/server/README.md">full server guide</a>. Fetching a real certificate this way has <strong>not been tested</strong> end to end.</p>
 </main></body></html>

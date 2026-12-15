@@ -913,7 +913,7 @@
     <string name="onb_battery">Protection is on. One more thing: let Focus Fence run in the background, or Android may stop the filter to save battery.</string>
     <string name="onb_battery_action">Keep it running</string>
     <string name="acc_server_how">No server? How to get one</string>
-    <string name="acc_server_how_url" translatable="false">https://github.com/flyboy-byte/focusfence#running-your-own-server</string>
+    <string name="acc_server_how_url" translatable="false">https://flyboy-byte.github.io/focusfence/server.html</string>
     <string name="privacy_title">Who sees what</string>
     <string name="privacy_phone_title">Stays on this phone</string>
     <string name="privacy_phone">Your block list, logs, screen text and screenshots. They leave only if you export them. Android backup is off. Password, PIN and code fields are never read.</string>
