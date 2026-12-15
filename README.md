@@ -38,8 +38,8 @@ Every release is signed with the same key:
 2ca769a523a0cf41bcba67abadc71c5abe5daddfeb130665f853c84476098671
 ```
 
-After that the app keeps itself current: when you open it, it checks for a new release and offers it on the home
-screen, where it installs when you tap (Settings can turn this off).
+[How to check a download](https://flyboy-byte.github.io/focusfence/verify.html) against it. Automatic update checks are off until you turn them on in Settings; then
+a new release is offered on the home screen and installs when you tap.
 
 ---
 

@@ -64,6 +64,13 @@ android {
         }
     }
 
+    // The build tools would otherwise put a dependency list in the signed APK that only Google can read. F-Droid refuses
+    // it and nobody else can check it (tools/check_apk.py).
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
     buildTypes {
         release {
             // Minification is off for the first signed release so obfuscation

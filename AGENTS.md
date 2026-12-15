@@ -222,7 +222,7 @@ copy, each screen ordered by rank. Look at Home and Settings before inventing a 
 ## Releases
 
 - Push a tag `vX.Y.Z-accountable` → `.github/workflows/release.yml` runs tests, builds a release
-  APK, verifies the signature with `apksigner`, and publishes a GitHub Release — a full release
+  APK, verifies the signature with `apksigner` and `tools/check_apk.py`, and publishes a GitHub Release with the APK and its `.sha256` — a full release
   marked Latest, unless the tag contains `-rc`, `-beta` or `-test` (then a pre-release).
 - Signing: if repo secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`
   exist, the stable key is used (updates install over each other). Otherwise a throwaway key is

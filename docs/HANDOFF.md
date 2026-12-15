@@ -7,7 +7,7 @@ Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 | | |
 |---|---|
 | Live | app `v4.5.0-accountable` (code 80, `com.flyboybyte.focusfence`), `server-v2.9.1` (protocol 3; level 2 apps still served) |
-| Unreleased | Connections screen (plan 29 D); the report web view no longer contacts Google; a first update download says it skips store checks; a swapped partner key is refused. |
+| Unreleased | Connections screen (plan 29 D); the report web view no longer contacts Google; a first update download says it skips store checks; a swapped partner key is refused; releases can be checked (plan 29 F). |
 | 4.5.0 | [notes](releases/4.5.0.md): new partner screen, setup ends on "Protected", Check it works, core lists built in and list downloads off by default, one ad blocker (D-051), three themes removed (D-052) |
 | 4.4.0 | [notes](releases/4.4.0.md): opt-in update checks, calmer first look, new site |
 | 4.3.2 | [notes](releases/4.3.2.md): partner screen fix, Settings switch for it |
@@ -35,11 +35,11 @@ In this order (maintainer, 2026-12-15). The next release is 1 to 3.
    way to the network's own after 10 minutes (D-053).
 2. ~~**Audit pages and a server pass**~~ (plan 29 E): done 2026-12-15. [`audit.md`](audit.md),
    [`threat-model.md`](threat-model.md). Its server fixes are in 2.9.1.
-3. **Verify a release** (plan 29 F, PR): the dependency-metadata signing block off, a SHA-256 file per release,
-   `fdroid scanner` in the release check, steps on the site.
+3. ~~**Verify a release**~~ (plan 29 F): built 2026-12-15. Each release gets a `.sha256` file, the dependency-metadata
+   block is off, CI scans a release build (`tools/check_apk.py`, `fdroid scanner`), and the site has `verify.html`.
 4. **Keep partners on a new phone** ([plan 28](plans/28-next-directions.md)). Decided: a partner can approve a lost
    phone's move with a code; groups move. Then **a longer wait**: no lockdown; proposed 10 minutes, 30 minutes or 1 hour.
-5. **F-Droid** ([playbook](fdroid.md); on hold). Item 3 clears its first blocker; the age rule passes 2027-01-23.
+5. **F-Droid** ([playbook](fdroid.md); on hold). Item 3 cleared its first blocker; the age rule passes 2027-01-23.
 
 Still open from before: a partner opening a report from a restored copy, and further audits.
 

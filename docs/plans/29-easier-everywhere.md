@@ -1,4 +1,4 @@
-# Plan 29: easier to set up, use, trust and audit (A, B and C released in 4.5.0, 2026-12-15; D and E built, unreleased; F next)
+# Plan 29: easier to set up, use, trust and audit (A, B and C released in 4.5.0, 2026-12-15; D, E and F built, unreleased)
 
 **Decided (maintainer, 2026-12-15):** items 1 to 5, including one ad blocker (HaGeZi stays, StevenBlack goes), and a
 much better partner-only screen. Store screenshots and public detection evidence are out. **Proposed** marks a default the
@@ -96,7 +96,7 @@ the network changes (`Upstreams.preferredKey`, D-053).
 What the pass found and fixed is listed in [`threat-model.md`](../threat-model.md). The server fixes are in
 server 2.9.1; the key pin (`dns/SealPins`) ships with the app. They don't depend on each other.
 
-## F. Verify (PR: build and release files)
+## F. Verify (PR: build and release files): built 2026-12-15
 
 `dependenciesInfo` off, a SHA-256 file with each release, `fdroid scanner` in the release check, how to verify on the site.
 
@@ -109,7 +109,7 @@ server 2.9.1; the key pin (`dns/SealPins`) ships with the app. They don't depend
 | ~~C use~~ | done 2026-12-15 | `main` |
 | ~~D connections~~ | done 2026-12-15 | `main` |
 | ~~E audit pages and server pass~~ | done 2026-12-15 | PR |
-| F verify | about 15 min plus CI | PR |
+| ~~F verify~~ | done 2026-12-15 | PR |
 
 A to C went out in 4.5.0. **Next release:** D to F. After that: plan 28, then F-Droid (its age rule passes 2027-01-23).
 
