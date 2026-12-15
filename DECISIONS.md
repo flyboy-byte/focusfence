@@ -505,7 +505,8 @@ Amended 2026-11-25: every launch checks, then at most every 20 minutes (maintain
 
 **Amended 2026-12-14:** automatic checks are off until the owner turns them on, with a sentence first saying the
 download comes from GitHub and skips any store's checks. Installs that used to check are asked once. Updates is the
-first group in Settings. Reason: F-Droid's opt-in rule (docs/plans/11-fdroid.md).
+first group in Settings. Reason: F-Droid's opt-in rule (docs/plans/11-fdroid.md). With checks on, ignoring the banner for
+three versions slows checks to once a day; a fourth turns them off and says so. Updating starts the count again.
 
 ## D-030 — No downgrades in the app; a bad release is fixed by rolling forward
 

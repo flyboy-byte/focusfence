@@ -35,6 +35,8 @@ object Updates {
     private const val PREFS = "focusfence_update"
     private const val KEY_ENABLED = "enabled"
     private const val KEY_ASK = "ask_once"
+    private const val KEY_IGNORES = "ignores"
+    private const val KEY_IGNORED_TAG = "ignored_tag"
     private const val KEY_LAST_CHECK = "last_check"
     private const val KEY_NOTIFIED_TAG = "notified_tag"
     private const val KEY_OFFER = "offer"
@@ -65,7 +67,7 @@ object Updates {
         val app = c.applicationContext
         val now = System.currentTimeMillis()
         if (!isEnabled(app)) return
-        val launch = opened && !launchChecked
+        val launch = opened && !launchChecked && !UpdateCheck.slowed(ignores(app))
         if (!launch && (!isDue(app) || now - lastAttempt < RETRY_MS)) return
         if (!running.compareAndSet(false, true)) return
         if (opened) launchChecked = true
@@ -102,7 +104,7 @@ object Updates {
     fun isEnabled(c: Context): Boolean = prefs(c).getBoolean(KEY_ENABLED, false)
 
     fun setEnabled(c: Context, on: Boolean) {
-        prefs(c).edit().putBoolean(KEY_ENABLED, on).apply { if (!on) remove(KEY_OFFER) }.apply()
+        prefs(c).edit().putBoolean(KEY_ENABLED, on).apply { if (!on) remove(KEY_OFFER) }.remove(KEY_IGNORES).apply()
         schedule(c)
     }
 
@@ -179,8 +181,19 @@ object Updates {
         return o
     }
 
-    fun dismissBanner(c: Context, tag: String) {
-        prefs(c).edit().putString(KEY_DISMISSED_TAG, tag).apply()
+    /**
+     * The banner's Ignore: hides it until the next version. With automatic checks on, each ignored version counts
+     * ([UpdateCheck.slowed], [UpdateCheck.turnsOff]). True when this one turned the checks off.
+     */
+    fun dismissBanner(c: Context, tag: String): Boolean {
+        val p = prefs(c)
+        p.edit().putString(KEY_DISMISSED_TAG, tag).apply()
+        if (!isEnabled(c) || p.getString(KEY_IGNORED_TAG, null) == tag) return false
+        val n = ignores(c) + 1
+        p.edit().putString(KEY_IGNORED_TAG, tag).putInt(KEY_IGNORES, n).apply()
+        if (!UpdateCheck.turnsOff(n)) return false
+        setEnabled(c, false)
+        return true
     }
 
     /** Asked for the update (notification, Check now): show the banner again even if it was dismissed. */
@@ -214,7 +227,15 @@ object Updates {
         )
     }
 
-    fun isDue(c: Context): Boolean = UpdateCheck.isDue(prefs(c).getLong(KEY_LAST_CHECK, 0), System.currentTimeMillis())
+    fun isDue(c: Context): Boolean =
+        UpdateCheck.isDue(prefs(c).getLong(KEY_LAST_CHECK, 0), System.currentTimeMillis(), ignores(c))
+
+    private fun ignores(c: Context): Int = prefs(c).getInt(KEY_IGNORES, 0)
+
+    /** An update was taken: start the count of ignored ones again. */
+    fun resetIgnores(c: Context) {
+        prefs(c).edit().remove(KEY_IGNORES).apply()
+    }
 
     /** One notification per new version, so a dismissed one doesn't come back every day. */
     fun notifyOnce(c: Context, offer: UpdateCheck.Offer) {

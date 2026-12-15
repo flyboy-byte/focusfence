@@ -108,8 +108,16 @@ object UpdateCheck {
             a.url.startsWith(DOWNLOAD_PREFIX + tag + "/")
 
     /** True when a check is due: never checked, [CHECK_EVERY_MS] has passed, or the clock went backwards. */
-    fun isDue(lastCheckMs: Long, nowMs: Long): Boolean =
-        lastCheckMs <= 0 || nowMs - lastCheckMs >= CHECK_EVERY_MS || nowMs < lastCheckMs
+    fun isDue(lastCheckMs: Long, nowMs: Long, ignores: Int = 0): Boolean =
+        lastCheckMs <= 0 || nowMs - lastCheckMs >= (if (slowed(ignores)) DAY_MS else CHECK_EVERY_MS) || nowMs < lastCheckMs
+
+    private const val DAY_MS = 24 * 60 * 60_000L
+
+    /** Ignoring the banner [ignores] times, one per version: after 3 the app looks once a day, and no longer on every launch. */
+    fun slowed(ignores: Int): Boolean = ignores >= 3
+
+    /** The fourth ignore turns automatic checks off. */
+    fun turnsOff(ignores: Int): Boolean = ignores >= 4
 
     /** Signing certificates match when the downloaded APK's set equals the installed app's (hex SHA-256, any case). */
     fun sameSigner(installed: Collection<String>, downloaded: Collection<String>): Boolean {

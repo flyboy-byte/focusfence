@@ -9,6 +9,17 @@ import org.junit.Test
 class UpdateCheckTest {
 
     @Test
+    fun ignoringSlowsChecksThenStopsThem() {
+        val hour = 60 * 60_000L
+        assertTrue(UpdateCheck.isDue(10 * hour, 11 * hour, ignores = 2))
+        assertFalse(UpdateCheck.isDue(10 * hour, 33 * hour, ignores = 3))
+        assertTrue(UpdateCheck.isDue(10 * hour, 34 * hour, ignores = 3))
+        assertFalse(UpdateCheck.slowed(2))
+        assertFalse(UpdateCheck.turnsOff(3))
+        assertTrue(UpdateCheck.turnsOff(4))
+    }
+
+    @Test
     fun asksOnceOnlyWhereChecksRanWithoutAChoice() {
         assertTrue(UpdateCheck.askOnce(chose = false, checkedBefore = true))
         assertFalse(UpdateCheck.askOnce(chose = false, checkedBefore = false))
