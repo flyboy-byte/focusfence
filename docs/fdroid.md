@@ -9,7 +9,7 @@
 |---|---|---|
 | 1 | The published APK (4.3.2) carries Google's "dependency metadata" signing block; `fdroid scanner` fails it | `android { dependenciesInfo { includeInApk = false; includeInBundle = false } }` |
 | 2 | Automatic update checks must be opt-in | On `main`, needs a release |
-| 3 | Under 6 months of public development (since 2026-07-23) | Wait until 2027-01-23, or meet an exception: proven users, or an author with another app on F-Droid. disc-tracker's recipe is merged but **not listed**: its builds failed (checked 2026-12-14) |
+| 3 | Under 6 months of public development (since 2026-07-23) | Wait until 2027-01-23, or meet an exception: proven users, or an author with another app on F-Droid. disc-tracker's recipe is merged but **not listed**: its builds ran out of memory, an Expo-specific cause that doesn't apply here (checked 2026-12-14; [its fix notes](https://github.com/flyboy-byte/disc-tracker/pull/1), recipe change not yet submitted) |
 
 ## Checked (2026-12-14)
 
