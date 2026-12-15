@@ -180,4 +180,20 @@ class AdminTest {
         assertTrue(out.single().startsWith("refusing"))
         assertFalse(java.io.File(empty, "admin-links.json").exists())
     }
+
+    /** Six digits must not be guessable from many addresses; a recovery code still gets the admin in. */
+    @Test
+    fun authenticatorTriesAreLimitedPerAdminFromEverywhere() = run { http ->
+        val secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
+        store.dir.resolve("admin.json").writeText(
+            """{"boss@example.com":{"totpSecret":"$secret","totpOn":true,"recovery":["${Integrity.sha256("ABCDABCDABCDABCD")}"],"lastStep":0}}""")
+        suspend fun attempt(code: String, from: Int) = http.submitForm("/admin/totp", Parameters.build { append("email", "boss@example.com"); append("code", code) }) {
+            header("X-Forwarded-For", "198.51.100.$from")
+        }.status
+        repeat(60) { assertEquals(HttpStatusCode.Unauthorized, attempt("abc", it)) }
+        assertEquals(HttpStatusCode.Unauthorized, attempt(Totp.code(secret, clock / 30_000), 100))
+        assertEquals(HttpStatusCode.OK, attempt("ABCDABCDABCDABCD", 101))
+        clock += 3_600_001
+        assertEquals(HttpStatusCode.OK, attempt(Totp.code(secret, clock / 30_000), 102))
+    }
 }

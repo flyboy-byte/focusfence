@@ -292,7 +292,40 @@ class Store(private val root: File) {
         it.codeOpen(now) && java.security.MessageDigest.isEqual(it.codeHash.toByteArray(), hash.toByteArray())
     }
 
-    /** Removes a device and everything stored for it. Only the admin page calls this. */
+    /**
+     * Ends pairs a group made when the group is gone or either phone is no longer in it: the reader's link stops, and the
+     * owner's phone starts a new report key and hears about it. Leaving a group does this itself; a phone the operator
+     * deleted never leaves. Safe at any time: joining writes the group before its pairs. Returns how many ended.
+     */
+    fun dropOrphanPairs(now: Long): Int {
+        var n = 0
+        for (seen in allDevices()) {
+            if (seen.partners.none { it.groupIds.isNotEmpty() }) continue
+            val gone = ArrayList<Partner>()
+            updateDevice(seen.id) { d ->
+                for (p in d.partners) {
+                    if (p.groupIds.isEmpty()) continue
+                    val live = p.groupIds.filter { g ->
+                        val members = group(g)?.members?.map { it.deviceId }
+                        // A group file that is there but can't be read proves nothing: leave its pairs.
+                        if (members == null) SAFE_ID.matches(g) && groupFile(g).exists() else d.id in members && p.memberDeviceId in members
+                    }
+                    if (live.size == p.groupIds.size) continue
+                    p.groupIds = live
+                    if (live.isEmpty() && !p.chosen) gone += p
+                }
+                if (gone.isNotEmpty()) {
+                    d.partners = d.partners - gone.toSet()
+                    d.rotateKey = true
+                }
+            }
+            for (p in gone) addOwnerNotice(seen.id, "${p.name}'s phone was removed from the server, so they no longer see your report.", now, "group_left")
+            n += gone.size
+        }
+        return n
+    }
+
+    /** Removes a device and everything stored for it. Only the admin page calls this, then [dropOrphanPairs]. */
     fun deleteDevice(id: String): Boolean = synchronized(lock(id)) {
         if (!SAFE_ID.matches(id) || !deviceFile(id).exists()) return false
         for (g in groupsOf(id)) updateGroup(g.id) { it.members = it.members.filter { m -> m.deviceId != id } }

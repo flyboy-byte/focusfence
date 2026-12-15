@@ -1,4 +1,4 @@
-# Plan 29: easier to set up, use, trust and audit (A, B and C released in 4.5.0, 2026-12-15; D built, unreleased; E and F next)
+# Plan 29: easier to set up, use, trust and audit (A, B and C released in 4.5.0, 2026-12-15; D and E built, unreleased; F next)
 
 **Decided (maintainer, 2026-12-15):** items 1 to 5, including one ad blocker (HaGeZi stays, StevenBlack goes), and a
 much better partner-only screen. Store screenshots and public detection evidence are out. **Proposed** marks a default the
@@ -84,7 +84,7 @@ Safe Browsing off in the manifest), and the first update download says it skips 
 Public DNS used to keep going first once it had answered first. It now holds that place for at most 10 minutes or until
 the network changes (`Upstreams.preferredKey`, D-053).
 
-## E. Audit
+## E. Audit: built 2026-12-15
 
 1. **`docs/audit.md`:** every permission and promise → the file that does it → the test that proves it. Promises with no
    test are listed as such.
@@ -92,6 +92,9 @@ the network changes (`Upstreams.preferredKey`, D-053).
    read, change or fake. Builds on D-023 and the 2026-12-10 report page review.
 3. A check that each manifest permission has a row.
 4. Server pass against that model: input sizes, rate limits, token handling. Findings are fixed by PR.
+
+What the pass found and fixed is listed in [`threat-model.md`](../threat-model.md). The server fixes need a server
+release (2.9.1); the key pin (`dns/SealPins`) ships with the app. They don't depend on each other.
 
 ## F. Verify (PR: build and release files)
 
@@ -105,7 +108,7 @@ the network changes (`Upstreams.preferredKey`, D-053).
 | ~~B set up~~ | done 2026-12-15 | `main` |
 | ~~C use~~ | done 2026-12-15 | `main` |
 | ~~D connections~~ | done 2026-12-15 | `main` |
-| E audit pages and server pass | about 45 min | `main`; server fixes by PR |
+| ~~E audit pages and server pass~~ | done 2026-12-15 | PR |
 | F verify | about 15 min plus CI | PR |
 
 A to C went out in 4.5.0. **Next release:** D to F. After that: plan 28, then F-Droid (its age rule passes 2027-01-23).

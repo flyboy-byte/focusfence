@@ -223,6 +223,7 @@ fun main(args: Array<String>) {
     if (runAdmin(args, File(env("FF_DATA_DIR") ?: "data"), System.currentTimeMillis(), ::println)) return
     val store = Store(File(env("FF_DATA_DIR") ?: "data"))
     store.purgeLegacyRecords().takeIf { it > 0 }?.let { println("D-023: deleted $it readable activity record files from earlier versions") }
+    store.dropOrphanPairs(System.currentTimeMillis()).takeIf { it > 0 }?.let { println("ended $it group pairs whose phone or group is gone") }
     store.migrateToV2().takeIf { it > 0 }?.let { println("plan 13: cleared old partner data from $it devices (partners re-join with the new invites)") }
     val alerts = Alerts(store, notifier, cfg)
     thread(isDaemon = true, name = "sweep") {
@@ -266,6 +267,21 @@ internal fun clientKey(peer: String, forwardedFor: String?, trusted: (String) ->
     val last = forwardedFor?.split(',')?.lastOrNull()?.trim().orEmpty()
     return if (last.isNotEmpty() && last.length <= 45) last else peer
 }
+
+/**
+ * What limits count by: the address, or for IPv6 its /64. One home or rented server holds a whole /64, so counting single
+ * addresses would give it as many tries as it likes.
+ */
+internal fun limitKey(address: String): String {
+    if (':' !in address) return address
+    // Digits and colons only, so this never looks a name up.
+    if (!address.all { it.isLetterOrDigit() || it == ':' || it == '.' }) return address
+    val raw = runCatching { java.net.InetAddress.getByName(address).address }.getOrNull() ?: return address
+    return if (raw.size == 16) raw.take(8).joinToString("", "v6:") { "%02x".format(it) } else address
+}
+
+/** The largest body each path takes. A reverse proxy usually has its own limit; this one holds without it. */
+internal fun maxBody(path: String): Long = if (path == "/v1/batches") 1024L * 1024 else 128L * 1024
 
 private val random = SecureRandom()
 
@@ -315,6 +331,12 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
         call.response.headers.append(app.focusfence.dns.Protocol.HEADER_SERVER, advertised.toString())
         call.response.headers.append(app.focusfence.dns.Protocol.HEADER_SERVER_OLDEST, app.focusfence.dns.Protocol.OLDEST.toString())
         val path = call.request.local.uri.substringBefore('?')
+        // Refused before anything reads it, so a huge body can't fill the memory.
+        val length = call.request.headers["Content-Length"]?.toLongOrNull()
+        if (call.request.headers["Transfer-Encoding"] != null || (length ?: 0) > maxBody(path)) {
+            call.respond(if (length == null) HttpStatusCode.LengthRequired else HttpStatusCode.PayloadTooLarge, ErrorResponse("too large"))
+            return@intercept finish()
+        }
         if (path.startsWith("/v1/") && path != "/v1/version") {
             val level = call.request.headers[app.focusfence.dns.Protocol.HEADER_APP]?.toIntOrNull() ?: 0
             if (level < app.focusfence.dns.Protocol.OLDEST) {
@@ -337,6 +359,7 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
     val alerts = Alerts(store, notifier, cfg)
     val groups = Groups(store, cfg)
     val joinLimiter = RateLimiter(10, 3_600_000, cfg.now)
+    val codePageLimiter = RateLimiter(60, 3_600_000, cfg.now) // opening /c/CODE says whether the code is live
     val enrollLimiter = RateLimiter(5, 3_600_000, cfg.now)
     val credEnrollLimiter = RateLimiter(30, 3_600_000, cfg.now)
     val inviteLimiter = RateLimiter(10, 3_600_000, cfg.now) // per owner phone
@@ -344,7 +367,7 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
     val inviteEmailLimiter = RateLimiter(1, 3_600_000, cfg.now) // per address: an invite email is unasked-for mail
     val inviteEmailGlobal = RateLimiter(cfg.inviteEmailDailyCap, 24 * 3_600_000L, cfg.now)
 
-    fun ApplicationCall.client() = clientKey(request.origin.remoteHost, request.headers["X-Forwarded-For"], cfg.trustedProxy)
+    fun ApplicationCall.client() = limitKey(clientKey(request.origin.remoteHost, request.headers.getAll("X-Forwarded-For")?.lastOrNull(), cfg.trustedProxy))
     fun full(): Boolean = store.usedBytes(cfg.now()) >= cfg.maxDataBytes
     suspend fun ApplicationCall.serverFull(): Unit {
         // Visible to the operator: a full server silently refuses every phone.
@@ -767,6 +790,8 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
                 ContentType.Text.Html, if (found == null) HttpStatusCode.NotFound else HttpStatusCode.OK)
         }
         get("/c/{code}") {
+            if (!codePageLimiter.allow(call.client())) return@get call.respondText(Web.message("Too many tries", "Try again in an hour."),
+                ContentType.Text.Html, HttpStatusCode.TooManyRequests)
             val code = normalizeCode(call.parameters["code"].orEmpty().take(20))
             groups.lookup(code)?.let { g -> return@get call.respondText(Web.groupJoinPage(g.name, g.members.map { it.name }, cfg.publicUrl, code, cfg.androidPackage), ContentType.Text.Html) }
             val found = code.takeIf { it.length == 8 }?.let { store.inviteByHash(Integrity.sha256(it), cfg.now()) }

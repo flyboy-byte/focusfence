@@ -826,6 +826,8 @@
     <string name="report_stop_confirm">Stop seeing %1$s\'s report? They\'re told.</string>
     <string name="owner_joined_title">%1$s joined</string>
     <string name="owner_joined_text">%1$s can now see your report. Your phone sent the key to their device.</string>
+    <string name="owner_key_title">A key for %1$s was refused</string>
+    <string name="owner_key_text">The server sent a different key for a device %1$s already had. Your phone didn\'t send your report key to it. Ask whoever runs the server, or remove %1$s under Partners and invite them again.</string>
     <string name="owner_device_title">%1$s added a device</string>
     <string name="owner_device_text">%1$s can now open your report on %2$s too. If that\'s a surprise, remove them under Partners.</string>
     <string name="partners_reset_title">Partners were reset</string>

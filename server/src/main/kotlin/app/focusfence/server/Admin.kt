@@ -85,6 +85,8 @@ class Admin(
     private val testEmail = RateLimiter(5, 24 * 3_600_000L, cfg.now)
     private val linkFile = File(store.dir, "admin-links.json")
     private val ipFail = RateLimiter(10, 3_600_000, cfg.now)
+    /** Authenticator tries per admin address from everywhere: six digits must not be guessable from many addresses. */
+    private val totpTries = RateLimiter(60, 3_600_000, cfg.now)
     private val allowed = cfg.adminEmails.map { it.lowercase() }.toSet()
 
     private fun token(n: Int = 24) = Web.run { ByteArray(n).also(rnd::nextBytes).let { java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(it) } }
@@ -362,9 +364,11 @@ pre.codes{font:600 1.05em/1.7 ui-monospace,monospace;background:var(--bg);border
             // Audit A6: with no email provider the code would only reach the server log. Use the CLI link instead.
             if (!cfg.emailConfigured) return@post html(call, "Admin", loginForm("Email sign-in isn't set up on this server. On the server, run: focusfence-server admin login-link <email>"), HttpStatusCode.ServiceUnavailable)
             val code = (100000 + rnd.nextInt(900000)).toString()
-            // Same page and same cookie whether or not the address is an admin, so this reveals nothing.
-            pendings[token().also { setCookie(call, PCOOKIE, it, 600) }] = Pending(email, Integrity.sha256(code), cfg.now() + 600_000, real)
-            if (real && emailLogin.allow(email) && emailGlobal.allow("all")) {
+            // Same page and same cookie whether or not the address is an admin, so this reveals nothing. A code that is never
+            // sent can't sign anyone in: otherwise every try past the email limit would be another 5 guesses.
+            val send = real && emailLogin.allow(email) && emailGlobal.allow("all")
+            pendings[token().also { setCookie(call, PCOOKIE, it, 600) }] = Pending(email, Integrity.sha256(code), cfg.now() + 600_000, send)
+            if (send) {
                 // Audit A4: sent in the background so the response time doesn't reveal which addresses are admins.
                 call.application.launch { notifier.email(email, "Focus Fence admin sign-in code", "<p>Your sign-in code is <b>$code</b>. It expires in 10 minutes. If you did not ask for it, ignore this email.</p>") }
                 audit(email, ip, "login_code_sent")
@@ -410,7 +414,8 @@ pre.codes{font:600 1.05em/1.7 ui-monospace,monospace;background:var(--bg);border
             val recoveryHash = Integrity.sha256(normalizeCode(given))
             val outcome = if (email !in allowed) null else updateRecs { all ->
                 val rec = all[email]?.takeIf { it.totpOn } ?: return@updateRecs null
-                val step = Totp.verify(rec.totpSecret, given, cfg.now())
+                // Past the limit a recovery code still works (80 bits), and so do the emailed code and the server's own link.
+                val step = if (totpTries.allow(email)) Totp.verify(rec.totpSecret, given, cfg.now()) else null
                 val viaRecovery = step == null && rec.recovery.any { eq(it, recoveryHash) }
                 if ((step == null || step <= rec.lastStep) && !viaRecovery) return@updateRecs null
                 if (viaRecovery) rec.recovery = rec.recovery.filter { !eq(it, recoveryHash) } else rec.lastStep = step!!
@@ -463,6 +468,7 @@ pre.codes{font:600 1.05em/1.7 ui-monospace,monospace;background:var(--bg);border
         r.post("/admin/devices/remove") { call.authed { s, p ->
             val id = p["id"].orEmpty()
             val ok = p["sure"] == "1" && store.deleteDevice(id)
+            if (ok) store.dropOrphanPairs(cfg.now())
             audit(s.email, clientOf(call), "device_removed", id.take(8))
             html(call, "Admin", dashboard(s, "devices", note = if (ok) "Device removed." else "Nothing removed."))
         } }

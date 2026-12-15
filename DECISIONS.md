@@ -757,7 +757,8 @@ whoever uses an invite first joins. Each device makes its own P-256 key pair; th
 it (ECIES with its own label) at its next check-in, so no key is ever in a link or seen by the server. A device added
 later with the report link alone is never silent: the owner's phone notifies, the partner is emailed, other partners get
 a housekeeping alert. The cost, accepted: a server operator could join a pending invite, or add a device using a report
-token it stores in the clear; both show up as a named partner or device on the owner's phone.
+token it stores in the clear; both show up as a named partner or device on the owner's phone. (Since 2026-12-15 a key
+swapped under a known device's id is refused too: `dns/SealPins`.)
 
 Removing a partner, a partner leaving, or a partner dropping a device makes the owner's phone start a new report key.
 Ask-a-partner replaces the read-aloud unlock codes (maintainer's call); a handed-over partner PIN still works offline.
