@@ -1,6 +1,6 @@
 # F-Droid playbook
 
-**Status (2026-12-14): scoped, nothing submitted.** App ID `com.flyboybyte.focusfence`. Licence `AGPL-3.0-only`
+**Status (2026-12-14): scoped, nothing submitted; on hold by the maintainer's choice.** App ID `com.flyboybyte.focusfence`. Licence `AGPL-3.0-only`
 (D-050). Background and policy notes: [plan 11](plans/11-fdroid.md).
 
 ## Blockers
@@ -8,7 +8,7 @@
 | # | Blocker | Fix |
 |---|---|---|
 | 1 | The published APK (4.3.2) carries Google's "dependency metadata" signing block; `fdroid scanner` fails it | `android { dependenciesInfo { includeInApk = false; includeInBundle = false } }` (tried in a scratch copy signed with a throwaway key: scanner passes) |
-| 2 | Automatic update checks must be opt-in | On `main`, needs a release |
+| 2 | ~~Automatic update checks must be opt-in~~ | Released in 4.4.0 |
 | 3 | Under 6 months of public development (since 2026-07-23) | Wait until 2027-01-23, or meet an exception: proven users, or an author with another app on F-Droid. disc-tracker's recipe is merged but **not listed**: its builds ran out of memory, an Expo-specific cause that doesn't apply here (checked 2026-12-14; [its fix notes](https://github.com/flyboy-byte/disc-tracker/pull/1), recipe change not yet submitted) |
 
 ## Checked (2026-12-14)
@@ -87,7 +87,7 @@ UpdateCheckMode: Tags ^v[\d.]+-accountable$
 
 ## Waiting on the maintainer
 
-- "Cut it": release what is on `main`. Not yet on the list for it: the `dependenciesInfo` fix (blocker 1).
+- When F-Droid resumes: the `dependenciesInfo` fix (blocker 1) goes into the next release.
 - Both maintainers: whether release signing moves to the two-run process (step 7).
 - ABIs (step 5). Suggested: keep all four for the first submission, one less thing to change.
 

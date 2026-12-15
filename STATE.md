@@ -2,7 +2,7 @@
 
 > **What comes next:** [`docs/HANDOFF.md`](docs/HANDOFF.md). Plans: [`docs/plans/`](docs/plans); docs index: [`docs/README.md`](docs/README.md).
 
-> **Where it stands (2026-12-13): app 4.3.2 (code 78, ID `com.flyboybyte.focusfence`) and server 2.9.0 (protocol 3) are released.** Per-release detail: [`docs/releases/`](docs/releases) and [`CHANGELOG.md`](CHANGELOG.md).
+> **Where it stands (2026-12-14): app 4.4.0 (code 79, ID `com.flyboybyte.focusfence`) and server 2.9.0 (protocol 3) are released.** Per-release detail: [`docs/releases/`](docs/releases) and [`CHANGELOG.md`](CHANGELOG.md).
 > **Next:** F-Droid ([plan 11](docs/plans/11-fdroid.md)), then keeping partners on a new phone, then a longer wait
 > ([plan 28](docs/plans/28-next-directions.md)).
 
@@ -32,7 +32,7 @@ strict mode passes its tests but hasn't been field-tested. The repo went public 
 | App id | `com.flyboybyte.focusfence` ("Focus Fence") from 4.0.0 (D-048). 3.8.0 and earlier were `app.focusfence.accountable`; the new ID is a new install. Installs alongside the original `app.focusfence` |
 | Signing cert SHA-256 | `2ca769a523a0cf41bcba67abadc71c5abe5daddfeb130665f853c84476098671` |
 | Tests | about 430 app JVM unit tests, 5 Android integration tests (emulator job in CI), about 95 server tests, plus report-page (node) and log-tool (python) tests; CI runs them on every push to `main` and every PR |
-| Latest release | `v4.3.2-accountable` (2026-12-13, code 78), [notes](docs/releases/4.3.2.md); server `server-v2.9.0` (protocol 3). Earlier: [`CHANGELOG.md`](CHANGELOG.md). |
+| Latest release | `v4.4.0-accountable` (2026-12-14, code 79), [notes](docs/releases/4.4.0.md); server `server-v2.9.0` (protocol 3). Earlier: [`CHANGELOG.md`](CHANGELOG.md). |
 
 ## Marks
 
