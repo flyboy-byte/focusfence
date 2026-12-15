@@ -36,10 +36,13 @@ object SetupRows {
     fun current(context: Context): List<SetupStatus.Row> {
         val shots = app.focusfence.data.MonitorSettings.screenshotsEnabled(context) && app.focusfence.data.MonitorSettings.aiEnabled(context)
         val partners = app.focusfence.sync.SyncStore.serverUrl(context).startsWith("https://") &&
-            app.focusfence.sync.SyncStore.deviceId(context) != null
+            app.focusfence.sync.SyncStore.deviceId(context) != null &&
+            app.focusfence.sync.SyncStore.partnerCount(context) != 0 // on a server with nobody following is not "on"; -1 is not known yet
         return SetupStatus.rows(
             filterRunning = app.focusfence.vpn.DnsVpnService.isRunning,
-            screenChecks = shots || app.focusfence.data.MonitorSettings.textEnabled(context),
+            // Wanted isn't working: without the accessibility permission nothing is checked.
+            screenChecks = (shots || app.focusfence.data.MonitorSettings.textEnabled(context)) &&
+                app.focusfence.UiUtil.isUrlFilterEnabled(context),
             strict = app.focusfence.data.StrictStore.isEnabled(context),
             uninstallProtection = app.focusfence.admin.DeviceAdmin.isDeviceOwner(context) || app.focusfence.admin.DeviceAdmin.isAdminActive(context),
             partner = partners,

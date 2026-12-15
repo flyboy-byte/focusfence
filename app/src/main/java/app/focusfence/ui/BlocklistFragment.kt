@@ -196,7 +196,7 @@ class BlocklistFragment : Fragment() {
 
         val rows = mutableListOf<Row>()
         val on = app.focusfence.dns.Categories.BUNDLES.count {
-            app.focusfence.data.CategoryStore.policy(context, it.id) != app.focusfence.dns.Categories.Policy.OFF
+            app.focusfence.data.CategoryStore.isWorking(context, it)
         }
         topRows(context, rows, rules, dayKey)
 
@@ -263,7 +263,7 @@ class BlocklistFragment : Fragment() {
     private fun topRows(context: android.content.Context, rows: MutableList<Row>, rules: List<BlockRule>, dayKey: String) {
         // The core lists (adult, bypass) are always on; any other list that is on is a "more list".
         val more = app.focusfence.dns.Categories.BUNDLES.count {
-            !it.core && app.focusfence.data.CategoryStore.policy(context, it.id) != app.focusfence.dns.Categories.Policy.OFF
+            !it.core && app.focusfence.data.CategoryStore.isWorking(context, it)
         }
         val g = BlockingSummary.glance(more, rules.size, BlockedAppsStore.rules(context).size)
         val parts = listOf(

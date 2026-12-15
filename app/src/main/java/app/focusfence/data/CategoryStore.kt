@@ -39,8 +39,9 @@ object CategoryStore {
         context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
     } catch (e: Exception) { 0L }
 
-    /** A list that works without any download: its snapshot is in the app. */
-    fun isBuiltIn(id: String): Boolean = Categories.bundle(id)?.builtIn != null
+    /** On and has sites to match. A list that is on but was never downloaded blocks nothing, so no screen may count it. */
+    fun isWorking(context: Context, bundle: Bundle): Boolean =
+        policy(context, bundle.id) != Categories.Policy.OFF && (bundle.builtIn != null || file(context, bundle.id).exists())
 
     fun entryCount(context: Context, id: String): Int =
         BlocklistStore.prefs(context).getInt(KEY_COUNT_PREFIX + id, 0)

@@ -66,9 +66,9 @@
 
     <string name="section_service_label">Accessibility service</string>
     <string name="section_enable_button">Enable</string>
-    <string name="section_enable_message">Section rules work by reading the browser\'s address bar and backing out of blocked pages, which Android only allows via an accessibility service. Enable "Focus Fence" on the next screen. Nothing is stored or sent anywhere.</string>
+    <string name="section_enable_message">Focus Fence uses Android\'s accessibility service to:\n\n• read the browser\'s address bar and go back from blocked pages\n• close apps you block\n• if you turn on screen checks, read words and take screenshots in the apps you pick\n\nAll of it is checked on this phone. What it records stays here unless you export it or add a partner, who gets an encrypted report. Password, PIN and code fields are never read.\n\nTurn on \"Focus Fence\" on the next screen.</string>
     <string name="section_blocked_toast">Blocked by Focus Fence</string>
-    <string name="accessibility_service_description">Enforces your own blocking rules: closes apps you\'ve chosen to block, and reads browser address bars to enforce "allow only specific sections" rules (for example, allowing facebook.com/marketplace while blocking the rest of facebook.com). Screen content is only matched against your own rules; nothing is stored or transmitted.</string>
+    <string name="accessibility_service_description">Closes apps you\'ve chosen to block and reads browser address bars to enforce your site rules. If you turn on screen checks, it also reads words and takes screenshots in the apps you pick, to look for explicit content. Everything is checked on this phone. What it records stays on the phone unless you export it or add a partner, who gets an encrypted report. Password, PIN and code fields are never read.</string>
     <string name="schedule_same_time">Start and end can\'t be the same time</string>
     <string name="picker_start_title">Block from</string>
     <string name="picker_end_title">Block until</string>
@@ -127,7 +127,7 @@
     <string name="onb_welcome_body">Focus Fence blocks adult sites on this phone, notices what gets past, and, if you want, tells someone you trust when protection changes.\n\nEverything is decided on the phone. Nothing leaves it unless you add a partner.\n\nSetting this up for someone else? Do it on their phone, with them.</string>
     <string name="onb_support">I\'m here to support someone</string>
     <string name="onb_protect_title">Turn on protection</string>
-    <string name="onb_protect_body">Android will ask to let Focus Fence set up a VPN. It only handles the phone\'s address lookups, so your browsing never passes through it, and it costs very little battery.\n\nFrom then on adult sites are blocked, along with ads and the usual ways around a filter.</string>
+    <string name="onb_protect_body">Android will ask to let Focus Fence set up a VPN. It only handles the phone\'s address lookups, so your browsing never passes through it, and it costs very little battery.\n\nFrom then on adult sites are blocked, along with the usual ways around a filter.</string>
     <string name="onb_protect_action">Turn on</string>
     <string name="onb_protect_on">Protection is on.</string>
     <string name="onb_checks_title">Check the screen</string>
