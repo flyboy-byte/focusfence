@@ -121,10 +121,11 @@ class HomeFragment : Fragment() {
             val open = binding.updateNotes.visibility != View.VISIBLE
             binding.updateNotes.visibility = if (open) View.VISIBLE else View.GONE
         }
+        FilterCheckUi.attach(requireActivity(), binding.heroCheck)
         binding.weekCard.setOnClickListener { startActivity(Intent(requireContext(), app.focusfence.StatsActivity::class.java)) }
 
         binding.accessibilityActionButton.setOnClickListener {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            UiUtil.promptEnableUrlFilter(requireContext())
         }
         binding.dataSaverActionButton.setOnClickListener {
             app.focusfence.UiUtil.openDataSaverSettings(requireContext())
@@ -232,6 +233,8 @@ class HomeFragment : Fragment() {
         b.heroIconBg.background.mutate().setTint(accent)
         b.heroIcon.setColorFilter(onAccent)
 
+        b.heroCheck.visibility = if (running) View.VISIBLE else View.GONE
+        b.heroCheck.setTextColor(onContainer)
         b.heroDetail.visibility = if (running) View.VISIBLE else View.GONE
         if (running) {
             val partners = partnerCount(context)
@@ -543,7 +546,9 @@ class HomeFragment : Fragment() {
     private fun requestVpn() {
         val consentIntent = VpnService.prepare(requireContext())
         if (consentIntent != null) {
-            vpnConsentLauncher.launch(consentIntent)
+            UiUtil.explain(requireContext(), R.string.perm_vpn_title, getString(R.string.perm_vpn), onCancel = { _binding?.vpnSwitch?.isChecked = false }) {
+                vpnConsentLauncher.launch(consentIntent)
+            }
         } else {
             startVpn()
         }

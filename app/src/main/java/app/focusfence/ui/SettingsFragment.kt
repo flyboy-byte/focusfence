@@ -65,7 +65,8 @@ class SettingsFragment : Fragment() {
             }
         }
         row(b.rowAccessibility, R.string.section_service_label, R.string.settings_accessibility_summary) {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            if (UiUtil.isUrlFilterEnabled(requireContext())) startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            else UiUtil.promptEnableUrlFilter(requireContext())
         }
 
         // Blocking

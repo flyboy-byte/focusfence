@@ -5,11 +5,10 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import app.focusfence.databinding.ActivitySetupBinding
-import app.focusfence.dns.SetupStatus
 import app.focusfence.ui.SetupRows
 
 /**
- * The Guide (plan 25 item 5): one line ("5 of 7 on"), the same On/Off list first run ends with ([SetupRows], from
+ * The Guide (plan 25 item 5): "Protected" or what to fix, the same list first run ends with ([SetupRows], from
  * `dns/SetupStatus`), each Off row with one button to where it is fixed, then how it all works. Nothing is forced: every
  * piece is independent, and with all of them off Focus Fence is the same light on-device blocker. This screen only reads
  * settings and opens other screens; it changes nothing itself.
@@ -38,11 +37,12 @@ class SetupActivity : AppCompatActivity() {
         val c = binding.content
         c.removeAllViews()
         val rows = SetupRows.current(this)
-        c.addView(text(SetupRows.header(this, rows), top = 0, style = com.google.android.material.R.style.TextAppearance_Material3_HeadlineSmall))
-        c.addView(text(getString(if (SetupStatus.allOn(rows)) R.string.setup_all_on else R.string.setup_intro), top = 4,
+        val (title, line) = SetupRows.headline(rows)
+        c.addView(text(getString(title), top = 0, style = com.google.android.material.R.style.TextAppearance_Material3_HeadlineSmall))
+        c.addView(text(getString(line), top = 4,
             style = com.google.android.material.R.style.TextAppearance_Material3_BodyMedium, muted = true))
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, 0) }
-        SetupRows.bind(list, rows) { SetupRows.openScreen(this, it) }
+        SetupRows.bindAll(this, list, rows) { SetupRows.openScreen(this, it) }
         c.addView(list)
         c.addView(text(getString(R.string.setup_footnote), top = 12, style = com.google.android.material.R.style.TextAppearance_Material3_BodySmall, muted = true))
         // One guide (redesign step 5): what used to be the separate Help screen follows the list.

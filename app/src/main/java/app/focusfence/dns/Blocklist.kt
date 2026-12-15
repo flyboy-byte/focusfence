@@ -109,6 +109,7 @@ object Blocklist {
         "dns.quad9.net",
         "doh.opendns.com",
         "dns.nextdns.io",
+        FilterCheck.HOST, // "Check it works": not a way around, but always answered by the filter
     )
 
     /**

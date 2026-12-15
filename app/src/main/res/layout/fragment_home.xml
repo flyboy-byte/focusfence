@@ -212,6 +212,16 @@
                     android:layout_marginStart="72dp"
                     android:layout_marginTop="6dp"
                     android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+                <!-- Looks up a made-up name only the filter answers (ui/FilterCheckUi). -->
+                <Button
+                    android:id="@+id/heroCheck"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="60dp"
+                    android:text="@string/check_action"
+                    android:visibility="gone" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

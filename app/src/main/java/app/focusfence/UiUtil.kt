@@ -232,6 +232,19 @@ object UiUtil {
         }
     }
 
+    /** The same three lines before each of Android's permission screens: what it's for, what's kept, how to turn it off. */
+    fun explain(context: Context, title: Int, body: String, onCancel: () -> Unit = {}, go: () -> Unit) {
+        MaterialAlertDialogBuilder(context).setTitle(title).setMessage(body)
+            .setPositiveButton(R.string.perm_continue) { _, _ -> go() }
+            .setNegativeButton(android.R.string.cancel) { _, _ -> onCancel() }
+            .setOnCancelListener { onCancel() }
+            .show()
+    }
+
+    fun openUsageAccess(context: Context) = explain(context, R.string.perm_usage_title, context.getString(R.string.perm_usage)) {
+        runCatching { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+    }
+
     fun promptEnableUrlFilter(context: Context, onDismiss: (() -> Unit)? = null) {
         // Android 13+ greys out accessibility for sideloaded apps until "Allow
         // restricted settings" is tapped in App info — the usual reason the

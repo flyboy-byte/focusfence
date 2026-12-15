@@ -24,7 +24,7 @@ import app.focusfence.vpn.DnsVpnService
  * First launch (plan 10, journeys 1 and 5, 2026-11-25; plan 25 added the last screen): five short steps that end with the phone protected, instead of
  * seven pages of reading. What it's for (porn accountability), turn the filter on (Android's VPN prompt, then
  * notifications), screen checks (screenshots + AI, which need the accessibility permission), strict mode (changes that
- * loosen anything wait 10 minutes), then just me or with a partner, then a screen that says what is on and what is not. Every
+ * loosen anything wait 10 minutes), then just me or with a partner, then a screen that says "Protected" (or what to fix), with a check that it works. Every
  * step can be skipped; the long guide stays under Help (SetupActivity).
  */
 class OnboardingActivity : AppCompatActivity() {
@@ -71,8 +71,7 @@ class OnboardingActivity : AppCompatActivity() {
         val b = binding
         b.pageIndicator.text = getString(R.string.onboarding_progress, index + 1, STEPS)
         b.backButton.visibility = if (index == 0) View.INVISIBLE else View.VISIBLE
-        b.nextButton.visibility = if (index == STEPS - 1) View.GONE else View.VISIBLE
-        b.nextButton.setText(R.string.onboarding_next)
+        b.nextButton.setText(if (index == STEPS - 1) R.string.onb_done_action else R.string.onboarding_next)
         b.skipButton.visibility = if (index == STEPS - 1) View.INVISIBLE else View.VISIBLE
         b.stepAction.visibility = View.GONE
         b.stepAction2.visibility = View.GONE
@@ -92,7 +91,7 @@ class OnboardingActivity : AppCompatActivity() {
             }
             1 -> {
                 b.pageTitle.setText(R.string.onb_protect_title)
-                b.pageBody.setText(R.string.onb_protect_body)
+                b.pageBody.text = getString(R.string.onb_protect_body) + "\n\n" + getString(R.string.perm_vpn)
                 val on = DnsVpnService.isRunning
                 action(b.stepAction, R.string.onb_protect_action, !on) { requestVpn() }
                 // Once it's on, the two things that quietly undo it: Private DNS set to a provider (Android then sends
@@ -161,17 +160,14 @@ class OnboardingActivity : AppCompatActivity() {
                 action(b.stepAction2, R.string.onb_partner_me, true) { index = 5; render() }
             }
             else -> {
-                // The same list the Guide shows: what is on, what is off, and a button on each off one.
-                b.pageTitle.setText(R.string.onb_done_title)
-                b.pageBody.setText(R.string.onb_done_body)
+                // The same list the Guide shows: the filter, anything to fix, then the optional extras.
                 val rows = SetupRows.current(this)
+                val (title, line) = SetupRows.headline(rows)
+                b.pageTitle.setText(title)
+                b.pageBody.setText(line)
                 b.setupRows.removeAllViews()
                 b.setupRows.visibility = View.VISIBLE
-                b.setupRows.addView(android.widget.TextView(this).apply {
-                    text = SetupRows.header(this@OnboardingActivity, rows)
-                    androidx.core.widget.TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_TitleMedium)
-                })
-                SetupRows.bind(b.setupRows, rows) { piece ->
+                SetupRows.bindAll(this, b.setupRows, rows) { piece ->
                     when (piece) {
                         SetupStatus.Piece.FILTER -> { index = 1; render() }
                         SetupStatus.Piece.SCREEN_CHECKS -> { index = 2; render() }
@@ -179,7 +175,6 @@ class OnboardingActivity : AppCompatActivity() {
                         else -> SetupRows.openScreen(this, piece)
                     }
                 }
-                action(b.stepAction, R.string.onb_done_action, true) { done(partner = false) }
             }
         }
         b.bodyScroll.scrollTo(0, 0)

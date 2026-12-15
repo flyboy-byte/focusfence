@@ -16,26 +16,38 @@ object SetupStatus {
         LOCKDOWN,
     }
 
-    data class Row(val piece: Piece, val on: Boolean)
+    /** [problem]: something chosen or needed isn't working. An extra that is simply off is a choice, not a fault. */
+    data class Row(val piece: Piece, val on: Boolean, val problem: Boolean = false)
 
-    /** [lockdown] is `DnsVpnService.alwaysOnState`: "lockdown", "on", "off" or "unknown". */
+    /**
+     * [checksWanted]: screen checks were turned on, whether or not they can run ([screenChecks]). [lockdown] is
+     * `DnsVpnService.alwaysOnState`: "lockdown", "on", "off" or "unknown".
+     */
     fun rows(
-        filterRunning: Boolean, screenChecks: Boolean, strict: Boolean, uninstallProtection: Boolean,
+        filterRunning: Boolean, screenChecks: Boolean, checksWanted: Boolean, strict: Boolean, uninstallProtection: Boolean,
         partner: Boolean, ads: Boolean, lockdown: String,
     ): List<Row> = listOf(
-        Row(Piece.FILTER, filterRunning),
-        Row(Piece.SCREEN_CHECKS, screenChecks),
+        Row(Piece.FILTER, filterRunning, problem = !filterRunning),
+        Row(Piece.SCREEN_CHECKS, screenChecks, problem = checksWanted && !screenChecks),
         Row(Piece.STRICT, strict),
         Row(Piece.UNINSTALL, uninstallProtection),
         Row(Piece.PARTNER, partner),
         Row(Piece.ADS, ads),
-        Row(Piece.LOCKDOWN, lockdown != "lockdown"),
+        Row(Piece.LOCKDOWN, lockdown != "lockdown", problem = lockdown == "lockdown"),
     )
 
-    fun onCount(rows: List<Row>) = rows.count { it.on }
+    /** The filter, and anything that needs fixing. */
+    fun main(rows: List<Row>) = rows.filter { it.piece == Piece.FILTER || it.problem }
 
-    /** Pieces to fix first: the ones that are off, in order. */
-    fun off(rows: List<Row>) = rows.filter { !it.on }
+    /** The rest: optional, on or off. Android's lockdown setting is only worth a line when it's a problem. */
+    fun extras(rows: List<Row>) = rows.filter { it.piece != Piece.FILTER && it.piece != Piece.LOCKDOWN && !it.problem }
 
-    fun allOn(rows: List<Row>) = rows.all { it.on }
+    enum class Headline { PROTECTED, FIX, OFF }
+
+    /** [filterProblem]: running, but lookups fail or go around it (`ui/Health`). */
+    fun headline(rows: List<Row>, filterProblem: Boolean): Headline = when {
+        rows.any { it.piece == Piece.FILTER && !it.on } -> Headline.OFF
+        filterProblem || rows.any { it.problem } -> Headline.FIX
+        else -> Headline.PROTECTED
+    }
 }

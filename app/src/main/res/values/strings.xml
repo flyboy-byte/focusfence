@@ -127,7 +127,7 @@
     <string name="onb_welcome_body">Focus Fence blocks adult sites on this phone, notices what gets past, and, if you want, tells someone you trust when protection changes.\n\nEverything is decided on the phone. Nothing leaves it unless you add a partner.\n\nSetting this up for someone else? Do it on their phone, with them.</string>
     <string name="onb_support">I\'m here to support someone</string>
     <string name="onb_protect_title">Turn on protection</string>
-    <string name="onb_protect_body">Android will ask to let Focus Fence set up a VPN. It only handles the phone\'s address lookups, so your browsing never passes through it, and it costs very little battery.\n\nFrom then on adult sites are blocked, along with the usual ways around a filter.</string>
+    <string name="onb_protect_body">Adult sites are blocked, along with the usual ways around a filter. Android will ask to let Focus Fence set up a VPN, because that is how an app can filter. It costs very little battery.</string>
     <string name="onb_protect_action">Turn on</string>
     <string name="onb_protect_on">Protection is on.</string>
     <string name="onb_checks_title">Check the screen</string>
@@ -298,7 +298,7 @@
     <string name="admin_card_title">Uninstall protection</string>
     <string name="admin_card_body">While it\'s on, Android asks you to deactivate it before Focus Fence can be uninstalled (in App info it shows as \"Deactivate &amp; uninstall\"). It\'s one extra confirm, not a lock: the app can always be removed.\n\nTurning it off is recorded. If the app is uninstalled, it stops checking in, and partners get a \"phone went silent\" alert within a few hours.</string>
     <string name="admin_activate">Turn on</string>
-    <string name="admin_add_explanation">Adds one confirm before Focus Fence can be uninstalled. It does not lock you out: you can turn this off at any time, and the app can always be removed.</string>
+    <string name="admin_add_explanation">What it\'s for: Android asks once more before Focus Fence can be uninstalled. It has no other powers over your phone.\n\nWhat\'s kept: only that it was turned on or off.\n\nTo turn it off: Android\'s settings, any time. Your partners are told.</string>
     <string name="owner_remove">Leave managed mode (from an older version)</string>
     <string name="admin_disable_warning">Turning off Focus Fence protection is recorded. If the app is then uninstalled, your partners are told the phone went silent.</string>
 
@@ -385,8 +385,6 @@
     <string name="setup_shots_what">Samples the screen and scores it on this phone, and keeps flagged ones for review. A visible indicator is always shown while it runs.</string>
     <string name="setup_shots_cost">Cost: some extra battery while the screen is on. It can be wrong and flag something harmless.</string>
     <!-- Setup status rows (plan 25): first run's last screen and the Guide share them. -->
-    <string name="setup_count">%1$d of %2$d on</string>
-    <string name="setup_all_on">Everything is on.</string>
     <string name="setup_row_filter">Blocks the sites and categories you choose, on this phone.</string>
     <string name="setup_row_filter_btn">Turn on</string>
     <string name="setup_row_checks_title">Screen checks</string>
@@ -398,7 +396,7 @@
     <string name="setup_row_admin_btn">Turn on</string>
     <string name="setup_row_partner">Someone you pick gets alerts and a private weekly report.</string>
     <string name="setup_row_partner_btn">Add a partner</string>
-    <string name="setup_row_ads_title">Blocks ads and trackers</string>
+    <string name="setup_row_ads_title">Ad and tracker blocking</string>
     <string name="setup_row_ads">An extra list that blocks ad and tracker sites. Optional.</string>
     <string name="setup_row_ads_btn">Open settings</string>
     <string name="setup_row_lockdown_title">Block connections without VPN</string>
@@ -406,12 +404,35 @@
     <string name="setup_row_lockdown_btn">Open VPN settings</string>
     <string name="setup_row_lockdown_ok">Off: good</string>
     <string name="setup_row_lockdown_bad">On: turn it off</string>
-    <string name="onb_done_title">You\'re set up</string>
-    <string name="onb_done_body">This is what\'s on and off. You can change any of it later under Settings, or here in the Guide.</string>
     <string name="onb_done_action">Done</string>
     <string name="onb_lockdown">\"Block connections without VPN\" is on in Android. It can cut off apps\' internet while Focus Fence runs, so it is best off.</string>
     <string name="onb_lockdown_action">Open VPN settings</string>
-    <string name="setup_footnote">Each Off row has a button to where it is switched on. This list only reads settings.</string>
+    <string name="perm_continue">Continue</string>
+    <string name="perm_vpn_title">Android will ask about a VPN</string>
+    <string name="perm_vpn">What it\'s for: seeing which site names the phone looks up, so blocked ones can be stopped. What you read or type never passes through it.\n\nWhat\'s kept: a log of site names on this phone. If you add a partner, an encrypted report too.\n\nTo turn it off: the switch on Home, or Android\'s VPN settings.</string>
+    <string name="perm_usage_title">Usage access</string>
+    <string name="perm_usage">What it\'s for: how long each app is open, for app time here and in your partners\' report.\n\nWhat\'s kept: app names and times in the log on this phone. Never what you do in an app.\n\nTo turn it off: the same Android screen, any time.</string>
+    <string name="setup_extras">Optional extras</string>
+    <string name="setup_needs_permission">Needs permission</string>
+    <string name="setup_protected">Adult sites are blocked on this phone. Everything under Optional extras is up to you.</string>
+    <string name="setup_fix">The filter is on, but something below or on Home needs fixing.</string>
+    <string name="setup_not_on">Turn on the website filter to start blocking. Nothing else is needed.</string>
+    <string name="check_action">Check it works</string>
+    <string name="check_running">Checking…</string>
+    <string name="check_works">It works</string>
+    <string name="check_works_body">A test lookup went through the filter and was stopped, the way a blocked site is.</string>
+    <string name="check_off">The filter is off</string>
+    <string name="check_off_body">Nothing is being filtered. Turn it on with the switch on Home.</string>
+    <string name="check_other_vpn_body">Another VPN app is on, and Android runs one at a time. Turn that one off, then turn Focus Fence on.</string>
+    <string name="check_lockdown">Your internet may be cut off</string>
+    <string name="check_not_reached">The test got past the filter</string>
+    <string name="check_private_dns_body">Private DNS is set to a provider, so lookups skip the filter. Set Private DNS to Off or Automatic (Network &amp; internet → Private DNS), then check again.</string>
+    <string name="check_not_reached_body">The filter is on, but the test lookup didn\'t come back stopped. Turn the filter off and on, then check again. If it keeps happening, restart the phone.</string>
+    <plurals name="check_excluded">
+        <item quantity="one">%d app you left out of the filter isn\'t covered.</item>
+        <item quantity="other">%d apps you left out of the filter aren\'t covered.</item>
+    </plurals>
+    <string name="setup_footnote">You can change any of this later. This list only reads settings.</string>
     <!-- Accountability partners -->
     <string name="acc_title">Accountability partners</string>
     <string name="acc_fresh_title">Partners are optional</string>
@@ -515,7 +536,7 @@
     <string name="home_battery_ok">Can\'t be paused</string>
     <string name="home_battery_fix">Restricted. Tap to fix</string>
     <string name="battery_exempt_title">Keep protection running</string>
-    <string name="battery_exempt_body">Android\'s battery optimization can pause Focus Fence in the background, which can stop filtering and capture without warning. Allowing it to run unrestricted keeps it reliable. Focus Fence is built to use little battery: it only sees DNS lookups, and its cost is measured in Logs &amp; diagnostics.</string>
+    <string name="battery_exempt_body">What it\'s for: Android can pause apps in the background to save battery, which can stop the filter without warning.\n\nWhat\'s kept: nothing. This only lets Focus Fence keep running.\n\nTo turn it off: App info → Battery in Android\'s settings.</string>
     <string name="battery_exempt_go">Allow</string>
     <string name="oem_tip_samsung">Samsung also: Settings → Battery → Background usage limits → turn off \"Put unused apps to sleep\" and \"Auto optimize daily\", and add Focus Fence to \"Never sleeping apps\". In App info → Battery, choose Unrestricted and allow background activity.</string>
     <string name="oem_tip_xiaomi">Xiaomi/Redmi/POCO also: App info → Battery saver → No restrictions, and turn on Autostart.</string>

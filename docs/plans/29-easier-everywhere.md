@@ -1,4 +1,4 @@
-# Plan 29: easier to set up, use, trust and audit (A built 2026-12-15, unreleased; B to F not built)
+# Plan 29: easier to set up, use, trust and audit (A and B built 2026-12-15, unreleased; C to F not built)
 
 **Decided (maintainer, 2026-12-15):** items 1 to 5, including one ad blocker (HaGeZi stays, StevenBlack goes), and a
 much better partner-only screen. Store screenshots and public detection evidence are out. **Proposed** marks a default the
@@ -51,7 +51,7 @@ Build:
    restart"). Plain, never a verdict on the person.
 7. **Notifications test:** "Send me a test alert", shown on this phone only, so a partner knows they'd hear it.
 
-## B. Set up
+## B. Set up: built 2026-12-15
 
 1. The last setup screen says **Protected** once the filter is on. Extras are listed as optional in a neutral colour; no
    "3 of 7 on". "Block connections without VPN" shows only when it's a problem.
@@ -92,7 +92,7 @@ Build:
 | Step | Size (Claude's time) | Lands |
 |---|---|---|
 | ~~A partner screen~~ | done 2026-12-15 | `main` |
-| B set up | about 1 h | `main` |
+| ~~B set up~~ | done 2026-12-15 | `main` |
 | C use | about 1 h | `main` |
 | D connections | about 45 min | `main` |
 | E audit pages and server pass | about 1.5 h | `main`; server fixes by PR |

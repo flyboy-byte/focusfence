@@ -70,7 +70,7 @@ class DiagnosticsActivity : AppCompatActivity() {
             binding.closeTunnelButton.setOnClickListener { app.focusfence.vpn.DnsVpnService.closeTunnelForTest() }
         }
         binding.usageAccessButton.setOnClickListener {
-            startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+            UiUtil.openUsageAccess(this)
         }
     }
 

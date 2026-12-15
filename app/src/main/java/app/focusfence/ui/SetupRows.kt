@@ -43,6 +43,7 @@ object SetupRows {
             // Wanted isn't working: without the accessibility permission nothing is checked.
             screenChecks = (shots || app.focusfence.data.MonitorSettings.textEnabled(context)) &&
                 app.focusfence.UiUtil.isUrlFilterEnabled(context),
+            checksWanted = shots || app.focusfence.data.MonitorSettings.textEnabled(context),
             strict = app.focusfence.data.StrictStore.isEnabled(context),
             uninstallProtection = app.focusfence.admin.DeviceAdmin.isDeviceOwner(context) || app.focusfence.admin.DeviceAdmin.isAdminActive(context),
             partner = partners,
@@ -65,9 +66,30 @@ object SetupRows {
         }
     }
 
-    /** "5 of 7 on". */
-    fun header(context: Context, rows: List<SetupStatus.Row>): String =
-        context.getString(R.string.setup_count, SetupStatus.onCount(rows), rows.size)
+    /** "Protected", and one line about it: first run's last screen and the Guide both open with these. */
+    fun headline(rows: List<SetupStatus.Row>): Pair<Int, Int> = when (SetupStatus.headline(rows, Health.filterProblem())) {
+        SetupStatus.Headline.PROTECTED -> R.string.hero_on to R.string.setup_protected
+        SetupStatus.Headline.FIX -> R.string.hero_problem to R.string.setup_fix
+        SetupStatus.Headline.OFF -> R.string.hero_off to R.string.setup_not_on
+    }
+
+    /** The filter and anything to fix, "Check it works", then the optional extras under their own heading. */
+    fun bindAll(activity: android.app.Activity, into: LinearLayout, rows: List<SetupStatus.Row>, open: (Piece) -> Unit) {
+        bind(into, SetupStatus.main(rows), open)
+        if (app.focusfence.vpn.DnsVpnService.isRunning) into.addView(MaterialButton(activity, null, com.google.android.material.R.attr.materialButtonTonalStyle).apply {
+            setText(R.string.check_action)
+            FilterCheckUi.attach(activity, this)
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            .apply { topMargin = (12 * activity.resources.displayMetrics.density).toInt() })
+        into.addView(TextView(activity).apply {
+            setText(R.string.setup_extras)
+            androidx.core.widget.TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_TitleSmall)
+            setTextColor(MaterialColors.getColor(into, androidx.appcompat.R.attr.colorPrimary))
+            androidx.core.view.ViewCompat.setAccessibilityHeading(this, true)
+            setPadding(0, (24 * activity.resources.displayMetrics.density).toInt(), 0, 0)
+        })
+        bind(into, SetupStatus.extras(rows), open)
+    }
 
     /** Fills [into] with one row per piece; [open] is called with the piece whose button was tapped. */
     fun bind(into: LinearLayout, rows: List<SetupStatus.Row>, open: (Piece) -> Unit) {
@@ -113,6 +135,7 @@ object SetupRows {
     private fun stateWords(r: SetupStatus.Row): Int = when {
         r.piece == Piece.LOCKDOWN -> if (r.on) R.string.setup_row_lockdown_ok else R.string.setup_row_lockdown_bad
         r.on -> R.string.setup_on
+        r.problem && r.piece == Piece.SCREEN_CHECKS -> R.string.setup_needs_permission
         else -> R.string.setup_off
     }
 
@@ -127,8 +150,10 @@ object SetupRows {
             chipStrokeWidth = 0f
         } else {
             chipBackgroundColor = ColorStateList.valueOf(Color.TRANSPARENT)
-            setTextColor(StatusColors.bad(view))
-            chipStrokeColor = ColorStateList.valueOf(StatusColors.bad(view))
+            // Off is neutral; only something broken gets the warning colour.
+            val ink = if (r.problem) StatusColors.bad(view) else MaterialColors.getColor(view, com.google.android.material.R.attr.colorOnSurfaceVariant)
+            setTextColor(ink)
+            chipStrokeColor = ColorStateList.valueOf(ink)
             chipStrokeWidth = ctx.resources.displayMetrics.density
         }
     }

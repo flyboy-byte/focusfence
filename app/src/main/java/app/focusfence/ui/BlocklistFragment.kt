@@ -61,7 +61,7 @@ class BlocklistFragment : Fragment() {
             },
             onLinkClick = { key ->
                 when (key) {
-                    "usage_access" -> runCatching { startActivity(Intent(android.provider.Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+                    "usage_access" -> UiUtil.openUsageAccess(requireContext())
                     "left" -> {}
                     "stats" -> startActivity(Intent(requireContext(), app.focusfence.StatsActivity::class.java))
                     else -> startActivity(Intent(requireContext(),

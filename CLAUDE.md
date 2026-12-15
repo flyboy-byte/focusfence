@@ -249,8 +249,10 @@ A streak milestone (`Goals.milestone`, once per run via `Goals.runStart`) is a p
 ### Looks, setup, Blocking tab, names (plan 25)
 
 `ui/AppTheme` + `ThemeStore` choose wallpaper colours or a retro theme (palettes in `colors_retro.xml`, contrast tested;
-applied in `FocusFenceApp.onActivityPreCreated`). `dns/SetupStatus` + `ui/SetupRows` are the one On/Off list first run ends
-with and the Guide shows. `dns/BlockingSummary` feeds the Blocking tab's first screen. Uninstall protection is turned off in
+applied in `FocusFenceApp.onActivityPreCreated`). `dns/SetupStatus` + `ui/SetupRows` are the one list first run ends
+with and the Guide shows: "Protected" once the filter works, what needs fixing, then optional extras in a neutral colour.
+"Check it works" (`dns/FilterCheck`, `ui/FilterCheckUi`; also on Home) looks up a random name under `filter-check.invalid`,
+which only the filter answers. Every permission prompt says what it's for, what's kept and how to turn it off (`UiUtil.explain`). `dns/BlockingSummary` feeds the Blocking tab's first screen. Uninstall protection is turned off in
 Android's settings, never in the app. `/v1/name` and `/v1/groups/rename` (server 2.8.0) rename a phone's owner and a group.
 
 ### Health, themes, widget, gallery (2026-12-10)

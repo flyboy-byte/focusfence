@@ -89,6 +89,14 @@ class VpnRecoveryTest {
         assertTrue("not restarted", waitFor(40_000) { DnsVpnService.isRunning })
     }
 
+    /** Plan 29 B: "Check it works" on a real tunnel. It must pass with the filter on and not once it's off. */
+    @Test fun checkItWorksTellsTheTruth() {
+        assertTrue("test lookup not stopped by a running filter", waitFor(20_000) { app.focusfence.ui.FilterCheckUi.stopped() })
+        send(DnsVpnService.ACTION_STOP)
+        awaitServiceTeardown()
+        assertFalse("passed with the filter off", app.focusfence.ui.FilterCheckUi.stopped())
+    }
+
     @Test fun turnedOffStaysOff() {
         send(DnsVpnService.ACTION_STOP)
         awaitServiceTeardown()

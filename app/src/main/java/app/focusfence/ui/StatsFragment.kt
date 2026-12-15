@@ -57,7 +57,7 @@ class StatsFragment : Fragment() {
             if (checked) { week = id == R.id.periodWeek; render() }
         }
         binding.usageGrant.setOnClickListener {
-            runCatching { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+            app.focusfence.UiUtil.openUsageAccess(requireContext())
         }
         return binding.root
     }
