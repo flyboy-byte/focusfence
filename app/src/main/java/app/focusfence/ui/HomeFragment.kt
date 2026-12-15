@@ -489,7 +489,7 @@ class HomeFragment : Fragment() {
         // 2.24: download, checks and Android's confirmation all start from here; progress shows in the banner.
         b.updateButton.setOnClickListener {
             app.focusfence.update.Updates.resetIgnores(context)
-            app.focusfence.update.Installer.start(context, offer)
+            app.focusfence.update.Updates.install(requireActivity(), offer)
         }
         b.updateDismiss.setOnClickListener {
             if (app.focusfence.update.Updates.dismissBanner(context, offer.tag)) {

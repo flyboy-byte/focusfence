@@ -7,7 +7,7 @@ Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 | | |
 |---|---|
 | Live | app `v4.5.0-accountable` (code 80, `com.flyboybyte.focusfence`), `server-v2.9.0` (protocol 3; level 2 apps still served) |
-| Unreleased | nothing |
+| Unreleased | Connections screen (plan 29 D); the report web view no longer contacts Google; a first update download says it skips store checks |
 | 4.5.0 | [notes](releases/4.5.0.md): new partner screen, setup ends on "Protected", Check it works, core lists built in and list downloads off by default, one ad blocker (D-051), three themes removed (D-052) |
 | 4.4.0 | [notes](releases/4.4.0.md): opt-in update checks, calmer first look, new site |
 | 4.3.2 | [notes](releases/4.3.2.md): partner screen fix, Settings switch for it |
@@ -31,8 +31,8 @@ about it, or prefers. No times, apps, page descriptions or alert counts from an 
 
 In this order (maintainer, 2026-12-15). The next release is 1 to 3.
 
-1. **Connections screen** ([plan 29](plans/29-easier-everywhere.md) D): every row of `network.md`, on or off, and when it
-   last happened.
+1. ~~**Connections screen**~~ ([plan 29](plans/29-easier-everywhere.md) D): on `main`, 2026-12-15. Open: how soon lookups
+   return to the network's own DNS after public DNS was used.
 2. **Audit pages and a server pass** (plan 29 E): `docs/audit.md`, `docs/threat-model.md`, a row per permission. Server
    fixes go by PR.
 3. **Verify a release** (plan 29 F, PR): the dependency-metadata signing block off, a SHA-256 file per release,

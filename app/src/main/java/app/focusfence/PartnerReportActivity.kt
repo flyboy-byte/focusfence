@@ -141,6 +141,7 @@ class PartnerReportActivity : AppCompatActivity() {
         }
         // "How often you're told" on the partner screen opens the report with its alert settings already open.
         val prefs = if (intent.getBooleanExtra(EXTRA_SETTINGS, false)) "?prefs=1" else ""
+        app.focusfence.data.ConnectionLog.mark(app.focusfence.dns.Connections.Kind.PARTNERS)
         binding.reportWeb.loadUrl("${s.reportUrl}$prefs#k=${s.reportKey}&app=1")
     }
 

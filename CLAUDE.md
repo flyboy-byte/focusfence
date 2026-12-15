@@ -68,7 +68,7 @@ Three enforcement layers, each covering what the others cannot:
 Everything in `dns/` is deliberately free of Android types (`Blocklist`/`BlockRule`, `Dns`,
 `Packets`, `UrlFilter`, `UsageTracker`, `StrictLock`, `StatsCodec`, `HostsParser`, `ShotContext`, and the
 logging core `LogJson`, `LogEvents`, `Battery`, `AppTimeline`, `LogSummary`, and `Categories`, `Pin`, `Ecies`, `CapturePolicy`, `Classification`, `GuardPolicy`, `VpnHealth`, `BlockTriage`, `UpdateCheck`, `AppTime`, `AlertKind`,
-`CaptureStatus`, `BlankShot`, `BypassApps`, `BlockHistory`, `InviteLink`, `AutoShare`, `GapAccount`, `BodyCheck`, `RiskTerms`, `ImageRegions`, `SecretFields`, `Faults`, `RestartGrace`, `VpnRevive`, `FeedCursor`, `AlertGroup`, `SiteTier`, `AlertBatch`, `Goals`, `ReaderExit`, `SyncSteps`, `ShareSeal`, `ShareState`, `RelayAge`, `VerifierInput`, `HomeStatus`, `Incident`, `RelayPool`, `Replies`) so it can be
+`CaptureStatus`, `BlankShot`, `BypassApps`, `BlockHistory`, `InviteLink`, `AutoShare`, `GapAccount`, `BodyCheck`, `RiskTerms`, `ImageRegions`, `SecretFields`, `Faults`, `RestartGrace`, `VpnRevive`, `FeedCursor`, `AlertGroup`, `SiteTier`, `AlertBatch`, `Goals`, `ReaderExit`, `SyncSteps`, `ShareSeal`, `ShareState`, `RelayAge`, `VerifierInput`, `HomeStatus`, `Incident`, `RelayPool`, `Replies`, `Connections`) so it can be
 unit-tested on the JVM. Keep new decision logic there and let the service/UI supply clocks,
 timestamps and context. `data/` holds the Android-side SharedPreferences wrappers.
 
@@ -134,7 +134,8 @@ documented in `docs/specs/event-log.md`; change both together. Rules that matter
 With no partner server and every switch left alone the app opens no connection of its own: the adult and bypass lists are
 built in (`assets/lists/`, `dns/ListSource`), and list downloads (`data/ListDownloads`; ads are one of those lists, D-051) and update checks are
 off until the owner turns them on. `docs/network.md` names every host the code can contact and `NetworkContactsTest` fails
-if the code gains one it doesn't. A new connection needs a row there and an off-by-default switch.
+if the code gains one it doesn't. A new connection needs a row there, a `dns/Connections.Kind` (Settings → Connections draws them), a `data/ConnectionLog.mark`
+where it opens (tested) and an off-by-default switch. The report's WebView has Safe Browsing and usage statistics off.
 
 ### Battery-sensitive code
 

@@ -1,4 +1,4 @@
-# Plan 29: easier to set up, use, trust and audit (A, B and C released in 4.5.0, 2026-12-15; D to F next)
+# Plan 29: easier to set up, use, trust and audit (A, B and C released in 4.5.0, 2026-12-15; D built, unreleased; E and F next)
 
 **Decided (maintainer, 2026-12-15):** items 1 to 5, including one ad blocker (HaGeZi stays, StevenBlack goes), and a
 much better partner-only screen. Store screenshots and public detection evidence are out. **Proposed** marks a default the
@@ -71,11 +71,18 @@ Build:
 Also built: a list that is on but not downloaded says "Not working yet: tap to download the list", and choosing one while
 downloads are off asks for them.
 
-## D. Trust
+## D. Trust: built 2026-12-15
 
 1. **Connections screen** (Settings, and linked from Who sees what): each row of `network.md`, whether it is on, and when
    it last happened. Stored as a time per kind, never an address looked up.
 2. The same rows drive the screen and the page's test, so they can't disagree.
+
+Built as `dns/Connections` (the rows), `data/ConnectionLog` (one time per kind) and `ConnectionsActivity`. A test fails if
+code opens a connection without recording it. Also: the report's web view no longer contacts Google (usage statistics and
+Safe Browsing off in the manifest), and the first update download says it skips any store's checks.
+
+**Open:** in Automatic, once public DNS answers first it is asked first until the network's own DNS beats it. The page and
+the screen say so. Whether to go back to the network's own sooner is the maintainer's call (it was tuned for reliability).
 
 ## E. Audit
 
@@ -97,7 +104,7 @@ downloads are off asks for them.
 | ~~A partner screen~~ | done 2026-12-15 | `main` |
 | ~~B set up~~ | done 2026-12-15 | `main` |
 | ~~C use~~ | done 2026-12-15 | `main` |
-| D connections | about 20 min | `main` |
+| ~~D connections~~ | done 2026-12-15 | `main` |
 | E audit pages and server pass | about 45 min | `main`; server fixes by PR |
 | F verify | about 15 min plus CI | PR |
 

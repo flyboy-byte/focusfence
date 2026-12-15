@@ -51,7 +51,7 @@ class UpdateActivity : AppCompatActivity() {
         b.updateInstalled.text = getString(R.string.update_installed_size, UpdateCheck.shortVersion(Updates.installedVersion(this)),
             android.text.format.Formatter.formatShortFileSize(this, offer.size))
         b.updateNotes.text = offer.notes.ifEmpty { getString(R.string.update_no_notes) }
-        b.updateInstall.setOnClickListener { Installer.start(this, offer) }
+        b.updateInstall.setOnClickListener { Updates.install(this, offer) }
         b.updatePage.visibility = if (offer.pageUrl.isEmpty()) View.GONE else View.VISIBLE
         b.updatePage.setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(offer.pageUrl))) }
         Updates.cancelNotification(this)

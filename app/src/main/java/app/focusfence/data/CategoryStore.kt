@@ -162,6 +162,7 @@ object CategoryStore {
         val target = url(context, bundle)
         if (target.isBlank()) throw IOException("No list URL set for ${bundle.label}")
         val tmp = File(context.filesDir, "category_${bundle.id}.tmp")
+        ConnectionLog.mark(app.focusfence.dns.Connections.Kind.LISTS)
         val conn = URL(target).openConnection() as HttpURLConnection
         conn.connectTimeout = 15000
         conn.readTimeout = 30000

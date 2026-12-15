@@ -97,6 +97,7 @@ object Installer {
     fun reset() { if (!busy) set(State.Idle) }
 
     private fun download(url: String, to: File, expected: Long) {
+        app.focusfence.data.ConnectionLog.mark(app.focusfence.dns.Connections.Kind.UPDATE_DOWNLOAD)
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 20_000
         conn.readTimeout = 30_000
