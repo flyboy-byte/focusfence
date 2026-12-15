@@ -60,8 +60,8 @@ which turns the reader loop into a busy spin that pins a core.
 **Blocked queries are not answered NXDOMAIN.** A bare NXDOMAIN carries no SOA, so clients treat it as uncacheable and re-ask
 continuously — this was measured waking the service thousands of times a day. Blocked A/AAAA
 queries now get a real answer of `0.0.0.0` / `::` with an explicit TTL; other query types get
-NODATA. TTLs are split deliberately: **1 hour** for ad and DoH-guard blocks, which are stable,
-and **60 seconds** for user rules, which change as schedules and budgets do.
+NODATA. TTLs are split deliberately: **1 hour** for DoH-guard blocks, which never change,
+and **60 seconds** for rules and block lists, so a schedule or "Always allow" takes effect soon (D-051).
 `Dns.buildNxDomain` still exists but is no longer on the block path.
 
 **Why the relay prefers the network's own resolver.** Relaying only to public resolvers failed
@@ -132,8 +132,8 @@ UI writes prefs → listener fires → service swaps its snapshot
 
 Anything the runtime depends on must therefore be written to the **`focusfence`** prefs file
 and handled in those listeners. `BlockedAppsStore` and `ExcludedAppsStore` live in that file
-for exactly this reason even though they aren't rules. `AdListStore.download()` writes its
-entry count *last*, so that write doubles as the reload signal. Stats are the deliberate
+for exactly this reason even though they aren't rules. `CategoryStore.download()` writes its
+version *last*, so that write doubles as the reload signal. Stats are the deliberate
 exception: they live in a separate `focusfence_stats` file so their high write volume doesn't
 churn the rule listeners.
 

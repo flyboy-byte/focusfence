@@ -164,7 +164,7 @@ part of a site, and blocking apps, uses an accessibility service, because DNS on
 ## Privacy
 
 With no partner server set up the app opens no connection of its own: the adult and bypass lists are built in, and
-downloading the full lists, the ad list and update checks are each off until you turn them on.
+downloading the other lists (ads included) and update checks are each off until you turn them on.
 [Every connection the app can make](docs/network.md) is in one table, and a test fails if the code gains one that isn't.
 
 | | Where it goes |

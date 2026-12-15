@@ -13,13 +13,13 @@ import java.net.URL
 /**
  * Curated filter bundles (see [Categories.BUNDLES]) and their per-bundle policy
  * (OFF / REPORT / BLOCK). A downloaded list labels a domain; the policy decides
- * what happens. Lists are parsed with the same [HostsParser] as the ad list and
+ * what happens. Lists are parsed with [HostsParser] and
  * cached per bundle in private storage.
  *
  * Policy, the base tier, and the reload signal ([KEY_VERSION]) live in the
  * `focusfence` prefs file so the VPN service's existing listener reloads on
  * change. List contents never go to prefs (too large); only the version counter
- * does, bumped after a successful download, mirroring `AdListStore`'s pattern.
+ * does, bumped last, after a successful download.
  *
  * Security-class bundles default to BLOCK ([Bundle.defaultPolicy]) even with no
  * stored setting, so they are on out of the box once their list downloads.
@@ -42,6 +42,15 @@ object CategoryStore {
     /** On and has sites to match. A list that is on but was never downloaded blocks nothing, so no screen may count it. */
     fun isWorking(context: Context, bundle: Bundle): Boolean =
         policy(context, bundle.id) != Categories.Policy.OFF && (bundle.builtIn != null || file(context, bundle.id).exists())
+
+    /** Ads are really blocked: the list is on Block and there is a list. */
+    fun adsBlocked(context: Context): Boolean = Categories.bundle(Categories.ADS)!!.let {
+        policy(context, it.id) == Categories.Policy.BLOCK && isWorking(context, it)
+    }
+
+    /** Lists that are on but still have nothing to match, while downloads are on: the first download hasn't worked yet. */
+    fun waitingForDownload(context: Context): Boolean =
+        ListDownloads.isOn(context) && ListRefresh.enabled(context).any { !isWorking(context, it) }
 
     fun entryCount(context: Context, id: String): Int =
         BlocklistStore.prefs(context).getInt(KEY_COUNT_PREFIX + id, 0)

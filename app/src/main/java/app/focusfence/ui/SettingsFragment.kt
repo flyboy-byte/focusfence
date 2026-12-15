@@ -13,7 +13,6 @@ import app.focusfence.DiagnosticsActivity
 import app.focusfence.StrictModeActivity
 import app.focusfence.R
 import app.focusfence.UiUtil
-import app.focusfence.data.AdListStore
 import app.focusfence.data.BlockScreenSettings
 import app.focusfence.dns.BlockScreen
 import app.focusfence.data.ExcludedAppsStore
@@ -21,9 +20,6 @@ import app.focusfence.databinding.FragmentSettingsBinding
 import app.focusfence.databinding.RowPrefBinding
 import app.focusfence.databinding.RowPrefSwitchBinding
 import java.io.IOException
-import java.text.DateFormat
-import java.text.NumberFormat
-import java.util.Date
 
 class SettingsFragment : Fragment() {
 
@@ -71,29 +67,19 @@ class SettingsFragment : Fragment() {
 
         // Blocking
         row(b.rowBlockNotices, R.string.notices_title, R.string.settings_notices_summary) { open(app.focusfence.BlockNoticesActivity::class.java) }
-        switchRow(b.rowAds, R.string.adblock_label)
-        b.rowAds.prefSwitch.isChecked = AdListStore.isEnabled(ctx)
-        b.rowAds.prefSwitch.setOnCheckedChangeListener { _, checked ->
-            val c = requireContext()
-            AdListStore.setEnabled(c, checked)
-            if (checked && !AdListStore.file(c).exists()) updateAdList() else refreshAdStatus()
-        }
-        row(b.rowAdUpdate, R.string.settings_ad_update, null) { updateAdList() }
-        b.rowAdUpdate.prefChevron.visibility = View.GONE
         row(b.rowExcluded, R.string.settings_excluded_title, R.string.settings_excluded_summary) {
             UiUtil.chooseExcludedApps(requireContext()) { refreshAll() }
         }
 
-        // Updates
+        // Updates and downloads: everything the app fetches for itself, each with when it last did
         switchRow(b.rowUpdates, R.string.update_check_switch)
-        b.rowUpdates.prefSummary.setText(R.string.settings_updates_summary)
-        b.rowUpdates.prefSummary.visibility = View.VISIBLE
         b.rowUpdates.prefSwitch.isChecked = app.focusfence.update.Updates.isEnabled(ctx)
         b.rowUpdates.prefSwitch.setOnCheckedChangeListener { switch, on ->
             val c = requireContext()
             if (on == app.focusfence.update.Updates.isEnabled(c)) return@setOnCheckedChangeListener
             if (!on) {
                 app.focusfence.update.Updates.setEnabled(c, false)
+                refreshDownloads()
                 return@setOnCheckedChangeListener
             }
             switch.isChecked = false // stays off until the dialog is accepted
@@ -104,29 +90,31 @@ class SettingsFragment : Fragment() {
                 .setPositiveButton(R.string.update_ask_yes) { _, _ ->
                     app.focusfence.update.Updates.setEnabled(c, true)
                     switch.isChecked = true
+                    refreshDownloads()
                 }
                 .show()
         }
         switchRow(b.rowLists, R.string.lists_switch)
-        b.rowLists.prefSummary.setText(R.string.lists_summary)
-        b.rowLists.prefSummary.visibility = View.VISIBLE
         b.rowLists.prefSwitch.isChecked = app.focusfence.data.ListDownloads.isOn(ctx)
         b.rowLists.prefSwitch.setOnCheckedChangeListener { switch, on ->
             val c = requireContext()
             if (on == app.focusfence.data.ListDownloads.isOn(c)) return@setOnCheckedChangeListener
             if (!on) {
                 app.focusfence.data.ListDownloads.setOn(c, false)
+                refreshDownloads()
                 return@setOnCheckedChangeListener
             }
             switch.isChecked = false // stays off until the question is accepted
             ListDownloadsAsk.show(c, onTurnedOn = {
                 switch.isChecked = true
+                b.rowLists.prefSummary.setText(R.string.categories_updating)
                 val appCtx = c.applicationContext
                 Thread { // fetch what is on now instead of waiting for the next reload
                     for (bundle in app.focusfence.dns.Categories.BUNDLES) {
                         if (app.focusfence.data.CategoryStore.policy(appCtx, bundle.id) == app.focusfence.dns.Categories.Policy.OFF) continue
                         try { app.focusfence.data.CategoryStore.download(appCtx, bundle) } catch (e: IOException) { /* next weekly run */ }
                     }
+                    activity?.runOnUiThread { refreshDownloads() }
                 }.start()
             })
         }
@@ -246,7 +234,7 @@ class SettingsFragment : Fragment() {
     private fun refreshAll() {
         val b = _binding ?: return
         val ctx = requireContext()
-        refreshAdStatus()
+        refreshDownloads()
         val on = getString(R.string.home_on)
         val off = getString(R.string.home_off)
         value(b.rowStrict, if (app.focusfence.data.StrictStore.isLocked(ctx)) getString(R.string.settings_locked) else off)
@@ -267,7 +255,6 @@ class SettingsFragment : Fragment() {
         value(b.rowDns, app.focusfence.dns.Upstreams.describe(app.focusfence.data.DnsUpstreamStore.load(ctx)))
         b.rowCheckNow.prefSummary.text = getString(R.string.update_installed, app.focusfence.dns.UpdateCheck.shortVersion(app.focusfence.update.Updates.installedVersion(ctx)))
         b.rowCheckNow.prefSummary.visibility = View.VISIBLE
-        b.rowAdUpdate.root.visibility = if (b.rowAds.prefSwitch.isChecked) View.VISIBLE else View.GONE
         value(b.rowTheme, getString(ThemeStore.current(ctx).label))
         // Only for a phone that follows someone's report: otherwise the partner screen would be empty.
         b.rowPartnerScreen.root.visibility = if (app.focusfence.sync.SyncStore.seen(ctx).isNotEmpty()) View.VISIBLE else View.GONE
@@ -303,46 +290,26 @@ class SettingsFragment : Fragment() {
             .show()
     }
 
-    private fun updateAdList() {
+    /** The two things the app fetches for itself: on or off in words, and when each last happened. */
+    private fun refreshDownloads() {
         val b = _binding ?: return
-        b.rowAdUpdate.root.isEnabled = false
-        b.rowAds.prefSummary.text = getString(R.string.adlist_downloading)
-        b.rowAds.prefSummary.visibility = View.VISIBLE
-        val appContext = requireContext().applicationContext
-        Thread {
-            val error = try {
-                AdListStore.download(appContext)
-                null
-            } catch (e: IOException) {
-                e.message ?: "error"
-            }
-            _binding?.root?.post {
-                val binding = _binding ?: return@post
-                binding.rowAdUpdate.root.isEnabled = true
-                if (error != null && isAdded) {
-                    Toast.makeText(requireContext(), R.string.adlist_error, Toast.LENGTH_LONG)
-                        .show()
-                }
-                refreshAdStatus()
-            }
-        }.start()
-    }
+        val ctx = requireContext()
+        fun ago(at: Long) = android.text.format.DateUtils.getRelativeTimeSpanString(
+            at, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS)
+        val checked = app.focusfence.update.Updates.lastCheck(ctx)
+        val updates = getString(if (app.focusfence.update.Updates.isEnabled(ctx)) R.string.updates_on else R.string.updates_off)
+        b.rowUpdates.prefSummary.text = if (checked > 0) getString(R.string.downloads_last_checked, updates, ago(checked)) else updates
+        b.rowUpdates.prefSummary.visibility = View.VISIBLE
 
-    private fun refreshAdStatus() {
-        val b = _binding ?: return
-        val context = requireContext()
-        val count = AdListStore.entryCount(context)
-        val updatedAt = AdListStore.updatedAt(context)
-        b.rowAds.prefSummary.visibility = View.VISIBLE
-        b.rowAds.prefSummary.text = if (count == 0 || updatedAt == 0L) {
-            getString(R.string.adlist_none)
-        } else {
-            getString(
-                R.string.adlist_status,
-                NumberFormat.getIntegerInstance().format(count),
-                DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(updatedAt)),
-            )
+        val on = app.focusfence.data.ListDownloads.isOn(ctx)
+        val fetched = app.focusfence.data.ListRefresh.lastDownload(ctx)
+        val lists = getString(if (on) R.string.lists_on else R.string.lists_off)
+        b.rowLists.prefSummary.text = when {
+            fetched != null -> getString(R.string.downloads_last_fetched, lists, ago(fetched))
+            on -> getString(R.string.lists_waiting)
+            else -> lists
         }
+        b.rowLists.prefSummary.visibility = View.VISIBLE
     }
 
     /** Short summary that works offline, then an optional hop to the site in the browser (no web view, no network from the app). */
@@ -356,6 +323,7 @@ class SettingsFragment : Fragment() {
                 if (_binding == null) return@runOnUiThread
                 binding.rowCheckNow.root.isEnabled = true
                 binding.rowCheckNow.prefTitle.setText(R.string.update_check_now)
+                refreshDownloads()
                 val offer = result.getOrNull()
                 when {
                     offer != null -> startActivity(app.focusfence.update.Updates.homeIntent(ctx))

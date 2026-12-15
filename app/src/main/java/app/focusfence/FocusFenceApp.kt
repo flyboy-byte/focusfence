@@ -31,6 +31,7 @@ class FocusFenceApp : Application() {
         app.focusfence.data.PartnerReset.runOnce(this)
         app.focusfence.sync.Sync.schedule(this)
         app.focusfence.update.Updates.schedule(this)
+        app.focusfence.data.AdListMove.runOnce(this)
         app.focusfence.data.ListRefresh.schedule(this)
         app.focusfence.sync.Api.onServerProtocol = { base, level, oldest ->
             // Only our own server: an app partner's report may live on someone else's.

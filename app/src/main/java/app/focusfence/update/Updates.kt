@@ -227,6 +227,9 @@ object Updates {
         )
     }
 
+    /** When GitHub was last asked; 0 if never. */
+    fun lastCheck(c: Context): Long = prefs(c).getLong(KEY_LAST_CHECK, 0)
+
     fun isDue(c: Context): Boolean =
         UpdateCheck.isDue(prefs(c).getLong(KEY_LAST_CHECK, 0), System.currentTimeMillis(), ignores(c))
 

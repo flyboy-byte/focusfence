@@ -20,7 +20,6 @@ import app.focusfence.dns.Faults
 import app.focusfence.dns.GuardPolicy
 import app.focusfence.sync.SyncStore
 import app.focusfence.vpn.DnsVpnService
-import app.focusfence.data.AdListStore
 import app.focusfence.data.BlockedAppsStore
 import app.focusfence.data.BlocklistStore
 import app.focusfence.data.EventLog
@@ -246,8 +245,8 @@ class DiagnosticsActivity : AppCompatActivity() {
             "rules" to BlocklistStore.rules(this).size,
             "blocked_apps" to BlockedAppsStore.get(this).size,
             "excluded_apps" to ExcludedAppsStore.get(this).size,
-            "adlist_enabled" to AdListStore.isEnabled(this),
-            "adlist_entries" to AdListStore.entryCount(this),
+            "adlist_enabled" to app.focusfence.data.CategoryStore.adsBlocked(this),
+            "adlist_entries" to app.focusfence.data.CategoryStore.entryCount(this, app.focusfence.dns.Categories.ADS),
             "strict" to StrictStore.isEnabled(this),
             "log_allowed_dns" to LogSettings.logAllowedDns(this),
             "log_urls" to LogSettings.logUrls(this),

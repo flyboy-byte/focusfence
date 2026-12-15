@@ -10,7 +10,7 @@ class FilterCheckTest {
     /** Even when everything is allowed, the test name goes through the real decision and is blocked. */
     @Test fun theFilterAlwaysStopsTheTestName() {
         val name = FilterCheck.name(12345)
-        val d = Categories.decide(name, null, { false }, setOf("invalid"), emptyMap(), emptyMap(), emptySet(), Blocklist.DOH_BYPASS_GUARDS)
+        val d = Categories.decide(name, null, { false }, setOf("invalid"), emptyMap(), emptyMap(), Blocklist.DOH_BYPASS_GUARDS)
         assertTrue(d.blocks)
         assertNotEquals(name, FilterCheck.name(12346))
     }

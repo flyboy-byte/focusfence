@@ -1,4 +1,4 @@
-# Plan 29: easier to set up, use, trust and audit (A and B built 2026-12-15, unreleased; C to F not built)
+# Plan 29: easier to set up, use, trust and audit (A, B and C built 2026-12-15, unreleased; D to F not built)
 
 **Decided (maintainer, 2026-12-15):** items 1 to 5, including one ad blocker (HaGeZi stays, StevenBlack goes), and a
 much better partner-only screen. Store screenshots and public detection evidence are out. **Proposed** marks a default the
@@ -60,13 +60,16 @@ Build:
 3. Each sensitive permission has the same three lines before Android's prompt: what it's for, what is kept, how to turn it
    off. Accessibility has it; VPN, usage access, device admin and battery get it.
 
-## C. Use
+## C. Use: built 2026-12-15
 
 1. **One ad blocker.** The Settings switch becomes the "Ads, trackers & malware" list. A phone with the old switch on moves
    to it with downloads on; `AdListStore` and its file go. `adlist` log fields stay (the log format is locked).
 2. **Downloads in one place:** updates and lists in one group, each with its last-fetched time.
 3. **One vocabulary:** Blocking (not Blocklist), block lists (not filter list), reports as daily or weekly to match what's
-   sent. A pass over the Guide's text, which still names old screens.
+   sent (built as "a private report they can open any time": it isn't sent on a schedule). A pass over the Guide's text, which still names old screens.
+
+Also built: a list that is on but not downloaded says "Not working yet: tap to download the list", and choosing one while
+downloads are off asks for them.
 
 ## D. Trust
 
@@ -93,7 +96,7 @@ Build:
 |---|---|---|
 | ~~A partner screen~~ | done 2026-12-15 | `main` |
 | ~~B set up~~ | done 2026-12-15 | `main` |
-| C use | about 1 h | `main` |
+| ~~C use~~ | done 2026-12-15 | `main` |
 | D connections | about 45 min | `main` |
 | E audit pages and server pass | about 1.5 h | `main`; server fixes by PR |
 | F verify | about 20 min plus CI | PR |

@@ -41,7 +41,7 @@ VPN, accessibility and device admin are services declared by the app, granted by
 | Contact | When | Reading (not a reviewer's ruling) |
 |---|---|---|
 | The network's DNS; Cloudflare or Google DoH as fallback; Cloudflare for Families or Quad9 if chosen | Filter on | Possible `NonFreeNet` question; the filter doesn't depend on any one of them |
-| `raw.githubusercontent.com` (HaGeZi, StevenBlack lists; data, not code) | Only after "Download full block lists" is turned on (off by default; adult and bypass lists are built in) | Nothing happens before a choice. Full table: [`network.md`](network.md) |
+| `raw.githubusercontent.com` (HaGeZi lists; data, not code) | Only after "Download block lists" is turned on (off by default; adult and bypass lists are built in) | Nothing happens before a choice. Full table: [`network.md`](network.md) |
 | `api.github.com`, `github.com` | Only if update checks are on, or on Check now / What's new | Covered by opt-in |
 | A partner server the person enters | Partners set up | No default server, self-hostable: no `TetheredNet` |
 

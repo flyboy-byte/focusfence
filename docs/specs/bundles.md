@@ -16,7 +16,7 @@ classification stays separate from enforcement (a list calling a domain "adult" 
 
 All lists are HaGeZi (GPL-3.0). The two core ones (adult, bypass) ship as a snapshot in the APK (`assets/lists/`,
 refreshed by `tools/update_core_lists.py`; GPL-3.0 is compatible with this project's AGPL-3.0), so the filter works
-with no network. The rest are downloaded, and only after the owner turns on Settings → Download full block lists
+with no network. The rest are downloaded, and only after the owner turns on Settings → Download block lists
 (`data/ListDownloads`, off by default; `CategoryStore.download` refuses while it is off). A downloaded copy replaces a
 snapshot only if it is newer than the installed app (`dns/ListSource`). On-device defaults use the size-optimised `*-onlydomains` / `.mini`
 variants to keep the matcher small; heavier full variants are opt-in.
@@ -45,7 +45,7 @@ and may break sites. Changing the tier re-downloads the security list.
 ## Precedence
 
 `Categories.decide`, highest first: blocking user rule → DoH guards → allowlist (imported-list
-false positives only) → a Block-policy bundle → ad list. Matched bundle labels are recorded on the
+false positives only) → a Block-policy bundle. Matched bundle labels are recorded on the
 `dns` log line even when nothing blocks, so the activity record shows what a host *is*.
 
 ## Defaults take effect without the UI

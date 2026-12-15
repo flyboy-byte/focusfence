@@ -47,7 +47,7 @@ object SetupRows {
             strict = app.focusfence.data.StrictStore.isEnabled(context),
             uninstallProtection = app.focusfence.admin.DeviceAdmin.isDeviceOwner(context) || app.focusfence.admin.DeviceAdmin.isAdminActive(context),
             partner = partners,
-            ads = app.focusfence.data.AdListStore.isEnabled(context),
+            ads = app.focusfence.data.CategoryStore.adsBlocked(context),
             lockdown = app.focusfence.vpn.DnsVpnService.alwaysOnState,
         )
     }
@@ -61,7 +61,7 @@ object SetupRows {
             Piece.STRICT -> go(android.content.Intent(context, app.focusfence.StrictModeActivity::class.java))
             Piece.UNINSTALL -> go(android.content.Intent(context, app.focusfence.UninstallProtectionActivity::class.java))
             Piece.PARTNER -> go(android.content.Intent(context, app.focusfence.AccountabilityActivity::class.java))
-            Piece.ADS -> go(app.focusfence.MainActivity.tabIntent(context, R.id.nav_settings))
+            Piece.ADS -> go(android.content.Intent(context, app.focusfence.CategoriesActivity::class.java))
             Piece.LOCKDOWN -> go(android.content.Intent(android.provider.Settings.ACTION_VPN_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
         }
     }

@@ -40,7 +40,7 @@ reason there is any automated coverage at all.
 **Why:** a bare NXDOMAIN carries no SOA record, so clients treat it as uncacheable and re-ask
 continuously — measured waking the service thousands of times a day. Block answers now carry an
 explicit TTL: 1 hour for ads and DoH guards, 60 seconds for user rules (which change with
-schedules and budgets).
+schedules and budgets). *Ads are 60 seconds since D-051.*
 
 **Note:** the README and `DnsVpnService.kt:47-48` still say NXDOMAIN. That stale text is what led
 all five external audit documents to describe the block path wrongly. **Any proposal to "restore
@@ -918,3 +918,13 @@ from a fixed list.
 **Date:** 2026-12-14 · **By:** both copyright holders, as reported by the maintainer · **Status:** accepted
 
 The project is AGPL version 3, with no "or later" clause. Store listings and recipes say `AGPL-3.0-only`.
+
+## D-051 — One ad blocker, the "Ads, trackers & malware" block list
+
+**Date:** 2026-12-15 · **By:** the maintainer (plan 29 C) · **Status:** accepted
+
+The separate ad switch in Settings and its StevenBlack list are gone. A phone with it on is moved once to the HaGeZi list
+on Block, with list downloads on (`data/AdListMove`); its old file is deleted. Ad blocks keep the 60-second answer that
+block lists already had, not the old switch's hour, so "Always allow" fixes a broken site within a minute.
+
+**Why:** two ad blockers with two sources, two downloads and two on/off answers, and nobody could say which one was working.

@@ -11,14 +11,17 @@ package app.focusfence.dns
  * "block forever".
  *
  * Precedence, highest first (see [decide]): a blocking user rule; the DoH
- * guards; the user allowlist; a BLOCK-policy bundle; the ad list. The allowlist
- * overrides *imported lists* (bundles, ads) for false positives only — never
+ * guards; the user allowlist; a BLOCK-policy bundle. The allowlist
+ * overrides *imported lists* for false positives only — never
  * the user's own rules and never the guards, which protect the filter itself.
  * Pure JVM.
  */
 object Categories {
 
     private const val RAW = "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard"
+
+    /** The one ad blocker: the base list, "Ads, trackers & malware". */
+    const val ADS = "security"
 
     enum class Policy { OFF, REPORT, BLOCK;
         companion object {
@@ -81,9 +84,9 @@ object Categories {
      * circumvention of the filter). Content bundles default Off; the owner
      * turns them to Report or Block.
      */
-    val BUNDLES = listOf(
+    val BUNDLES: List<Bundle> = listOf(
         Bundle(
-            "security", "Ads, trackers & malware",
+            ADS, "Ads, trackers & malware",
             "The base list. Strength sets how much it catches.",
             Kind.SECURITY, Policy.BLOCK, url = BaseTier.DEFAULT.url, tiered = true,
         ),
@@ -164,7 +167,6 @@ object Categories {
         allowlist: Set<String>,
         categoryLists: Map<String, Set<String>>,
         policies: Map<String, Policy>,
-        adHosts: Set<String>,
         guards: Set<String>,
     ): Decision {
         val cats = match(qname, categoryLists).filter { (policies[it] ?: Policy.OFF) != Policy.OFF }
@@ -174,7 +176,6 @@ object Categories {
             return Decision(false, LogEvents.REASON_ALLOW, rule, cats)
         }
         if (cats.any { policies[it] == Policy.BLOCK }) return Decision(true, LogEvents.REASON_CATEGORY, rule, cats)
-        if (adHosts.isNotEmpty() && qname in adHosts) return Decision(true, LogEvents.REASON_ADS, rule, cats)
         val reason = when {
             rule != null -> LogEvents.REASON_RULE
             cats.isNotEmpty() -> LogEvents.REASON_CATEGORY

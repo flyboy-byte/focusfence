@@ -116,8 +116,8 @@
 
     <string name="attention_title">Needs attention</string>
     <string name="attention_accessibility">Section rules and blocked apps need the accessibility permission.</string>
-    <string name="attention_adlist">Ad blocking is on, but no filter list is downloaded yet.</string>
-    <string name="attention_adlist_action">Open settings</string>
+    <string name="attention_lists">Some block lists are on but haven\'t downloaded yet.</string>
+    <string name="attention_lists_action">Open block lists</string>
     <string name="attention_data_saver">Data Saver can delay partner alerts when you\'re off Wi-Fi.</string>
     <string name="attention_data_saver_action">Allow</string>
     <string name="settings_guide">Guide</string>
@@ -150,30 +150,25 @@
     <string name="onboarding_progress">%1$d of %2$d</string>
 
     <string name="help_overview_title">Filtering + accountability</string>
-    <string name="help_overview_body"><![CDATA[This app does two jobs on your phone:<br><br><b>Accountability</b> — it keeps a private record of what happens: sites looked up, apps used, content flagged from curated lists (adult, gambling and more), and any time its own protection is turned off. Optionally it can capture screenshots and on-screen text. You choose whether that record stays on this phone or goes to an accountability partner.<br><br><b>Filtering</b> — it can also block sites and apps outright, from the same curated lists or your own rules.<br><br>Everything runs on your phone; nothing leaves it unless you set up reporting. The next pages show how each part works.]]></string>
+    <string name="help_overview_body"><![CDATA[This app does two jobs on your phone:<br><br><b>Filtering:</b> it blocks adult sites and the usual ways around a filter from the start, plus any sites, apps and block lists you add.<br><br><b>Accountability:</b> it keeps a private record of what happens: sites looked up, apps used, and any time its own protection is turned off. If you turn on <b>Checks</b>, it also looks for risky words and pictures on screen. You choose whether the record stays on this phone or a partner can see a report of it.<br><br>Everything runs on your phone, and nothing leaves it unless you add a partner. The next pages show how each part works.]]></string>
     <string name="help_how_title">How Focus Fence works</string>
-    <string name="help_how_body"><![CDATA[Focus Fence filters and records activity for your <b>whole phone</b> using a local VPN that filters only DNS — the phone\'s address lookups. All filtering decisions happen on your phone: no account, no server. Lookups that aren\'t blocked go to your network\'s own DNS server, as they normally would, with Cloudflare or Google as a fallback. It\'s designed to use very little battery, and <b>Settings → Logs &amp; diagnostics</b> measures how much it actually uses.<br><br>Flip the switch on the main screen and accept Android\'s VPN prompt to start blocking.<br><br><b>Tip:</b> for blocking that survives reboots, enable <b>Always-on VPN</b> for Focus Fence in Android\'s network settings.]]></string>
+    <string name="help_how_body"><![CDATA[Focus Fence covers your <b>whole phone</b> with a local VPN that handles only DNS, the phone\'s address lookups. Every decision is made on your phone, with no account and no server. Lookups that aren\'t blocked go to your network\'s own DNS server, as they normally would, with Cloudflare or Google as a fallback.<br><br>It is designed to use very little battery, and <b>Settings → Logs and diagnostics</b> measures how much it actually uses.<br><br>To start, flip the switch on <b>Home</b> and accept Android\'s VPN prompt. <b>Check it works</b>, also on Home, tests the filter.<br><br><b>Tip:</b> to keep blocking after a restart, turn on <b>Always-on VPN</b> for Focus Fence in Android\'s network settings. Leave "Block connections without VPN" off.]]></string>
 
     <string name="help_rules_title">Four ways to block a site</string>
-    <string name="help_rules_body"><![CDATA[On the <b>Blocking</b> tab, tap <b>+</b> to add a domain like reddit.com, and pick how it\'s blocked:<br><br>• <b>Block always</b> — the default.<br><br>• <b>Block during set hours</b> — for example 9:00–18:00 every day. Windows can wrap midnight, like 22:00–06:00.<br><br>• <b>Daily time limit</b> — for example 10 minutes per day, then it\'s blocked until midnight.<br><br>• <b>Allow only specific sections</b> — block a site except the parts you choose (next page).<br><br>Tap any domain in the list to change its rule later. Blocking a domain always covers its subdomains too: reddit.com also blocks old.reddit.com.]]></string>
+    <string name="help_rules_body"><![CDATA[On the <b>Blocking</b> tab, tap <b>Add</b>, then <b>Add site</b>, enter a site like reddit.com, and pick how it\'s blocked:<br><br>• <b>Block always</b>: the default.<br><br>• <b>Block during set hours</b>: for example 9:00–18:00 every day. Windows can wrap midnight, like 22:00–06:00.<br><br>• <b>Daily time limit</b>: for example 10 minutes per day, then it\'s blocked until midnight.<br><br>• <b>Allow only specific sections</b>: block a site except the parts you choose (next page).<br><br>Tap any domain in the list to change its rule later. Blocking a domain always covers its subdomains too: reddit.com also blocks old.reddit.com.]]></string>
 
     <string name="help_sections_title">Allow only parts of a site</string>
-    <string name="help_sections_body"><![CDATA[Want Facebook Marketplace without the feed? That\'s a <b>section rule</b>:<br><br>1. On the Blocklist tab, tap <b>+</b> and enter <b>facebook.com</b> (or tap an existing domain).<br><br>2. Choose <b>Allow only specific sections</b>.<br><br>3. Type <b>/marketplace</b> — the "section" is whatever comes after the domain in the address, so facebook.com/marketplace → /marketplace. Add several separated by commas, like <i>/marketplace, /events</i>.<br><br>4. When prompted, enable the <b>Focus Fence accessibility service</b>. Section rules work by reading your browser\'s address bar, and Android requires that permission for it. The address bar is compared against your own rules and is not sent anywhere. It is saved on this phone only if you turn on <b>Record browser addresses</b> in Logs &amp; diagnostics.<br><br>From then on, any facebook.com page that isn\'t under /marketplace is backed out of automatically, with a small "Blocked by Focus Fence" notice.<br><br><b>Browsers only:</b> the Facebook <i>app</i> has no address bar to read, so open marketplace in your browser (Chrome, Firefox, Brave, Edge, Samsung Internet and others all work).]]></string>
+    <string name="help_sections_body"><![CDATA[Want Facebook Marketplace without the feed? That\'s a <b>section rule</b>:<br><br>1. On the <b>Blocking</b> tab, add <b>facebook.com</b> (or tap it if it\'s already there).<br><br>2. Choose <b>Allow only specific sections</b>.<br><br>3. Type <b>/marketplace</b>: the "section" is whatever comes after the domain in the address, so facebook.com/marketplace → /marketplace. Add several separated by commas, like <i>/marketplace, /events</i>.<br><br>4. When prompted, enable the <b>Focus Fence accessibility service</b>. Section rules work by reading your browser\'s address bar, and Android requires that permission for it. The address bar is compared against your own rules and is not sent anywhere. It is saved on this phone only if you turn on <b>Record browser addresses</b> in Logs and diagnostics.<br><br>From then on, any facebook.com page that isn\'t under /marketplace is backed out of automatically, with a small "Blocked by Focus Fence" notice.<br><br><b>Browsers only:</b> the Facebook <i>app</i> has no address bar to read, so open marketplace in your browser (Chrome, Firefox, Brave, Edge, Samsung Internet and others all work).]]></string>
 
     <string name="help_limits_title">What it can\'t do</string>
-    <string name="help_limits_body"><![CDATA[Honesty section — the limits of DNS-based blocking:<br><br>• Pages your phone looked up recently may still load for a few minutes after you block them (DNS caching).<br><br>• <b>Time limits are estimates</b> based on lookup activity — accurate to within a minute or two, and only screen-on time counts.<br><br>• Time limits count and enforce only a site\'s main web addresses (facebook.com, www., m. …) — hidden app/SDK traffic like graph.facebook.com neither drains a budget nor breaks when it runs out. Changing a limit resets that day\'s count.<br><br>• Apps in <b>VPN exclusions</b> bypass the filter entirely — use it for your own apps that talk to a limited site\'s servers.<br><br>• Turn <b>off Private DNS</b> in Android\'s network settings, or it will carry lookups around the filter. (The common browser tricks are already guarded against.)<br><br>• Android allows only <b>one VPN at a time</b>, so Focus Fence can\'t run alongside a regular VPN.<br><br>• Video ads on YouTube or Twitch can\'t be removed — they come from the same domains as the videos themselves.<br><br>• And you can always just switch it off. It\'s a fence, not a prison — Always-on VPN adds friction if you want more commitment.]]></string>
+    <string name="help_limits_body"><![CDATA[The limits of blocking by address lookup:<br><br>• Pages your phone looked up recently may still load for a few minutes after you block them (DNS caching).<br><br>• <b>Time limits are estimates</b> based on lookup activity, accurate to within a minute or two, and only screen-on time counts.<br><br>• Time limits count and enforce only a site\'s main web addresses (facebook.com, www., m. …). Hidden app/SDK traffic like graph.facebook.com neither drains a budget nor breaks when it runs out. Changing a limit resets that day\'s count.<br><br>• Apps under <b>Settings → Apps that skip the filter</b> bypass it entirely. Use it for your own apps that talk to a limited site\'s servers.<br><br>• Turn <b>off Private DNS</b> in Android\'s network settings, or it will carry lookups around the filter. (The common browser tricks are already guarded against.)<br><br>• Android allows only <b>one VPN at a time</b>, so Focus Fence can\'t run alongside a regular VPN.<br><br>• Video ads on YouTube or Twitch can\'t be removed: they come from the same domains as the videos themselves.<br><br>• And you can always just switch it off. It\'s a fence, not a prison. Always-on VPN and strict mode add friction if you want more.]]></string>
 
-    <string name="help_power_title">Strict mode, app blocking &amp; stats</string>
-    <string name="help_power_body"><![CDATA[<b>Strict mode</b> keeps future-you honest. While it\'s on, turning blocking off, removing rules, or un-blocking apps requires requesting an unlock, waiting <b>10 minutes</b>, and making your change inside a 15-minute window (you get a notification when it opens). Adding new blocks is always allowed. (Pair it with Always-on VPN for the strongest fence.)<br><br><b>App blocking</b> closes whole apps the moment they open — use it for the Facebook or TikTok <i>apps</i>, which DNS and section rules can\'t reach. Choose apps from the "App &amp; section blocking" card; it uses the same accessibility permission as section rules.<br><br><b>Stats</b> (the chart icon up top) shows what was blocked today, your time-budget usage, and a 7-day trend. Counts only ever live on your phone, and only the last 14 days are kept.]]></string>
+    <string name="help_power_title">Strict mode, app blocking and This week</string>
+    <string name="help_power_body"><![CDATA[<b>Strict mode</b> (Settings) keeps future-you honest. While it\'s on, turning blocking off, removing rules or un-blocking apps means asking for an unlock, waiting <b>10 minutes</b>, and making the change inside a 15-minute window (a notification says when it opens). Adding new blocks is always allowed.<br><br><b>App blocking</b> closes a whole app the moment it opens. Use it for the Facebook or TikTok <i>apps</i>, which site rules can\'t reach: <b>Blocking</b> tab → <b>Add</b> → <b>Add app</b>. It needs the same accessibility permission as section rules.<br><br><b>This week</b> (near the bottom of Home) shows what was blocked, time used on sites with a limit, and the last 7 days. It is kept for 14 days, on this phone.]]></string>
 
     <string name="help_start_title">A good starter setup</string>
-    <string name="help_start_body"><![CDATA[1. On the <b>Blocking</b> tab, tap <b>+</b> and add your own sites.<br><br>2. Tap any domain to set hours, a daily limit, or allowed sections; block whole apps from the same tab.<br><br>3. Adult sites, ads and the usual ways around a filter are blocked from the start; add or loosen lists under <b>Block lists</b>.<br><br>4. On <b>Home</b>, flip the switch and accept the VPN prompt.<br><br>You can reopen this guide anytime from the <b>?</b> icon at the top.]]></string>
+    <string name="help_start_body"><![CDATA[1. Flip the switch on <b>Home</b> and accept the VPN prompt. Adult sites and the usual ways around a filter are blocked from then on.<br><br>2. On the <b>Blocking</b> tab, add your own sites and apps. Tap one to set hours, a daily limit or allowed sections.<br><br>3. To block ads and trackers too, open <b>Blocking → Block lists</b> and turn on downloads.<br><br>4. Add someone you trust on the <b>Partners</b> tab, if you want company.<br><br>You can reopen this guide anytime from the <b>?</b> icon at the top.]]></string>
 
-    <string name="adblock_label">Block ads and trackers</string>
-    <string name="adlist_none">No filter list downloaded yet</string>
-    <string name="adlist_status">%1$s domains · updated %2$s</string>
-    <string name="adlist_downloading">Downloading filter list…</string>
-    <string name="adlist_error">Couldn\'t download the filter list — check your connection</string>
 
     <!-- Logs & diagnostics -->
     <string name="diag_title">Logs and diagnostics</string>
@@ -216,16 +211,22 @@
     <string name="policy_block">Block</string>
     <string name="category_downloading">Downloading…</string>
     <string name="category_built_in">Built in</string>
-    <string name="category_needs_downloads">Needs list downloads (off)</string>
+    <string name="category_needs_downloads">Not working yet: tap to download the list</string>
     <string name="categories_get_full">Get full lists</string>
     <string name="categories_downloads_off">Adult and bypass lists are built in and work with no internet. The full lists are off until you turn on downloads.</string>
-    <string name="lists_switch">Download full block lists</string>
-    <string name="lists_summary">Off unless you turn it on. The adult and bypass lists are already built in.</string>
+    <string name="lists_switch">Download block lists</string>
+    <string name="lists_on">On: every week on Wi-Fi, from GitHub.</string>
+    <string name="lists_off">Off. The adult and bypass lists are built in; ads and the rest need this.</string>
+    <string name="lists_waiting">On. The first download hasn\'t finished yet.</string>
+    <string name="updates_on">On: checks GitHub when you open the app.</string>
+    <string name="updates_off">Off. Checks come from GitHub, not your app store.</string>
+    <string name="downloads_last_checked">%1$s Last checked %2$s.</string>
+    <string name="downloads_last_fetched">%1$s Last downloaded %2$s.</string>
     <string name="lists_ask_title">Download the full lists?</string>
     <string name="lists_ask_body">The adult and bypass lists are already in the app. The rest (ads and trackers, malware, scams and the extra categories) come from raw.githubusercontent.com, where GitHub sees your IP address. They download now, then every week on Wi-Fi, and refresh the built-in two. Turn it off any time in Settings.</string>
     <string name="lists_ask_yes">Turn on</string>
     <string name="lists_ask_no">Not now</string>
-    <string name="category_not_downloaded">List not downloaded yet</string>
+    <string name="category_not_downloaded">Not downloaded yet: tap to try again</string>
     <string name="category_downloaded">%1$s sites</string>
     <string name="allowlist_title">Always allow</string>
     <string name="allowlist_intro">For a site a list blocks by mistake. Your own rules and the bypass list still apply.</string>
@@ -355,34 +356,16 @@
 
     <!-- Accountability partners -->
     <!-- Setup guide -->
-    <string name="setup_intro">All optional and independent. With everything off, this is the same light on-device blocker: no uploads, no capture, no server.</string>
-    <string name="setup_section_recommended">Recommended</string>
-    <string name="setup_section_optional">Optional</string>
     <string name="setup_on">On</string>
     <string name="setup_off">Off</string>
     <string name="setup_filter">Website filter</string>
-    <string name="setup_filter_what">Blocks the sites and categories you choose, on this phone only.</string>
-    <string name="setup_filter_cost">Cost: negligible. It only sees DNS lookups.</string>
     <string name="setup_log">Activity log</string>
-    <string name="setup_log_what">A record on this phone of what was looked up and whether protection stayed on. It never leaves the phone unless you export it or a partner is set up.</string>
-    <string name="setup_log_cost">Cost: small.</string>
     <string name="setup_strict">Strict mode</string>
-    <string name="setup_strict_what">Adds a wait before you can weaken a setting, so an impulse has time to pass.</string>
-    <string name="setup_strict_cost">Cost: none.</string>
     <string name="setup_admin">Uninstall protection</string>
-    <string name="setup_admin_what">One tap. Uninstalling needs it turned off first, and that is logged. It never blocks you.</string>
-    <string name="setup_admin_cost">Cost: none.</string>
     <string name="setup_partners">Partners and reports</string>
-    <string name="setup_partners_what">Someone you pick gets alerts and a weekly report, by email or in their own Focus Fence app. Needs a server.</string>
-    <string name="setup_partners_cost">Cost: an upload about every 15 minutes, too small to measure.</string>
     <string name="setup_data">Unrestricted data</string>
-    <string name="setup_data_what">Data Saver is on. Unless this app may use unrestricted data, partner alerts and check-ins can wait until you\'re on Wi-Fi.</string>
-    <string name="setup_data_cost">Cost: only this app\'s own uploads, which are small.</string>
     <string name="setup_text">Read on-screen text</string>
-    <string name="setup_text_what">Notices risky words and sites named on screen. Needs the accessibility service.</string>
-    <string name="setup_text_cost">Cost: some extra battery while the screen is on.</string>
     <string name="setup_shots">Screenshots and on-device AI</string>
-    <string name="setup_shots_what">Samples the screen and scores it on this phone, and keeps flagged ones for review. A visible indicator is always shown while it runs.</string>
     <string name="setup_shots_cost">Cost: some extra battery while the screen is on. It can be wrong and flag something harmless.</string>
     <!-- Setup status rows (plan 25): first run's last screen and the Guide share them. -->
     <string name="setup_row_filter">Blocks the sites and categories you choose, on this phone.</string>
@@ -394,11 +377,11 @@
     <string name="setup_row_strict_btn">Turn on</string>
     <string name="setup_row_admin">Android asks before Focus Fence can be uninstalled. Turning it off is recorded.</string>
     <string name="setup_row_admin_btn">Turn on</string>
-    <string name="setup_row_partner">Someone you pick gets alerts and a private weekly report.</string>
+    <string name="setup_row_partner">Someone you pick gets alerts and a private report they can open any time.</string>
     <string name="setup_row_partner_btn">Add a partner</string>
     <string name="setup_row_ads_title">Ad and tracker blocking</string>
-    <string name="setup_row_ads">An extra list that blocks ad and tracker sites. Optional.</string>
-    <string name="setup_row_ads_btn">Open settings</string>
+    <string name="setup_row_ads">Blocks ad and tracker sites with a block list downloaded from GitHub.</string>
+    <string name="setup_row_ads_btn">Open block lists</string>
     <string name="setup_row_lockdown_title">Block connections without VPN</string>
     <string name="setup_row_lockdown">An Android setting. With it on, the phone can lose its internet while Focus Fence runs.</string>
     <string name="setup_row_lockdown_btn">Open VPN settings</string>
@@ -757,15 +740,13 @@
     <string name="whats_new_installed">(installed)</string>
     <string name="github_title">Source code on GitHub</string>
     <!-- Settings, rounded groups (2026-11-25) -->
-    <string name="settings_group_updates">Updates</string>
+    <string name="settings_group_updates">Updates and downloads</string>
     <string name="settings_strict_summary">Loosening anything takes a wait or a PIN</string>
     <string name="settings_uninstall_summary">One extra confirm before uninstalling</string>
     <string name="settings_accessibility_summary">Needed for app blocking, section rules and screen checks</string>
     <string name="settings_notices_summary">What you see, and when partners hear</string>
-    <string name="settings_ad_update">Update the ad list now</string>
     <string name="settings_excluded_title">Apps that skip the filter</string>
     <string name="settings_excluded_summary">For games or maps that break behind it</string>
-    <string name="settings_updates_summary">From GitHub, not your app store. Off unless you turn it on.</string>
     <string name="settings_locked">Locked</string>
     <string name="settings_none">None</string>
     <string name="notices_title">When a site is blocked</string>
@@ -947,7 +928,7 @@
     <string name="acc_server_how_url" translatable="false">https://flyboy-byte.github.io/focusfence/server.html</string>
     <string name="privacy_title">Who sees what</string>
     <string name="privacy_phone_title">Stays on this phone</string>
-    <string name="privacy_phone">Your block list, logs, screen text and screenshots. They leave only if you export them. Android backup is off. Password, PIN and code fields are never read.</string>
+    <string name="privacy_phone">The sites and apps you block, logs, screen text and screenshots. They leave only if you export them. Android backup is off. Password, PIN and code fields are never read.</string>
     <string name="privacy_partners_title">What your partners get</string>
     <string name="privacy_partners">A report encrypted on this phone, which only they can open: what was blocked, app time by app name, apps installed this week, sites, protection on or off, and your goals. A flagged screenshot, or one you send, shrunk to 48 pixels. Alerts such as “filter turned off” or “phone went silent”.</string>
     <string name="privacy_server_title">What the server can read</string>

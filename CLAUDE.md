@@ -42,7 +42,7 @@ Three enforcement layers, each covering what the others cannot:
    traffic never enters the app. That is the entire reason battery/throughput cost is negligible;
    any change that widens the routes breaks the core premise. Blocked queries get a locally
    synthesized cacheable `0.0.0.0`/`::` (NODATA for other types; `Dns.buildBlockedResponse`,
-   TTL 1h for ads/guards, 60s for user rules); everything else is relayed upstream (`forward`) in the order `Upstreams.order` gives for the
+   TTL 1h for guards, 60s for rules and block lists); everything else is relayed upstream (`forward`) in the order `Upstreams.order` gives for the
    owner's choice (Settings → DNS server, `DnsUpstreamStore`; Automatic by default, or Cloudflare for Families / Quad9
    with Automatic behind it): in Automatic, first the
    real network's own DNS servers over UDP on a socket bound to that network (`udpQuery`,
@@ -80,8 +80,8 @@ midnight), daily budget (`domain|b|minutes`), section allowlist (`domain|p|/a,/b
 a `StringSet` under `focusfence`/`block_rules`. Both the VPN service and the accessibility service
 hold `@Volatile` snapshots refreshed by a `SharedPreferences.OnSharedPreferenceChangeListener` —
 **that listener is the only propagation mechanism**, so any new store key the runtime depends on
-must be written to the `focusfence` prefs file and handled in those listeners (`AdListStore`
-deliberately writes `KEY_COUNT` last as its reload signal). Stats live in a separate
+must be written to the `focusfence` prefs file and handled in those listeners (`CategoryStore`
+deliberately writes `KEY_VERSION` last as its reload signal). Stats live in a separate
 `focusfence_stats` file so their high write volume doesn't churn the rules listeners.
 
 ### Time budgets
@@ -132,7 +132,7 @@ documented in `docs/specs/event-log.md`; change both together. Rules that matter
 ### Network contacts
 
 With no partner server and every switch left alone the app opens no connection of its own: the adult and bypass lists are
-built in (`assets/lists/`, `dns/ListSource`), and list downloads (`data/ListDownloads`), the ad list and update checks are
+built in (`assets/lists/`, `dns/ListSource`), and list downloads (`data/ListDownloads`; ads are one of those lists, D-051) and update checks are
 off until the owner turns them on. `docs/network.md` names every host the code can contact and `NetworkContactsTest` fails
 if the code gains one it doesn't. A new connection needs a row there and an off-by-default switch.
 
@@ -143,7 +143,7 @@ understanding them: `setBlocking(true)` on the tunnel builder (a non-blocking fd
 into a busy spin); the accessibility service narrowing `serviceInfo.packageNames`/`eventTypes` to
 only the packages it acts on, requesting the high-volume content-changed events only while
 section rules exist (URL recording, text capture and screenshots run on a foreground tick
-instead — content events cost ~75% of screen-on CPU in the 2026-11-19 export); batched stats flushes; and split block TTLs (ads cached 1h, user rules 60s).
+instead — content events cost ~75% of screen-on CPU in the 2026-11-19 export); batched stats flushes; and split block TTLs (guards cached 1h, rules and lists 60s).
 
 ### Block notices and triage (D-024)
 

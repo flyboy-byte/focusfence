@@ -1,6 +1,6 @@
 # Every network connection Focus Fence can make
 
-**Last checked 2026-12-15 against 4.4.0 plus the built-in lists change.** With no partner server set up and every
+**Last checked 2026-12-15 against 4.4.0 plus the changes on `main` since.** With no partner server set up and every
 switch left alone, the app opens **no connection of its own**: it only passes your phone's DNS lookups on to your
 network's DNS server, as the phone would have done anyway. `NetworkContactsTest` fails if the code names a host this page
 doesn't, so the table can't quietly go stale.
@@ -10,8 +10,7 @@ doesn't, so the table can't quietly go stale.
 | Your lookups, passed on | Your network's own DNS servers (UDP) | Filter on, every allowed lookup | none: this is the filter's job | on with the filter |
 | Lookups, if the network's DNS fails | `1.1.1.1` and `8.8.8.8` (DNS over HTTPS), or the resolver you chose: `family.cloudflare-dns.com`, `dns.quad9.net` | Only after the network's own DNS didn't answer | Settings → DNS server | automatic fallback |
 | "Check it works" | One made-up name (`….filter-check.invalid`), looked up like any other and answered by the filter itself | When you tap it. Only if something bypasses the filter does it reach that DNS server, which finds nothing | none | on tap |
-| Full block lists | `raw.githubusercontent.com` (HaGeZi, GPL-3.0) | Once when turned on, then weekly on Wi-Fi | Settings → Download full block lists | **off** |
-| Ad list | `raw.githubusercontent.com` (StevenBlack) | When you turn the ad list on or tap update | Settings → Ad list | **off** |
+| Block lists, ads included | `raw.githubusercontent.com` (HaGeZi, GPL-3.0) | Once when turned on, then weekly on Wi-Fi | Settings → Download block lists | **off** |
 | Update check | `api.github.com` | On opening the app, at most every 20 minutes | Settings → Check for updates | **off** |
 | Update download | `github.com` | Only when you tap Update | Home banner | on tap |
 | Partners and reports | The server **you** enter or are invited to | Only once a server is set up | Partners tab | no server |

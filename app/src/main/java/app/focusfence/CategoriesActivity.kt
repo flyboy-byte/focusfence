@@ -89,7 +89,8 @@ class CategoriesActivity : AppCompatActivity() {
                 CategoryStore.setPolicy(this, bundle.id, chosen)
                 show(chosen)
                 refreshRow(bundle)
-                if (chosen != Categories.Policy.OFF && !CategoryStore.file(this, bundle.id).exists() && app.focusfence.data.ListDownloads.isOn(this)) download(listOf(bundle))
+                if (chosen == Categories.Policy.OFF || CategoryStore.isWorking(this, bundle)) return
+                if (app.focusfence.data.ListDownloads.isOn(this)) download(listOf(bundle)) else askDownloads()
             }
             // Off/Report are looser than Block: moving down from Block goes through the guard.
             if (current == Categories.Policy.BLOCK && chosen != Categories.Policy.BLOCK) {
@@ -121,6 +122,19 @@ class CategoriesActivity : AppCompatActivity() {
             !downloads -> getString(R.string.category_needs_downloads)
             else -> getString(R.string.category_not_downloaded)
         }
+        // On but with nothing to match: "Block" is selected, so say it isn't blocking, and let a tap fix it.
+        val empty = on && !CategoryStore.isWorking(this, bundle)
+        row.categoryStatus.setTextColor(
+            if (empty) app.focusfence.ui.StatusColors.warn(row.root)
+            else com.google.android.material.color.MaterialColors.getColor(row.root, com.google.android.material.R.attr.colorOnSurfaceVariant))
+        row.categoryStatus.minHeight = if (empty) (48 * resources.displayMetrics.density).toInt() else 0
+        row.categoryStatus.gravity = android.view.Gravity.CENTER_VERTICAL
+        if (empty) row.categoryStatus.setOnClickListener {
+            if (app.focusfence.data.ListDownloads.isOn(this)) download(listOf(bundle)) else askDownloads()
+        } else {
+            row.categoryStatus.setOnClickListener(null)
+            row.categoryStatus.isClickable = false
+        }
     }
 
     /** Strength of the base list: plain names with one line each, instead of HaGeZi's tier names. */
@@ -141,9 +155,12 @@ class CategoriesActivity : AppCompatActivity() {
             .show()
     }
 
+    /** A list that isn't built in is empty until it is downloaded: ask once, then fetch everything that is on. */
+    private fun askDownloads() = app.focusfence.ui.ListDownloadsAsk.show(this, onTurnedOn = { updateAll(); refreshUpdated() })
+
     private fun updateAll() {
         if (!app.focusfence.data.ListDownloads.isOn(this)) {
-            app.focusfence.ui.ListDownloadsAsk.show(this, onTurnedOn = { updateAll(); refreshUpdated() })
+            askDownloads()
             return
         }
         download(Categories.BUNDLES.filter { CategoryStore.policy(this, it.id) != Categories.Policy.OFF })

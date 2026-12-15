@@ -23,7 +23,7 @@ class CategoriesTest {
     @Test
     fun reportPolicyLabelsButDoesNotBlock() {
         val d = Categories.decide("porn.example", null, noRule, emptySet(), lists,
-            mapOf("adult" to Policy.REPORT), emptySet(), emptySet())
+            mapOf("adult" to Policy.REPORT), emptySet())
         assertFalse(d.blocks)
         assertEquals(listOf("adult"), d.categories)
         assertEquals(LogEvents.REASON_CATEGORY, d.reason)
@@ -32,7 +32,7 @@ class CategoriesTest {
     @Test
     fun blockPolicyBlocks() {
         val d = Categories.decide("porn.example", null, noRule, emptySet(), lists,
-            mapOf("adult" to Policy.BLOCK), emptySet(), emptySet())
+            mapOf("adult" to Policy.BLOCK), emptySet())
         assertTrue(d.blocks)
         assertEquals(LogEvents.REASON_CATEGORY, d.reason)
     }
@@ -40,7 +40,7 @@ class CategoriesTest {
     @Test
     fun offPolicyDropsTheLabelEntirely() {
         val d = Categories.decide("porn.example", null, noRule, emptySet(), lists,
-            mapOf("adult" to Policy.OFF), emptySet(), emptySet())
+            mapOf("adult" to Policy.OFF), emptySet())
         assertFalse(d.blocks)
         assertEquals(emptyList<String>(), d.categories)
         assertEquals(null, d.reason)
@@ -50,21 +50,21 @@ class CategoriesTest {
     fun userRuleBlockBeatsEverythingAndStillRecordsCategories() {
         val rule = BlockRule("porn.example")
         val d = Categories.decide("porn.example", rule, { true }, setOf("porn.example"), lists,
-            mapOf("adult" to Policy.BLOCK), emptySet(), emptySet())
+            mapOf("adult" to Policy.BLOCK), emptySet())
         assertTrue(d.blocks)
         assertEquals(LogEvents.REASON_RULE, d.reason)
         assertEquals(listOf("adult"), d.categories) // label kept for the report
     }
 
     @Test
-    fun allowlistOverridesCategoryAndAdsButNotGuards() {
+    fun allowlistOverridesListsButNotGuards() {
         val allowed = Categories.decide("porn.example", null, noRule, setOf("porn.example"), lists,
-            mapOf("adult" to Policy.BLOCK), setOf("porn.example"), emptySet())
+            mapOf("adult" to Policy.BLOCK), emptySet())
         assertFalse(allowed.blocks)
         assertEquals(LogEvents.REASON_ALLOW, allowed.reason)
 
         val guarded = Categories.decide("doh.example", null, noRule, setOf("doh.example"),
-            emptyMap(), emptyMap(), emptySet(), setOf("doh.example"))
+            emptyMap(), emptyMap(), setOf("doh.example"))
         assertTrue(guarded.blocks)
         assertEquals(LogEvents.REASON_GUARD, guarded.reason)
     }
@@ -73,15 +73,7 @@ class CategoriesTest {
     fun guardBeatsAllowlistButRuleStillWinsOverGuard() {
         // A user rule is the top authority even over guards.
         val d = Categories.decide("doh.example", BlockRule("doh.example"), { true },
-            emptySet(), emptyMap(), emptyMap(), emptySet(), setOf("doh.example"))
+            emptySet(), emptyMap(), emptyMap(), setOf("doh.example"))
         assertEquals(LogEvents.REASON_RULE, d.reason)
-    }
-
-    @Test
-    fun adsBlockWhenNoHigherLayerMatches() {
-        val d = Categories.decide("ads.example", null, noRule, emptySet(), emptyMap(),
-            emptyMap(), setOf("ads.example"), emptySet())
-        assertTrue(d.blocks)
-        assertEquals(LogEvents.REASON_ADS, d.reason)
     }
 }

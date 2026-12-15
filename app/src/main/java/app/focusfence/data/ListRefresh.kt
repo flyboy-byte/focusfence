@@ -56,6 +56,10 @@ object ListRefresh {
         return files.minOf { it.lastModified() }
     }
 
+    /** When any list was last downloaded; null if none ever was. */
+    fun lastDownload(c: Context): Long? =
+        Categories.BUNDLES.map { CategoryStore.file(c, it.id).lastModified() }.filter { it > 0 }.maxOrNull()
+
     /** The lists to fetch now: missing ones always, stale ones too when [includeStale]. */
     fun due(c: Context, now: Long, includeStale: Boolean): List<Categories.Bundle> = enabled(c).filter {
         val f = CategoryStore.file(c, it.id)

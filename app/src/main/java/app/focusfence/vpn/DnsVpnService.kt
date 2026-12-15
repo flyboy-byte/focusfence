@@ -23,7 +23,6 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import app.focusfence.MainActivity
 import app.focusfence.R
-import app.focusfence.data.AdListStore
 import app.focusfence.data.AllowlistStore
 import app.focusfence.data.BlockScreenSettings
 import app.focusfence.data.BlocklistStore
@@ -129,9 +128,9 @@ class DnsVpnService : VpnService() {
         /** How long a looked-up underlying network + its DNS servers is trusted. */
         private const val UNDERLYING_TTL_MS = 15_000L
         private val READER_RESTART_MS = longArrayOf(3_000, 15_000)
-        /** Ad/tracker blocks are stable — let clients cache them for an hour. */
-        private const val AD_BLOCK_TTL_SECONDS = 3600
-        /** User rules change with schedules/budgets — keep their cache short. */
+        /** The guards never change: let clients cache them for an hour. */
+        private const val GUARD_BLOCK_TTL_SECONDS = 3600
+        /** Rules change with schedules and budgets, and a list block must lift soon after "Always allow": keep it short. */
         private const val RULE_BLOCK_TTL_SECONDS = 60
 
         @Volatile
@@ -264,9 +263,6 @@ class DnsVpnService : VpnService() {
     @Volatile
     private var rules: Map<String, BlockRule> = emptyMap()
 
-    @Volatile
-    private var adHosts: Set<String> = emptySet()
-
     // Content-category classification (adult, gambling, …). Lists label a host;
     // the per-category policy decides whether a label blocks. Loaded off-thread.
     @Volatile
@@ -324,7 +320,6 @@ class DnsVpnService : VpnService() {
                 rules = BlocklistStore.rulesByDomain(this)
                 preloadBudgetUsage()
             }
-            AdListStore.KEY_ENABLED, AdListStore.KEY_COUNT -> reloadAdHostsAsync()
             CategoryStore.KEY_VERSION -> reloadCategoriesAsync()
             AllowlistStore.KEY_ALLOWLIST -> allowlist = AllowlistStore.get(this)
             LogSettings.KEY_LOG_ALLOWED_DNS -> logAllowed = LogSettings.logAllowedDns(this)
@@ -351,21 +346,6 @@ class DnsVpnService : VpnService() {
             val (dayKey, used) = UsageStore.load(this, rule.domain) ?: (today to 0L)
             usageTracker.preload(rule.domain, dayKey, used)
         }
-    }
-
-    private fun reloadAdHostsAsync() {
-        Thread({
-            // Until this finishes, ad-list domains resolve normally — a real (if
-            // brief) filtering gap after every start, so its length is measured.
-            val started = SystemClock.elapsedRealtime()
-            adHosts = if (AdListStore.isEnabled(this)) AdListStore.load(this) else emptySet()
-            EventLog.diag(
-                LogEvents.service(
-                    System.currentTimeMillis(), "adlist", "loaded",
-                    "n=${adHosts.size},ms=${SystemClock.elapsedRealtime() - started}",
-                )
-            )
-        }, "focusfence-adlist-load").start()
     }
 
     private fun reloadCategoriesAsync() {
@@ -457,7 +437,6 @@ class DnsVpnService : VpnService() {
         partnerRepeated = BlockScreenSettings.partnerRepeated(this)
         rules = BlocklistStore.rulesByDomain(this)
         preloadBudgetUsage()
-        reloadAdHostsAsync()
         reloadCategoriesAsync()
         allowlist = AllowlistStore.get(this)
         upstreamConfig = DnsUpstreamStore.load(this)
@@ -530,7 +509,7 @@ class DnsVpnService : VpnService() {
             LogEvents.service(
                 System.currentTimeMillis(), COMP, "start",
                 "rules=${rules.size},excluded=${ExcludedAppsStore.get(this).size}," +
-                    "adlist=${AdListStore.isEnabled(this)},always_on=$alwaysOnState",
+                    "adlist=${CategoryStore.adsBlocked(this)},always_on=$alwaysOnState",
             ),
             urgent = true,
         )
@@ -669,8 +648,8 @@ class DnsVpnService : VpnService() {
             if (reason != null) {
                 blockedCount.incrementAndGet()
                 recordStat(reason)
-                val ttl = if (reason == StatsCodec.KEY_ADS || reason == StatsCodec.KEY_GUARD) {
-                    AD_BLOCK_TTL_SECONDS
+                val ttl = if (reason == StatsCodec.KEY_GUARD) {
+                    GUARD_BLOCK_TTL_SECONDS
                 } else {
                     RULE_BLOCK_TTL_SECONDS
                 }
@@ -725,7 +704,6 @@ class DnsVpnService : VpnService() {
         allowlist = allowlist,
         categoryLists = categoryLists,
         policies = categoryPolicies,
-        adHosts = adHosts,
         guards = Blocklist.DOH_BYPASS_GUARDS,
     )
 
@@ -733,10 +711,9 @@ class DnsVpnService : VpnService() {
     private fun statsBucket(d: Categories.Decision): String? {
         if (!d.blocks) return null
         return when (d.reason) {
-            LogEvents.REASON_ADS -> StatsCodec.KEY_ADS
             LogEvents.REASON_GUARD -> StatsCodec.KEY_GUARD
             LogEvents.REASON_CATEGORY -> d.categories.firstOrNull { categoryPolicies[it] == Categories.Policy.BLOCK }
-                ?.let { "cat:$it" } ?: StatsCodec.KEY_ADS
+                ?.let { StatsCodec.listKey(it) } ?: StatsCodec.KEY_ADS
             else -> d.rule?.domain
         }
     }

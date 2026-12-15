@@ -31,7 +31,6 @@ import app.focusfence.dns.GuardPolicy
 import app.focusfence.MainActivity
 import app.focusfence.R
 import app.focusfence.UiUtil
-import app.focusfence.data.AdListStore
 import app.focusfence.data.BlockedAppsStore
 import app.focusfence.data.BlocklistStore
 import app.focusfence.data.StrictStore
@@ -130,8 +129,8 @@ class HomeFragment : Fragment() {
         binding.dataSaverActionButton.setOnClickListener {
             app.focusfence.UiUtil.openDataSaverSettings(requireContext())
         }
-        binding.adlistActionButton.setOnClickListener {
-            (activity as? MainActivity)?.selectTab(R.id.nav_settings)
+        binding.listsActionButton.setOnClickListener {
+            startActivity(Intent(requireContext(), app.focusfence.CategoriesActivity::class.java))
         }
     }
 
@@ -532,15 +531,15 @@ class HomeFragment : Fragment() {
             ) && !UiUtil.isUrlFilterEnabled(context)
         b.accessibilityRow.visibility = if (needsAccessibility) View.VISIBLE else View.GONE
 
-        val needsAdList = AdListStore.isEnabled(context) && AdListStore.entryCount(context) == 0
-        b.adlistRow.visibility = if (needsAdList) View.VISIBLE else View.GONE
+        val needsLists = app.focusfence.data.CategoryStore.waitingForDownload(context)
+        b.listsRow.visibility = if (needsLists) View.VISIBLE else View.GONE
 
         val dataHeld = app.focusfence.monitor.Monitor.dataSaver(context) == "restricted"
         b.dataSaverRow.visibility = if (dataHeld) View.VISIBLE else View.GONE
 
         b.attentionTitle.setTextColor(StatusColors.warn(b.attentionTitle))
         b.attentionCard.visibility =
-            if (needsAccessibility || needsAdList || dataHeld) View.VISIBLE else View.GONE
+            if (needsAccessibility || needsLists || dataHeld) View.VISIBLE else View.GONE
     }
 
     private fun requestVpn() {

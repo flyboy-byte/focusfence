@@ -21,6 +21,7 @@ import app.focusfence.databinding.FragmentStatsBinding
 import app.focusfence.databinding.ItemAppTimeBinding
 import app.focusfence.databinding.ItemStatBinding
 import app.focusfence.dns.AppTime
+import app.focusfence.dns.Categories
 import app.focusfence.dns.StatsCodec
 import app.focusfence.monitor.AppCatalog
 import app.focusfence.monitor.UsageCollector
@@ -172,18 +173,20 @@ class StatsFragment : Fragment() {
             StatsStore.get(ctx, d.toString()).forEach { (k, v) -> counts[k] = (counts[k] ?: 0) + v }
         }
         val total = StatsCodec.total(counts)
-        val ads = counts[StatsCodec.KEY_ADS] ?: 0
+        val ads = StatsCodec.ads(counts)
         b.blockSummary.text = getString(
             if (week) R.string.stats_blocked_week else R.string.stats_blocked_today, total, ads,
         )
         b.domainStats.removeAllViews()
-        val sites = counts.filterKeys { it != StatsCodec.KEY_ADS && it != StatsCodec.KEY_GUARD }
-            .entries.sortedByDescending { it.value }.take(TOP)
+        val sites = StatsCodec.named(counts).take(TOP)
         if (sites.isEmpty()) {
             addRow(b.domainStats, getString(R.string.stats_none_yet), "", 0, 1)
         } else {
             val max = sites.first().value
-            for ((domain, n) in sites) addRow(b.domainStats, domain, n.toString(), n, max)
+            for ((key, n) in sites) {
+                val name = StatsCodec.listOf(key)?.let { id -> Categories.bundle(id)?.label ?: id } ?: key
+                addRow(b.domainStats, name, n.toString(), n, max)
+            }
         }
         b.weekChart.setData(dayLabels(days), days.map { StatsCodec.total(StatsStore.get(ctx, it.toString())) })
 
