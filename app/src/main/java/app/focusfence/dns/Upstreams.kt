@@ -62,6 +62,24 @@ object Upstreams {
         return prefer(first, preferredKey) + prefer(rest, preferredKey)
     }
 
+    /** The resolver that last took over, when ([sinceMs]) and on which network ([generation] changes with it). */
+    data class Preferred(val key: String, val sinceMs: Long, val generation: Long)
+
+    /** How long public DNS may stay ahead of the network's own servers after taking over from them. */
+    const val PUBLIC_HOLD_MS = 10 * 60_000L
+
+    /**
+     * The key to try first, or null for the normal order. One of the network's own servers stays preferred; public DNS
+     * only for [PUBLIC_HOLD_MS] and on the same network, so one slow moment never sends lookups there for good. The
+     * price is one hedged lookup each time, about half a second, where the network's DNS really is down.
+     */
+    fun preferredKey(p: Preferred?, nowMs: Long, generation: Long): String? = when {
+        p == null -> null
+        p.key.startsWith("udp:") -> p.key
+        generation == p.generation && nowMs - p.sinceMs < PUBLIC_HOLD_MS -> p.key
+        else -> null
+    }
+
     private fun prefer(list: List<Entry>, key: String?): List<Entry> =
         if (key == null) list else list.sortedBy { if (it.key == key) 0 else 1 }
 

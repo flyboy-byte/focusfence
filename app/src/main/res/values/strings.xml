@@ -944,7 +944,7 @@
     <string name="conn_lookups">Your lookups, passed on</string>
     <string name="conn_lookups_about">Site names the filter allows go to your network\'s own DNS server.</string>
     <string name="conn_backup">Lookups, public DNS</string>
-    <string name="conn_backup_about">Used when your network\'s DNS is slow or fails, then kept first until your network\'s answers faster. Used first if you chose a DNS server.</string>
+    <string name="conn_backup_about">Used when your network\'s DNS is slow or fails, for up to 10 minutes before your network\'s is tried first again. Used first if you chose a DNS server.</string>
     <string name="conn_lists">Block lists</string>
     <string name="conn_lists_about">Downloads the lists you turned on, every week on Wi-Fi.</string>
     <string name="conn_update_check">Update check</string>

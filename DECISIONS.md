@@ -934,3 +934,13 @@ block lists already had, not the old switch's hour, so "Always allow" fixes a br
 **Date:** 2026-12-15 · **By:** the maintainer · **Status:** accepted, amends D-049
 
 Wallpaper colours, Nord, AMOLED and Paper stay. A phone using a removed theme goes back to wallpaper colours.
+
+## D-053 — Public DNS gives way to the network's own after 10 minutes
+
+**Date:** 2026-12-15 · **By:** the maintainer · **Status:** accepted
+
+In Automatic, public DNS (Cloudflare, Google) answers when the network's own is slow or fails, then goes first for at most
+10 minutes or until the network changes. Before, it stayed first until the network's own happened to answer faster.
+
+**Why:** one slow moment could send lookups to public DNS for hours. **Cost:** where the network's DNS is really down, one
+lookup in each 10 minutes waits about 0.6 seconds longer.

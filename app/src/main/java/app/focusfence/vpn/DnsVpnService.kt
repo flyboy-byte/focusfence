@@ -297,10 +297,17 @@ class DnsVpnService : VpnService() {
     @Volatile
     private var upstreamConfig: Upstreams.Config = Upstreams.DEFAULT
 
-    /** Key of the upstream that most recently answered; tried first so a dead
-     *  server isn't re-probed on every query. */
+    /** The upstream that most recently took over; tried first so a dead server isn't re-probed on every query. Public
+     *  DNS keeps that place only for a while ([Upstreams.preferredKey]). */
     @Volatile
-    private var preferredUpstream: String? = null
+    private var preferredUpstream: Upstreams.Preferred? = null
+
+    /** A repeat win keeps its start time, so public DNS can't renew its own turn. */
+    private fun prefer(upstream: Upstreams.Entry, triedFirst: String?) {
+        if (upstream.key != triedFirst) {
+            preferredUpstream = Upstreams.Preferred(upstream.key, SystemClock.elapsedRealtime(), underlyingGeneration.get())
+        }
+    }
 
     // Keep the sockets' real network and its resolver addresses in one snapshot.
     private data class Underlying(
@@ -797,7 +804,7 @@ class DnsVpnService : VpnService() {
     private fun forwardInner(udp: Packets.UdpDatagram, query: ByteArray) {
         val link = refreshUnderlying()
         val config = upstreamConfig
-        val first = preferredUpstream
+        val first = Upstreams.preferredKey(preferredUpstream, SystemClock.elapsedRealtime(), underlyingGeneration.get())
         val order = Upstreams.order(config, link.dns, first)
         val started = SystemClock.elapsedRealtime()
         // Automatic mode only: race the resolvers instead of waiting out each dead one. A chosen filtering resolver
@@ -808,12 +815,12 @@ class DnsVpnService : VpnService() {
                 onFail = { Monitor.perf.count("fwd_attempt_fail") }, onHedge = { Monitor.perf.count("fwd_hedged") })
             if (win != null) {
                 val upstream = order[win.index]
-                preferredUpstream = upstream.key
+                prefer(upstream, first)
                 writeToTun(Packets.buildUdpReply(udp, win.value, win.value.size))
                 Monitor.perf.latency(SystemClock.elapsedRealtime() - started)
                 Monitor.perf.count("fwd")
                 Monitor.perf.count(if (upstream is Upstreams.Entry.Udp) "fwd_udp" else "fwd_doh")
-                if (upstream.key != first) Monitor.perf.count("fwd_failover")
+                if (upstream.key != (first ?: order.first().key)) Monitor.perf.count("fwd_failover")
                 healthMonitor.recordForward(true)
                 evaluateHealth(force = false)
                 return
@@ -829,12 +836,12 @@ class DnsVpnService : VpnService() {
             // an escaping exception would silently drop the query.
             val answer = tryUpstream(upstream, query, link.network)
             if (answer != null) {
-                preferredUpstream = upstream.key
+                prefer(upstream, first)
                 writeToTun(Packets.buildUdpReply(udp, answer, answer.size))
                 Monitor.perf.latency(SystemClock.elapsedRealtime() - started)
                 Monitor.perf.count("fwd")
                 Monitor.perf.count(if (upstream is Upstreams.Entry.Udp) "fwd_udp" else "fwd_doh")
-                if (upstream.key != first) Monitor.perf.count("fwd_failover")
+                if (upstream.key != (first ?: order.first().key)) Monitor.perf.count("fwd_failover")
                 // The owner's chosen resolver didn't answer and a fallback did: worth
                 // knowing in diag ("is the chosen resolver reachable here?").
                 if (config.mode != Upstreams.Mode.AUTO && i > 0 && upstream.key !in chosenKeys(config)) {

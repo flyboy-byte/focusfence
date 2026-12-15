@@ -31,8 +31,8 @@ about it, or prefers. No times, apps, page descriptions or alert counts from an 
 
 In this order (maintainer, 2026-12-15). The next release is 1 to 3.
 
-1. ~~**Connections screen**~~ ([plan 29](plans/29-easier-everywhere.md) D): on `main`, 2026-12-15. Open: how soon lookups
-   return to the network's own DNS after public DNS was used.
+1. ~~**Connections screen**~~ ([plan 29](plans/29-easier-everywhere.md) D): on `main`, 2026-12-15. Public DNS gives
+   way to the network's own after 10 minutes (D-053).
 2. **Audit pages and a server pass** (plan 29 E): `docs/audit.md`, `docs/threat-model.md`, a row per permission. Server
    fixes go by PR.
 3. **Verify a release** (plan 29 F, PR): the dependency-metadata signing block off, a SHA-256 file per release,

@@ -11,7 +11,7 @@ Browsing, which would contact Google, are turned off in the manifest.
 | Connection | Host | When | Switch | Default |
 |---|---|---|---|---|
 | Your lookups, passed on | Your network's own DNS servers (UDP) | Filter on, every allowed lookup | none: this is the filter's job | on with the filter |
-| Lookups, public DNS | `1.1.1.1` and `8.8.8.8` (DNS over HTTPS), or the resolver you chose: `family.cloudflare-dns.com`, `dns.quad9.net` | When the network's own DNS takes over 0.6 seconds or fails. Whichever answered last is asked first next time, so public DNS can stay in use until the network's own answers faster. A resolver you chose always goes first | Settings → DNS server | automatic, if needed |
+| Lookups, public DNS | `1.1.1.1` and `8.8.8.8` (DNS over HTTPS), or the resolver you chose: `family.cloudflare-dns.com`, `dns.quad9.net` | When the network's own DNS takes over 0.6 seconds or fails. Public DNS then goes first for up to 10 minutes, or until you change networks; after that the network's own is tried first again. A resolver you chose always goes first | Settings → DNS server | automatic, if needed |
 | Block lists | `raw.githubusercontent.com` (HaGeZi, GPL-3.0; ads included) | Once when turned on, then weekly on Wi-Fi | Settings → Download block lists | **off** |
 | Update check | `api.github.com` | On opening the app and in the background, at most every 20 minutes. Also when you tap Check now or open What's new, even with the switch off | Settings → Check for updates | **off** |
 | Partners and reports | The server **you** enter or are invited to | Only once a server is set up | Partners tab | no server |

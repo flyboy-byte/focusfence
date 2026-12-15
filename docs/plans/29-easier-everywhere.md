@@ -81,8 +81,8 @@ Built as `dns/Connections` (the rows), `data/ConnectionLog` (one time per kind) 
 code opens a connection without recording it. Also: the report's web view no longer contacts Google (usage statistics and
 Safe Browsing off in the manifest), and the first update download says it skips any store's checks.
 
-**Open:** in Automatic, once public DNS answers first it is asked first until the network's own DNS beats it. The page and
-the screen say so. Whether to go back to the network's own sooner is the maintainer's call (it was tuned for reliability).
+Public DNS used to keep going first once it had answered first. It now holds that place for at most 10 minutes or until
+the network changes (`Upstreams.preferredKey`, D-053).
 
 ## E. Audit
 

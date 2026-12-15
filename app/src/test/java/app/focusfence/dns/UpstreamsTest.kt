@@ -33,6 +33,25 @@ class UpstreamsTest {
         assertEquals(Upstreams.PUBLIC_FALLBACK[1], order[1])
     }
 
+    /** One slow moment must not send every later lookup to public DNS. */
+    @Test
+    fun publicDnsGivesWayToTheNetworkAgain() {
+        val public = Upstreams.Preferred(Upstreams.PUBLIC_FALLBACK[0].key, sinceMs = 1_000, generation = 4)
+        val hold = Upstreams.PUBLIC_HOLD_MS
+        fun first(now: Long, gen: Long) =
+            Upstreams.order(Upstreams.DEFAULT, network, Upstreams.preferredKey(public, now, gen)).first()
+        assertEquals(Upstreams.PUBLIC_FALLBACK[0], first(1_000 + hold - 1, 4))
+        assertEquals(network.single(), first(1_000 + hold, 4))
+        assertEquals("another network", network.single(), first(2_000, 5))
+    }
+
+    @Test
+    fun theNetworksOwnServerStaysPreferred() {
+        val own = Upstreams.Preferred("udp:192.168.1.2:53", sinceMs = 0, generation = 1)
+        assertEquals(own.key, Upstreams.preferredKey(own, Long.MAX_VALUE / 2, 9))
+        assertEquals(null, Upstreams.preferredKey(null, 0, 0))
+    }
+
     @Test
     fun removedAndUnknownChoicesBecomeAutomatic() {
         for ((mode, preset) in listOf("CUSTOM" to null, "PRESET" to "google", "PRESET" to "cloudflare", "PRESET" to null, null to null, "junk" to "quad9")) {
