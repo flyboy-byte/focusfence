@@ -1,9 +1,11 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Partners and servers - Focus Fence</title><link rel="stylesheet" href="style.css"></head><body>
-<header><div class="bar"><a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>Focus Fence</a><nav><a href="index.html">Home</a><a href="setup.html">Set up</a><a href="server.html" aria-current="page">Partners and servers</a><a href="privacy.html">Privacy</a><a href="limits.html">Limits</a></nav></div></header>
-<main>
+<header><div class="bar"><a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>Focus Fence</a><nav><a href="setup.html">Set up</a><a href="server.html" aria-current="page">Partners</a><a href="privacy.html">Privacy</a><a href="limits.html">Limits</a></nav></div></header>
+<main class="read">
 <h1>Partners and servers</h1>
-<p class="lead">Partners are optional; the filter works without them. They connect through a small <strong>server</strong> that passes alerts along and stores your report encrypted, so it cannot read it. Find your case:</p>
-<table>
+<p class="lead">Partners are optional; the filter works without them. They connect through a small <strong>server</strong> that passes alerts along and stores your report encrypted, so it cannot read it.</p>
+<div class="toc"><a href="#run">Run your own</a><a href="#email">Email with Resend</a><a href="#help">If it fails</a></div>
+<h2>Which are you?</h2>
+<table class="stack">
 <tr><th>You are</th><th>What to do</th></tr>
 <tr><td>Asked to be someone's partner</td><td>Nothing to run. Open their link or scan their QR code. In the app: <strong>Partners</strong>, <strong>Join with a code</strong>.</td></tr>
 <tr><td>Using a friend's server</td><td>Ask them for a server message or an enrollment code, and paste it under <strong>Join with a code</strong>. Then add partners.</td></tr>
@@ -45,7 +47,7 @@ FF_ADMIN_EMAILS=you@example.com</code></pre></li>
 </ol>
 <p class="note">Rather use another mail account? Leave <code>RESEND_API_KEY</code> empty and fill in the <code>FF_SMTP_</code> settings in <code>.env</code> instead.</p>
 
-<h2>If it does not work</h2>
+<h2 id="help">If it does not work</h2>
 <ul>
 <li><strong>No <code>ok</code>:</strong> check that the domain points at the server and ports 80 and 443 are open, then run <code>docker compose logs</code>.</li>
 <li><strong>No email arrives:</strong> check the domain shows as verified in Resend and <code>FF_MAIL_FROM</code> is on it, then look at <code>docker compose logs</code>. With no email settings, messages are only printed there.</li>
