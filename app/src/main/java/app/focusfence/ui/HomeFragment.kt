@@ -153,6 +153,7 @@ class HomeFragment : Fragment() {
         refreshAttention()
         refreshStatusRows()
         refreshUpdateBanner()
+        askAboutUpdates()
         // Like Tokalot: every launch looks for a new version (then every 20 minutes) and shows it right here.
         app.focusfence.update.Updates.checkInBackground(requireContext(), opened = true) {
             activity?.runOnUiThread { refreshUpdateBanner() }
@@ -458,6 +459,16 @@ class HomeFragment : Fragment() {
             if (running) null else ({ requestVpn() }))
     }
 
+    private fun askAboutUpdates() {
+        val slot = _binding?.updateAskSlot ?: return
+        if (slot.childCount > 0 || !app.focusfence.update.Updates.shouldAsk(requireContext())) return
+        app.focusfence.update.UpdateAsk.show(slot) {
+            app.focusfence.update.Updates.checkInBackground(requireContext(), opened = true) {
+                activity?.runOnUiThread { refreshUpdateBanner() }
+            }
+        }
+    }
+
     private fun refreshUpdateBanner() {
         val b = _binding ?: return
         val context = requireContext()
@@ -469,9 +480,14 @@ class HomeFragment : Fragment() {
             android.text.format.Formatter.formatShortFileSize(context, offer.size)) else getString(R.string.update_whats_new)
         b.updateNotes.text = offer.notes.ifEmpty { getString(R.string.update_no_notes) }
         // 2.24: download, checks and Android's confirmation all start from here; progress shows in the banner.
-        b.updateButton.setOnClickListener { app.focusfence.update.Installer.start(context, offer) }
+        b.updateButton.setOnClickListener {
+            app.focusfence.update.Updates.resetIgnores(context)
+            app.focusfence.update.Installer.start(context, offer)
+        }
         b.updateDismiss.setOnClickListener {
-            app.focusfence.update.Updates.dismissBanner(context, offer.tag)
+            if (app.focusfence.update.Updates.dismissBanner(context, offer.tag)) {
+                android.widget.Toast.makeText(context, R.string.update_checks_off, android.widget.Toast.LENGTH_LONG).show()
+            }
             refreshUpdateBanner()
         }
         showInstall(app.focusfence.update.Installer.state)

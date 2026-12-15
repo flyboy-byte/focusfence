@@ -503,6 +503,11 @@ the Home banner; nothing downloads without a tap.
 Amended 2026-11-25: every launch checks, then at most every 20 minutes (maintainer's call). He opened 2.17 an hour after
 2.18 shipped and got nothing, because the last check was under 3 hours old.
 
+**Amended 2026-12-14:** automatic checks are off until the owner turns them on, with a sentence first saying the
+download comes from GitHub and skips any store's checks. Installs that used to check are asked once. Updates is the
+first group in Settings. Reason: F-Droid's opt-in rule (docs/plans/11-fdroid.md). With checks on, ignoring the banner for
+three versions slows checks to once a day; a fourth turns them off and says so. Updating starts the count again.
+
 ## D-030 — No downgrades in the app; a bad release is fixed by rolling forward
 
 **Date:** 2026-11-24 · **By:** @flyboy-byte · **Status:** accepted

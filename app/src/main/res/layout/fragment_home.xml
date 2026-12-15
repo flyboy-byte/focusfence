@@ -16,6 +16,11 @@
         android:paddingTop="8dp"
         android:paddingBottom="24dp">
 
+        <!-- Asked once on installs that used to check on their own (update/UpdateAsk). -->
+        <FrameLayout
+            android:id="@+id/updateAskSlot"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
         <!-- Update banner, like Tokalot's: shown when the daily check found a newer release, until dismissed. -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/updateCard"
@@ -74,14 +79,12 @@
                         android:layout_height="wrap_content"
                         android:text="@string/update_banner_action" />
 
-                    <ImageButton
+                    <Button
                         android:id="@+id/updateDismiss"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/update_banner_dismiss"
-                        android:src="@drawable/ic_close"
-                        app:tint="?attr/colorOnSurfaceVariant" />
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/update_banner_dismiss" />
                 </LinearLayout>
 
                 <!-- 2.24: the update happens here, not on another screen. -->

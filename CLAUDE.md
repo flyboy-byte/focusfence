@@ -292,7 +292,7 @@ request (`sync/Api`) and records its own server's `X-FF-Server-Protocol`/`X-FF-S
 
 ### Self-update (D-029, D-031)
 
-`update/Updates` checks `releases/latest` every time the app comes to the foreground (`FocusFenceApp` counts started activities; the VPN keeps the process alive, so neither process start nor `MainActivity.onCreate` means "opened") and otherwise at most every 20 minutes (Home, screen on, WorkManager backstop), remembers a newer offer for Home's banner and posts
+Automatic checks are off until turned on (`Updates.isEnabled`; installs that used to check are asked once, `update/UpdateAsk`; the banner's Ignore slows checks after 3 versions and turns them off at the 4th, `UpdateCheck.slowed`/`turnsOff`). When on, `update/Updates` checks `releases/latest` every time the app comes to the foreground (`FocusFenceApp` counts started activities; the VPN keeps the process alive, so neither process start nor `MainActivity.onCreate` means "opened") and otherwise at most every 20 minutes (Home, screen on, WorkManager backstop), remembers a newer offer for Home's banner and posts
 one notification per version. Since 2.24 the update happens in Home's banner (size, progress, errors, retry); the
 notification and Settings → Check now open Home. `update/Installer` (shared with the fallback `update/UpdateActivity`)
 downloads only on tap, checks source URL, package, version code and signing certificate, then hands the APK to

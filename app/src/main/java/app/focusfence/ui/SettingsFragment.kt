@@ -88,7 +88,24 @@ class SettingsFragment : Fragment() {
         b.rowUpdates.prefSummary.setText(R.string.settings_updates_summary)
         b.rowUpdates.prefSummary.visibility = View.VISIBLE
         b.rowUpdates.prefSwitch.isChecked = app.focusfence.update.Updates.isEnabled(ctx)
-        b.rowUpdates.prefSwitch.setOnCheckedChangeListener { _, on -> app.focusfence.update.Updates.setEnabled(requireContext(), on) }
+        b.rowUpdates.prefSwitch.setOnCheckedChangeListener { switch, on ->
+            val c = requireContext()
+            if (on == app.focusfence.update.Updates.isEnabled(c)) return@setOnCheckedChangeListener
+            if (!on) {
+                app.focusfence.update.Updates.setEnabled(c, false)
+                return@setOnCheckedChangeListener
+            }
+            switch.isChecked = false // stays off until the dialog is accepted
+            com.google.android.material.dialog.MaterialAlertDialogBuilder(c)
+                .setTitle(R.string.update_ask_title)
+                .setMessage(R.string.update_ask_body)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.update_ask_yes) { _, _ ->
+                    app.focusfence.update.Updates.setEnabled(c, true)
+                    switch.isChecked = true
+                }
+                .show()
+        }
         row(b.rowCheckNow, R.string.update_check_now, null) { checkForUpdate() }
         b.rowCheckNow.prefChevron.visibility = View.GONE
         row(b.rowWhatsNew, R.string.whats_new_title, null) { open(app.focusfence.update.WhatsNewActivity::class.java) }

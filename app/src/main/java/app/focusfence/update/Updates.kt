@@ -26,14 +26,17 @@ import java.util.concurrent.TimeUnit
  * most every 20 minutes otherwise: when the screen comes on (the VPN service is always running), and from a WorkManager backstop.
  * If it's newer, Home shows a banner and one notification goes out per version. Timing copied from Tokalot after
  * 2.16 sat unnoticed: a once-a-day background job alone wasn't enough. Nothing downloads until the owner taps it ([UpdateActivity]), and Android's own install
- * screen still asks. On by default with a Settings switch: it is the one request the app makes that the owner didn't
- * set up, and GitHub sees the phone's IP.
+ * screen still asks. Automatic checks are off until the owner turns them on (2026-12-14): GitHub sees the phone's IP, the
+ * download skips any app store's checks, and F-Droid requires opt-in (docs/plans/11-fdroid.md).
  *
  * Own prefs file: nothing in the VPN or accessibility listeners depends on it.
  */
 object Updates {
     private const val PREFS = "focusfence_update"
     private const val KEY_ENABLED = "enabled"
+    private const val KEY_ASK = "ask_once"
+    private const val KEY_IGNORES = "ignores"
+    private const val KEY_IGNORED_TAG = "ignored_tag"
     private const val KEY_LAST_CHECK = "last_check"
     private const val KEY_NOTIFIED_TAG = "notified_tag"
     private const val KEY_OFFER = "offer"
@@ -64,7 +67,7 @@ object Updates {
         val app = c.applicationContext
         val now = System.currentTimeMillis()
         if (!isEnabled(app)) return
-        val launch = opened && !launchChecked
+        val launch = opened && !launchChecked && !UpdateCheck.slowed(ignores(app))
         if (!launch && (!isDue(app) || now - lastAttempt < RETRY_MS)) return
         if (!running.compareAndSet(false, true)) return
         if (opened) launchChecked = true
@@ -98,14 +101,26 @@ object Updates {
         .onFailure { EventLog.errorOnce("update", "check", "${it.javaClass.simpleName}: ${it.message}") }
         .getOrNull()
 
-    fun isEnabled(c: Context): Boolean = prefs(c).getBoolean(KEY_ENABLED, true)
+    fun isEnabled(c: Context): Boolean = prefs(c).getBoolean(KEY_ENABLED, false)
 
     fun setEnabled(c: Context, on: Boolean) {
-        prefs(c).edit().putBoolean(KEY_ENABLED, on).apply()
+        prefs(c).edit().putBoolean(KEY_ENABLED, on).apply { if (!on) remove(KEY_OFFER) }.remove(KEY_IGNORES).apply()
         schedule(c)
     }
 
+    /** An install that used to check on its own and never chose: ask it once ([setEnabled] is the answer). */
+    fun shouldAsk(c: Context): Boolean = prefs(c).getBoolean(KEY_ASK, false) && !prefs(c).contains(KEY_ENABLED)
+
+    /** Decided at the first start of a version with opt-in checks, before Check now can record a check. */
+    private fun decideAsk(c: Context) {
+        val p = prefs(c)
+        if (p.contains(KEY_ASK)) return
+        val ask = UpdateCheck.askOnce(p.contains(KEY_ENABLED), p.getLong(KEY_LAST_CHECK, 0) > 0)
+        p.edit().putBoolean(KEY_ASK, ask).apply { if (ask) remove(KEY_OFFER) }.apply()
+    }
+
     fun schedule(c: Context) {
+        decideAsk(c)
         val wm = WorkManager.getInstance(c)
         if (!isEnabled(c)) {
             wm.cancelUniqueWork(WORK)
@@ -160,15 +175,25 @@ object Updates {
 
     /** The newer version found by the last check, unless the owner dismissed its banner or already has it. */
     fun pendingOffer(c: Context): UpdateCheck.Offer? {
-        if (!isEnabled(c)) return null
         val o = prefs(c).getString(KEY_OFFER, null)?.let { runCatching { fromJson(it) }.getOrNull() } ?: return null
         if (app.focusfence.dns.Digest.compareVersions(o.version, installedVersion(c)) <= 0) return null
         if (prefs(c).getString(KEY_DISMISSED_TAG, null) == o.tag) return null
         return o
     }
 
-    fun dismissBanner(c: Context, tag: String) {
-        prefs(c).edit().putString(KEY_DISMISSED_TAG, tag).apply()
+    /**
+     * The banner's Ignore: hides it until the next version. With automatic checks on, each ignored version counts
+     * ([UpdateCheck.slowed], [UpdateCheck.turnsOff]). True when this one turned the checks off.
+     */
+    fun dismissBanner(c: Context, tag: String): Boolean {
+        val p = prefs(c)
+        p.edit().putString(KEY_DISMISSED_TAG, tag).apply()
+        if (!isEnabled(c) || p.getString(KEY_IGNORED_TAG, null) == tag) return false
+        val n = ignores(c) + 1
+        p.edit().putString(KEY_IGNORED_TAG, tag).putInt(KEY_IGNORES, n).apply()
+        if (!UpdateCheck.turnsOff(n)) return false
+        setEnabled(c, false)
+        return true
     }
 
     /** Asked for the update (notification, Check now): show the banner again even if it was dismissed. */
@@ -202,7 +227,15 @@ object Updates {
         )
     }
 
-    fun isDue(c: Context): Boolean = UpdateCheck.isDue(prefs(c).getLong(KEY_LAST_CHECK, 0), System.currentTimeMillis())
+    fun isDue(c: Context): Boolean =
+        UpdateCheck.isDue(prefs(c).getLong(KEY_LAST_CHECK, 0), System.currentTimeMillis(), ignores(c))
+
+    private fun ignores(c: Context): Int = prefs(c).getInt(KEY_IGNORES, 0)
+
+    /** An update was taken: start the count of ignored ones again. */
+    fun resetIgnores(c: Context) {
+        prefs(c).edit().remove(KEY_IGNORES).apply()
+    }
 
     /** One notification per new version, so a dismissed one doesn't come back every day. */
     fun notifyOnce(c: Context, offer: UpdateCheck.Offer) {
