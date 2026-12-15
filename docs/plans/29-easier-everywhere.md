@@ -1,4 +1,4 @@
-# Plan 29: easier to set up, use, trust and audit (A, B and C built 2026-12-15, unreleased; D to F not built)
+# Plan 29: easier to set up, use, trust and audit (A, B and C released in 4.5.0, 2026-12-15; D to F next)
 
 **Decided (maintainer, 2026-12-15):** items 1 to 5, including one ad blocker (HaGeZi stays, StevenBlack goes), and a
 much better partner-only screen. Store screenshots and public detection evidence are out. **Proposed** marks a default the
@@ -97,11 +97,11 @@ downloads are off asks for them.
 | ~~A partner screen~~ | done 2026-12-15 | `main` |
 | ~~B set up~~ | done 2026-12-15 | `main` |
 | ~~C use~~ | done 2026-12-15 | `main` |
-| D connections | about 45 min | `main` |
-| E audit pages and server pass | about 1.5 h | `main`; server fixes by PR |
-| F verify | about 20 min plus CI | PR |
+| D connections | about 20 min | `main` |
+| E audit pages and server pass | about 45 min | `main`; server fixes by PR |
+| F verify | about 15 min plus CI | PR |
 
-**Proposed:** release after C (partner screen, setup, one ad blocker), then D to F as the next one.
+A to C went out in 4.5.0. **Next release:** D to F. After that: plan 28, then F-Droid (its age rule passes 2027-01-23).
 
 ## Not in this plan
 

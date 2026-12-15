@@ -1,6 +1,7 @@
 # Plan 28: after 4.3 (scoped 2026-12-14, not built)
 
-Order: F-Droid ([plan 11](11-fdroid.md)), then partners on a new phone, then the longer wait. **Decided** marks the
+Order (2026-12-15): after [plan 29](29-easier-everywhere.md) D to F, partners on a new phone, then the longer wait, then
+F-Droid ([plan 11](11-fdroid.md)). **Decided** marks the
 maintainer's picks. **Proposed** marks a default the maintainer hasn't chosen.
 
 ## 1. F-Droid

@@ -1,4 +1,4 @@
-# Handoff (2026-12-14): 4.4.0 released (server 2.9.0)
+# Handoff (2026-12-15): 4.5.0 released (server 2.9.0)
 
 Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 
@@ -6,8 +6,9 @@ Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 
 | | |
 |---|---|
-| Live | app `v4.4.0-accountable` (code 79, `com.flyboybyte.focusfence`), `server-v2.9.0` (protocol 3; level 2 apps still served) |
-| Unreleased | New partner screen ([plan 29](plans/29-easier-everywhere.md) A): one card for whoever comes first, a page per person, replies, one-page join. Setup ends on "Protected" with optional extras, "Check it works" there and on Home, plain permission explanations (B). One ad blocker, the "Ads, trackers & malware" list (C, D-051); Settings → Updates and downloads; the Guide rewritten to match the screens. Terminal, 8-bit and 80s neon themes removed (D-052). Built-in adult and bypass lists; every list download behind Settings → Download block lists (off by default); [`network.md`](network.md) lists every connection, `NetworkContactsTest` keeps it complete. Existing installs that had lists downloading must turn it on again for the extra lists to refresh, unless the old ad switch was on. |
+| Live | app `v4.5.0-accountable` (code 80, `com.flyboybyte.focusfence`), `server-v2.9.0` (protocol 3; level 2 apps still served) |
+| Unreleased | nothing |
+| 4.5.0 | [notes](releases/4.5.0.md): new partner screen, setup ends on "Protected", Check it works, core lists built in and list downloads off by default, one ad blocker (D-051), three themes removed (D-052) |
 | 4.4.0 | [notes](releases/4.4.0.md): opt-in update checks, calmer first look, new site |
 | 4.3.2 | [notes](releases/4.3.2.md): partner screen fix, Settings switch for it |
 | 4.3.1 | [notes](releases/4.3.1.md): owner's screenshot ranges and VPN protect, no wait to clear logs or ease a goal |
@@ -28,13 +29,17 @@ about it, or prefers. No times, apps, page descriptions or alert counts from an 
 
 ## Next
 
-Scoped in [plan 28](plans/28-next-directions.md), in this order. No app code yet.
+In this order (maintainer, 2026-12-15). The next release is 1 to 3.
 
-0. **Next: [plan 29](plans/29-easier-everywhere.md)**, easier to set up, use, trust and audit. A (partner screen), B (set up) and C (use) are on `main`; D (a Connections screen) is next, or a release first.
-1. **F-Droid** ([playbook](fdroid.md); on hold, maintainer 2026-12-14). Licence agreed (D-050); opt-in updates are on `main`. First: the
-   dependency-metadata signing block, then the age rule.
-2. **Keep partners on a new phone.** Decided: a partner can approve a lost phone's move with a code; groups move.
-3. **A longer wait.** Decided: no lockdown. Proposed: 10 minutes, 30 minutes or 1 hour.
+1. **Connections screen** ([plan 29](plans/29-easier-everywhere.md) D): every row of `network.md`, on or off, and when it
+   last happened.
+2. **Audit pages and a server pass** (plan 29 E): `docs/audit.md`, `docs/threat-model.md`, a row per permission. Server
+   fixes go by PR.
+3. **Verify a release** (plan 29 F, PR): the dependency-metadata signing block off, a SHA-256 file per release,
+   `fdroid scanner` in the release check, steps on the site.
+4. **Keep partners on a new phone** ([plan 28](plans/28-next-directions.md)). Decided: a partner can approve a lost
+   phone's move with a code; groups move. Then **a longer wait**: no lockdown; proposed 10 minutes, 30 minutes or 1 hour.
+5. **F-Droid** ([playbook](fdroid.md); on hold). Item 3 clears its first blocker; the age rule passes 2027-01-23.
 
 Still open from before: a partner opening a report from a restored copy, and further audits.
 

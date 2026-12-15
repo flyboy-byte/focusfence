@@ -1,6 +1,6 @@
 # Every network connection Focus Fence can make
 
-**Last checked 2026-12-15 against 4.4.0 plus the changes on `main` since.** With no partner server set up and every
+**Last checked 2026-12-15 against 4.5.0.** With no partner server set up and every
 switch left alone, the app opens **no connection of its own**: it only passes your phone's DNS lookups on to your
 network's DNS server, as the phone would have done anyway. `NetworkContactsTest` fails if the code names a host this page
 doesn't, so the table can't quietly go stale.

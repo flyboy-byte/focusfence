@@ -2,14 +2,14 @@
 
 > **What comes next:** [`docs/HANDOFF.md`](docs/HANDOFF.md). Plans: [`docs/plans/`](docs/plans); docs index: [`docs/README.md`](docs/README.md).
 
-> **Where it stands (2026-12-14): app 4.4.0 (code 79, ID `com.flyboybyte.focusfence`) and server 2.9.0 (protocol 3) are released.** Per-release detail: [`docs/releases/`](docs/releases) and [`CHANGELOG.md`](CHANGELOG.md).
-> **Next:** F-Droid ([plan 11](docs/plans/11-fdroid.md)), then keeping partners on a new phone, then a longer wait
-> ([plan 28](docs/plans/28-next-directions.md)).
+> **Where it stands (2026-12-15): app 4.5.0 (code 80, ID `com.flyboybyte.focusfence`) and server 2.9.0 (protocol 3) are released.** Per-release detail: [`docs/releases/`](docs/releases) and [`CHANGELOG.md`](CHANGELOG.md).
+> **Next:** [plan 29](docs/plans/29-easier-everywhere.md) D to F (connections screen, audit pages, verifying releases), then keeping
+> partners on a new phone and a longer wait ([plan 28](docs/plans/28-next-directions.md)), then F-Droid ([plan 11](docs/plans/11-fdroid.md)).
 
 > Screenshots: a clear image never leaves the phone. A flagged shot goes to partners as a **tiny** (≤ 48 px)
 > thumbnail after a 10-minute note window (D-037, D-038); the owner can also send one.
 
-_Last updated: 2026-12-14. Update a row in the same commit as a change that moves it, and the latest release in
+_Last updated: 2026-12-15. Update a row in the same commit as a change that moves it, and the latest release in
 the release commit. It is the single place to answer "where are we?": keep it honest, short, and dated._
 
 ## In one paragraph
@@ -32,7 +32,7 @@ strict mode passes its tests but hasn't been field-tested. The repo went public 
 | App id | `com.flyboybyte.focusfence` ("Focus Fence") from 4.0.0 (D-048). 3.8.0 and earlier were `app.focusfence.accountable`; the new ID is a new install. Installs alongside the original `app.focusfence` |
 | Signing cert SHA-256 | `2ca769a523a0cf41bcba67abadc71c5abe5daddfeb130665f853c84476098671` |
 | Tests | about 430 app JVM unit tests, 5 Android integration tests (emulator job in CI), about 95 server tests, plus report-page (node) and log-tool (python) tests; CI runs them on every push to `main` and every PR |
-| Latest release | `v4.4.0-accountable` (2026-12-14, code 79), [notes](docs/releases/4.4.0.md); server `server-v2.9.0` (protocol 3). Earlier: [`CHANGELOG.md`](CHANGELOG.md). |
+| Latest release | `v4.5.0-accountable` (2026-12-15, code 80), [notes](docs/releases/4.5.0.md); server `server-v2.9.0` (protocol 3). Earlier: [`CHANGELOG.md`](CHANGELOG.md). |
 
 ## Marks
 
