@@ -30,7 +30,8 @@ about it, or prefers. No times, apps, page descriptions or alert counts from an 
 
 ## Next
 
-In this order (maintainer, 2026-12-15). [Plan 29](plans/29-easier-everywhere.md) is done and released.
+In this order (maintainer, 2026-12-15). [Plan 29](plans/29-easier-everywhere.md) is done and released. [Plan 30](plans/30-pause-blocking.md) (pause blocking for
+10 minutes) is scoped and comes after the new-phone move.
 
 1. **Keep partners on a new phone** ([plan 28](plans/28-next-directions.md)). Decided: a partner can approve a lost
    phone's move with a code; groups move. Then **a longer wait**: no lockdown; proposed 10 minutes, 30 minutes or 1 hour.
