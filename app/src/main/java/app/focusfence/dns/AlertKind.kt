@@ -9,9 +9,9 @@ enum class AlertKind {
     OFF, SILENT, GOOD, LOOK, INFO;
 
     companion object {
-        private val OFF_RE = Regex("^(Website filter stopped|Website filter is still off|Filter turned off|Filter VPN revoked|Filter failed to start|vpn changed: running → stopped)")
+        private val OFF_RE = Regex("^(Website filter stopped|Website filter is still off|New phone: website filter off|Filter turned off|Filter VPN revoked|Filter failed to start|vpn changed: running → stopped)")
         private val SILENT_RE = Regex("^The phone hasn't checked in")
-        private val GOOD_RE = Regex("^(Website filter running again|The phone is checking in again|vpn changed: stopped → running|Strict mode turned on|Uninstall protection turned on|A new goal was set|A goal was made harder|A goal reached \\d+ (days?|weeks?) in a row)|: (off|Report) → (on|Block)$")
+        private val GOOD_RE = Regex("^(Website filter running again|New phone: website filter on|The phone is checking in again|vpn changed: stopped → running|Strict mode turned on|Uninstall protection turned on|A new goal was set|A goal was made harder|A goal reached \\d+ (days?|weeks?) in a row)|: (off|Report) → (on|Block)$")
         private val NETWORK_RE = Regex("^Filter problem: (degraded|upstream_down)$")
         private val INFO_RE = Regex("^(A new partner|A partner added|App updated|Possibly suggestive|A picture the checks|A flagged picture couldn|A risky screen couldn|Screen checks couldn|A screenshot was queued|A queued screenshot|The phone's owner asks|.* (approved:|said no to:)|.* stopped being an accountability partner)")
         /** Lines the report page names as worth a look before it reads the "info" ones. */

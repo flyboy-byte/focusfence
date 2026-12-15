@@ -120,7 +120,7 @@ class Store(private val root: File) {
     @Serializable
     data class Device(
         val id: String,
-        val publicKeySpki: String,
+        var publicKeySpki: String,
         var expectedNextSeq: Long = 1,
         var lastHash: String = "GENESIS",
         var lastSeenMs: Long = 0,
@@ -161,7 +161,15 @@ class Store(private val root: File) {
         var alertCursor: Long = 0,
         var alertFingerprint: String = "",
         var stagedAlertMail: List<Outbox.MailJob> = emptyList(),
+        /** Plan 28: phones this one replaced, newest last, only so they can be told. */
+        var movedFrom: List<MovedKey> = emptyList(),
+        /** How often the phone changed. In mail ids, because a new phone's log numbers start again. */
+        var moves: Int = 0,
     )
+
+    /** A replaced phone's key, which phone took over ([label]), and the partner who approved it (empty: the phone itself). */
+    @Serializable
+    data class MovedKey(val publicKeySpki: String, val label: String, val by: String, val t: Long)
 
     /** [state] as stored; [app.focusfence.dns.UnlockAsk.state] adds "lapsed". [by] is the answering partner's name. */
     @Serializable
@@ -370,6 +378,44 @@ class Store(private val root: File) {
     }
 
     /**
+     * Plan 28: the phone [id] is now the one holding [newSpki]. One write. Partners, groups, reports and the alert feed stay.
+     * What counted the old phone's log starts again: the alert cursor only rises, so left alone it would take the new
+     * phone's first alerts for old ones and drop them.
+     */
+    fun replaceKey(id: String, newSpki: String, label: String, by: String, now: Long): Device? = updateDevice(id) { d ->
+        if (d.publicKeySpki != newSpki) {
+            d.movedFrom = (d.movedFrom + MovedKey(d.publicKeySpki, label, by, now)).takeLast(MOVED_KEEP)
+            d.publicKeySpki = newSpki
+            d.moves++
+            d.expectedNextSeq = 1
+            d.lastHash = "GENESIS"
+            d.alertCursor = 0
+            d.alertFingerprint = ""
+            d.unlockRequest = null
+            d.invites = emptyList()
+            d.lastSeenMs = now
+            d.staleAlerted = false
+        }
+        d
+    }
+
+    /**
+     * Plan 28: a lost phone stops reading its groups' reports, and the new one is asked for a key for each
+     * ([Groups.pending]). The pair gets a new link, and the member's phone a new report key.
+     */
+    fun resetGroupReaders(id: String) {
+        for (seen in allDevices()) {
+            if (seen.partners.none { it.memberDeviceId == id && it.groupIds.isNotEmpty() }) continue
+            updateDevice(seen.id) { d ->
+                d.partners = d.partners.map { p ->
+                    if (p.memberDeviceId == id && p.groupIds.isNotEmpty()) p.copy(token = newToken(), devices = emptyList()) else p
+                }
+                d.rotateKey = true
+            }
+        }
+    }
+
+    /**
      * D-023: activity records are never written. An older app still uploading batches only advances the cursor here;
      * its records are checked for alerts in memory and dropped.
      */
@@ -483,6 +529,7 @@ class Store(private val root: File) {
         const val REPORTS_MAX_AGE_MS = 9L * 24 * 3_600_000
         const val REPORT_MAX_CHARS = 64 * 1024
         val SAFE_ID = Regex("^[A-Za-z0-9_-]{1,80}$")
+        const val MOVED_KEEP = 5
         const val KIND_APP = "app"
         const val KIND_WEB = "web"
         /** Plan 13: a partner's devices, phones and browsers together. */

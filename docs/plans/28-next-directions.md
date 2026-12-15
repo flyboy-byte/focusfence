@@ -9,8 +9,9 @@ See plan 11's 2026-12-14 section.
 
 ## 2. Keep partners on a new phone (two PRs, server release first)
 
-**Rewritten 2026-12-15 after reading the code; not built.** **Decided** (maintainer): with the old phone lost, a partner can
-approve the move by entering a code shown on the new phone, and groups move. Everything else here is **proposed (Claude)**.
+**Decided** (maintainer): with the old phone lost, a partner can
+approve the move by entering a code shown on the new phone, and groups move. The rest
+was proposed by Claude and accepted as suggested (2026-12-15, D-054). **Server part built, unreleased; app part next.**
 
 ### The idea: keep the id, change the key
 

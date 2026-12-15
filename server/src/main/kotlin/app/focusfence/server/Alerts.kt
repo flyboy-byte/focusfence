@@ -95,7 +95,7 @@ class Alerts(private val store: Store, private val notifier: Notifier, private v
                     partner.held = (partner.held + routed[AlertPrefs.Route.HOLD].orEmpty()).takeLast(HELD_KEEP)
                     val immediate = routed[AlertPrefs.Route.NOW].orEmpty()
                     if (immediate.isEmpty()) null else mailJob(device.id, partner, "protection changed", immediate, "alert",
-                        id = "alert:${device.id}:${batch.cursorAfter}:${partner.id}")
+                        id = "alert:${device.id}:${if (device.moves > 0) "m${device.moves}:" else ""}${batch.cursorAfter}:${partner.id}")
                 }
             }
             device.alertCursor = batch.cursorAfter
