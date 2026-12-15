@@ -321,8 +321,26 @@ class DnsVpnService : VpnService() {
     @Volatile
     private var underlying = Underlying(null, emptyList(), checkedAt = 0L, generation = -1L)
 
+    /** Plan 30: when the pause ends (boot clock) and the boot it belongs to; 0 for none. */
+    @Volatile private var pauseUntil = 0L
+    @Volatile private var pauseBoot = -1L
+
+    private fun paused() = pauseUntil > 0 && app.focusfence.dns.Pause.running(pauseUntil, pauseBoot, SystemClock.elapsedRealtime(), app.focusfence.data.PauseStore.boot(this))
+
+    private val pauseEnd = Runnable { if (app.focusfence.data.PauseStore.endIfOver(this)) app.focusfence.UiUtil.restartVpnIfRunning(this) }
+
+    private fun loadPause() {
+        pauseUntil = app.focusfence.data.PauseStore.until(this)
+        pauseBoot = app.focusfence.data.PauseStore.savedBoot(this)
+        val main = Handler(Looper.getMainLooper())
+        main.removeCallbacks(pauseEnd)
+        // When it runs out nothing else is watching the clock: blocking comes back by itself.
+        if (paused()) main.postDelayed(pauseEnd, (pauseUntil - SystemClock.elapsedRealtime()).coerceAtLeast(0) + 200)
+    }
+
     private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         when (key) {
+            app.focusfence.data.PauseStore.KEY_REV -> loadPause()
             BlocklistStore.KEY_RULES -> {
                 rules = BlocklistStore.rulesByDomain(this)
                 preloadBudgetUsage()
@@ -443,6 +461,8 @@ class DnsVpnService : VpnService() {
         noticeHighRisk = BlockScreenSettings.noticeHighRisk(this)
         partnerRepeated = BlockScreenSettings.partnerRepeated(this)
         rules = BlocklistStore.rulesByDomain(this)
+        app.focusfence.data.PauseStore.endIfOver(this) // one left from before a restart
+        loadPause()
         preloadBudgetUsage()
         reloadCategoriesAsync()
         allowlist = AllowlistStore.get(this)
@@ -634,8 +654,22 @@ class DnsVpnService : VpnService() {
         val question = Dns.parseQuestion(udp.packet, udp.payloadOffset, udp.payloadLength)
         if (question == null) Monitor.perf.count("q_unparsed")
         if (question != null) {
-            val decision = decide(question.qname)
-            if (decision.blocks) {
+            val raw = decide(question.qname)
+            // Plan 30: while paused, what would block is let through and logged (guards stay: see Pause.opens).
+            val opened = app.focusfence.dns.Pause.opens(raw, paused())
+            val decision = if (opened) app.focusfence.dns.Pause.effective(raw) else raw
+            if (opened) {
+                Monitor.perf.count("paused_open")
+                EventLog.activity(
+                    LogEvents.dns(
+                        System.currentTimeMillis(), question.qname, question.qtype,
+                        LogEvents.DECISION_ALLOWED, raw.reason, raw.rule, raw.categories, paused = true,
+                    )
+                )
+                val category = BlockTriage.highRisk(raw.categories)
+                val site = category?.let { BlockTriage.frontDoorSite(question.qname) }
+                if (category != null && site != null && powerManager.isInteractive) app.focusfence.BlockedNotice.onPausedOpen(this, site, category)
+            } else if (decision.blocks) {
                 Monitor.perf.count("blk_" + decision.reason)
                 EventLog.activity(
                     LogEvents.dns(

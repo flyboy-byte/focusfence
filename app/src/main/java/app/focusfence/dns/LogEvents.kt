@@ -82,6 +82,8 @@ object LogEvents {
         categories: List<String> = emptyList(),
         /** Requesting app, when known (Device Owner network logs only). */
         pkg: String? = null,
+        /** Plan 30: blocking was paused, so [reason] says what would have blocked it and it was let through. */
+        paused: Boolean = false,
     ): Map<String, Any?> = linkedMapOf<String, Any?>(
         "t" to t, "type" to TYPE_DNS, "host" to host, "qtype" to qtypeName(qtype),
         "decision" to decision,
@@ -89,6 +91,7 @@ object LogEvents {
         if (reason != null) put("reason", reason)
         if (categories.isNotEmpty()) put("cat", categories.joinToString(","))
         if (pkg != null) put("pkg", pkg)
+        if (paused) put("paused", true)
         if (rule != null) {
             put("rule", rule.domain)
             put("mode", ruleMode(rule))

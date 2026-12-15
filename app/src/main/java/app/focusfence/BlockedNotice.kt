@@ -58,6 +58,34 @@ object BlockedNotice {
         main.post { show(app, domain, category) }
     }
 
+    /** Plan 30: one risky site per 5 minutes while paused. */
+    private val pausedCooldown = BlockScreen.Cooldown(5 * 60_000L)
+
+    /**
+     * A risky site's front door was looked up while blocking was paused. The address bar must show it (browsers look names
+     * up while you type); without the accessibility service nothing can tell, so the lookup itself is what partners hear,
+     * worded "looked up".
+     */
+    fun onPausedOpen(context: Context, site: String, category: String) {
+        if (!pausedCooldown.accept(site, SystemClock.elapsedRealtime())) return
+        val ctx = context.applicationContext
+        if (UrlFilterService.onPausedOpen(ctx, site, category)) return
+        main.post { app.focusfence.data.PauseStore.noteOpened(ctx, category, "looked_up") }
+    }
+
+    /** The pause ended: the owner hears how it went. */
+    fun showPauseOver(context: Context, flagged: Int) {
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, context.getString(R.string.block_screen_channel), NotificationManager.IMPORTANCE_LOW))
+        runCatching {
+            nm.notify(NOTIFICATION_ID + 1, NotificationCompat.Builder(context, CHANNEL)
+                .setSmallIcon(R.drawable.ic_shield)
+                .setContentTitle(context.getString(R.string.pause_over_title))
+                .setContentText(context.getString(if (flagged == 0) R.string.pause_over_clean else R.string.pause_over_flagged, flagged))
+                .setAutoCancel(true).setTimeoutAfter(10 * 60_000L).build())
+        }
+    }
+
     /** The address bar confirmed a high-risk site was opened. Tells partners if it keeps happening. */
     fun onConfirmedHighRisk(context: Context, site: String, category: String) {
         val now = System.currentTimeMillis()

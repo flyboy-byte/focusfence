@@ -31,6 +31,7 @@ import app.focusfence.dns.GuardPolicy
 import app.focusfence.MainActivity
 import app.focusfence.R
 import app.focusfence.UiUtil
+import app.focusfence.data.PauseStore
 import app.focusfence.data.BlockedAppsStore
 import app.focusfence.data.BlocklistStore
 import app.focusfence.data.StrictStore
@@ -183,10 +184,12 @@ class HomeFragment : Fragment() {
         val overall = Health.overall(context)
         val problem = overall == HomeStatus.Overall.FILTER_PROBLEM
         val broken = overall == HomeStatus.Overall.CHECKS_BROKEN
+        val paused = overall == HomeStatus.Overall.PAUSED
         val good = overall == HomeStatus.Overall.PROTECTED
         b.heroTitle.setText(
             when (overall) {
                 HomeStatus.Overall.PROTECTED -> R.string.hero_on
+                HomeStatus.Overall.PAUSED -> R.string.hero_paused
                 HomeStatus.Overall.CHECKS_BROKEN -> R.string.hero_checks
                 HomeStatus.Overall.FILTER_PROBLEM -> R.string.hero_problem
                 HomeStatus.Overall.OFF -> R.string.hero_off
@@ -195,6 +198,7 @@ class HomeFragment : Fragment() {
         b.statusText.text = when {
             !running -> getString(R.string.status_inactive)
             problem -> getString(R.string.home_hero_problem_sub)
+            paused -> getString(R.string.home_hero_paused_sub)
             broken -> getString(R.string.hero_checks_sub)
             StrictStore.state(context) is StrictLock.State.Off -> getString(R.string.home_hero_on_sub)
             else -> getString(R.string.home_hero_on_strict_sub)
@@ -204,23 +208,23 @@ class HomeFragment : Fragment() {
         // Three looks: working (primary), needs you (tertiary), off or failing (error).
         val container = when {
             good -> StatusColors.goodContainer(v)
-            broken -> attr(com.google.android.material.R.attr.colorTertiaryContainer)
+            broken || paused -> attr(com.google.android.material.R.attr.colorTertiaryContainer)
             else -> attr(com.google.android.material.R.attr.colorErrorContainer)
         }
         val onContainer = when {
             good -> StatusColors.onGoodContainer(v)
-            broken -> attr(com.google.android.material.R.attr.colorOnTertiaryContainer)
+            broken || paused -> attr(com.google.android.material.R.attr.colorOnTertiaryContainer)
             else -> attr(com.google.android.material.R.attr.colorOnErrorContainer)
         }
         val muted = if (good) StatusColors.goodContainerMuted(v) else onContainer
         val accent = when {
             good -> attr(androidx.appcompat.R.attr.colorPrimary)
-            broken -> attr(com.google.android.material.R.attr.colorTertiary)
+            broken || paused -> attr(com.google.android.material.R.attr.colorTertiary)
             else -> attr(androidx.appcompat.R.attr.colorError)
         }
         val onAccent = when {
             good -> attr(com.google.android.material.R.attr.colorOnPrimary)
-            broken -> attr(com.google.android.material.R.attr.colorOnTertiary)
+            broken || paused -> attr(com.google.android.material.R.attr.colorOnTertiary)
             else -> attr(com.google.android.material.R.attr.colorOnError)
         }
         b.vpnSwitchLabel.setTextColor(onContainer)
@@ -232,6 +236,7 @@ class HomeFragment : Fragment() {
         b.heroIconBg.background.mutate().setTint(accent)
         b.heroIcon.setColorFilter(onAccent)
 
+        refreshPause(b, context, running)
         b.heroCheck.visibility = if (running) View.VISIBLE else View.GONE
         b.heroCheck.setTextColor(onContainer)
         b.heroDetail.visibility = if (running) View.VISIBLE else View.GONE
@@ -250,6 +255,37 @@ class HomeFragment : Fragment() {
             }
             b.heroDetail.setTextColor(muted)
         }
+    }
+
+    /** Plan 30: the pause bar. Ticks once a second with the rest of Home, which is also what ends a pause that ran out. */
+    private fun refreshPause(b: FragmentHomeBinding, context: Context, running: Boolean) {
+        b.pauseButton.visibility = if (running) View.VISIBLE else View.GONE
+        if (!running) return
+        if (PauseStore.endIfOver(context)) UiUtil.restartVpnIfRunning(context)
+        val left = PauseStore.remainingMs(context)
+        if (left > 0) {
+            b.pauseButton.text = getString(R.string.pause_bar_running, String.format(java.util.Locale.US, "%d:%02d", left / 60_000, left / 1000 % 60))
+            b.pauseButton.setOnClickListener {
+                if (PauseStore.end(context, early = true)) UiUtil.restartVpnIfRunning(context)
+                refreshState()
+            }
+        } else {
+            b.pauseButton.setText(R.string.pause_bar_start)
+            b.pauseButton.setOnClickListener { askToPause(context) }
+        }
+    }
+
+    private fun askToPause(context: Context) {
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.pause_confirm_title)
+            .setMessage(R.string.pause_confirm_body)
+            .setPositiveButton(R.string.pause_confirm_yes) { _, _ ->
+                val go = { PauseStore.start(context); UiUtil.restartVpnIfRunning(context); refreshState() }
+                // Two in any 24 hours start at once; after that strict mode's wait applies.
+                if (PauseStore.freeLeft(context) > 0) go() else UiUtil.guard(context, app.focusfence.dns.GuardPolicy.Action.PAUSE_BLOCKING) { go() }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     /** Whether partners could be watching: the phone is on a server (who they are is the server's list). */

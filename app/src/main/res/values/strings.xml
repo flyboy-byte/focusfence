@@ -1137,4 +1137,15 @@
     <string name="mv_stop_yes">Stop it</string>
     <string name="mv_stop_no">It\'s me</string>
     <string name="mv_stop_done">Stopped. Your partners are told.</string>
+    <!-- Pause blocking (plan 30) -->
+    <string name="hero_paused">Blocking paused</string>
+    <string name="home_hero_paused_sub">Everything opens for now. Screen checks and the log keep going.</string>
+    <string name="pause_bar_start">Pause blocking for 10 minutes</string>
+    <string name="pause_bar_running">Blocking paused · %1$s left · tap to end</string>
+    <string name="pause_confirm_title">Pause blocking for 10 minutes?</string>
+    <string name="pause_confirm_body">Everything opens, including sites you blocked yourself. The filter keeps running and logging, and screen checks keep going. Your partners are told only if something risky opens. A page that was blocked a moment ago may need a refresh. Blocking comes back by itself.</string>
+    <string name="pause_confirm_yes">Pause</string>
+    <string name="pause_over_title">Blocking is back on</string>
+    <string name="pause_over_clean">Nothing was flagged.</string>
+    <string name="pause_over_flagged">%1$d flagged. Your partners were told.</string>
 </resources>

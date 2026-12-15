@@ -38,7 +38,9 @@ object GuardPolicy {
         /** Leave the server or move to another one: partners there stop hearing from this phone (journey 3). */
         LEAVE_SERVER("guard_leave_server", "Leave or change the server", Level.DELAY),
         /** Plan 23: remove a goal, make it less often, or reword it. */
-        EASE_GOAL("guard_ease_goal", "Remove or ease a goal", Level.DELAY);
+        EASE_GOAL("guard_ease_goal", "Remove or ease a goal", Level.DELAY),
+        /** Plan 30: a pause beyond the free ones in 24 hours. */
+        PAUSE_BLOCKING("guard_pause", "Pause blocking again", Level.DELAY);
 
         companion object {
             fun fromKey(key: String): Action? = values().firstOrNull { it.key == key }
