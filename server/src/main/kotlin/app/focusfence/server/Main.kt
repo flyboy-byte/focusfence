@@ -712,7 +712,7 @@ fun Application.module(store: Store, notifier: Notifier, cfg: Config) {
 
         // The old phone's QR code, opened with a camera app instead of Focus Fence.
         get("/m/{code}") {
-            call.respondText(Web.message("Moving to a new phone", "Open Focus Fence on the new phone, choose \u201cI'm moving from another phone\u201d, and scan this code there."), ContentType.Text.Html)
+            call.respondText(Web.movePage(cfg.publicUrl, normalizeCode(call.parameters["code"].orEmpty().take(20)), cfg.androidPackage), ContentType.Text.Html)
         }
 
         post("/v1/batches") {

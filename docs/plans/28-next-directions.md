@@ -11,7 +11,7 @@ See plan 11's 2026-12-14 section.
 
 **Decided** (maintainer): with the old phone lost, a partner can
 approve the move by entering a code shown on the new phone, and groups move. The rest
-was proposed by Claude and accepted as suggested (2026-12-15, D-054). **Server part built, unreleased; app part next.**
+was proposed by Claude and accepted as suggested (2026-12-15, D-054). **Built 2026-12-15 (server #219, then the app), unreleased.**
 
 ### The idea: keep the id, change the key
 

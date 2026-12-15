@@ -17,6 +17,12 @@ class LinkActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val invite = intent?.data?.toString()?.takeIf { InviteLink.fromOpened(it) != null }
+        // Plan 28: the old phone's QR code, opened on the new one.
+        val move = intent?.data?.toString()?.takeIf { app.focusfence.dns.PhoneMove.parseLink(it) != null }
+        if (move != null) {
+            startActivity(PhoneMoveActivity.intent(this, PhoneMoveActivity.NEW, move).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
+            return finish()
+        }
         // Logged without the link itself: an emailed invite's secret is in it.
         app.focusfence.data.EventLog.init(this)
         app.focusfence.data.EventLog.diag(app.focusfence.dns.LogEvents.service(System.currentTimeMillis(), "link",

@@ -34,9 +34,9 @@ object PartnerKey {
     }
 
     /** The report key the owner's phone sealed to this device (the server's base64url `sealed`). Throws if it isn't ours. */
-    fun open(wrapped: String, sealed: String): String {
+    fun open(wrapped: String, sealed: String, info: ByteArray = Ecies.INFO_KEY): String {
         val priv: PrivateKey = KeyFactory.getInstance("EC").generatePrivate(PKCS8EncodedKeySpec(unwrap(wrapped)))
-        return String(Ecies.decrypt(java.util.Base64.getUrlDecoder().decode(sealed), priv, Ecies.INFO_KEY))
+        return String(Ecies.decrypt(java.util.Base64.getUrlDecoder().decode(sealed), priv, info))
     }
 
     private fun wrapKey(): SecretKey {

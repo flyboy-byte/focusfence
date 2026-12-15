@@ -23,7 +23,7 @@ object Accountability {
     class OpenInvite(val id: String, val expiresMs: Long, val email: String)
     class Partners(val partners: List<Partner>, val invites: List<OpenInvite>)
 
-    private fun api(ctx: Context): Api {
+    internal fun api(ctx: Context): Api {
         val url = SyncStore.serverUrl(ctx)
         // Android blocks cleartext HTTP for this app, so only https:// can work.
         require(url.startsWith("https://")) { "Set an https:// server address first." }
@@ -74,7 +74,7 @@ object Accountability {
         ensureEnrolled(ctx)
     }
 
-    private fun signed(ctx: Context, action: String, extra: String = ""): JSONObject {
+    internal fun signed(ctx: Context, action: String, extra: String = ""): JSONObject {
         val id = ensureEnrolled(ctx)
         val t = System.currentTimeMillis()
         return JSONObject().apply {

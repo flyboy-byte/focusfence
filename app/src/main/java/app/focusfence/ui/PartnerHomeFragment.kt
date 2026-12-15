@@ -190,6 +190,16 @@ class PartnerHomeFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
             sheet.dismiss()
             if (SyncWorker.canNotify(ctx)) SyncWorker.testAlert(ctx) else notificationSettings()
         }
+        if (ready.isNotEmpty()) rows += board.tile(getString(R.string.mv_approve_entry), getString(R.string.mv_approve_entry_sub)) {
+            sheet.dismiss()
+            startActivity(app.focusfence.PhoneMoveActivity.intent(ctx, app.focusfence.PhoneMoveActivity.APPROVE))
+        }
+        if (SyncStore.deviceId(ctx) != null) rows += board.tile(getString(R.string.mv_old_entry), getString(R.string.mv_old_entry_sub)) {
+            sheet.dismiss()
+            app.focusfence.UiUtil.guard(ctx, app.focusfence.dns.GuardPolicy.Action.LEAVE_SERVER) {
+                startActivity(app.focusfence.PhoneMoveActivity.intent(ctx, app.focusfence.PhoneMoveActivity.OLD))
+            }
+        }
         val protecting = app.focusfence.vpn.DnsVpnService.isRunning || SyncStore.watchedItself(ctx)
         rows += board.tile(getString(if (protecting) R.string.ph_full_app else R.string.ph_full), getString(if (protecting) R.string.ph_full_app_sub else R.string.ph_full_sub)) {
             sheet.dismiss()

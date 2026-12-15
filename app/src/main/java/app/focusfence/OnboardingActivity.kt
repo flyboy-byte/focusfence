@@ -75,6 +75,7 @@ class OnboardingActivity : AppCompatActivity() {
         b.skipButton.visibility = if (index == STEPS - 1) View.INVISIBLE else View.VISIBLE
         b.stepAction.visibility = View.GONE
         b.stepAction2.visibility = View.GONE
+        b.stepAction3.visibility = View.GONE
         b.stepStatus.visibility = View.GONE
         b.setupRows.visibility = View.GONE
         when (index) {
@@ -87,6 +88,10 @@ class OnboardingActivity : AppCompatActivity() {
                     BlocklistStore.prefs(this).edit().putBoolean(MainActivity.KEY_SUPPORT_ONLY, true).putBoolean(KEY_ONBOARDED, true).apply()
                     startActivity(Intent(this, AccountabilityActivity::class.java).putExtra(AccountabilityFragment.EXTRA_JOIN, true))
                     finish()
+                }
+                // Comes back here afterwards: the filter and screen checks are this phone's own and don't move.
+                action(b.stepAction3, R.string.mv_new_title, app.focusfence.sync.SyncStore.deviceId(this) == null) {
+                    startActivity(PhoneMoveActivity.intent(this, PhoneMoveActivity.NEW))
                 }
             }
             1 -> {
@@ -158,6 +163,7 @@ class OnboardingActivity : AppCompatActivity() {
                     startActivity(Intent(this, AccountabilityActivity::class.java))
                 }
                 action(b.stepAction2, R.string.onb_partner_me, true) { index = 5; render() }
+                if (app.focusfence.sync.SyncStore.partnerCount(this) > 0) status(R.string.mv_partners_here, ok = true)
             }
             else -> {
                 // The same list the Guide shows: the filter, anything to fix, then the optional extras.

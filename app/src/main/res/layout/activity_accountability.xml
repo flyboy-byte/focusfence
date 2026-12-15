@@ -266,6 +266,13 @@
                         android:text="@string/acc_server_page"
                         android:visibility="gone" />
                     <Button
+                        android:id="@+id/moveButton"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/mv_old_entry"
+                        android:visibility="gone" />
+                    <Button
                         android:id="@+id/serverLeave"
                         style="@style/Widget.Material3.Button.TextButton"
                         android:layout_width="wrap_content"

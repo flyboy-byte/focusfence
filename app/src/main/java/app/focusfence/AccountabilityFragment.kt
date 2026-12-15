@@ -83,6 +83,7 @@ class AccountabilityFragment : Fragment() {
             if (moving) UiUtil.guard(requireContext(), GuardPolicy.Action.LEAVE_SERVER) { connect() } else connect()
         }
         binding.serverLeave.setOnClickListener { leaveServer() }
+        binding.moveButton.setOnClickListener { move() }
         binding.serverPage.setOnClickListener { openServerPage() }
         binding.inviteButton.setOnClickListener { invite() }
         binding.watchButton.setOnClickListener { join() }
@@ -95,6 +96,7 @@ class AccountabilityFragment : Fragment() {
         bind()
         renderReplies()
         refreshPartners()
+        askAboutMove()
         // Plan 13: once, after the update that replaced the partner system.
         if (app.focusfence.data.PartnerReset.noticeDue(requireContext())) {
             MaterialAlertDialogBuilder(requireContext())
@@ -180,6 +182,10 @@ class AccountabilityFragment : Fragment() {
             else -> R.string.acc_change_server
         })
         binding.serverLeave.visibility = if (!open && SyncStore.deviceId(requireContext()) != null) View.VISIBLE else View.GONE
+        // Plan 28: a phone on a server moves away from here; one that isn't on any can take over an old phone's place.
+        val enrolled = SyncStore.deviceId(requireContext()) != null
+        binding.moveButton.visibility = if (enrolled && !open || !enrolled && !partnerOnly()) View.VISIBLE else View.GONE
+        binding.moveButton.setText(if (enrolled) R.string.mv_old_entry else R.string.mv_new_title)
         binding.serverHow.visibility = if (open || fresh) View.VISIBLE else View.GONE
         binding.serverHow.setOnClickListener {
             runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(getString(R.string.acc_server_how_url)))) }
@@ -201,6 +207,31 @@ class AccountabilityFragment : Fragment() {
         }
     }
 
+    /** Plan 28. Moving away is as big as leaving the server, so it waits the same; taking over an old phone's place doesn't. */
+    private fun move() {
+        val ctx = requireContext()
+        if (SyncStore.deviceId(ctx) == null) return startActivity(PhoneMoveActivity.intent(ctx, PhoneMoveActivity.NEW))
+        UiUtil.guard(ctx, GuardPolicy.Action.LEAVE_SERVER) { startActivity(PhoneMoveActivity.intent(ctx, PhoneMoveActivity.OLD)) }
+    }
+
+    /** A partner approved another phone in this one's place, and it can still be stopped. Asked once per visit. */
+    private fun askAboutMove() {
+        val ctx = requireContext().applicationContext
+        val m = app.focusfence.sync.PhoneMover.stoppable(ctx) ?: return
+        if (askedMove == m.moveId) return
+        askedMove = m.moveId
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(getString(R.string.mv_stop_title, m.label))
+            .setMessage(getString(R.string.mv_stop_body, m.by, DateUtils.formatDateTime(ctx, m.atMs, DateUtils.FORMAT_SHOW_TIME)))
+            .setPositiveButton(R.string.mv_stop_yes) { _, _ ->
+                background({ app.focusfence.sync.PhoneMover.stop(ctx, m) }) { Toast.makeText(ctx, R.string.mv_stop_done, Toast.LENGTH_LONG).show() }
+            }
+            .setNegativeButton(R.string.mv_stop_no, null)
+            .show()
+    }
+
+    private var askedMove = ""
+
     private fun bind() {
         val ok = SyncStore.lastOk(requireContext())
         val configured = SyncStore.deviceId(requireContext()) != null
@@ -209,7 +240,8 @@ class AccountabilityFragment : Fragment() {
             resources.getQuantityString(R.plurals.acc_status_partner_only, seen.size, seen.size,
                 seen.map { it.server.removePrefix("https://").trimEnd('/') }.distinct().joinToString())
         } else if (!configured) {
-            getString(R.string.acc_status_none)
+            app.focusfence.sync.PhoneMover.movedTo(requireContext())?.let { getString(R.string.mv_moved_title, it) + ". " + getString(R.string.mv_moved_body) }
+                ?: getString(R.string.acc_status_none)
         } else {
             getString(
                 R.string.acc_status,
@@ -515,6 +547,12 @@ class AccountabilityFragment : Fragment() {
             } + (if (s.group.isNotEmpty()) " · " + s.group else "")
             c.addView(row(s.owner, sub, getString(R.string.acc_open_report)) {
                 startActivity(Intent(requireContext(), PartnerReportActivity::class.java).putExtra(PartnerReportActivity.EXTRA_SEEN, s.id))
+            })
+        }
+        if (seen.any { it.reportKey.isNotEmpty() && !it.linkGone }) {
+            c.addView(MaterialButton(requireContext(), null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
+                setText(R.string.mv_approve_entry)
+                setOnClickListener { startActivity(PhoneMoveActivity.intent(requireContext(), PhoneMoveActivity.APPROVE)) }
             })
         }
     }
