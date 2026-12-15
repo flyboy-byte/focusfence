@@ -6,3 +6,4 @@ nav{display:flex;flex-wrap:wrap;gap:.25rem 1rem;margin-bottom:1.5rem;font-size:.
 a{color:var(--acc)}h1{font-size:1.6rem}h2{font-size:1.2rem;margin-top:2rem}
 table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:.4rem .5rem;text-align:left;vertical-align:top}
 .note{color:var(--mut);font-size:.9rem}
+pre{overflow-x:auto;border:1px solid var(--line);border-radius:8px;padding:.75rem;font-size:.85rem}
