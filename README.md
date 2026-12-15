@@ -182,6 +182,9 @@ D-023 and D-042 in [`DECISIONS.md`](DECISIONS.md). Full
 
 ## Limitations
 
+Getting around the app is answered by partners being told, not by locking the phone down: no device-owner mode, and
+uninstall protection is a device admin with no policies.
+
 - **DNS-level blocking.** Apps with their own encrypted DNS or hard-coded IPs can get around it.
 - **One VPN at a time.** Don't turn on "Block connections without VPN": it cuts off everything that isn't DNS.
 - **Screen checks are samples:** a screenshot about every 1.5 minutes per app (faster after anything risky), text
