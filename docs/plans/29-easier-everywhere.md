@@ -1,0 +1,90 @@
+# Plan 29: easier to set up, use, trust and audit (scoped 2026-12-15, not built)
+
+**Decided (maintainer, 2026-12-15):** items 1 to 5, including one ad blocker (HaGeZi stays, StevenBlack goes), and a
+much better partner-only screen. Store screenshots and public detection evidence are out. **Proposed** marks a default the
+maintainer hasn't chosen. Everything here works with server 2.9.0: no server or protocol change.
+
+Already on `main`: built-in core lists, downloads off by default, [`network.md`](../network.md), an accurate
+accessibility prompt, and setup and Blocking counting only what works.
+
+## A. Partner-only screen (first)
+
+What the code does today (`ui/PartnerHomeFragment`, `dns/PartnerView`):
+
+| Gap | Why it matters |
+|---|---|
+| Green "No alerts this week" comes only from alerts this phone received | A silent phone, or a partner's phone that can't reach the server, can look fine. `/p/{token}/alerts` already returns `online`, `lastSeenMs` and `silentAfterMs`; the app ignores them |
+| Every alert counts as "to look at" | "Website filter running again" or a new goal raises the count, though the report calls the same lines good news (`report-model.js` `kind`) |
+| One line per person | No idea of which day, or whether things are better than last week, without opening the report |
+| Nothing to do but open the report | Replies exist only on the web page |
+| Joining opens the whole Partners screen behind a dialog | Server, invite and group cards a supporter doesn't need |
+| Each tile says "Tap to open their report"; no screen-reader description | Repeated words; TalkBack reads four fragments |
+
+Build:
+
+1. **Honest states.** Store `online`, `lastSeenMs` and `silentAfterMs` in `SyncStore.Seen` at each read. New states:
+   *Phone is silent since …* and *Couldn't check since …* (this phone's last good read is over an hour old). Green needs
+   a recent read, a phone that is checking in, and nothing to look at. `PartnerView.person` stays pure and tested.
+2. **Same meaning as the report.** Port `kind()` to `dns/AlertKind`, with one test that runs the same lines through both.
+   Good news never counts as something to look at.
+3. **A card per person:** name, one plain headline, "checked 5 min ago", and 7 day dots (all clear, look, off, no data)
+   from the stored alerts. A day shows "no data" unless this phone has read past it; the dots never claim more than that.
+4. **Answer from the card:** "Proud of you", "Let's talk tonight" and the other fixed replies (`dns/Replies`), sent to the
+   existing `/p/{token}/replies`. A typed note stays on the report page, where it is encrypted.
+5. **Its own join screen:** code or link, your name, Join. The server box only when a bare code needs it.
+6. **What to do with this:** one collapsible line per state ("Their filter is off: ask them, it may be an update or a
+   restart"). Plain, never a verdict on the person.
+7. **Notifications test:** "Send me a test alert", shown on this phone only, so a partner knows they'd hear it.
+
+## B. Set up
+
+1. The last setup screen says **Protected** once the filter is on. Extras are listed as optional in a neutral colour; no
+   "3 of 7 on". "Block connections without VPN" shows only when it's a problem.
+2. **Check it works:** one button, on that screen and on Home's status card, that looks up a harmless name the filter
+   always blocks and says whether it was stopped, or which setting got in the way (Private DNS, another VPN).
+3. Each sensitive permission has the same three lines before Android's prompt: what it's for, what is kept, how to turn it
+   off. Accessibility has it; VPN, usage access, device admin and battery get it.
+
+## C. Use
+
+1. **One ad blocker.** The Settings switch becomes the "Ads, trackers & malware" list. A phone with the old switch on moves
+   to it with downloads on; `AdListStore` and its file go. `adlist` log fields stay (the log format is locked).
+2. **Downloads in one place:** updates and lists in one group, each with its last-fetched time.
+3. **One vocabulary:** Blocking (not Blocklist), block lists (not filter list), reports as daily or weekly to match what's
+   sent. A pass over the Guide's text, which still names old screens.
+
+## D. Trust
+
+1. **Connections screen** (Settings, and linked from Who sees what): each row of `network.md`, whether it is on, and when
+   it last happened. Stored as a time per kind, never an address looked up.
+2. The same rows drive the screen and the page's test, so they can't disagree.
+
+## E. Audit
+
+1. **`docs/audit.md`:** every permission and promise → the file that does it → the test that proves it. Promises with no
+   test are listed as such.
+2. **`docs/threat-model.md`:** owner, partner, server operator, network and someone holding the phone; what each can
+   read, change or fake. Builds on D-023 and the 2026-12-10 report page review.
+3. A check that each manifest permission has a row.
+4. Server pass against that model: input sizes, rate limits, token handling. Findings are fixed by PR.
+
+## F. Verify (PR: build and release files)
+
+`dependenciesInfo` off, a SHA-256 file with each release, `fdroid scanner` in the release check, how to verify on the site.
+
+## Order and size
+
+| Step | Size (Claude's time) | Lands |
+|---|---|---|
+| A partner screen | about 2 h | `main` |
+| B set up | about 1 h | `main` |
+| C use | about 1 h | `main` |
+| D connections | about 45 min | `main` |
+| E audit pages and server pass | about 1.5 h | `main`; server fixes by PR |
+| F verify | about 20 min plus CI | PR |
+
+**Proposed:** release after C (partner screen, setup, one ad blocker), then D to F as the next one.
+
+## Not in this plan
+
+Partners on a new phone and a longer wait (plan 28), F-Droid submission (on hold), translations, Play Store.

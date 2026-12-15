@@ -30,6 +30,7 @@ about it, or prefers. No times, apps, page descriptions or alert counts from an 
 
 Scoped in [plan 28](plans/28-next-directions.md), in this order. No app code yet.
 
+0. **Next: [plan 29](plans/29-easier-everywhere.md)**, easier to set up, use, trust and audit; partner screen first.
 1. **F-Droid** ([playbook](fdroid.md); on hold, maintainer 2026-12-14). Licence agreed (D-050); opt-in updates are on `main`. First: the
    dependency-metadata signing block, then the age rule.
 2. **Keep partners on a new phone.** Decided: a partner can approve a lost phone's move with a code; groups move.
