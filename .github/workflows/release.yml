@@ -83,6 +83,9 @@ jobs:
           "$signer" verify --print-certs "$apk" | tee signer.txt
           fp=$(grep -m1 'SHA-256 digest' signer.txt | awk '{print $NF}')
           echo "CERT_SHA256=$fp" >> "$GITHUB_ENV"
+          # Nothing but signatures may ride along (android.yml's release-apk job also runs F-Droid's scanner).
+          python3 tools/check_apk.py "$apk"
+          sha256sum "$apk" > "$apk.sha256"
 
       - name: Release type
         run: |
@@ -107,6 +110,7 @@ jobs:
             echo "## Install"
             echo
             echo "- Signing key: **$SIGNING_KIND** (cert SHA-256 \`$CERT_SHA256\`). Stable releases install over each other; a throwaway build needs the previous one uninstalled first."
+            echo "- Check the download: \`sha256sum -c focus-fence-accountable-${{ github.ref_name }}.apk.sha256\`, or compare the signing key: https://flyboy-byte.github.io/focusfence/verify.html"
             echo "- App id \`com.flyboybyte.focusfence\`. Works on its own; partners need a Focus Fence server (\`server/README.md\`)."
             echo "- Where every feature stands, and how far it's been tested: \`STATE.md\`."
           } > release-notes.md
@@ -117,5 +121,7 @@ jobs:
           prerelease: ${{ env.PRERELEASE }}
           make_latest: ${{ env.PRERELEASE == 'false' }}
           name: "Focus Fence ${{ github.ref_name }}"
-          files: focus-fence-accountable-*.apk
+          files: |
+            focus-fence-accountable-*.apk
+            focus-fence-accountable-*.apk.sha256
           body_path: release-notes.md

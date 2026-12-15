@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Check your download - Focus Fence</title><link rel="stylesheet" href="style.css"></head><body>
+<header><div class="bar"><a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>Focus Fence</a><nav><a href="setup.html">Set up</a><a href="server.html">Partners</a><a href="privacy.html">Privacy</a><a href="limits.html">Limits</a></nav></div></header>
+<main class="read">
+<h1>Check your download</h1>
+<p class="lead">Optional, and a couple of minutes. It shows that the file you have is the one the project published. After the first install Android does the important part itself: it refuses an update signed with a different key.</p>
+<h2>On your phone</h2>
+<p>An app such as <a href="https://github.com/soupslurpr/AppVerifier">AppVerifier</a> shows the signing key of an app or an <code>.apk</code>. For Focus Fence it must be:</p>
+<p><code>com.flyboybyte.focusfence</code><br><code style="overflow-wrap:anywhere">2C:A7:69:A5:23:A0:CF:41:BC:BA:67:AB:AD:C7:1C:5A:BE:5D:AD:DF:EB:13:06:65:F8:53:C8:44:76:09:86:71</code></p>
+<h2>On a computer</h2>
+<ol class="steps">
+<li><h3>The file is complete and unchanged</h3><p>Releases after 4.5.0 come with a <code>.apk.sha256</code> file. With both files in one folder:</p><p><code>sha256sum -c focus-fence-accountable-*.apk.sha256</code></p><p class="note">On a Mac, use <code>shasum -a 256 -c</code>. GitHub also shows this number next to each file.</p></li>
+<li><h3>It is signed with our key</h3><p>With Android's build tools installed:</p><p><code>apksigner verify --print-certs focus-fence-accountable-*.apk</code></p><p>The line with <strong>SHA-256 digest</strong> must end in:</p><p><code style="overflow-wrap:anywhere">2ca769a523a0cf41bcba67abadc71c5abe5daddfeb130665f853c84476098671</code></p></li>
+</ol>
+<h2>What this does not prove</h2>
+<p>The checksum comes from the same place as the file, so it catches a broken or swapped download, not a break-in to our GitHub account. The signing key is the stronger check: it is the same for every release of this app. Neither says what the code does. For that, the <a href="https://github.com/flyboy-byte/focusfence">source</a> is public, and <a href="https://github.com/flyboy-byte/focusfence/blob/main/docs/audit.md">this page</a> ties every permission and promise to the code and test behind it.</p>
+</main>
+<footer>Free and open source (AGPL-3.0). <a href="https://github.com/flyboy-byte/focusfence">Source on GitHub</a></footer></body></html>
