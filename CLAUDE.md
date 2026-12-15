@@ -248,7 +248,7 @@ A streak milestone (`Goals.milestone`, once per run via `Goals.runStart`) is a p
 
 ### Looks, setup, Blocking tab, names (plan 25)
 
-`ui/AppTheme` + `ThemeStore` choose wallpaper colours or a retro theme (palettes in `colors_retro.xml`, contrast tested;
+`ui/AppTheme` + `ThemeStore` choose wallpaper colours or a fixed theme (Nord, AMOLED, Paper; palettes in `colors_fixed.xml`, contrast tested;
 applied in `FocusFenceApp.onActivityPreCreated`). `dns/SetupStatus` + `ui/SetupRows` are the one list first run ends
 with and the Guide shows: "Protected" once the filter works, what needs fixing, then optional extras in a neutral colour.
 "Check it works" (`dns/FilterCheck`, `ui/FilterCheckUi`; also on Home) looks up a random name under `filter-check.invalid`,

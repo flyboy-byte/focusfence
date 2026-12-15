@@ -5,12 +5,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Plan 25 item 6: every retro palette's text must be readable on its backgrounds (WCAG 4.5:1, 3:1 for outlines), and the
+ * Plan 25 item 6: every fixed palette's text must be readable on its backgrounds (WCAG 4.5:1, 3:1 for outlines), and the
  * state colours must stay apart: good (primary), needs-you (tertiary) and broken (error) can't be the same colour in any
- * theme (D-032). Reads the palette straight from `colors_retro.xml`, so a new theme is covered once it has a block there.
+ * theme (D-032). Reads the palette straight from `colors_fixed.xml`, so a new theme is covered once it has a block there.
  */
 class ThemePaletteTest {
-    private val xml = File("src/main/res/values/colors_retro.xml").readText()
+    private val xml = File("src/main/res/values/colors_fixed.xml").readText()
     private val colors = Regex("""<color name="(\w+)">(#[0-9A-Fa-f]{6})</color>""").findAll(xml).associate { it.groupValues[1] to it.groupValues[2] }
     private val themes = colors.keys.map { it.substringBefore('_') }.distinct()
 
@@ -26,7 +26,7 @@ class ThemePaletteTest {
     }
 
     @Test fun everyThemeHasAPalette() {
-        assertTrue(themes.toString(), themes.containsAll(listOf("terminal", "bit", "neon", "nord", "amoled", "paper")))
+        assertTrue(themes.toString(), themes.containsAll(listOf("nord", "amoled", "paper")))
     }
 
     @Test fun textIsReadableOnItsBackground() {

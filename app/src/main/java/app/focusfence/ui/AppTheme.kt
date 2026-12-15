@@ -8,9 +8,9 @@ import app.focusfence.R
 
 /**
  * The app's looks (plan 25 item 6). [WALLPAPER] is the Material You colours from the phone's wallpaper (the app's own
- * green below Android 12); the others are fixed palettes in `colors_retro.xml` / `themes_retro.xml`.
+ * green below Android 12); the others are fixed palettes in `colors_fixed.xml` / `themes_fixed.xml`.
  *
- * Adding a theme later = a palette block in `colors_retro.xml`, a style in `themes_retro.xml` (copy one), and one entry
+ * Adding a theme later = a palette block in `colors_fixed.xml`, a style in `themes_fixed.xml` (copy one), and one entry
  * here with its four preview colours; `ThemePaletteTest` then checks the palette's contrast. State colours must keep
  * their meaning in every theme (D-032): primary is good, tertiary needs you, error is broken.
  */
@@ -23,12 +23,6 @@ enum class AppTheme(
     val swatch: IntArray?,
 ) {
     WALLPAPER("wallpaper", R.string.theme_wallpaper, null, null),
-    TERMINAL("terminal", R.string.theme_terminal, R.style.Theme_FocusFence_Terminal,
-        intArrayOf(R.color.terminal_surface, R.color.terminal_primary, R.color.terminal_tertiary, R.color.terminal_error)),
-    EIGHT_BIT("8bit", R.string.theme_8bit, R.style.Theme_FocusFence_EightBit,
-        intArrayOf(R.color.bit_surface, R.color.bit_primary, R.color.bit_tertiary, R.color.bit_error)),
-    NEON("neon", R.string.theme_neon, R.style.Theme_FocusFence_Neon,
-        intArrayOf(R.color.neon_surface, R.color.neon_primary, R.color.neon_tertiary, R.color.neon_error)),
     NORD("nord", R.string.theme_nord, R.style.Theme_FocusFence_Nord,
         intArrayOf(R.color.nord_surface, R.color.nord_primary, R.color.nord_tertiary, R.color.nord_error)),
     AMOLED("amoled", R.string.theme_amoled, R.style.Theme_FocusFence_Amoled,
@@ -38,11 +32,12 @@ enum class AppTheme(
 
     companion object {
         /**
-         * The retro themes are applied before an activity is created (`onActivityPreCreated`, Android 10+); on 8 and 9
+         * The fixed themes are applied before an activity is created (`onActivityPreCreated`, Android 10+); on 8 and 9
          * there is no such hook, so the picker only offers the wallpaper theme there.
          */
         fun available(): List<AppTheme> = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) values().toList() else listOf(WALLPAPER)
 
+        /** A saved theme that no longer exists (Terminal, 8-bit and 80s neon went after 4.4.0) is the wallpaper one. */
         fun fromKey(key: String?): AppTheme = values().firstOrNull { it.key == key } ?: WALLPAPER
     }
 }

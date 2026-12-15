@@ -30,7 +30,7 @@ status card for whoever needs a look, then everyone as short rows; B, a full car
 
 - Joining is the + at the top; how often you're told, the full app and protecting this phone move behind the settings
   icon, so the screen is only people.
-- Shape carries the state as well as colour (check, !, ×, dash), and every colour comes from the theme, retro ones too.
+- Shape carries the state as well as colour (check, !, ×, dash), and every colour comes from the theme, fixed ones too.
 - What happened and the day dots come from alerts the phone already stores. A goal card needs the app to open the sealed
   report itself (it has the key); without that, goals stay on the report page.
 - The gallery screenshot test covers each state in every fixed theme.

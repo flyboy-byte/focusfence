@@ -928,3 +928,9 @@ on Block, with list downloads on (`data/AdListMove`); its old file is deleted. A
 block lists already had, not the old switch's hour, so "Always allow" fixes a broken site within a minute.
 
 **Why:** two ad blockers with two sources, two downloads and two on/off answers, and nobody could say which one was working.
+
+## D-052 — Terminal, 8-bit and 80s neon themes removed
+
+**Date:** 2026-12-15 · **By:** the maintainer · **Status:** accepted, amends D-049
+
+Wallpaper colours, Nord, AMOLED and Paper stay. A phone using a removed theme goes back to wallpaper colours.

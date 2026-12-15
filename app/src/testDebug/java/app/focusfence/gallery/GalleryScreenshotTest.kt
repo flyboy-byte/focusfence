@@ -43,16 +43,10 @@ class GalleryScreenshotTest {
         bitmap.captureRoboImage("src/testDebug/screenshots/$name.png")
     }
 
-    @Test fun partnerTerminal() = partner("partner_terminal", R.style.Theme_FocusFence_Terminal)
-    @Test fun partnerEightBit() = partner("partner_eightbit", R.style.Theme_FocusFence_EightBit)
-    @Test fun partnerNeon() = partner("partner_neon", R.style.Theme_FocusFence_Neon)
     @Test fun partnerNord() = partner("partner_nord", R.style.Theme_FocusFence_Nord)
     @Test fun partnerAmoled() = partner("partner_amoled", R.style.Theme_FocusFence_Amoled)
     @Test fun partnerPaper() = partner("partner_paper", R.style.Theme_FocusFence_Paper)
 
-    @Test fun terminal() = shot("terminal", R.style.Theme_FocusFence_Terminal)
-    @Test fun eightBit() = shot("eightbit", R.style.Theme_FocusFence_EightBit)
-    @Test fun neon() = shot("neon", R.style.Theme_FocusFence_Neon)
     @Test fun nord() = shot("nord", R.style.Theme_FocusFence_Nord)
     @Test fun amoled() = shot("amoled", R.style.Theme_FocusFence_Amoled)
     @Test fun paper() = shot("paper", R.style.Theme_FocusFence_Paper)

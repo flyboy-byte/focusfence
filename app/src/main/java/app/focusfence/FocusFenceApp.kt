@@ -14,7 +14,7 @@ class FocusFenceApp : Application() {
         super.onCreate()
         // Material You: derive the palette from the user's wallpaper on Android 12+;
         // older devices keep the static Material 3 theme.
-        // Only for the wallpaper theme (plan 25): the retro themes bring their own colours.
+        // Only for the wallpaper theme (plan 25): the fixed themes bring their own colours.
         DynamicColors.applyToActivitiesIfAvailable(
             this,
             com.google.android.material.color.DynamicColorsOptions.Builder()
@@ -68,7 +68,7 @@ class FocusFenceApp : Application() {
             private val built = java.util.WeakHashMap<Activity, Int>()
 
             override fun onActivityPreCreated(a: Activity, b: Bundle?) {
-                // Before the screen inflates anything, so every view gets the retro colours. Wallpaper keeps the base theme.
+                // Before the screen inflates anything, so every view gets the theme's colours. Wallpaper keeps the base theme.
                 app.focusfence.ui.ThemeStore.current(a).style?.let { a.setTheme(it) }
                 built[a] = app.focusfence.ui.ThemeStore.version
             }

@@ -678,9 +678,6 @@
     <string name="theme_title">Theme</string>
     <string name="theme_summary">Colours and type</string>
     <string name="theme_wallpaper">Wallpaper colours</string>
-    <string name="theme_terminal">Terminal</string>
-    <string name="theme_8bit">8-bit</string>
-    <string name="theme_neon">80s neon</string>
     <string name="theme_nord">Nord</string>
     <string name="theme_amoled">Black (AMOLED)</string>
     <string name="theme_paper">Paper</string>
