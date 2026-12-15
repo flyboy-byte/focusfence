@@ -34,6 +34,7 @@ import java.util.concurrent.TimeUnit
 object Updates {
     private const val PREFS = "focusfence_update"
     private const val KEY_ENABLED = "enabled"
+    private const val KEY_SOURCE_TOLD = "source_told"
     private const val KEY_ASK = "ask_once"
     private const val KEY_IGNORES = "ignores"
     private const val KEY_IGNORED_TAG = "ignored_tag"
@@ -103,6 +104,23 @@ object Updates {
 
     fun isEnabled(c: Context): Boolean = prefs(c).getBoolean(KEY_ENABLED, false)
 
+    /**
+     * Starts the download the owner tapped. Check now works with automatic checks off, so someone may never have been told
+     * that updates skip any app store's checks: they are, once, before the first download.
+     */
+    fun install(activity: android.app.Activity, offer: UpdateCheck.Offer) {
+        if (isEnabled(activity) || prefs(activity).getBoolean(KEY_SOURCE_TOLD, false)) return Installer.start(activity, offer)
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.update_source_title)
+            .setMessage(R.string.update_source_body)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.update_source_yes) { _, _ ->
+                prefs(activity).edit().putBoolean(KEY_SOURCE_TOLD, true).apply()
+                Installer.start(activity, offer)
+            }
+            .show()
+    }
+
     fun setEnabled(c: Context, on: Boolean) {
         prefs(c).edit().putBoolean(KEY_ENABLED, on).apply { if (!on) remove(KEY_OFFER) }.remove(KEY_IGNORES).apply()
         schedule(c)
@@ -160,6 +178,7 @@ object Updates {
     }
 
     private fun get(url: String): String {
+        app.focusfence.data.ConnectionLog.mark(app.focusfence.dns.Connections.Kind.UPDATE_CHECK)
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 15_000
         conn.readTimeout = 15_000

@@ -1000,6 +1000,7 @@ class DnsVpnService : VpnService() {
             // Bound to the real network so it can't loop back into the tunnel.
             if (network != null) network.bindSocket(socket) else if (!protect(socket)) return null
             socket.soTimeout = UDP_TIMEOUT_MS
+            app.focusfence.data.ConnectionLog.mark(app.focusfence.dns.Connections.Kind.LOOKUPS)
             socket.send(DatagramPacket(query, query.size, InetSocketAddress(server, port)))
             val buf = ByteArray(MTU - 48)
             val resp = DatagramPacket(buf, buf.size)
@@ -1017,6 +1018,7 @@ class DnsVpnService : VpnService() {
      * every lookup. Draining and closing the streams lets keep-alive reuse it.
      */
     private fun dohQuery(endpoint: String, query: ByteArray, network: Network?): ByteArray? {
+        app.focusfence.data.ConnectionLog.mark(app.focusfence.dns.Connections.Kind.BACKUP)
         val url = URL(endpoint)
         val conn = ((network?.openConnection(url) ?: url.openConnection()) as HttpsURLConnection).apply {
             connectTimeout = UPSTREAM_TIMEOUT_MS

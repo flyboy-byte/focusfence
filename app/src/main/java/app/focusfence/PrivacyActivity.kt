@@ -15,6 +15,7 @@ class PrivacyActivity : AppCompatActivity() {
         setSupportActionBar(b.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         b.toolbar.setNavigationOnClickListener { finish() }
+        b.privacyConnections.setOnClickListener { startActivity(Intent(this, ConnectionsActivity::class.java)) }
         b.privacyFull.setOnClickListener {
             runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.privacy_url)))) }
         }

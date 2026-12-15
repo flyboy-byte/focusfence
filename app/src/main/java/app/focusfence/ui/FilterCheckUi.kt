@@ -43,6 +43,7 @@ object FilterCheckUi {
 
     /** An unanswered lookup can hang for half a minute, so it runs on its own thread and is given up on. */
     internal fun stopped(): Boolean {
+        app.focusfence.data.ConnectionLog.mark(app.focusfence.dns.Connections.Kind.CHECK)
         val lookup = FutureTask { InetAddress.getAllByName(FilterCheck.name(System.nanoTime())).all { it.isAnyLocalAddress } }
         Thread(lookup).apply { isDaemon = true }.start()
         return runCatching { lookup.get(WAIT_S, TimeUnit.SECONDS) }.getOrDefault(false)

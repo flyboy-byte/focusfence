@@ -42,6 +42,7 @@ class Api(private val base: String) {
     }
 
     private fun callOnce(method: String, path: String, body: String?, headers: Map<String, String>): Response {
+        app.focusfence.data.ConnectionLog.mark(app.focusfence.dns.Connections.Kind.PARTNERS)
         val conn = URL(base + path).openConnection() as HttpURLConnection
         try {
             conn.requestMethod = method

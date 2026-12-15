@@ -23,6 +23,7 @@ class FocusFenceApp : Application() {
         )
 
         EventLog.init(this)
+        app.focusfence.data.ConnectionLog.init(this)
         app.focusfence.monitor.ProcessFaults.installCrashHandler()
         logStartup()
         app.focusfence.monitor.ProcessFaults.logPastExits(this)

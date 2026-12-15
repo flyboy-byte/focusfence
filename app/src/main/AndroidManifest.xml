@@ -52,6 +52,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.FocusFence">
 
+        <!-- The report page is the only web view and loads only the partner's server. Off: Android's own usage statistics
+             and Safe Browsing lookups, which would contact Google. -->
+        <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
+        <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="false" />
+
+
         <activity
             android:name=".MainActivity"
             android:exported="true">
@@ -102,6 +108,10 @@
             android:parentActivityName=".MainActivity" />
         <activity
             android:name=".UninstallProtectionActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+        <activity
+            android:name=".ConnectionsActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
         <activity
