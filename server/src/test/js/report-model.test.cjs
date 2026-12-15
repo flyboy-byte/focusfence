@@ -192,3 +192,7 @@ test('apps by name, today against the usual day, and installs this week', () => 
   const old = build({ digests: summaries(day(0), now), alerts: [] });
   assert.equal(old.apps.installed, null, 'older apps send no install list: say nothing');
 });
+
+test('alert lines mean the same here as in the app (dns/AlertKind)', () => {
+  for (const [text, kind] of require('./alert-kinds.json')) assert.equal(model.kind(text, true), kind, text);
+});

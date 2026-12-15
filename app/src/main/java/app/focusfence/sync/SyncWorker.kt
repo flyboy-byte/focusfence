@@ -503,7 +503,8 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
             w = w.copy(alerts = (w.alerts.lines().filter { it.isNotBlank() } + line).takeLast(50).joinToString("\n"))
         }
         val newest = maxOf(start.serverAlertT, read.rows.maxOfOrNull { it.optLong("t") } ?: 0)
-        return Feed(w.copy(serverAlertT = newest, serverAlertSeq = read.cursor), lines, other, prefs)
+        return Feed(w.copy(serverAlertT = newest, serverAlertSeq = read.cursor,
+            online = r.body.optBoolean("online", true), lastSeenMs = r.body.optLong("lastSeenMs")), lines, other, prefs)
     }
 
     private fun feedPrefs(body: org.json.JSONObject?) = AlertPrefs.Prefs(
@@ -537,16 +538,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
      * Partner notifications come in four categories, so people can give each its own sound and Do Not Disturb
      * behaviour in Android's settings. [CHANNEL] keeps its old id, so settings made for "Partner alerts" carry over.
      */
-    private fun channels(ctx: Context, nm: NotificationManager) {
-        fun ch(id: String, name: Int, desc: Int, importance: Int) =
-            NotificationChannel(id, ctx.getString(name), importance).apply { description = ctx.getString(desc) }
-        nm.createNotificationChannels(listOf(
-            ch(CHANNEL, R.string.partner_channel_name, R.string.partner_channel_desc, NotificationManager.IMPORTANCE_HIGH),
-            ch(CH_OTHER, R.string.partner_other_channel, R.string.partner_other_channel_desc, NotificationManager.IMPORTANCE_DEFAULT),
-            ch(CH_HELD, R.string.partner_held_channel, R.string.partner_held_channel_desc, NotificationManager.IMPORTANCE_DEFAULT),
-            ch(CH_YOURS, R.string.partner_yours_channel, R.string.partner_yours_channel_desc, NotificationManager.IMPORTANCE_HIGH),
-        ))
-    }
+    private fun channels(ctx: Context, nm: NotificationManager) = createChannels(ctx, nm)
 
     /** Important alerts about one person: runs of them share a notification and buzz once an hour ([AlertGroup]). */
     private fun notifyGrouped(ctx: Context, w: SyncStore.Seen, new: List<String>, now: Long) {
@@ -653,6 +645,32 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
             if (last <= 0 || now - last >= REPORT_EVERY_MS) SyncStore.setLastReportMs(ctx, now)
         }
 
+
+        private fun createChannels(ctx: Context, nm: NotificationManager) {
+            fun ch(id: String, name: Int, desc: Int, importance: Int) =
+                NotificationChannel(id, ctx.getString(name), importance).apply { description = ctx.getString(desc) }
+            nm.createNotificationChannels(listOf(
+                ch(CHANNEL, R.string.partner_channel_name, R.string.partner_channel_desc, NotificationManager.IMPORTANCE_HIGH),
+                ch(CH_OTHER, R.string.partner_other_channel, R.string.partner_other_channel_desc, NotificationManager.IMPORTANCE_DEFAULT),
+                ch(CH_HELD, R.string.partner_held_channel, R.string.partner_held_channel_desc, NotificationManager.IMPORTANCE_DEFAULT),
+                ch(CH_YOURS, R.string.partner_yours_channel, R.string.partner_yours_channel_desc, NotificationManager.IMPORTANCE_HIGH),
+            ))
+        }
+
+        /** Plan 29: an alert only this phone sees, on the real alert channel, so a partner knows they'd hear one. */
+        fun testAlert(ctx: Context) {
+            val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
+            createChannels(ctx, nm)
+            nm.notify(TEST_ID, NotificationCompat.Builder(ctx, CHANNEL)
+                .setSmallIcon(R.drawable.ic_shield)
+                .setContentTitle(ctx.getString(R.string.ph_test_title))
+                .setContentText(ctx.getString(R.string.ph_test_body))
+                .setStyle(NotificationCompat.BigTextStyle().bigText(ctx.getString(R.string.ph_test_body)))
+                .setAutoCancel(true)
+                .build())
+        }
+
+        private const val TEST_ID = 0x7E57
 
         /** Whether partner alerts can show: notifications on for the app and its partner category. */
         fun canNotify(ctx: Context): Boolean {

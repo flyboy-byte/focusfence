@@ -86,7 +86,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showPartnerScreen() {
         binding.bottomNav.visibility = android.view.View.GONE
-        supportActionBar?.title = getString(R.string.ph_title)
+        supportActionBar?.title = getString(R.string.ph_people)
         invalidateOptionsMenu()
         supportFragmentManager.beginTransaction().replace(R.id.fragmentContainer, app.focusfence.ui.PartnerHomeFragment()).commit()
     }
@@ -155,11 +155,19 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         // The Guide is about protecting this phone; a partner doesn't need it.
-        if (!partnerScreen) menuInflater.inflate(R.menu.menu_main, menu)
+        menuInflater.inflate(if (partnerScreen) R.menu.menu_partner else R.menu.menu_main, menu)
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == R.id.action_join) {
+            startActivity(Intent(this, PartnerJoinActivity::class.java))
+            return true
+        }
+        if (item.itemId == R.id.action_partner_settings) {
+            (supportFragmentManager.findFragmentById(R.id.fragmentContainer) as? app.focusfence.ui.PartnerHomeFragment)?.showSettings()
+            return true
+        }
         if (item.itemId == R.id.action_help) {
             startActivity(Intent(this, SetupActivity::class.java))
             return true

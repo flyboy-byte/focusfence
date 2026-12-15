@@ -11,7 +11,7 @@ import app.focusfence.dns.InviteLink
  * notifications) rather than in a browser by mistake. The way in is the "Open in the app" button on every server's
  * invite page (`focusfence://join?server=…&code=…`). Android App Links were left out on purpose (maintainer's call, 2026-11-25):
  * they verify only hosts built into the app, which would make one server special.
- * Nothing is joined here: the Join dialog opens filled in, and the person still taps Join.
+ * Nothing is joined here: the Join page opens filled in, and the person still taps Join.
  */
 class LinkActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -24,7 +24,9 @@ class LinkActivity : Activity() {
         if (invite == null) {
             Toast.makeText(this, R.string.link_not_invite, Toast.LENGTH_LONG).show()
         } else {
-            startActivity(Intent(this, AccountabilityActivity::class.java)
+            // Plan 29: a phone that isn't protected itself gets the one-page join; the full Partners screen is for the rest.
+            val partner = !app.focusfence.sync.SyncStore.watchedItself(this) && !app.focusfence.vpn.DnsVpnService.isRunning
+            startActivity(Intent(this, if (partner) PartnerJoinActivity::class.java else AccountabilityActivity::class.java)
                 .putExtra(AccountabilityFragment.EXTRA_INVITE, invite)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
         }

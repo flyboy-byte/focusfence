@@ -1,4 +1,4 @@
-# Plan 29: easier to set up, use, trust and audit (scoped 2026-12-15, not built)
+# Plan 29: easier to set up, use, trust and audit (A built 2026-12-15, unreleased; B to F not built)
 
 **Decided (maintainer, 2026-12-15):** items 1 to 5, including one ad blocker (HaGeZi stays, StevenBlack goes), and a
 much better partner-only screen. Store screenshots and public detection evidence are out. **Proposed** marks a default the
@@ -7,9 +7,13 @@ maintainer hasn't chosen. Everything here works with server 2.9.0: no server or 
 Already on `main`: built-in core lists, downloads off by default, [`network.md`](../network.md), an accurate
 accessibility prompt, and setup and Blocking counting only what works.
 
-## A. Partner-only screen (first)
+## A. Partner-only screen (first): built 2026-12-15
 
-What the code does today (`ui/PartnerHomeFragment`, `dns/PartnerView`):
+Layout A, on `main`. Differences from the plan below: the goal card is in (the app opens the sealed report, only on a
+person's own page, because the server counts it as a look); a reply asks before it sends; "what this can mean" is plain
+lines, not collapsible; `silentAfterMs` isn't stored, since `online` already answers it.
+
+What the code did before (`ui/PartnerHomeFragment`, `dns/PartnerView`):
 
 | Gap | Why it matters |
 |---|---|
@@ -22,7 +26,7 @@ What the code does today (`ui/PartnerHomeFragment`, `dns/PartnerView`):
 
 **The look comes first** (maintainer, 2026-12-15: a better UI is the goal here). Three layouts were drawn: A, one big
 status card for whoever needs a look, then everyone as short rows; B, a full card each; C, a feed of what happened.
-**Proposed:** A. With one person, the big card is about them and what happened sits under it.
+**Decided (maintainer, 2026-12-15):** A, with headlines that state what happened, where, when and how often. With one person, the big card is about them and what happened sits under it.
 
 - Joining is the + at the top; how often you're told, the full app and protecting this phone move behind the settings
   icon, so the screen is only people.
@@ -87,7 +91,7 @@ Build:
 
 | Step | Size (Claude's time) | Lands |
 |---|---|---|
-| A partner screen | about 2 h | `main` |
+| ~~A partner screen~~ | done 2026-12-15 | `main` |
 | B set up | about 1 h | `main` |
 | C use | about 1 h | `main` |
 | D connections | about 45 min | `main` |

@@ -217,6 +217,18 @@ object Goals {
         ).joinToString("\t")
     }
 
+    /** One goal as a partner's phone reads it back from [reportLines]. [id] is null from apps before replies. */
+    data class Shared(val title: String, val perWeek: Int, val streak: Int, val week: Int, val id: String?)
+
+    private val SHARED_ID = Regex("^[A-Za-z0-9-]{1,16}$")
+
+    fun parseReport(s: String?): List<Shared> = s.orEmpty().lineSequence().mapNotNull { line ->
+        val p = line.split('\t')
+        if (p.size < 6 || p[0].isBlank()) return@mapNotNull null
+        Shared(p[0], (p[1].toIntOrNull() ?: 7).coerceIn(1, 7), p[2].toIntOrNull() ?: 0, p[3].toIntOrNull() ?: 0,
+            p.getOrNull(6)?.takeIf { SHARED_ID.matches(it) })
+    }.take(20).toList()
+
     // Storage: one string per goal, fields split by US (0x1F), which cleanTitle never lets through.
     private const val SEP = '\u001F'
 

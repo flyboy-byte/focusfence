@@ -162,4 +162,13 @@ class GoalsTest {
         assertEquals(1, done)
         assertEquals(if (Goals.weekMet(metThisWeek, thu)) 1 else 2, due)
     }
+
+    /** What a partner's phone reads back is what the owner's phone wrote (plan 29 A). */
+    @Test fun partnersReadGoalsBack() {
+        val g = Goals.Goal("g1", "Off my phone by 11", 5, 100, setOf(108, 109), emptySet())
+        val back = Goals.parseReport(Goals.reportLines(listOf(g), 110)).single()
+        assertEquals(Goals.Shared("Off my phone by 11", 5, Goals.streak(g, 110), Goals.weekCount(g, 110), "g1"), back)
+        assertEquals(emptyList<Goals.Shared>(), Goals.parseReport(null))
+        assertEquals(emptyList<Goals.Shared>(), Goals.parseReport("broken line"))
+    }
 }

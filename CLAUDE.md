@@ -67,7 +67,7 @@ Three enforcement layers, each covering what the others cannot:
 
 Everything in `dns/` is deliberately free of Android types (`Blocklist`/`BlockRule`, `Dns`,
 `Packets`, `UrlFilter`, `UsageTracker`, `StrictLock`, `StatsCodec`, `HostsParser`, `ShotContext`, and the
-logging core `LogJson`, `LogEvents`, `Battery`, `AppTimeline`, `LogSummary`, and `Categories`, `Pin`, `Ecies`, `CapturePolicy`, `Classification`, `GuardPolicy`, `VpnHealth`, `BlockTriage`, `UpdateCheck`, `AppTime`,
+logging core `LogJson`, `LogEvents`, `Battery`, `AppTimeline`, `LogSummary`, and `Categories`, `Pin`, `Ecies`, `CapturePolicy`, `Classification`, `GuardPolicy`, `VpnHealth`, `BlockTriage`, `UpdateCheck`, `AppTime`, `AlertKind`,
 `CaptureStatus`, `BlankShot`, `BypassApps`, `BlockHistory`, `InviteLink`, `AutoShare`, `GapAccount`, `BodyCheck`, `RiskTerms`, `ImageRegions`, `SecretFields`, `Faults`, `RestartGrace`, `VpnRevive`, `FeedCursor`, `AlertGroup`, `SiteTier`, `AlertBatch`, `Goals`, `ReaderExit`, `SyncSteps`, `ShareSeal`, `ShareState`, `RelayAge`, `VerifierInput`, `HomeStatus`, `Incident`, `RelayPool`, `Replies`) so it can be
 unit-tested on the JVM. Keep new decision logic there and let the service/UI supply clocks,
 timestamps and context. `data/` holds the Android-side SharedPreferences wrappers.
@@ -264,8 +264,16 @@ fixed theme (`./gradlew testDebugUnitTest -Proborazzi.record` after an intended 
 ### Partner screen, app week (2026-12-13)
 
 A phone that only follows others' reports (`dns/PartnerView.show`: no device of its own, filter off, not "full app") opens
-on `ui/PartnerHomeFragment` instead of the tabs: one tile per person (state from the alerts this phone got), Join, how
-often you're told (the report's settings) and "Protect this phone too" (`MainActivity.KEY_FULL_APP`, then first run).
+on `ui/PartnerHomeFragment` instead of the tabs (redrawn 2026-12-15, plan 29 A): one big card for whoever comes first
+(`PartnerView.sorted`), then a row each with 7 day marks; with one person, or from a row (`PartnerPersonActivity`), that
+person's page: what happened, goals, fixed replies. `ui/PartnerBoard` draws it from plain data (the gallery test shows every
+state), `ui/PartnerWords` words it: always what, where, when and how often. `dns/PartnerView.person` never calls someone
+fine on old news: that needs a read within the hour and their phone checking in (`online`/`lastSeenMs` in `SyncStore.Seen`),
+and a day this phone can't know is blank. `dns/AlertKind` reads an alert line as the report page does
+(`alert-kinds.json` runs through both: change them together). Goals come from `sync/PartnerReads`, which opens the sealed
+report; the server counts that as a look, so it runs only on a person's own page. + is `PartnerJoinActivity` (`ui/JoinForm`,
+also for invite links on a phone that isn't protected); the settings icon holds how often you're told, a test alert and
+"Protect this phone too" (`MainActivity.KEY_FULL_APP`, then first run).
 First run's "I'm here to support someone" sets `KEY_SUPPORT_ONLY`. Anyone protecting their own phone sees it only by
 turning it on (Settings → Simple partner screen, `KEY_PARTNER_SCREEN`); its filter and checks keep running and a "This
 phone" tile shows their state.

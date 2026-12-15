@@ -7,7 +7,7 @@ Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 | | |
 |---|---|
 | Live | app `v4.4.0-accountable` (code 79, `com.flyboybyte.focusfence`), `server-v2.9.0` (protocol 3; level 2 apps still served) |
-| Unreleased | Built-in adult and bypass lists; every list download behind Settings → Download full block lists (off by default); [`network.md`](network.md) lists every connection, `NetworkContactsTest` keeps it complete. Existing installs that had lists downloading must turn it on again for the extra lists to refresh. |
+| Unreleased | New partner screen ([plan 29](plans/29-easier-everywhere.md) A): one card for whoever comes first, a page per person, replies, one-page join. Built-in adult and bypass lists; every list download behind Settings → Download full block lists (off by default); [`network.md`](network.md) lists every connection, `NetworkContactsTest` keeps it complete. Existing installs that had lists downloading must turn it on again for the extra lists to refresh. |
 | 4.4.0 | [notes](releases/4.4.0.md): opt-in update checks, calmer first look, new site |
 | 4.3.2 | [notes](releases/4.3.2.md): partner screen fix, Settings switch for it |
 | 4.3.1 | [notes](releases/4.3.1.md): owner's screenshot ranges and VPN protect, no wait to clear logs or ease a goal |
@@ -30,7 +30,7 @@ about it, or prefers. No times, apps, page descriptions or alert counts from an 
 
 Scoped in [plan 28](plans/28-next-directions.md), in this order. No app code yet.
 
-0. **Next: [plan 29](plans/29-easier-everywhere.md)**, easier to set up, use, trust and audit; partner screen first.
+0. **Next: [plan 29](plans/29-easier-everywhere.md)**, easier to set up, use, trust and audit. A (partner screen) is on `main`; B (set up) is next.
 1. **F-Droid** ([playbook](fdroid.md); on hold, maintainer 2026-12-14). Licence agreed (D-050); opt-in updates are on `main`. First: the
    dependency-metadata signing block, then the age rule.
 2. **Keep partners on a new phone.** Decided: a partner can approve a lost phone's move with a code; groups move.

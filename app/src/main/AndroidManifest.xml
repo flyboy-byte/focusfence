@@ -121,6 +121,15 @@
             android:exported="false"
             android:parentActivityName=".AccountabilityActivity" />
         <activity
+            android:name=".PartnerPersonActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+        <activity
+            android:name=".PartnerJoinActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".PartnerReportActivity"
             android:exported="false"
             android:parentActivityName=".AccountabilityActivity" />
