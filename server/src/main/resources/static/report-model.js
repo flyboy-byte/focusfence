@@ -20,7 +20,7 @@
     'Explicit words on screen', 'A screenshot was flagged', 'Shared a blurred screenshot', 'Tried to open blocked',
     'Uninstall protection (is being )?turned off', 'Strict mode: (unlocked|a protected setting|changed)', 'Strict mode turned off',
     'Activity log cleared', 'Recording setting changed', 'A partner was removed', 'This phone is leaving the server',
-    'Apps screen checks watch:', 'Managed mode', 'A goal was (removed|made easier|reworded)',
+    'Apps screen checks watch:', 'Managed mode', 'A goal was (removed|made easier|reworded)', '(Opened|Looked up) an? .* site while blocking was paused',
   ].join('|') + ')|blocked screenshots \\(usually|, which gets around the website filter$|→ (off|Report|unavailable)$|\\(less strict\\)$');
   var NETWORK = /^Filter problem: (degraded|upstream_down)$/;
 
@@ -30,7 +30,7 @@
     if (SILENT.test(text)) return 'silent';
     if (GOOD.test(text)) return 'good';
     if (LOOK.test(text)) return 'look';
-    if (/^(A new partner|A partner added|App updated|Possibly suggestive|A picture the checks|A flagged picture couldn|A risky screen couldn|Screen checks couldn|A screenshot was queued|A queued screenshot|The phone's owner asks|.* (approved:|said no to:)|.* stopped being an accountability partner)/.test(text)) return 'info';
+    if (/^(Paused blocking|A new partner|A partner added|App updated|Possibly suggestive|A picture the checks|A flagged picture couldn|A risky screen couldn|Screen checks couldn|A screenshot was queued|A queued screenshot|The phone's owner asks|.* (approved:|said no to:)|.* stopped being an accountability partner)/.test(text)) return 'info';
     return fromServer ? 'look' : 'info';
   }
 

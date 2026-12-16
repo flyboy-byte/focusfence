@@ -249,7 +249,7 @@ object ScreenCapture {
         val now = System.currentTimeMillis()
         val level = service?.let { MonitorSettings.level(it) }
         // VPN protect: the moment the filter is found off, the faster range applies to the shot already waiting.
-        if (level != null && level.fasterWhenOff && !app.focusfence.vpn.DnsVpnService.isRunning) {
+        if (level != null && level.fasterWhenOff && service?.let { filterOff(it) } == true) {
             nextDueAt = minOf(nextDueAt, now + level.offMaxMs)
         }
         main.removeCallbacks(tick)
@@ -827,6 +827,6 @@ object ScreenCapture {
     }
 
     /** The website filter isn't running (only [CapturePolicy.Level.VPN_PROTECT] goes faster then). */
-    private fun filterOff(c: android.content.Context): Boolean = !app.focusfence.vpn.DnsVpnService.isRunning
+    private fun filterOff(c: android.content.Context): Boolean = !app.focusfence.vpn.DnsVpnService.isRunning || app.focusfence.data.PauseStore.running(c)
 
 }

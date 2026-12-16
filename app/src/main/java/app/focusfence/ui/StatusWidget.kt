@@ -38,6 +38,7 @@ class StatusWidget : AppWidgetProvider() {
             views.setTextViewText(R.id.widgetTitle, context.getString(
                 when (overall) {
                     HomeStatus.Overall.PROTECTED -> R.string.hero_on
+                    HomeStatus.Overall.PAUSED -> R.string.hero_paused
                     HomeStatus.Overall.CHECKS_BROKEN -> R.string.hero_checks
                     HomeStatus.Overall.FILTER_PROBLEM -> R.string.hero_problem
                     HomeStatus.Overall.OFF -> R.string.hero_off

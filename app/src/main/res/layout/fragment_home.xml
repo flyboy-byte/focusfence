@@ -225,6 +225,15 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Plan 30: pause blocking for 10 minutes, a full-width bar under the status card. Text and look set at runtime. -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/pauseButton"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
+            android:visibility="gone" />
+
         <!-- Strict mode in one line; the row opens the strict-mode screen (friction levels live there). -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/strictCard"

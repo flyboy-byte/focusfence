@@ -27,5 +27,5 @@ object Health {
 
     fun filterProblem(): Boolean = DnsVpnService.isRunning && DnsVpnService.health !in setOf("ok", "offline")
 
-    fun overall(context: Context): HomeStatus.Overall = HomeStatus.overall(DnsVpnService.isRunning, filterProblem(), checks(context))
+    fun overall(context: Context): HomeStatus.Overall = HomeStatus.overall(DnsVpnService.isRunning, filterProblem(), checks(context), app.focusfence.data.PauseStore.running(context))
 }

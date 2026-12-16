@@ -23,5 +23,9 @@
   ["Moved to a new phone (Pixel)", "look"],
   ["New phone: website filter off, screen checks off", "off"],
   ["New phone: website filter on, screen checks off", "good"],
+  ["Paused blocking for 10 min, nothing flagged", "info"],
+  ["Paused blocking for 4 min, 1 flagged", "info"],
+  ["Opened an adult site while blocking was paused", "look"],
+  ["Looked up a gambling site while blocking was paused", "look"],
   ["Something this version has never heard of", "look"]
 ]

@@ -189,6 +189,8 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
             if (comp == "partner" && state == "shot_shared") return false
             // Plan 23: a new or harder goal waits for the report; removing, easing or rewording one goes out at once.
             if (comp == "goal") return Goals.isUrgent(state as? String ?: "")
+            // Plan 30: a pause's start and end are the report's business; only a risky site that opened is an alert.
+            if (comp == "pause") return state == "opened" || state == "looked_up"
             if (comp == "monitor" && (state == "suggestive" || state == "uncertain" || state == "body_unavailable" || state == "verifier_unavailable" || state == "blind")) return false
             // Stricter is routine; less strict goes out at once.
             if (comp == "monitor" && state == "sensitivity") return Sensitivity.loosened(f["detail"] as? String)
@@ -303,6 +305,11 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
                 comp == "partner" && state == "moved_in" -> (f["detail"] as? String).orEmpty().let { PhoneMove.arrivedLine("filter=on" in it, "checks=on" in it) }
                 comp == "partner" && state == "shot_expired" -> "A queued screenshot never reached the server"
                 comp == "goal" -> Goals.alertText(state, f["detail"] as? String)
+                comp == "pause" && (state == "opened" || state == "looked_up") ->
+                    Pause.openedLine(((f["detail"] as? String).orEmpty()).substringAfter("cat=", "").substringBefore(','), state)
+                comp == "pause" && state == "ended" -> (f["detail"] as? String).orEmpty().let { d ->
+                    Pause.endedLine(d.substringAfter("min=", "").substringBefore(',').toIntOrNull() ?: 1, d.substringAfter("flagged=", "").substringBefore(',').toIntOrNull() ?: 0)
+                }
                 comp == "block" && state == "repeated" -> {
                     val d = (f["detail"] as? String).orEmpty()
                     val cat = d.substringAfter("cat=", "").substringBefore(',')

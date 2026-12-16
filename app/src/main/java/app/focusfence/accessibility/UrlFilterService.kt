@@ -1,5 +1,6 @@
 package app.focusfence.accessibility
 
+import android.content.Context
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.SharedPreferences
@@ -108,6 +109,13 @@ class UrlFilterService : AccessibilityService() {
             val svc = instance ?: return false
             // The address bar can lag the lookup slightly; read it after a beat.
             svc.main.postDelayed({ svc.confirmAndShow(domain, category, tellMe, tellPartner, retry = true) }, CONFIRM_DELAY_MS)
+            return true
+        }
+
+        /** Plan 30: like [onDnsBlocked], for a risky site that opened while blocking was paused. */
+        fun onPausedOpen(context: Context, domain: String, category: String): Boolean {
+            val svc = instance ?: return false
+            svc.main.postDelayed({ svc.confirmPaused(context, domain, category, retry = true) }, CONFIRM_DELAY_MS)
             return true
         }
 
@@ -324,7 +332,8 @@ class UrlFilterService : AccessibilityService() {
         // is deliberate: the impulse being blocked is *opening* the app, and a
         // timer to evict mid-session would mean a periodic wakeup.
         val appRule = appRules[eventPackage]
-        if (appRule != null && RuleEvaluator.blocksApp(appRule, nowSnapshot())) {
+        // Plan 30: a pause lets blocked apps and sections open too.
+        if (appRule != null && !app.focusfence.data.PauseStore.running(this) && RuleEvaluator.blocksApp(appRule, nowSnapshot())) {
             val now = SystemClock.uptimeMillis()
             if (now - lastAppBlockAt >= APP_BLOCK_DEBOUNCE_MS) {
                 lastAppBlockAt = now
@@ -394,7 +403,7 @@ class UrlFilterService : AccessibilityService() {
                 )
             )
         }
-        if (!hasSectionRules || !UrlFilter.shouldBlock(url, rules)) return
+        if (!hasSectionRules || !UrlFilter.shouldBlock(url, rules) || app.focusfence.data.PauseStore.running(this)) return
 
         if (now - lastBackAt >= BACK_DEBOUNCE_MS) {
             lastBackAt = now
@@ -439,6 +448,17 @@ class UrlFilterService : AccessibilityService() {
             )
         }
         if (tellPartner && category != null) BlockedNotice.onConfirmedHighRisk(this, domain, category)
+    }
+
+    private fun confirmPaused(context: Context, domain: String, category: String, retry: Boolean) {
+        val pkg = runCatching { rootInActiveWindow?.packageName?.toString() }.getOrNull() ?: return
+        if (pkg == packageName) return
+        val parts = runCatching { findUrl(pkg) }.getOrNull()?.let { LogEvents.splitUrl(it) }
+        if (parts == null || !BlockScreen.hostMatches(parts.first, domain)) {
+            if (retry) main.postDelayed({ confirmPaused(context, domain, category, retry = false) }, CONFIRM_RETRY_MS)
+            return
+        }
+        app.focusfence.data.PauseStore.noteOpened(context, category, "opened")
     }
 
     /** Screenshot timing on window events (ScreenCapture also has its own timer). */

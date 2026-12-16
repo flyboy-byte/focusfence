@@ -45,6 +45,7 @@ Not asked for: location, contacts, camera, microphone, files, phone, SMS, or the
 | The report key goes only to a device you were told about | `SealPins.kt`, `SyncWorker.kt` | `SealPinsTest` (a swapped key is refused) |
 | A removed partner can't open later reports | `SyncStore.kt` | `PartnerFlowTest` |
 | A new phone takes over only with the old phone's signature, or a partner's device that holds its key | `Moves.kt`, `PhoneMove.kt` | `PhoneMoveTest` |
+| Pausing blocking lasts 10 minutes, keeps logging, and tells partners if a risky site opens | `Pause.kt`, `PauseStore.kt` | `PauseTest` |
 | A phone the operator deletes stops reading its group | `Store.kt` | `GroupsTest` |
 | Alerts name an app or a category, never a site or the words | `Digest.kt` | `DigestTest`, `AutoShareTest` |
 | The server keeps reports 9 days and alert lines 14 | `Store.kt` | `ServerTest` |

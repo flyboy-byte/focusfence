@@ -130,6 +130,7 @@ class PartnerHomeFragment : Fragment(), SharedPreferences.OnSharedPreferenceChan
         if (!app.focusfence.vpn.DnsVpnService.isRunning && !SyncStore.watchedItself(ctx)) return
         val (word, mark) = when (Health.overall(ctx)) {
             HomeStatus.Overall.PROTECTED -> R.string.hero_on to Mark.OK
+            HomeStatus.Overall.PAUSED -> R.string.hero_paused to Mark.LOOK
             HomeStatus.Overall.CHECKS_BROKEN -> R.string.hero_checks to Mark.LOOK
             HomeStatus.Overall.FILTER_PROBLEM -> R.string.hero_problem to Mark.LOOK
             HomeStatus.Overall.OFF -> R.string.hero_off to Mark.OFF

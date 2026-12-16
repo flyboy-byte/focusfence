@@ -960,3 +960,17 @@ to the id. A partner's browser can only decrypt, so it opens a sealed number ins
 
 **Cost accepted:** a wrong approval replaces the real phone until its owner invites their partners again. A server restored
 from a backup made before a move trusts the old phone, so the move has to be done again. Protocol level stays 3.
+
+## D-055 — Pausing blocking for 10 minutes keeps the filter on
+
+**Date:** 2026-12-15 · **By:** the maintainer (plan 30) · **Status:** accepted
+
+A pause lets what would be blocked through and writes it in the log; the filter, screen checks and the VPN keep running, so
+there is no "filter stopped" alert. It ends by itself after 10 minutes, on the boot clock. The browser's secure-DNS guards stay
+blocked so lookups don't leave the log. A risky site that opens (address bar shows it; without the accessibility service,
+the lookup) alerts partners by category at once; a clean pause is a report line only. Two pauses in any 24 hours start at
+once; later ones wait like other loosening actions (`PAUSE_BLOCKING`).
+
+**Why:** the quick fix for a harmless block was turning the VPN off, which stops all watching and alarms partners.
+**Cost accepted:** a risky site on no list is caught only by screen checks; pages already loading can finish after the
+pause. Android may keep an old blocked answer for up to a minute (the tunnel is restarted at start and end; unproven).
