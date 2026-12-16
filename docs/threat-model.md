@@ -23,6 +23,7 @@ Background: D-023 and D-042 in [`../DECISIONS.md`](../DECISIONS.md), and the
   A modified app could report that all is well.
 - **Can be their own partner** by using their own invite. Other partners are told that someone joined.
 - **Can use another device.** Nothing here sees it.
+- **Can pause blocking** (10 minutes, 2 at once per 24 hours, then the strict-mode wait). The filter keeps logging and screen checks run; partners are told only if a listed risky site opens. A site on no list is caught by screen checks alone.
 
 ## A partner
 

@@ -307,6 +307,10 @@ apps whose heartbeat says `replies`; `SyncWorker.partnerReply` opens the note wi
 stores it in `data/ReplyStore` (never the log) and notifies. Partners → From your partners lists them; a goal's card
 shows its latest cheer.
 
+### Pause blocking (plan 30, D-055)
+
+`dns/Pause` (pure) and `data/PauseStore` (state in the `focusfence` prefs, `KEY_REV` last as the filter's reload signal; the end is on the boot clock). `DnsVpnService.handlePacket` lets a blocked lookup through while paused (`Pause.opens`: not the DoH guards) and logs it `paused: true`; `UrlFilterService` skips section and app rules; a risky front door goes to `BlockedNotice.onPausedOpen` for address-bar confirmation. Start and end restart the tunnel. Home's `pauseButton` ticks with the page, which also ends a pause that ran out.
+
 ### A new phone (plan 28, D-054)
 
 The server keeps the phone's id and changes its public key (`Store.replaceKey`, one write), so partners, groups and reports
