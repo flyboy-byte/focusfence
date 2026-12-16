@@ -30,6 +30,7 @@ FF_DOMAIN=ff.example.com</code></pre></li>
 <li><h3>Connect your phone</h3><pre><code>docker compose exec server \
   /opt/focusfence-server/bin/focusfence-server \
   admin codes add me --uses 1</code></pre><p>Paste what it prints into the app: <strong>Partners</strong>, <strong>Join with a code</strong>.</p></li>
+<li><h3>Moving to a new phone</h3><p>Needs server 2.10.0 or later. The phone keeps its place on the server and changes its key, so partners and reports stay. Without the old phone, one partner approves from their app or from the report page's settings. Moves are listed in <code>moves.json</code> in the data folder for a day at most.</p></li>
 <li><h3>Add a partner</h3><p>In the app: <strong>Partners</strong>, <strong>Add a partner</strong>. They type the code or scan the QR code.</p></li>
 </ol>
 

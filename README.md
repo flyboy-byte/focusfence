@@ -63,6 +63,8 @@ What's been checked on a phone, versus what only passes tests.
 | 🧪 | **Alerts** when protection loosens or the phone goes silent | A retried upload isn't listed twice (server 2.5) |
 | 🧪 | **Encrypted report** that says when it is incomplete | Missing summaries or a silent phone don't read as "all quiet" |
 | 🧪 | **Strict mode** and **ask a partner** | A wait, your PIN or a partner's PIN; or one tap asks for an OK |
+| 🧪 | **Pause blocking for 10 minutes** | One bar on Home. Everything opens, the filter keeps logging and screen checks keep running; partners hear only if a risky site opens. 2 at once per 24 hours, then strict mode's wait |
+| 🧪 | **A new phone keeps your partners** | The old phone approves with a code, or a partner approves if it's gone. Groups come along; rules, lists, goals and logs don't |
 | 🧪 | **Goals** in your own words, ticked each day | Partners see each one's week and streak, hear about streaks (7 days, 4 weeks…) and can cheer; easing or removing one tells them |
 | 🧪 | **Replies from partners** | A fixed reply ("Proud of you", "Let's talk tonight"…) plus a note only your phone can read |
 | 🧪 | **Flagged screenshots to partners** | Shrunk to 48 px at most, after a 10-minute note window |
@@ -130,6 +132,7 @@ Optional, only in the apps you pick, and all on the phone. A clear screenshot ne
 - A partner can read on several devices. Each makes its own key, and your phone seals the report key to it at its
   next check-in.
 - Removing a partner, or someone leaving, starts a new report key, so they can't read on.
+- **A new phone:** Partners → Move to a new phone keeps the same partners and groups. Without the old phone, one partner approves with a code from the new one; if the old phone was online in the last hour it gets an hour to stop it. Every partner is told.
 - A phone that joins someone's report is on that server too, so it can be watched later without an enrollment code.
 - Limits: 5 partners of your choosing, 4 groups, 20 people watching one phone, 4 devices per partner.
 
@@ -202,6 +205,7 @@ uninstall protection is a device admin with no policies.
 - **Word lists aren't understanding.** Disguises are caught; new slang isn't until it's added.
 - **YouTube and Twitch ads** come from the same servers as the videos.
 - **Apps that skip the filter** aren't filtered at all.
+- **A pause is a gap in blocking, not in watching.** A risky site on no list is caught only by screen checks, and a page already loading can finish after the pause ends.
 - **You can always turn it off.** If you have partners, they'll hear about it.
 
 ---
