@@ -32,7 +32,7 @@ strict mode passes its tests but hasn't been field-tested. The repo went public 
 | App id | `com.flyboybyte.focusfence` ("Focus Fence") from 4.0.0 (D-048). 3.8.0 and earlier were `app.focusfence.accountable`; the new ID is a new install. Installs alongside the original `app.focusfence` |
 | Signing cert SHA-256 | `2ca769a523a0cf41bcba67abadc71c5abe5daddfeb130665f853c84476098671` |
 | Tests | about 430 app JVM unit tests, 5 Android integration tests (emulator job in CI), about 95 server tests, plus report-page (node) and log-tool (python) tests; CI runs them on every push to `main` and every PR |
-| Latest release | `v4.6.0-accountable` (2026-12-15, code 81), [notes](docs/releases/4.6.0.md); server `server-v2.9.1` (protocol 3). Earlier: [`CHANGELOG.md`](CHANGELOG.md). |
+| Latest release | `v4.7.0-accountable` (2026-12-16, code 82), [notes](docs/releases/4.7.0.md); server `server-v2.10.0` (protocol 3). Earlier: [`CHANGELOG.md`](CHANGELOG.md). |
 
 ## Marks
 
@@ -99,7 +99,7 @@ their data deleted; their history is in `docs/plans/` and [`CHANGELOG.md`](CHANG
 | Feature | Status | Notes |
 |---|---|---|
 | Plan 21: full alert backlog sent, numbered feeds with gaps said, email outbox, screenshots stored once, delivery state on review cards, email when a partner app can\'t notify, per-partner sync status | ✅ | Released in 3.5.0, extended in 3.5.1 and 3.6.0. Unit and server tests only. |
-| Server (Kotlin/Ktor, flat files): enrollment, invites, groups, sealed report slices, alerts, weekly report, admin page | ✅ | `server-v2.9.1` at `ff.flyboybyte.com`; Docker Compose or tarball with `install.sh` (D-033). about 95 tests in CI, including `PartnerFlowTest`. Not done: off-box backups, key attestation at enroll. |
+| Server (Kotlin/Ktor, flat files): enrollment, invites, groups, sealed report slices, alerts, weekly report, admin page | ✅ | `server-v2.10.0` at `ff.flyboybyte.com`; Docker Compose or tarball with `install.sh` (D-033). about 95 tests in CI, including `PartnerFlowTest`. Not done: off-box backups, key attestation at enroll. |
 | Phone upload and heartbeat (WorkManager, about 15 min, hardware-backed P-256 key) | ✅ | `sync/SyncWorker`. Starts from enrollment, not old history. |
 | Partners by code, QR code or email invite; one key per device; report in the app or a browser | ✅ | Tried on two phones (3.0, 2026-11-26). |
 | Groups of up to 6, everyone sees everyone (plan 14, 3.1) | ✅ | Tried on two phones. |

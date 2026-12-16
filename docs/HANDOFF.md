@@ -1,4 +1,4 @@
-# Handoff (2026-12-15): 4.6.0 released (server 2.9.1)
+# Handoff (2026-12-16): 4.7.0 released (server 2.10.0)
 
 Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 
@@ -6,8 +6,9 @@ Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 
 | | |
 |---|---|
-| Live | app `v4.6.0-accountable` (code 81, `com.flyboybyte.focusfence`), `server-v2.9.1` (protocol 3; level 2 apps still served) |
+| Live | app `v4.7.0-accountable` (code 82, `com.flyboybyte.focusfence`), `server-v2.10.0` (protocol 3; level 2 apps still served) |
 | Unreleased | nothing |
+| 4.7.0 | [notes](releases/4.7.0.md): pause blocking for 10 minutes (D-055), a new phone keeps partners and groups (D-054) |
 | 4.6.0 | [notes](releases/4.6.0.md): Connections screen, network DNS first again after 10 minutes (D-053), swapped partner keys refused, [audit](audit.md) and [threat model](threat-model.md) pages, releases can be checked |
 | 4.5.0 | [notes](releases/4.5.0.md): new partner screen, setup ends on "Protected", Check it works, core lists built in and list downloads off by default, one ad blocker (D-051), three themes removed (D-052) |
 | 4.4.0 | [notes](releases/4.4.0.md): opt-in update checks, calmer first look, new site |
