@@ -1,0 +1,39 @@
+# Plan 32: the `ff` Docker helper on the systems people use. Only when the helper or its files change.
+name: Server helper
+
+on:
+  push:
+    branches: [main]
+    paths: ['server/deploy/**', '.github/workflows/server-helper.yml']
+  pull_request:
+    paths: ['server/deploy/**', '.github/workflows/server-helper.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  # The stand-in test inside each distribution, so a missing tool or a different sed/awk shows up.
+  distros:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['debian:12', 'debian:13', 'ubuntu:24.04']
+    steps:
+      - uses: actions/checkout@v4
+      - name: test_ff.sh in ${{ matrix.image }}
+        run: |
+          docker run --rm -v "$PWD/server/deploy:/d:ro" ${{ matrix.image }} sh -c \
+            'apt-get update -qq && apt-get install -y -qq curl >/dev/null && sh /d/test_ff.sh'
+
+  # The real thing: Docker, the published server image, a stand-in for Tailscale. arm64 is what a Raspberry Pi runs.
+  real:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: setup, backup, verify and doctor against the real image
+        run: sh server/deploy/e2e_ff.sh
