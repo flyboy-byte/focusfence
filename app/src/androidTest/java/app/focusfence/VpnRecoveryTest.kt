@@ -97,6 +97,30 @@ class VpnRecoveryTest {
         assertFalse("passed with the filter off", app.focusfence.ui.FilterCheckUi.stopped())
     }
 
+    /**
+     * Plan 30: does restarting the tunnel clear Android's memory of a blocked answer? A name a rule blocks is looked up
+     * (the filter answers 0.0.0.0, cacheable), then a pause starts and the tunnel restarts the way the app does it. The
+     * same name must then be passed on to the real resolver, which has no such host. Unproven until CI says so.
+     */
+    @Test fun aPauseOpensWhatWasJustBlocked() {
+        val name = "pause-cache-test.invalid"
+        app.focusfence.data.BlocklistStore.upsert(ctx, app.focusfence.dns.BlockRule(name))
+        try {
+            assertTrue("rule not applied", waitFor(15_000) {
+                runCatching { java.net.InetAddress.getAllByName(name).all { it.isAnyLocalAddress } }.getOrDefault(false)
+            })
+            app.focusfence.data.PauseStore.start(ctx)
+            inst.runOnMainSync { app.focusfence.UiUtil.restartVpnIfRunning(ctx) }
+            val opened = waitFor(30_000) {
+                runCatching { java.net.InetAddress.getAllByName(name); false }.getOrElse { it is java.net.UnknownHostException }
+            }
+            assertTrue("a blocked answer survived the pause and the tunnel restart", opened)
+        } finally {
+            app.focusfence.data.PauseStore.end(ctx, early = true)
+            app.focusfence.data.BlocklistStore.remove(ctx, name)
+        }
+    }
+
     @Test fun turnedOffStaysOff() {
         send(DnsVpnService.ACTION_STOP)
         awaitServiceTeardown()
