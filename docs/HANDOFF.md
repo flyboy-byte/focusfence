@@ -37,7 +37,7 @@ In this order (maintainer, 2026-12-15). [Plan 29](plans/29-easier-everywhere.md)
 
 Done and released: ~~keeping partners on a new phone~~, ~~the pause~~, ~~a longer wait~~.
 
-1. **F-Droid** ([playbook](fdroid.md)). The six-month rule has an exception for an author who already has an app listed, and the maintainer's other app now is.
+1. **F-Droid**: submitted 2026-12-21, [MR 63472](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63472), waiting for review ([playbook](fdroid.md)).
 2. **Cut sync CPU** (about half of the app's CPU): read `sync_cpu_<step>_us` in the next export first.
 
 Still open from before: a partner opening a report from a restored copy, and further audits.

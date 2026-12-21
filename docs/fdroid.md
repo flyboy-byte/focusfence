@@ -1,6 +1,6 @@
 # F-Droid playbook
 
-**Status (2026-12-21): store text, icon, screenshots and a recipe draft are ready in the repo; nothing submitted. No longer on hold: the maintainer's other app is listed, so the six-month rule has its exception.** App ID `com.flyboybyte.focusfence`. Licence `AGPL-3.0-only`
+**Status (2026-12-21): submitted, [MR 63472](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63472), for 4.8.1; waiting for review.** The maintainer's other apps are listed, so the six-month rule has its exception (declared in the MR). App ID `com.flyboybyte.focusfence`. Licence `AGPL-3.0-only`
 (D-050). Background and policy notes: [plan 11](plans/11-fdroid.md).
 
 ## Blockers
@@ -117,20 +117,31 @@ CurrentVersionCode: N
 
 Still needed, each outward or key-touching, so each waits for the maintainer: a GitLab account and public fork of fdroiddata; the two-run reference signing (F-Droid's unsigned build signed with the release key, which means using the key); and a release that carries `fastlane/` for the recipe's commit.
 
-## Fork run 1 (2026-12-21)
+## Fork runs (2026-12-21)
 
-Fork `flyboy-byte/fdroiddata`, branch `focusfence-new`, recipe for 4.8.0 at `34a791e`: all 13 jobs passed, including `fdroid build` (the full recipe lint, scanner and checkupdates too). F-Droid's unsigned APK differs from the GitHub release APK in one entry, `META-INF/version-control-info.textproto` (the commit id). Fixed on main with `vcsInfo.include = false` in the release build type, so the next release's APK should compare byte for byte. Not yet checked: that comparison itself (it needs a release built from the new setting, signed from F-Droid's unsigned output).
+Fork `flyboy-byte/fdroiddata`, branch `focusfence-new`; the recipe there is the one to copy, not the draft above.
 
-## Waiting on the maintainer
+- **Run 1, 4.8.0:** all jobs passed. F-Droid's APK differed from ours only in `META-INF/version-control-info.textproto`.
+- **Run 1, 4.8.1 (`589a47f`):** build passed. The APK `release.yml` signed and published is byte-identical to F-Droid's
+  unsigned one after the signature is copied (apksigcopier), so releases need no separate signing step.
+- **Format:** `fdroid rewritemeta` in their CI wants categories in alphabetical order, the key on one line and a long
+  `Binaries` URL on the next line. The local `fdroid` wraps the key; don't take that change.
 
-- When F-Droid resumes: the `dependenciesInfo` fix (blocker 1) goes into the next release.
-- Nothing on signing if run 2 verifies: `release.yml` keeps signing (see the rehearsal below).
+- **Run 2, 4.8.1, with `Binaries` (pipeline 3229722690):** all jobs passed; the build log says "compared built binary to
+  supplied reference binary successfully". The report's only notes above "info" are the `INTERNET` and install
+  permissions and no R8, each explained in the MR.
+
+## While the MR is open
+
+- A new app release means updating the MR's recipe to it (version, code, full commit hash), replacing the old block.
+- Offered in the MR if a reviewer asks: taking the updater out of the F-Droid build, and turning on R8 (untested with
+  TensorFlow Lite on a phone).
 
 ## Releasing once listed
 
-Bump `versionCode`/`versionName` and add `fastlane/.../changelogs/<code>.txt` → push, no tag → fork build → sign its
-unsigned APK → GitHub release (creates the tag) → the recipe's verified build → check the listing days later. Report
-the fork pipeline, the build server log and the listing separately.
+As in AGENTS.md, plus `fastlane/.../changelogs/<code>.txt` in the release commit. `release.yml` signs an APK that F-Droid
+can reproduce, and their bot picks up the tag. Before tagging, a fork build of the release commit catches a mismatch
+early. Report the fork pipeline, the build server log and the listing separately.
 
 ## Reviewer requests
 
