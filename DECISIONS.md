@@ -1016,3 +1016,17 @@ default-on network use) needs a stated reason. Full list: [`docs/fdroid.md`](doc
 **Why:** a mistake in the store can't be recalled, and a recipe or byte mismatch silently stops updates there.
 **Cost accepted:** a release takes one more step (the fork run) and one more tag (the rc), and store users get fixes later
 than GitHub users.
+
+## D-059: making self-hosting easy, and never hosting for people
+
+**Date:** 2026-12-21 · **By:** the maintainer · **Status:** accepted
+
+Partners still need a Focus Fence server and the project will not run one for people. Instead the setup gets much
+easier ([plan 32](docs/plans/32-easy-self-hosting.md)): one installer that serves a home computer or a rented server,
+no domain to buy, a doctor command, backups and optional updates handled for the owner. The guide may name a few outside
+services (a server host, a tunnel) as examples with the reason. Scan-to-connect and an in-app guide are wanted, but later.
+
+**Why:** the no-account, no-cloud promise and never holding anyone's reports matter more than the convenience of a hosted
+option; the real obstacle is setup effort, and that can be removed without hosting.
+**Cost accepted:** someone in each group must run a machine, and a home setup depends on a tunnel service (Tailscale Funnel
+is beta).
