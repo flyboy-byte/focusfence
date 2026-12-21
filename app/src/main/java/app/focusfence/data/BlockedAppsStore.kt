@@ -42,5 +42,8 @@ object BlockedAppsStore {
     fun set(context: Context, packages: Set<String>) {
         val existing = rulesByPackage(context)
         setRules(context, packages.map { existing[it] ?: BlockRule(it) })
+        if ((existing.keys - packages).isNotEmpty()) {
+            EventLog.activity(app.focusfence.dns.LogEvents.service(System.currentTimeMillis(), "block", "app_unblocked", null))
+        }
     }
 }

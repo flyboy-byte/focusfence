@@ -309,7 +309,7 @@ shows its latest cheer.
 
 ### Pause blocking (plan 30, D-055)
 
-`dns/Pause` (pure) and `data/PauseStore` (state in the `focusfence` prefs, `KEY_REV` last as the filter's reload signal; the end is on the boot clock). `DnsVpnService.handlePacket` lets a blocked lookup through while paused (`Pause.opens`: not the DoH guards) and logs it `paused: true`; `UrlFilterService` skips section and app rules; a risky front door goes to `BlockedNotice.onPausedOpen` for address-bar confirmation. Start and end restart the tunnel. Home's `pauseButton` ticks with the page, which also ends a pause that ran out.
+`dns/Pause` (pure) and `data/PauseStore` (state in the `focusfence` prefs, `KEY_REV` last as the filter's reload signal; the end is on the boot clock). `DnsVpnService.handlePacket` lets a blocked lookup through while paused (`Pause.opens`: not the DoH guards) and logs it `paused: true`; `UrlFilterService` skips section and app rules; a risky front door goes to `BlockedNotice.onPausedOpen` for address-bar confirmation. Start and end restart the tunnel. Home's `pauseButton` ticks with the page, which also ends a pause that ran out; the filter's notification counts down with End now (`ACTION_END_PAUSE`) and Block history marks sites opened during a pause (`BlockHistory.entries(includePaused)`). Rule and app unblock removals are report lines (`svc block rule_removed`, D-057).
 
 ### A new phone (plan 28, D-054)
 

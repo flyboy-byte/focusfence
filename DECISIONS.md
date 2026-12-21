@@ -989,3 +989,15 @@ uninstalling stays possible (D-012).
 than the maintainer wanted.
 **Cost accepted:** the setting is local, so someone can still pick 10 again; the cost is that it takes the longer wait to
 take effect and partners hear of it.
+
+## D-057: removing a block rule is a report line, not an alert
+
+**Date:** 2026-12-21 · **By:** the maintainer · **Status:** accepted
+
+Removing a site rule or un-blocking an app writes `svc block rule_removed` / `app_unblocked` with no detail. Partners see
+"Removed a block rule" or "Stopped blocking an app" in the report, as an info line; nothing is sent at once. The site or app
+is never named (alert and feed text is server-readable). Strict mode's wait still applies to the removal itself.
+
+**Why:** it closes a gap (removal told partners nothing) without teaching partners to ignore alerts, since people tidy
+rules for ordinary reasons.
+**Cost accepted:** a partner learns of a removal at the next report, not within minutes, and not which site.

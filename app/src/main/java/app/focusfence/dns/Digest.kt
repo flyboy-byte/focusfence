@@ -194,6 +194,8 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
             if (comp == "monitor" && (state == "suggestive" || state == "uncertain" || state == "body_unavailable" || state == "verifier_unavailable" || state == "blind")) return false
             // A longer strict wait is routine (report only); a shorter one goes out at once.
             if (comp == "strict" && state == "wait_longer") return false
+            // D-057: removing a block rule is the report's business, never an instant alert.
+            if (comp == "block" && (state == "rule_removed" || state == "app_unblocked")) return false
             // Stricter is routine; less strict goes out at once.
             if (comp == "monitor" && state == "sensitivity") return Sensitivity.loosened(f["detail"] as? String)
             return true
@@ -279,6 +281,8 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
                 comp == "admin" && state == "admin_enabled" -> "Uninstall protection turned on"
                 comp == "admin" && state == "legacy_cleared" -> null // housekeeping after D-028, not a change
                 comp == "admin" -> "Managed mode: $state" + detail(f)
+                comp == "block" && state == "rule_removed" -> "Removed a block rule"
+                comp == "block" && state == "app_unblocked" -> "Stopped blocking an app"
                 comp == "block" && state == "partner_alerts_off" -> "Turned off partner alerts for repeated blocked tries"
                 comp == "block" && state == "partner_alerts_on" -> "Turned partner alerts for repeated blocked tries back on"
                 comp == "monitor" && state == "text" ->

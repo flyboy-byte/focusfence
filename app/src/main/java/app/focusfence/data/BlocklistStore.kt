@@ -52,7 +52,10 @@ object BlocklistStore {
     }
 
     fun remove(context: Context, domain: String) {
+        val had = rules(context).any { it.domain == domain }
         save(context, rules(context).filterNot { it.domain == domain })
+        // 2026-12-21: partners hear a removal in the report, never the site (alert text is server-readable).
+        if (had) EventLog.activity(app.focusfence.dns.LogEvents.service(System.currentTimeMillis(), "block", "rule_removed", null))
     }
 
     private fun save(context: Context, rules: List<BlockRule>) {

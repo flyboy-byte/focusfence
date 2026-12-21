@@ -47,7 +47,7 @@ class BlockHistoryActivity : AppCompatActivity() {
             EventLog.flushAsync()
             val records = ArrayList<Map<String, Any?>>()
             EventLog.forEachLine(EventLog.Channel.ACTIVITY, "\"blocked\"") { line -> LogJson.decode(line)?.let(records::add) }
-            val entries = BlockHistory.entries(records.asSequence()).take(MAX)
+            val entries = BlockHistory.entries(records.asSequence(), includePaused = true).take(MAX)
             val byCompany = BlockHistory.trackers(records.asSequence()).take(MAX)
             runOnUiThread {
                 if (isDestroyed) return@runOnUiThread
@@ -79,7 +79,7 @@ class BlockHistoryActivity : AppCompatActivity() {
             for (e in items) {
                 val r = RowPrefBinding.inflate(layoutInflater, group, false)
                 r.prefTitle.text = e.site
-                r.prefSummary.text = why(e.why)
+                r.prefSummary.text = if (e.paused) getString(R.string.history_opened_paused, why(e.why)) else why(e.why)
                 r.prefSummary.visibility = View.VISIBLE
                 r.prefValue.text = DateFormat.getTimeFormat(this).format(e.first)
                 r.prefValue.visibility = View.VISIBLE

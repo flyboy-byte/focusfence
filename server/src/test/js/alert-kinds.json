@@ -12,6 +12,8 @@
   ["Opened Example, which gets around the website filter", "look"],
   ["Strict mode turned off", "look"],
   ["Strict mode turned on", "good"],
+  ["Removed a block rule", "info"],
+  ["Stopped blocking an app", "info"],
   ["Strict mode: wait lengthened to 20 min", "good"],
   ["Strict mode: the wait will shorten to 10 min after the current 20 min", "look"],
   ["A goal reached 14 days in a row", "good"],

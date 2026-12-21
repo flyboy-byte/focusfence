@@ -24,6 +24,15 @@ class BlockHistoryTest {
     }
 
     @Test
+    fun aSiteOpenedDuringAPauseIsMarkedOnlyWhenAsked() {
+        val opened = dns(0, "reddit.com", "rule", rule = "reddit.com").apply { put("decision", "allowed"); put("paused", true) }
+        assertEquals(emptyList<BlockHistory.Entry>(), BlockHistory.entries(sequenceOf(opened)))
+        assertEquals(listOf(BlockHistory.Entry("reddit.com", 0, 0, 1, "rule", paused = true)), BlockHistory.entries(sequenceOf(opened), includePaused = true))
+        val plainAllow = dns(0, "reddit.com", "rule", rule = "reddit.com").apply { put("decision", "allowed") }
+        assertEquals(emptyList<BlockHistory.Entry>(), BlockHistory.entries(sequenceOf(plainAllow), includePaused = true))
+    }
+
+    @Test
     fun aLaterVisitIsANewEntryNewestFirst() {
         val e = BlockHistory.entries(sequenceOf(
             dns(0, "reddit.com", "rule", rule = "reddit.com"),

@@ -16,23 +16,26 @@ object BlockHistory {
     private val QUIET_LISTS = setOf("security", "bypass")
 
     /** [why] is "rule" for the owner's own rule, otherwise the category id that blocked it. */
-    data class Entry(val site: String, val first: Long, val last: Long, val count: Int, val why: String)
+    /** [paused]: some of these lookups were let through during a pause (plan 30), so the site opened. */
+    data class Entry(val site: String, val first: Long, val last: Long, val count: Int, val why: String, val paused: Boolean = false)
 
-    private data class Hit(val t: Long, val site: String, val why: String)
+    private data class Hit(val t: Long, val site: String, val why: String, val paused: Boolean = false)
 
-    private fun hit(r: Map<String, Any?>): Hit? {
-        if (r["type"] != LogEvents.TYPE_DNS || r["decision"] != LogEvents.DECISION_BLOCKED) return null
+    private fun hit(r: Map<String, Any?>, includePaused: Boolean = false): Hit? {
+        if (r["type"] != LogEvents.TYPE_DNS) return null
+        val paused = includePaused && r["paused"] == true && r["decision"] == LogEvents.DECISION_ALLOWED
+        if (r["decision"] != LogEvents.DECISION_BLOCKED && !paused) return null
         val t = (r["t"] as? Number)?.toLong() ?: return null
         val host = (r["host"] as? String)?.trimEnd('.')?.lowercase() ?: return null
         return when (r["reason"]) {
             LogEvents.REASON_RULE -> {
                 val rule = (r["rule"] as? String)?.lowercase() ?: return null
-                if (Blocklist.isFrontDoor(host, rule)) Hit(t, rule, "rule") else null
+                if (Blocklist.isFrontDoor(host, rule)) Hit(t, rule, "rule", paused) else null
             }
             LogEvents.REASON_CATEGORY -> {
                 val cat = (r["cat"] as? String)?.split(',')?.map { it.trim() }?.firstOrNull { it.isNotEmpty() && it !in QUIET_LISTS }
                     ?: return null
-                BlockTriage.frontDoorSite(host)?.let { Hit(t, it, cat) }
+                BlockTriage.frontDoorSite(host)?.let { Hit(t, it, cat, paused) }
             }
             else -> null
         }
@@ -61,17 +64,17 @@ object BlockHistory {
     }
 
     /** Newest first. [records] are decoded log lines in any order. */
-    fun entries(records: Sequence<Map<String, Any?>>): List<Entry> {
-        val hits = records.mapNotNull(::hit).sortedBy { it.t }.toList()
+    fun entries(records: Sequence<Map<String, Any?>>, includePaused: Boolean = false): List<Entry> {
+        val hits = records.mapNotNull { hit(it, includePaused) }.sortedBy { it.t }.toList()
         val open = HashMap<String, Entry>()
         val done = ArrayList<Entry>()
         for (h in hits) {
             val e = open[h.site]
             if (e != null && h.t - e.last <= MERGE_MS) {
-                open[h.site] = e.copy(last = h.t, count = e.count + 1)
+                open[h.site] = e.copy(last = h.t, count = e.count + 1, paused = e.paused || h.paused)
             } else {
                 e?.let(done::add)
-                open[h.site] = Entry(h.site, h.t, h.t, 1, h.why)
+                open[h.site] = Entry(h.site, h.t, h.t, 1, h.why, h.paused)
             }
         }
         done += open.values

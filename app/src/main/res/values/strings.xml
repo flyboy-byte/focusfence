@@ -1145,6 +1145,9 @@
     <!-- Pause blocking (plan 30) -->
     <string name="hero_paused">Blocking paused</string>
     <string name="home_hero_paused_sub">Everything opens for now. Screen checks and the log keep going.</string>
+    <string name="history_opened_paused">%1$s · opened during a pause</string>
+    <string name="pause_notif_title">Blocking paused</string>
+    <string name="pause_notif_end">End now</string>
     <string name="pause_bar_start">Pause blocking for 10 minutes</string>
     <string name="pause_bar_running">Blocking paused · %1$s left · tap to end</string>
     <string name="pause_confirm_title">Pause blocking for 10 minutes?</string>

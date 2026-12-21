@@ -89,6 +89,8 @@ class DnsVpnService : VpnService() {
 
         const val ACTION_START = "app.focusfence.action.START"
         const val ACTION_STOP = "app.focusfence.action.STOP"
+        /** Plan 30: the notification's End now. */
+        const val ACTION_END_PAUSE = "app.focusfence.action.END_PAUSE"
         const val ACTION_STATE_CHANGED = "app.focusfence.action.STATE_CHANGED"
         /** On ACTION_STOP: a stop-then-start restart, not the user turning protection off. */
         const val EXTRA_RESTART = "restart"
@@ -399,6 +401,10 @@ class DnsVpnService : VpnService() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // A null intent (restart) or the system's always-on trigger both mean "start".
+        if (intent?.action == ACTION_END_PAUSE) {
+            if (app.focusfence.data.PauseStore.end(this, early = true)) app.focusfence.UiUtil.restartVpnIfRunning(this)
+            return START_STICKY
+        }
         if (intent?.action == ACTION_STOP) {
             val restart = intent.getBooleanExtra(EXTRA_RESTART, false)
             // Strict mode: refuse to stop until an unlock window is open. A restart comes straight back, and is how a
@@ -1145,12 +1151,21 @@ class DnsVpnService : VpnService() {
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        return NotificationCompat.Builder(this, NOTIFICATION_CHANNEL)
+        val b = NotificationCompat.Builder(this, NOTIFICATION_CHANNEL)
             .setSmallIcon(R.drawable.ic_shield)
             .setContentTitle(getString(R.string.notification_title))
             .setContentText(getString(healthText(healthState)))
             .setContentIntent(contentIntent)
             .setOngoing(true)
-            .build()
+        // Plan 30: while paused the notification counts down and can end the pause.
+        val left = app.focusfence.data.PauseStore.remainingMs(this)
+        if (left > 0) {
+            b.setContentTitle(getString(R.string.pause_notif_title))
+                .setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
+                .setWhen(System.currentTimeMillis() + left)
+                .addAction(0, getString(R.string.pause_notif_end), PendingIntent.getService(
+                    this, 3, Intent(this, DnsVpnService::class.java).setAction(ACTION_END_PAUSE), PendingIntent.FLAG_IMMUTABLE))
+        }
+        return b.build()
     }
 }

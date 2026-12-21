@@ -30,7 +30,7 @@
     if (SILENT.test(text)) return 'silent';
     if (GOOD.test(text)) return 'good';
     if (LOOK.test(text)) return 'look';
-    if (/^(Paused blocking|A new partner|A partner added|App updated|Possibly suggestive|A picture the checks|A flagged picture couldn|A risky screen couldn|Screen checks couldn|A screenshot was queued|A queued screenshot|The phone's owner asks|.* (approved:|said no to:)|.* stopped being an accountability partner)/.test(text)) return 'info';
+    if (/^(Paused blocking|Removed a block rule|Stopped blocking an app|A new partner|A partner added|App updated|Possibly suggestive|A picture the checks|A flagged picture couldn|A risky screen couldn|Screen checks couldn|A screenshot was queued|A queued screenshot|The phone's owner asks|.* (approved:|said no to:)|.* stopped being an accountability partner)/.test(text)) return 'info';
     return fromServer ? 'look' : 'info';
   }
 
