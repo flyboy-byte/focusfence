@@ -88,7 +88,7 @@ UpdateCheckMode: Tags ^v[\d.]+-accountable$
 
 ## Ready (2026-12-21)
 
-- `fastlane/metadata/android/en-US/`: title, short and full description, `changelogs/84.txt`, the icon (512 px, the launcher's green) and four screenshots: two from the site, two cropped from the partner gallery picture (made-up names). `check-fastlane.py . 84` passes. Add the next release's `changelogs/<code>.txt` in each release commit.
+- `fastlane/metadata/android/en-US/`: title, short and full description, `changelogs/84.txt`, the icon (512 px, the launcher's green) and five screenshots, the app's real screens in the Nord theme with made-up data, drawn by `StoreShots` (`FF_STORE_SHOTS=1 ./gradlew testDebugUnitTest --rerun --tests '*StoreShots*'`; look at them before committing). `check-fastlane.py . 84` passes. Add the next release's `changelogs/<code>.txt` in each release commit.
 - Recipe draft (lints clean apart from a missing `AuthorName`; its `commit:` is the 4.8.0 tag's commit and must be replaced by the commit F-Droid will build, a tag of the release that carries `fastlane/`):
 
 ```yaml
