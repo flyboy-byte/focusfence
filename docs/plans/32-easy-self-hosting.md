@@ -9,8 +9,9 @@ it is for. The aim: someone who has never run a server can have one working, and
 minutes, on a machine at home or a rented one, with no domain to buy.
 
 **Decided (D-059, the maintainer, 2026-12-21):** one installer for both a home computer and a rented server; the project
-never hosts a server for people; the guide may name a few outside services with the reason; app changes (scan-to-connect,
-an in-app guide) are wanted, but later, not in this plan's first part.
+never hosts a server for people; the guide may name a few outside services with the reason. **No app changes while the F-Droid
+review is open (2026-12-21):** steps 1 to 5 touch only `server/`, installer scripts and docs. App work (step 6, scan-to-connect
+and an in-app guide) is wanted, but waits and goes on its own branch, never on `main`, until the listing is merged.
 
 ## What a person sees, end to end
 
@@ -31,7 +32,7 @@ an in-app guide) are wanted, but later, not in this plan's first part.
 | 3 | **Upkeep that happens by itself** | Daily backup with retention, checked with the existing `verify-backup`; an opt-in weekly update that pulls the new image, checks health and goes back by itself if it fails (as `install.sh` already does for systemd). | half a day |
 | 4 | **The guide** (website, three paths) | One page per path, at most ten steps each, with the real output to expect. A troubleshooting table in the person's words ("The app says it can't reach the server"). A "Running it for a friend" page that says what a host can and can't see (who and when, never the reports). | about 1 day |
 | 5 | **Test matrix in CI** | The installer runs end to end in containers: Debian 12 and 13, Ubuntu 24.04, an arm64 image (Raspberry Pi). The web-address step is tested against a local certificate authority, since CI has no public domain. | half a day |
-| 6 | *Later* **in the app**: scan-to-connect and "Set up a server" | The installer's QR carries the server address and a one-use code; the app scans it. A guide opens from Partners. Needs a release, and F-Droid's rules (D-058). | after 1 to 5 |
+| 6 | *Later, on a branch* **in the app**: scan-to-connect and "Set up a server" | The installer's QR carries the server address and a one-use code; the app scans it. A guide opens from Partners. Branch `app-next`; merges only after F-Droid has merged the listing, then ships as a normal release (D-058). Until then the installer prints the two lines to type, which the app already accepts. | after 1 to 5 |
 
 ## The web address, the hard part (what we verified 2026-12-21)
 

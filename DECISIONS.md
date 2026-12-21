@@ -1013,6 +1013,9 @@ release commit gets a fork build before the tag; builds are tried as `-rc` tags 
 goes on the same commit; urgent fixes ship on GitHub first; anything a reviewer compares (permissions, hosts, models,
 default-on network use) needs a stated reason. Full list: [`docs/fdroid.md`](docs/fdroid.md) → "Rules while listed".
 
+While the first merge request is open, `main` takes no app changes (2026-12-21): app work waits on a branch until the
+listing merges. Docs, tests, `server/` and tools are unaffected.
+
 **Why:** a mistake in the store can't be recalled, and a recipe or byte mismatch silently stops updates there.
 **Cost accepted:** a release takes one more step (the fork run) and one more tag (the rc), and store users get fixes later
 than GitHub users.

@@ -100,6 +100,10 @@ Fork `flyboy-byte/fdroiddata`, branch `focusfence-new`; the recipe there is the 
 
 ## While the MR is open
 
+- **No app changes on `main`** (maintainer, 2026-12-21: the review is of 4.8.1). App work goes on a branch (`app-next`) and
+  waits for the merge. Docs, tests, `server/` and tools may still land on `main`: the recipe points at one commit, and
+  `server-v*` tags don't match its tag pattern.
+
 - A new app release means updating the MR's recipe to it (version, code, full commit hash), replacing the old block.
 
 ## Rules while listed (D-058)
