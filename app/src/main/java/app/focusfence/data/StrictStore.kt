@@ -2,12 +2,50 @@ package app.focusfence.data
 
 import android.content.Context
 import app.focusfence.dns.StrictLock
+import app.focusfence.dns.StrictWait
 
 /** Persists strict-mode settings and answers lock-state queries. */
 object StrictStore {
 
     const val KEY_ENABLED = "strict_enabled"
     const val KEY_UNLOCK_READY_AT = "strict_unlock_ready_at"
+    private const val KEY_WAIT = "strict_wait_min"
+    private const val KEY_WAIT_NEXT = "strict_wait_next_min"
+    private const val KEY_WAIT_NEXT_AT = "strict_wait_next_at"
+
+    /** The wait in force now; a shorter one that has come due is written through first. */
+    fun wait(context: Context, now: Long = System.currentTimeMillis()): StrictWait.Setting {
+        val p = BlocklistStore.prefs(context)
+        val saved = StrictWait.Setting(p.getInt(KEY_WAIT, StrictWait.DEFAULT), p.getInt(KEY_WAIT_NEXT, 0), p.getLong(KEY_WAIT_NEXT_AT, 0))
+        val s = StrictWait.settled(saved, now)
+        if (s != saved) save(context, s)
+        return s
+    }
+
+    fun waitMinutes(context: Context): Int = wait(context).minutes
+
+    fun waitMs(context: Context): Long = StrictWait.ms(waitMinutes(context))
+
+    private fun save(context: Context, s: StrictWait.Setting) {
+        BlocklistStore.prefs(context).edit()
+            .putInt(KEY_WAIT, s.minutes).putInt(KEY_WAIT_NEXT, s.pendingMin).putLong(KEY_WAIT_NEXT_AT, s.pendingAt).apply()
+    }
+
+    /** A longer wait applies now; a shorter one starts after the current wait and partners are told (a loosening). */
+    fun setWait(context: Context, wanted: Int, now: Long = System.currentTimeMillis()) {
+        val before = wait(context, now)
+        when (val c = StrictWait.choose(before, wanted, now)) {
+            StrictWait.Change.None -> Unit
+            is StrictWait.Change.Longer -> {
+                save(context, c.setting)
+                if (c.setting.minutes != before.minutes) note(context, "wait_longer", "min=${c.setting.minutes}")
+            }
+            is StrictWait.Change.Shorter -> {
+                save(context, c.setting)
+                note(context, "wait_shorter", "from=${before.minutes},to=${c.setting.pendingMin}")
+            }
+        }
+    }
 
     fun isEnabled(context: Context): Boolean =
         BlocklistStore.prefs(context).getBoolean(KEY_ENABLED, false)
@@ -51,11 +89,12 @@ object StrictStore {
     }
 
     fun requestUnlock(context: Context, now: Long = System.currentTimeMillis()) {
+        val waitMs = StrictWait.ms(wait(context, now).minutes) // fixed now: a request keeps the wait it began with
         BlocklistStore.prefs(context).edit()
-            .putLong(KEY_UNLOCK_READY_AT, now + StrictLock.UNLOCK_DELAY_MS)
+            .putLong(KEY_UNLOCK_READY_AT, now + waitMs)
             .apply()
-        app.focusfence.UnlockReadyReceiver.schedule(context, now + StrictLock.UNLOCK_DELAY_MS)
-        note(context, "unlock_requested", "wait_min=${StrictLock.UNLOCK_DELAY_MS / 60_000}")
+        app.focusfence.UnlockReadyReceiver.schedule(context, now + waitMs)
+        note(context, "unlock_requested", "wait_min=${waitMs / 60_000}")
     }
 
     /**

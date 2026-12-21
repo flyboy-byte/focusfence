@@ -209,6 +209,12 @@ class DigestTest {
         assertEquals("Shared a blurred screenshot with you (porn 71%). Open the report to see it.", Digest.alertText(mapOf("type" to "svc", "comp" to "partner", "state" to "shot_manual_sent", "detail" to "porn 71%")))
         assertEquals("Activity log cleared on the phone. What you were sent before is kept", Digest.alertText(mapOf("type" to "svc", "comp" to "log", "state" to "cleared")))
         assertEquals("Strict mode: unlock requested (wait_min=10)", Digest.alertText(mapOf("type" to "svc", "comp" to "strict", "state" to "unlock_requested", "detail" to "wait_min=10")))
+        val longer = mapOf("type" to "svc", "comp" to "strict", "state" to "wait_longer", "detail" to "min=20")
+        assertEquals("Strict mode: wait lengthened to 20 min", Digest.alertText(longer))
+        assertEquals(false, Digest.isUrgent(longer))
+        val shorter = mapOf("type" to "svc", "comp" to "strict", "state" to "wait_shorter", "detail" to "from=20,to=10")
+        assertEquals("Strict mode: the wait will shorten to 10 min after the current 20 min", Digest.alertText(shorter))
+        assertEquals(true, Digest.isUrgent(shorter))
         assertEquals("Strict mode: unlocked with a code (partner_code)", Digest.alertText(mapOf("type" to "svc", "comp" to "strict", "state" to "unlocked", "detail" to "partner_code")))
         assertEquals("Strict mode turned off", Digest.alertText(mapOf("type" to "svc", "comp" to "strict", "state" to "disabled")))
         assertEquals("Strict mode: changed with a partner's OK: loosen a filter bundle",

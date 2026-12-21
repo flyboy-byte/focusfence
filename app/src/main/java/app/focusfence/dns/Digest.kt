@@ -192,6 +192,8 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
             // Plan 30: a pause's start and end are the report's business; only a risky site that opened is an alert.
             if (comp == "pause") return state == "opened" || state == "looked_up"
             if (comp == "monitor" && (state == "suggestive" || state == "uncertain" || state == "body_unavailable" || state == "verifier_unavailable" || state == "blind")) return false
+            // A longer strict wait is routine (report only); a shorter one goes out at once.
+            if (comp == "strict" && state == "wait_longer") return false
             // Stricter is routine; less strict goes out at once.
             if (comp == "monitor" && state == "sensitivity") return Sensitivity.loosened(f["detail"] as? String)
             return true
@@ -325,6 +327,11 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
                     // Plan 12 §3: asked, approved and denied are told by the server as they happen; this is the change itself.
                     "partner_approval_used" -> "Strict mode: changed with a partner's OK: " +
                         ((f["detail"] as? String)?.let { d -> GuardPolicy.Action.values().firstOrNull { it.name.equals(d, true) }?.let(UnlockAsk::what) } ?: "a protected setting")
+                    "wait_longer" -> StrictWait.longerLine((f["detail"] as? String).orEmpty().substringAfter("min=", "").substringBefore(',').toIntOrNull() ?: StrictWait.DEFAULT)
+                    "wait_shorter" -> (f["detail"] as? String).orEmpty().let { d ->
+                        StrictWait.shorterLine(d.substringAfter("from=", "").substringBefore(',').toIntOrNull() ?: StrictWait.DEFAULT,
+                            d.substringAfter("to=", "").substringBefore(',').toIntOrNull() ?: StrictWait.DEFAULT)
+                    }
                     "disabled" -> "Strict mode turned off"
                     "enabled" -> "Strict mode turned on"
                     else -> null // "relocked": the owner cancelled their own request

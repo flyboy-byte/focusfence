@@ -18,7 +18,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
  * Configure strict mode and how it unlocks (StrongHold-style). Strict mode makes
  * every loosening action wait out a delay; a PIN is an alternative to the wait:
  *
- * - **Timer** (default): request unlock, wait 10 min, act within 5 min.
+ * - **Timer** (default): request unlock, wait (10, 15 or 20 min, set here), act within 15 min.
  * - **Own PIN**: unlock immediately with a PIN you set.
  * - **Partner PIN**: unlock only with a PIN held by your accountability partner.
  *
@@ -46,6 +46,16 @@ class StrictModeActivity : AppCompatActivity() {
             }
             StrictStore.setEnabled(this, on)
             bind()
+        }
+
+        val waits = app.focusfence.dns.StrictWait.OPTIONS
+        binding.waitDropdown.setAdapter(ArrayAdapter(this, android.R.layout.simple_list_item_1,
+            waits.map { getString(R.string.strict_wait_option, it) }))
+        binding.waitDropdown.setOnItemClickListener { _, _, pos, _ ->
+            val before = StrictStore.waitMinutes(this)
+            StrictStore.setWait(this, waits[pos])
+            binding.waitNote.text = getString(if (waits[pos] > before) R.string.strict_wait_note_longer else R.string.strict_wait_note_shorter, before)
+            bind(keepNote = true)
         }
 
         val modes = PinStore.UnlockMode.values()
@@ -135,8 +145,11 @@ class StrictModeActivity : AppCompatActivity() {
 
     private fun hasOwnerPin(): Boolean = PinStore.hasOwnerPin(this)
 
-    private fun bind() {
+    private fun bind(keepNote: Boolean = false) {
         binding.strictSwitch.isChecked = StrictStore.isEnabled(this)
+        val wait = StrictStore.wait(this)
+        binding.waitDropdown.setText(getString(R.string.strict_wait_option, wait.minutes), false)
+        if (!keepNote) binding.waitNote.text = if (wait.pendingAt > 0) getString(R.string.strict_wait_pending, wait.pendingMin) else ""
         binding.modeDropdown.setText(getString(modeLabel(PinStore.mode(this))), false)
         binding.setOwnerPinButton.setText(if (hasOwnerPin()) R.string.strict_change_owner_pin else R.string.strict_set_owner_pin)
         binding.partnerPinButton.setText(if (PinStore.hasPartnerPin(this)) R.string.strict_regen_partner_pin else R.string.strict_gen_partner_pin)

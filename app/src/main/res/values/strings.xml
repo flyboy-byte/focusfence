@@ -21,7 +21,7 @@
 
     <string name="strict_title">Strict mode</string>
     <string name="strict_request_unlock">Request unlock</string>
-    <string name="strict_dialog_locked">Strict mode is on. To turn blocking off, remove rules, or un-block apps, request an unlock and wait 10 minutes; you\'ll get a notification when it opens and then a 15-minute window to make changes.</string>
+    <string name="strict_dialog_locked">Strict mode is on. To turn blocking off, remove rules, or un-block apps, request an unlock and wait %1$d minutes; you\'ll get a notification when it opens and then a 15-minute window to make changes.</string>
     <string name="strict_dialog_pending">Unlock already requested — %1$s to go. When it opens you\'ll get a notification and have 15 minutes to make changes.</string>
     <string name="strict_locked_toast">Strict mode: un-blocking needs an unlock first</string>
 
@@ -139,7 +139,7 @@
     <string name="onb_checks_needs_permission">Screen checks are on but can\'t run until the accessibility permission is given.</string>
     <string name="onb_checks_on">Screen checks are on.</string>
     <string name="onb_strict_title">Make loosening wait</string>
-    <string name="onb_strict_body">Recommended. With strict mode on, anything that loosens protection (turning the filter off, letting adult sites through, switching off screen checks) needs you to ask, wait 10 minutes, then act within 15.\n\nAdding blocks is always instant. A bad moment usually passes in 10 minutes.</string>
+    <string name="onb_strict_body">Recommended. With strict mode on, anything that loosens protection (turning the filter off, letting adult sites through, switching off screen checks) needs you to ask, wait 10 minutes (you can lengthen it to 20 in Strict mode), then act within 15.\n\nAdding blocks is always instant. A bad moment usually passes in 10 minutes.</string>
     <string name="onb_strict_action">Turn on strict mode</string>
     <string name="onb_strict_on">Strict mode is on.</string>
     <string name="onb_partner_title">Just you, or with a partner?</string>
@@ -164,7 +164,7 @@
     <string name="help_limits_body"><![CDATA[The limits of blocking by address lookup:<br><br>• Pages your phone looked up recently may still load for a few minutes after you block them (DNS caching).<br><br>• <b>Time limits are estimates</b> based on lookup activity, accurate to within a minute or two, and only screen-on time counts.<br><br>• Time limits count and enforce only a site\'s main web addresses (facebook.com, www., m. …). Hidden app/SDK traffic like graph.facebook.com neither drains a budget nor breaks when it runs out. Changing a limit resets that day\'s count.<br><br>• Apps under <b>Settings → Apps that skip the filter</b> bypass it entirely. Use it for your own apps that talk to a limited site\'s servers.<br><br>• Turn <b>off Private DNS</b> in Android\'s network settings, or it will carry lookups around the filter. (The common browser tricks are already guarded against.)<br><br>• Android allows only <b>one VPN at a time</b>, so Focus Fence can\'t run alongside a regular VPN.<br><br>• Video ads on YouTube or Twitch can\'t be removed: they come from the same domains as the videos themselves.<br><br>• And you can always just switch it off. It\'s a fence, not a prison. Always-on VPN and strict mode add friction if you want more.]]></string>
 
     <string name="help_power_title">Strict mode, app blocking and This week</string>
-    <string name="help_power_body"><![CDATA[<b>Strict mode</b> (Settings) keeps future-you honest. While it\'s on, turning blocking off, removing rules or un-blocking apps means asking for an unlock, waiting <b>10 minutes</b>, and making the change inside a 15-minute window (a notification says when it opens). Adding new blocks is always allowed.<br><br><b>App blocking</b> closes a whole app the moment it opens. Use it for the Facebook or TikTok <i>apps</i>, which site rules can\'t reach: <b>Blocking</b> tab → <b>Add</b> → <b>Add app</b>. It needs the same accessibility permission as section rules.<br><br><b>This week</b> (near the bottom of Home) shows what was blocked, time used on sites with a limit, and the last 7 days. It is kept for 14 days, on this phone.]]></string>
+    <string name="help_power_body"><![CDATA[<b>Strict mode</b> (Settings) keeps future-you honest. While it\'s on, turning blocking off, removing rules or un-blocking apps means asking for an unlock, waiting <b>10 minutes</b> (up to 20 if you set it in Strict mode), and making the change inside a 15-minute window (a notification says when it opens). Adding new blocks is always allowed.<br><br><b>App blocking</b> closes a whole app the moment it opens. Use it for the Facebook or TikTok <i>apps</i>, which site rules can\'t reach: <b>Blocking</b> tab → <b>Add</b> → <b>Add app</b>. It needs the same accessibility permission as section rules.<br><br><b>This week</b> (near the bottom of Home) shows what was blocked, time used on sites with a limit, and the last 7 days. It is kept for 14 days, on this phone.]]></string>
 
     <string name="help_start_title">A good starter setup</string>
     <string name="help_start_body"><![CDATA[1. Flip the switch on <b>Home</b> and accept the VPN prompt. Adult sites and the usual ways around a filter are blocked from then on.<br><br>2. On the <b>Blocking</b> tab, add your own sites and apps. Tap one to set hours, a daily limit or allowed sections.<br><br>3. To block ads and trackers too, open <b>Blocking → Block lists</b> and turn on downloads.<br><br>4. Add someone you trust on the <b>Partners</b> tab, if you want company.<br><br>You can reopen this guide anytime from the <b>?</b> icon at the top.]]></string>
@@ -264,7 +264,12 @@
     <string name="strict_enable">Strict mode</string>
     <string name="strict_explain">While on, turning off protection, clearing logs, or reducing monitoring takes a delay (or a PIN). Adding protection is always allowed.</string>
     <string name="strict_unlock_mode">How to unlock</string>
-    <string name="strict_mode_timer">Timed delay (10 min)</string>
+    <string name="strict_mode_timer">Timed delay</string>
+    <string name="strict_wait_label">How long the wait is</string>
+    <string name="strict_wait_option">%1$d minutes</string>
+    <string name="strict_wait_note_longer">A longer wait starts now.</string>
+    <string name="strict_wait_note_shorter">A shorter wait starts after the current %1$d minutes, and your partners are told.</string>
+    <string name="strict_wait_pending">Shortening to %1$d minutes after the current wait. Your partners were told.</string>
     <string name="strict_mode_owner">My PIN</string>
     <string name="strict_mode_partner">Partner\'s PIN</string>
     <string name="strict_set_owner_pin">Set my PIN</string>
@@ -373,7 +378,7 @@
     <string name="setup_row_checks_title">Screen checks</string>
     <string name="setup_row_checks">Notices risky words, and screenshots if you allow them, and tells your partners.</string>
     <string name="setup_row_checks_btn">Set up</string>
-    <string name="setup_row_strict">Anything that loosens protection waits 10 minutes.</string>
+    <string name="setup_row_strict">Anything that loosens protection waits first (10 to 20 minutes, your choice).</string>
     <string name="setup_row_strict_btn">Turn on</string>
     <string name="setup_row_admin">Android asks before Focus Fence can be uninstalled. Turning it off is recorded.</string>
     <string name="setup_row_admin_btn">Turn on</string>

@@ -974,3 +974,18 @@ once; later ones wait like other loosening actions (`PAUSE_BLOCKING`).
 **Why:** the quick fix for a harmless block was turning the VPN off, which stops all watching and alarms partners.
 **Cost accepted:** a risky site on no list is caught only by screen checks; pages already loading can finish after the
 pause. Android may keep an old blocked answer for up to a minute (the tunnel is restarted at start and end; unproven).
+
+## D-056: the strict-mode wait can be 10, 15 or 20 minutes
+
+**Date:** 2026-12-21 · **By:** the maintainer (plan 28 section 3) · **Status:** accepted
+
+The owner chooses how long strict mode's wait is: 10 minutes (default), 15 or 20. Nothing longer, no lockdown. A longer
+wait applies at once and is a report line; a shorter one starts only after the wait now in force, and partners get an
+alert when it is chosen (it is a loosening). A request already running keeps the wait it began with, because the time it
+opens is fixed when it is made. The 15-minute window after the wait is unchanged. A partner can still skip the wait, and
+uninstalling stays possible (D-012).
+
+**Why:** 10 minutes is short for someone who knows their bad moments last longer, and 1 hour (the earlier proposal) was more
+than the maintainer wanted.
+**Cost accepted:** the setting is local, so someone can still pick 10 again; the cost is that it takes the longer wait to
+take effect and partners hear of it.

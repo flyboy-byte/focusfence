@@ -10,6 +10,7 @@ package app.focusfence.dns
  */
 object StrictLock {
 
+    /** The default wait; the owner can choose 10, 15 or 20 minutes ([StrictWait]). */
     const val UNLOCK_DELAY_MS: Long = 10 * 60_000
     /**
      * How long changes are allowed once the wait is over. 5 minutes proved too

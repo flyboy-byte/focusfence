@@ -92,7 +92,7 @@ object UiUtil {
         val message = if (state is StrictLock.State.Pending) {
             context.getString(R.string.strict_dialog_pending, formatCountdown(state.remainingMs))
         } else {
-            context.getString(R.string.strict_dialog_locked)
+            context.getString(R.string.strict_dialog_locked, app.focusfence.data.StrictStore.waitMinutes(context))
         }
         val builder = MaterialAlertDialogBuilder(context)
             .setTitle(R.string.strict_title)

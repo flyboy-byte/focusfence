@@ -97,7 +97,7 @@ day's count.
 ### Strict mode
 
 `StrictLock` is a pure state machine (Off / Locked / Pending / Unlocked): loosening anything
-requires requesting an unlock, waiting 10 min, then acting within a 15 min window (notification when it opens). Adding blocks is
+requires requesting an unlock, waiting 10, 15 or 20 min (the owner's choice, `dns/StrictWait`: longer applies now, shorter only after the current wait and partners are told), then acting within a 15 min window (notification when it opens). Adding blocks is
 always allowed. Enforcement is spread across call sites — `DnsVpnService.onStartCommand` refuses
 `ACTION_STOP` while locked (a restart, which applies new app exclusions, is allowed), and UI paths check `StrictStore.isLocked` and route through
 `UiUtil.showStrictLockedDialog`. New destructive UI actions must add their own check.

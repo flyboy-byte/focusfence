@@ -34,9 +34,9 @@ object UnlockAsk {
     fun what(action: GuardPolicy.Action): String = action.label.replaceFirstChar { it.lowercase() }
 
     /** What partners are told when the owner asks. */
-    fun askLine(action: GuardPolicy.Action): String =
+    fun askLine(action: GuardPolicy.Action, waitMin: Int = StrictWait.DEFAULT): String =
         "The phone's owner asks for your OK to ${what(action)}. Approve or deny it on the report page; the request " +
-            "lapses in ${LAPSE_MS / 60_000} minutes. If nobody answers, they can still wait ${StrictLock.UNLOCK_DELAY_MS / 60_000} minutes and do it."
+            "lapses in ${LAPSE_MS / 60_000} minutes. If nobody answers, they can still wait $waitMin minutes and do it."
 
     /** What everyone is told once a partner answers. */
     fun answerLine(by: String, approved: Boolean, action: GuardPolicy.Action): String {
