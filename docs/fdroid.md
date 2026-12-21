@@ -60,7 +60,7 @@ checks are off until turned on; drop "with their licences in the app" unless tha
 4. Store text and pictures in `fastlane/metadata/android/en-US/` (drafts in commit `0b0e16d`), screenshots with made-up
    data only. Say what the VPN, accessibility, screenshots, usage access and device admin are for, that everything is
    optional except the filter, and that a server is optional and self-hostable.
-5. Decide ABIs: keeping x86 costs 12 MB; dropping it in release only leaves CI's emulator job as it is.
+5. ~~Decide ABIs~~ x86 and x86_64 dropped from release builds in 4.8.1 (57 to 45 MB); debug builds keep them for CI's emulator.
 6. Recipe in a fork of `fdroiddata`, with `UpdateCheckMode: Tags` limited to app tags (`server-v*` tags also exist):
 
 ```yaml
@@ -88,12 +88,14 @@ UpdateCheckMode: Tags ^v[\d.]+-accountable$
 
 ## Ready (2026-12-21)
 
-- `fastlane/metadata/android/en-US/`: title, short and full description, `changelogs/84.txt`, the icon (512 px, the launcher's green) and two screenshots from the site (no personal data). `check-fastlane.py . 84` passes. Add the next release's `changelogs/<code>.txt` in each release commit.
+- `fastlane/metadata/android/en-US/`: title, short and full description, `changelogs/84.txt`, the icon (512 px, the launcher's green) and four screenshots: two from the site, two cropped from the partner gallery picture (made-up names). `check-fastlane.py . 84` passes. Add the next release's `changelogs/<code>.txt` in each release commit.
 - Recipe draft (lints clean apart from a missing `AuthorName`; its `commit:` is the 4.8.0 tag's commit and must be replaced by the commit F-Droid will build, a tag of the release that carries `fastlane/`):
 
 ```yaml
-Categories: [Internet, Security]
+Categories: [Digital Wellbeing, DNS & Hosts]
 License: AGPL-3.0-only
+AuthorName: flyboy-byte
+WebSite: https://flyboy-byte.github.io/focusfence/
 SourceCode: https://github.com/flyboy-byte/focusfence
 IssueTracker: https://github.com/flyboy-byte/focusfence/issues
 AutoName: Focus Fence
@@ -122,8 +124,7 @@ Fork `flyboy-byte/fdroiddata`, branch `focusfence-new`, recipe for 4.8.0 at `34a
 ## Waiting on the maintainer
 
 - When F-Droid resumes: the `dependenciesInfo` fix (blocker 1) goes into the next release.
-- Both maintainers: whether release signing moves to the two-run process (step 7).
-- ABIs (step 5). Suggested: keep all four for the first submission, one less thing to change.
+- Nothing on signing if run 2 verifies: `release.yml` keeps signing (see the rehearsal below).
 
 ## Releasing once listed
 
@@ -140,3 +141,4 @@ None yet.
 | Attempt | Change | Result |
 |---|---|---|
 | 2026-12-14 local double build | none | identical |
+| 2026-12-21 signature-copy rehearsal, JDK 21, throwaway key | `vcsInfo.include = false`, no x86 | the signature from Gradle's signed APK copied onto the unsigned one (apksigcopier) verifies and gives the identical file, so an APK signed by `release.yml` can be the reference |

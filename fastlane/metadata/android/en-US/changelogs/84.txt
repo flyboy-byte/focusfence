@@ -1,1 +1,1 @@
-Release APKs no longer carry the commit id, so F-Droid's build of the same source matches ours byte for byte. No change to what the app does.
+Release APKs no longer carry the commit id, so F-Droid's build of the same source matches ours byte for byte. The download is 12 MB smaller: x86 is no longer included. No change to what the app does.

@@ -80,6 +80,8 @@ android {
             // The commit id AGP writes into the APK would differ between a build from the tag and F-Droid's build of
             // the same source, so F-Droid's byte comparison against our signed copy would fail.
             vcsInfo.include = false
+            // Phones only: the x86 libraries are 12 MB that only emulators use. Debug builds keep them (CI's emulator job).
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
