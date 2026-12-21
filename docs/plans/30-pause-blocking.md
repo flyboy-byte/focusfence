@@ -1,6 +1,6 @@
 # Plan 30: pause blocking for 10 minutes
 
-**Status:** built 2026-12-15, released in 4.7.0. Not built: the notification countdown and Block history's mark. The tunnel reset is untested. Decided: 10 minutes, then it closes by itself; a full-width bar on Home; the filter
+**Status:** built 2026-12-15, released in 4.7.0. Not built: the notification countdown and Block history's mark. The tunnel reset clears a blocked answer on an API 34 emulator (CI, PR #222, 2026-12-21); not tried on a phone. Decided: 10 minutes, then it closes by itself; a full-width bar on Home; the filter
 keeps running and watching; partners hear nothing when nothing is flagged. Everything marked *pick* is proposed (Claude).
 
 **Why:** a legitimate link or app sometimes needs something the filter blocks. Today the quick way is turning the VPN off,
