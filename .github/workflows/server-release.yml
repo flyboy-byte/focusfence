@@ -36,7 +36,7 @@ jobs:
           # the shipped compose file pulls the published image; its `build:` block only makes sense inside the repo
           awk '/^    # `docker compose up --build`/{skip=1} skip && /dockerfile:/{skip=0; next} !skip' \
             server/deploy/docker-compose.yml > "dist/$out/docker-compose.yml"
-          cp server/deploy/Caddyfile server/deploy/.env.example server/deploy/install.sh \
+          cp server/deploy/Caddyfile server/deploy/.env.example server/deploy/install.sh server/deploy/ff \
             server/deploy/ff-admin.sh server/deploy/nginx.conf.example server/README.md "dist/$out/"
           cp -r server/deploy/systemd "dist/$out/"
           echo "$version" > "dist/$out/VERSION"
@@ -81,11 +81,13 @@ jobs:
 
           \`\`\`sh
           tar xzf ${f}.tar.gz && cd ${f}
-          cp .env.example .env                    # set FF_PUBLIC_URL, FF_DOMAIN, RESEND_API_KEY, FF_MAIL_FROM
-          docker compose --profile https up -d    # Caddy gets a certificate for FF_DOMAIN (ports 80/443)
+          ./ff setup       # asks home or rented, starts the server, prints what to type on your phone
+          ./ff doctor      # later: checks everything and says how to fix what is wrong
           \`\`\`
 
-          Already have a TLS proxy? Leave out \`--profile https\`; the server listens on 127.0.0.1:8080.
+          By hand instead: \`cp .env.example .env\`, set FF_PUBLIC_URL, FF_DOMAIN, RESEND_API_KEY and FF_MAIL_FROM, then
+          \`docker compose --profile https up -d\` (Caddy gets a certificate for FF_DOMAIN on ports 80/443). Already have a
+          TLS proxy? Leave out \`--profile https\`; the server listens on 127.0.0.1:8080.
 
           ## systemd (no Docker)
 

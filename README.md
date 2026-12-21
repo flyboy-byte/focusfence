@@ -217,7 +217,8 @@ email through Resend or SMTP. Install the newest `server-v` release (Docker imag
 installer). The operator gives the watched person an enrollment code; partners join with the invite instead.
 
 App and server speak a numbered protocol (now 3; level 2 apps still work) and say which side needs updating. Update
-the server before the app. Setup: [`server/README.md`](server/README.md).
+the server before the app. Setup: `./ff setup` in `server/deploy` asks home or rented, starts the server and prints what to
+type on your phone (details and the by-hand route: [`server/README.md`](server/README.md)).
 
 ## Feedback
 

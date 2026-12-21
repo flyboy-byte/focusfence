@@ -1,0 +1,542 @@
+#!/bin/sh
+# ff: set up and look after a Focus Fence server that runs with Docker Compose (plan 32, D-059).
+#
+#   ./ff setup            first time: asks where the server lives, starts it, prints what to type on your phone
+#   ./ff doctor           checks everything in plain words and says how to fix what is wrong
+#   ./ff backup           run | verify | auto on | auto off   (a daily backup of the data, kept 14 days)
+#   ./ff update           check | auto on | auto off          (new server version, with a backup and a way back)
+#   ./ff admin ...        any admin command, e.g.  ./ff admin codes add alex --uses 1
+#   ./ff help
+#
+# Run it from the unpacked release folder (the one with docker-compose.yml). Nothing here phones home: the only
+# outside addresses it opens are named where they are used (GitHub for versions, the web-address service you pick).
+# The systemd route (install.sh) is separate and unchanged.
+set -eu
+
+HERE=$(cd "$(dirname "$0")" && pwd)
+cd "$HERE"
+ENVF="$HERE/.env"
+REPO=${FF_REPO:-flyboy-byte/focusfence}
+KEEP=${FF_BACKUP_KEEP:-14}
+
+say() { printf '%s\n' "$*"; }
+warn() { printf '%s\n' "$*" >&2; }
+die() { printf 'ff: %s\n' "$*" >&2; exit 1; }
+have() { command -v "$1" >/dev/null 2>&1; }
+
+dc() { docker compose "$@"; }
+
+# ---- the .env file -------------------------------------------------------------------------------------------------
+
+getenv() { # getenv KEY: the last value set, without quotes
+    [ -f "$ENVF" ] || return 0
+    sed -n "s/^$1=//p" "$ENVF" | tail -n 1 | tr -d "\"'"
+}
+
+setenv() { # setenv KEY VALUE: replace the line, or add one. Values must not contain a newline.
+    [ -f "$ENVF" ] || : > "$ENVF"
+    chmod 600 "$ENVF"
+    if grep -q "^$1=" "$ENVF"; then
+        awk -v k="$1" -v v="$2" 'BEGIN { p = k "=" } index($0, p) == 1 { print p v; next } { print }' "$ENVF" > "$ENVF.tmp"
+        mv "$ENVF.tmp" "$ENVF"
+        chmod 600 "$ENVF"
+    else
+        printf '%s=%s\n' "$1" "$2" >> "$ENVF"
+    fi
+}
+
+# ---- asking --------------------------------------------------------------------------------------------------------
+
+# ask VAR "question" default: an environment variable of the same name answers without asking (tests, scripts).
+ask() {
+    var=$1; q=$2; def=${3:-}
+    eval "pre=\${$var:-}"
+    if [ -n "$pre" ]; then printf '%s\n' "$pre"; return 0; fi
+    if [ -n "$def" ]; then printf '%s [%s] ' "$q" "$def" >&2; else printf '%s ' "$q" >&2; fi
+    ans=
+    read -r ans || true
+    printf '%s\n' "${ans:-$def}"
+}
+
+yes_no() { # yes_no VAR "question" y|n
+    a=$(ask "$1" "$2 (y/n)" "$3")
+    case "$a" in y|Y|yes|YES|Yes) return 0 ;; *) return 1 ;; esac
+}
+
+# ---- facts about this machine --------------------------------------------------------------------------------------
+
+public_ip() {
+    for u in https://api.ipify.org https://icanhazip.com; do
+        ip=$(curl -4 -fsS -m 8 "$u" 2>/dev/null | tr -d '[:space:]' || true)
+        case "$ip" in *[!0-9.]*|'') ;; *) printf '%s' "$ip"; return 0 ;; esac
+    done
+    return 1
+}
+
+local_port() { p=$(getenv FF_LOCAL_PORT); printf '%s' "${p:-8080}"; }
+
+wait_ok() { # wait_ok URL SECONDS: until it answers "ok"
+    url=$1; left=$2
+    while [ "$left" -gt 0 ]; do
+        body=$(curl -fsS -m 4 "$url" 2>/dev/null || true)
+        [ "$body" = ok ] && return 0
+        sleep 3; left=$((left - 3))
+    done
+    return 1
+}
+
+latest_server_version() { # the newest published server release, e.g. 2.10.1
+    curl -fsS -m 15 "https://api.github.com/repos/$REPO/releases?per_page=30" 2>/dev/null \
+        | sed -n 's/.*"tag_name": *"server-v\([0-9][0-9.]*\)".*/\1/p' | sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1
+}
+
+newer() { # newer A B: B is a higher version than A
+    [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1)" = "$2" ]
+}
+
+# ---- setup ---------------------------------------------------------------------------------------------------------
+
+need_docker() {
+    if ! have docker || ! docker compose version >/dev/null 2>&1; then
+        say "Docker (with Compose) isn't installed on this machine."
+        if yes_no FF_INSTALL_DOCKER "Install it now with Docker's own script (https://get.docker.com)?" n; then
+            have curl || die "curl is needed first."
+            curl -fsSL https://get.docker.com -o "$HERE/.get-docker.sh"
+            if [ "$(id -u)" = 0 ]; then sh "$HERE/.get-docker.sh"; else sudo sh "$HERE/.get-docker.sh"; fi
+            rm -f "$HERE/.get-docker.sh"
+        else
+            die "Install Docker and run this again: https://docs.docker.com/engine/install/"
+        fi
+    fi
+    docker info >/dev/null 2>&1 || die "Docker is installed but this user can't use it. Run this with sudo, or add yourself to the docker group and log in again."
+}
+
+address_for_rented() {
+    say ""
+    say "A rented server needs a web address (https). Which fits you?"
+    say "  1) I have a domain name and can point it at this server"
+    say "  2) A free name from DuckDNS (a free account and a token, once)"
+    say "  3) Just try it now, no sign-up (an address made from this server's IP; it can stop working)"
+    choice=$(ask FF_ADDR_CHOICE "Choose 1, 2 or 3:" 2)
+    ip=$(public_ip || true)
+    [ -n "$ip" ] || warn "Couldn't find this server's public IP (no internet?). Carrying on without checking it."
+    case "$choice" in
+        1)
+            name=$(ask FF_DOMAIN_IN "Your domain (for example ff.example.com):")
+            [ -n "$name" ] || die "No domain given."
+            seen=$(getent hosts "$name" 2>/dev/null | awk '{print $1; exit}' || true)
+            if [ -z "$seen" ]; then
+                warn "$name doesn't point anywhere yet. At your domain's DNS settings, add an A record: $name -> ${ip:-the IP of this server}."
+                yes_no FF_GO_ON "Carry on anyway? The certificate needs it, so it will fail until the record exists." n || die "Add the record, wait a few minutes, run ./ff setup again."
+            elif [ -n "$ip" ] && [ "$seen" != "$ip" ]; then
+                warn "$name points at $seen, but this server is $ip."
+                yes_no FF_GO_ON "Carry on anyway?" n || die "Fix the A record, wait a few minutes, run ./ff setup again."
+            fi
+            ;;
+        2)
+            sub=$(ask FF_DUCK_NAME "Your DuckDNS name (just the part before .duckdns.org):")
+            tok=$(ask FF_DUCK_TOKEN "Your DuckDNS token (shown once on duckdns.org; used now, not saved):")
+            [ -n "$sub" ] && [ -n "$tok" ] || die "Need both the name and the token."
+            r=$(curl -fsS -m 15 "https://www.duckdns.org/update?domains=$sub&token=$tok&ip=" 2>/dev/null || true)
+            [ "$r" = OK ] || die "DuckDNS didn't accept that name and token (it answered: ${r:-nothing}). Check both at duckdns.org."
+            name="$sub.duckdns.org"
+            ;;
+        3)
+            [ -n "$ip" ] || die "This needs the server's public IP, and it couldn't be found."
+            name="$(printf '%s' "$ip" | tr . -).sslip.io"
+            warn "Note: $name shares a certificate allowance with everyone else using sslip.io. Fine to try; for keeps use choice 1 or 2."
+            ;;
+        *) die "Choose 1, 2 or 3." ;;
+    esac
+    for p in 80 443; do
+        if have ss && ss -ltn 2>/dev/null | awk '{print $4}' | grep -q "[:.]$p\$"; then
+            warn "Something on this machine already listens on port $p. The server's HTTPS needs 80 and 443 free; stop that first."
+            yes_no FF_GO_ON "Carry on anyway?" n || die "Free ports 80 and 443, then run ./ff setup again."
+        fi
+    done
+    setenv FF_DOMAIN "$name"
+    setenv FF_PUBLIC_URL "https://$name"
+    setenv COMPOSE_PROFILES https
+    setenv FF_SETUP_PATH rented
+    say "Using https://$name. Ports 80 and 443 must be open to the internet (your server host's firewall too)."
+}
+
+address_for_home() {
+    say ""
+    say "A computer at home reaches the internet through Tailscale Funnel: no router settings, no domain."
+    say "It needs a free Tailscale account (tailscale.com). Funnel is Tailscale's beta feature and a third party sits in the"
+    say "path; the server itself stays yours, and reports are encrypted before they get there."
+    if ! have tailscale; then
+        if yes_no FF_INSTALL_TAILSCALE "Install Tailscale now with its own script (https://tailscale.com/install.sh)?" n; then
+            curl -fsSL https://tailscale.com/install.sh -o "$HERE/.get-tailscale.sh"
+            if [ "$(id -u)" = 0 ]; then sh "$HERE/.get-tailscale.sh"; else sudo sh "$HERE/.get-tailscale.sh"; fi
+            rm -f "$HERE/.get-tailscale.sh"
+        else
+            die "Install Tailscale (https://tailscale.com/download), sign in with 'sudo tailscale up', then run ./ff setup again."
+        fi
+    fi
+    tailscale status >/dev/null 2>&1 || die "Tailscale isn't signed in. Run 'sudo tailscale up', follow the link it prints, then run ./ff setup again."
+    setenv COMPOSE_PROFILES ""
+    setenv FF_SETUP_PATH home
+    FUNNEL_PENDING=yes
+}
+
+# Called once the server answers locally: turns Funnel on and learns the address.
+start_funnel() {
+    port=$(local_port)
+    out=$(tailscale funnel --bg "$port" 2>&1) || {
+        warn "Tailscale Funnel didn't start:"
+        warn "$out"
+        warn "If it printed a link, open it to allow Funnel for this machine (one time), then run ./ff setup again."
+        exit 1
+    }
+    url=$(printf '%s\n' "$out" | grep -o 'https://[A-Za-z0-9.-]*\.ts\.net' | head -n 1 || true)
+    [ -n "$url" ] || url=$(tailscale funnel status 2>/dev/null | grep -o 'https://[A-Za-z0-9.-]*\.ts\.net' | head -n 1 || true)
+    [ -n "$url" ] || die "Funnel started but its address wasn't found. Run 'tailscale funnel status', then put it in .env as FF_PUBLIC_URL and run: docker compose up -d"
+    setenv FF_PUBLIC_URL "$url"
+}
+
+cmd_setup() {
+    have curl || die "curl is needed."
+    [ -f docker-compose.yml ] || die "Run this from the unpacked release folder (the one with docker-compose.yml)."
+    [ "$(uname -s)" = Linux ] || die "This is for a Linux machine (a home PC, a Raspberry Pi, a rented server)."
+    need_docker
+    [ -f "$ENVF" ] || { [ -f .env.example ] && cp .env.example "$ENVF" && chmod 600 "$ENVF"; }
+    FUNNEL_PENDING=no
+
+    if [ -f .ff-setup-done ]; then
+        say "This server is already set up at $(getenv FF_PUBLIC_URL). Starting it if it isn't running."
+        dc up -d
+        say "Next: ./ff doctor"
+        return 0
+    fi
+
+    say "Focus Fence server setup. Where will it run?"
+    say "  1) A computer at home (an old PC or a Raspberry Pi), no domain needed"
+    say "  2) A rented server (a VPS you pay for each month)"
+    where=$(ask FF_WHERE "Choose 1 or 2:" 1)
+    case "$where" in
+        1) address_for_home ;;
+        2) address_for_rented ;;
+        *) die "Choose 1 or 2." ;;
+    esac
+
+    if [ -f VERSION ]; then setenv FF_VERSION "$(cat VERSION)"
+    elif [ -z "$(getenv FF_VERSION)" ]; then v=$(latest_server_version || true); [ -z "$v" ] || setenv FF_VERSION "$v"; fi
+    [ "$(getenv FF_LOCAL_PORT)" ] || setenv FF_LOCAL_PORT 8080
+    if [ "$FUNNEL_PENDING" = yes ]; then
+        # The server needs its public address in its environment, but the address comes from Funnel, which needs the
+        # server's port up first: start with a placeholder, learn the address, then recreate.
+        setenv FF_PUBLIC_URL "https://pending.invalid"
+    fi
+
+    say ""
+    say "Starting the server (the first run downloads it)..."
+    dc up -d
+    wait_ok "http://127.0.0.1:$(local_port)/healthz" 90 || { dc logs --tail 30 server >&2 || true; die "The server didn't start. The last log lines are above."; }
+    say "The server is running on this machine."
+
+    if [ "$FUNNEL_PENDING" = yes ]; then
+        start_funnel
+        dc up -d
+        wait_ok "http://127.0.0.1:$(local_port)/healthz" 60 || die "The server didn't come back after setting its address."
+    fi
+
+    url=$(getenv FF_PUBLIC_URL)
+    if [ "${FF_SKIP_PUBLIC_CHECK:-}" = 1 ]; then
+        :
+    else
+        say "Checking that $url answers from the internet side (a new HTTPS certificate can take a minute)..."
+        if wait_ok "$url/healthz" 150; then say "$url is up."; else
+            warn "$url didn't answer yet. The server itself is fine. Run ./ff doctor for the likely reason."
+        fi
+    fi
+
+    say ""
+    code_out=$(dc exec -T server /opt/focusfence-server/bin/focusfence-server admin codes add me --uses 1 2>&1) || die "Couldn't make a code: $code_out"
+    : > .ff-setup-done
+    say "Your phone:"
+    say "$code_out"
+    say ""
+    say "Then, in the app, Partners -> Add a partner, and give the code it shows to the person who'll see your report."
+
+    if yes_no FF_AUTO_BACKUP "Back up the data every night (kept $KEEP days, in $HERE/backups)?" y; then
+        cmd_backup auto on
+    fi
+    say ""
+    say "Done. Next: ./ff doctor checks everything. To add another phone later: ./ff admin codes add NAME --uses 1"
+}
+
+# ---- doctor --------------------------------------------------------------------------------------------------------
+
+PROBLEMS=0
+ok() { printf '  ok       %s\n' "$*"; }
+note() { printf '  note     %s\n' "$*"; }
+bad() { PROBLEMS=$((PROBLEMS + 1)); printf '  PROBLEM  %s\n' "$1"; shift; for l in "$@"; do printf '           %s\n' "$l"; done; }
+
+url_host() { printf '%s' "$1" | sed 's#^https\?://##; s#[/:].*##'; }
+
+doctor_container() {
+    cid=$(dc ps -q server 2>/dev/null | head -n 1 || true)
+    if [ -z "$cid" ]; then
+        bad "The server isn't running." "Start it: docker compose up -d   (or ./ff setup if this is a new install)"
+        return
+    fi
+    state=$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$cid" 2>/dev/null || echo unknown)
+    case "$state" in
+        healthy|running) ok "The server is running ($state)." ;;
+        starting) note "The server is still starting. Give it a minute and run this again." ;;
+        *) bad "The server container is $state." "Look at why: docker compose logs --tail 50 server" ;;
+    esac
+}
+
+doctor_address() {
+    url=$(getenv FF_PUBLIC_URL)
+    case "$url" in
+        https://*.invalid|'') bad "No public address is set." "Run ./ff setup." ; return ;;
+        https://*) ok "The server's address is $url." ;;
+        *) bad "The address $url isn't https." "The app only talks to https:// servers. Set FF_PUBLIC_URL in .env, then: docker compose up -d" ; return ;;
+    esac
+    host=$(url_host "$url")
+    path=$(getenv FF_SETUP_PATH)
+    if [ "$path" = rented ]; then
+        want=$(public_ip || true)
+        seen=$(getent hosts "$host" 2>/dev/null | awk '{print $1; exit}' || true)
+        if [ -z "$seen" ]; then
+            bad "$host doesn't resolve." "Check the DNS record: an A record for $host pointing at ${want:-the IP of this server}. New records can take a few minutes."
+        elif [ -n "$want" ] && [ "$seen" != "$want" ]; then
+            bad "$host points at $seen, but this server is $want." "Change the A record to $want (for DuckDNS: run the update again at duckdns.org)."
+        else
+            ok "$host points at this server."
+        fi
+    fi
+    body=$(curl -fsS -m 10 "$url/healthz" 2>/dev/null || true)
+    if [ "$body" = ok ]; then
+        ok "$url answers."
+        note "That test ran from this machine. To test from outside, open $url/healthz in your phone's browser on mobile data: it should say ok."
+    else
+        if [ "$path" = home ]; then
+            bad "$url doesn't answer." "Is Funnel on? Run: tailscale funnel status   (to turn it on again: tailscale funnel --bg $(local_port))"
+        else
+            bad "$url doesn't answer." "Ports 80 and 443 must be open to the internet, both on this machine and in your server host's firewall." "The certificate can take a minute after the first start: docker compose logs --tail 30 caddy"
+        fi
+        return
+    fi
+    if have openssl && [ "$path" != home ]; then
+        end=$(printf '' | openssl s_client -connect "$host:443" -servername "$host" 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | sed 's/^notAfter=//' || true)
+        if [ -n "$end" ]; then
+            left=$(( ($(date -d "$end" +%s) - $(date +%s)) / 86400 ))
+            if [ "$left" -lt 14 ]; then
+                bad "The HTTPS certificate runs out in $left days." "It should renew itself at 30 days. Look at: docker compose logs --tail 50 caddy"
+            else
+                ok "The HTTPS certificate is good for $left more days."
+            fi
+        fi
+    fi
+}
+
+doctor_clock() {
+    # Phones sign each request with their clock; the server refuses a signature more than 10 minutes off.
+    if have timedatectl; then
+        sync=$(timedatectl show -p NTPSynchronized --value 2>/dev/null || true)
+        if [ "$sync" = no ]; then
+            bad "This machine's clock isn't synchronised." "Phones' requests are refused when the clock is more than 10 minutes off. Fix: sudo timedatectl set-ntp true"
+            return
+        fi
+    fi
+    if [ "${FF_OFFLINE:-}" = 1 ]; then return; fi
+    hdr=$(curl -fsSI -m 10 https://api.github.com 2>/dev/null | sed -n 's/^[Dd]ate: *//p' | tr -d '\r' | head -n 1 || true)
+    if [ -n "$hdr" ]; then
+        there=$(date -d "$hdr" +%s 2>/dev/null || echo 0)
+        here=$(date +%s)
+        diff=$((here - there)); [ "$diff" -lt 0 ] && diff=$((0 - diff))
+        if [ "$there" -gt 0 ] && [ "$diff" -gt 300 ]; then
+            bad "This machine's clock is $((diff / 60)) minutes off." "Phones' requests are refused past 10 minutes. Fix: sudo timedatectl set-ntp true"
+        else
+            ok "The clock is right."
+        fi
+    fi
+}
+
+doctor_disk() {
+    use=$(df -P "$HERE" 2>/dev/null | awk 'NR==2 {gsub("%","",$5); print $5}')
+    if [ -n "$use" ] && [ "$use" -ge 90 ]; then
+        bad "The disk is ${use}% full." "The server stops accepting new data at its limit (FF_MAX_DATA_MB). Free some space."
+    elif [ -n "$use" ]; then
+        ok "The disk has room (${use}% used)."
+    fi
+}
+
+doctor_backup() {
+    dir=${FF_BACKUP_DIR:-$HERE/backups}
+    newest=$(ls -1t "$dir"/ff-data-*.tgz 2>/dev/null | head -n 1 || true)
+    if [ -z "$newest" ]; then
+        bad "No backup yet." "Make one and turn on the nightly one: ./ff backup run && ./ff backup auto on"
+        return
+    fi
+    age=$(( ($(date +%s) - $(date -r "$newest" +%s)) / 86400 ))
+    if [ "$age" -gt 3 ]; then
+        bad "The newest backup is $age days old." "Is the nightly one on?  ./ff backup auto on   (and look at backups/backup.log)"
+    else
+        ok "The newest backup is $age day(s) old."
+    fi
+}
+
+doctor_version() {
+    [ "${FF_OFFLINE:-}" = 1 ] && return 0
+    cur=$(getenv FF_VERSION)
+    [ -n "$cur" ] || return 0
+    new=$(latest_server_version || true)
+    [ -n "$new" ] || return 0
+    if newer "$cur" "$new"; then
+        note "A newer server is out: $new (you run $cur). Update with: ./ff update"
+    else
+        ok "The server is up to date ($cur)."
+    fi
+}
+
+doctor_mail() {
+    if [ -z "$(getenv RESEND_API_KEY)" ] && [ -z "$(getenv FF_SMTP_HOST)" ]; then
+        note "Email isn't set up. Partners using the app work without it; inviting by email needs it (see README, Email)."
+    else
+        ok "Email is set up."
+    fi
+}
+
+cmd_doctor() {
+    need_docker
+    [ -f "$ENVF" ] || die "No .env here: run ./ff setup first."
+    say "Focus Fence server check"
+    doctor_container
+    doctor_address
+    doctor_clock
+    doctor_disk
+    doctor_backup
+    doctor_version
+    doctor_mail
+    say ""
+    if [ "$PROBLEMS" -eq 0 ]; then say "All good."; else say "$PROBLEMS thing(s) to fix, above."; return 1; fi
+}
+
+# shellcheck disable=SC2012
+# ---- backups -------------------------------------------------------------------------------------------------------
+
+backup_run() {
+    dir=${FF_BACKUP_DIR:-$HERE/backups}
+    mkdir -p "$dir"; chmod 700 "$dir"
+    cid=$(dc ps -q server 2>/dev/null | head -n 1 || true)
+    [ -n "$cid" ] || die "The server isn't running, so its data can't be found. Start it: docker compose up -d"
+    vol=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}' "$cid")
+    img=$(docker inspect -f '{{.Config.Image}}' "$cid")
+    [ -n "$vol" ] && [ -n "$img" ] || die "Couldn't find the data volume."
+    f="ff-data-$(date +%Y%m%d-%H%M%S).tgz"
+    # The server's own image (it has tar), as root so it can read files only the service user may, then handed back to
+    # whoever runs this. The volume is mounted read-only: a backup can't change the data.
+    docker run --rm --user 0 --entrypoint sh -v "$vol:/data:ro" -v "$dir:/backup" "$img" -c \
+        "tar czf /backup/$f -C /data . && chown $(id -u):$(id -g) /backup/$f && chmod 600 /backup/$f" \
+        || { rm -f "$dir/$f"; die "The backup failed."; }
+    say "Backed up to $dir/$f"
+    # Only our own files, only past the newest $KEEP.
+    ls -1t "$dir"/ff-data-*.tgz 2>/dev/null | tail -n +$((KEEP + 1)) | while read -r old; do rm -f "$old"; done
+}
+
+backup_verify() {
+    dir=${FF_BACKUP_DIR:-$HERE/backups}
+    f=${1:-$(ls -1t "$dir"/ff-data-*.tgz 2>/dev/null | head -n 1 || true)}
+    [ -n "$f" ] && [ -f "$f" ] || die "No backup to check. Make one: ./ff backup run"
+    # Unpacked inside a throwaway container (its /tmp is memory), so the data never touches this machine's disk.
+    res=$(dc run --rm --no-deps -T --entrypoint sh server -c \
+        'mkdir /tmp/v && tar xz -C /tmp/v && /opt/focusfence-server/bin/focusfence-server admin verify-backup /tmp/v' < "$f" 2>&1) \
+        && good=yes || good=no
+    if [ "$good" = no ] && printf '%s' "$res" | grep -q '^0 phones'; then
+        say "$f is readable, but the server has no phones yet, so there is nothing to check. Run this again after a phone has joined."
+        return 0
+    fi
+    printf '%s\n' "$res" | tail -n 3
+    [ "$good" = yes ] || die "$f did not check out."
+    say "$f is a usable backup."
+}
+
+cron_line() { printf '15 3 * * * cd %s && ./ff backup run >> backups/backup.log 2>&1 # focusfence-backup' "$HERE"; }
+
+cron_set() { # cron_set MARK COMMAND-NAME LINE|"" : replace (or remove) our line in the user's crontab
+    have crontab || die "No crontab here. Run './ff $2' yourself from a scheduler of your choice."
+    kept=$(crontab -l 2>/dev/null | grep -v "$1" || true)
+    { [ -z "$kept" ] || printf '%s\n' "$kept"; [ -z "${3:-}" ] || printf '%s\n' "$3"; } | crontab -
+}
+
+cmd_backup() {
+    need_docker
+    case "${1:-run}" in
+        run) backup_run ;;
+        verify) shift; backup_verify "${1:-}" ;;
+        auto)
+            case "${2:-}" in
+                on) mkdir -p "$HERE/backups"; cron_set '# focusfence-backup' backup "$(cron_line)"; say "Nightly backup is on (3:15, kept $KEEP days)." ;;
+                off) cron_set '# focusfence-backup' backup ""; say "Nightly backup is off." ;;
+                *) die "usage: ./ff backup auto on|off" ;;
+            esac ;;
+        *) die "usage: ./ff backup run | verify [file] | auto on|off" ;;
+    esac
+}
+
+# ---- updates -------------------------------------------------------------------------------------------------------
+
+update_run() {
+    need_docker
+    cur=$(getenv FF_VERSION)
+    [ -n "$cur" ] || die "This install isn't pinned to a version (no FF_VERSION in .env). Re-run ./ff setup from a release folder."
+    new=$(latest_server_version || true)
+    [ -n "$new" ] || die "Couldn't ask GitHub for the newest version (no internet?)."
+    if ! newer "$cur" "$new"; then say "Already on the newest server ($cur)."; return 0; fi
+    say "Updating $cur -> $new. Backing up first."
+    backup_run
+    setenv FF_VERSION "$new"
+    if dc pull -q server && dc up -d && wait_ok "http://127.0.0.1:$(local_port)/healthz" 90; then
+        say "Updated to $new."
+        # The phones need nothing: the server keeps serving the older app versions listed in the README.
+        return 0
+    fi
+    warn "The new version didn't come up. Going back to $cur."
+    setenv FF_VERSION "$cur"
+    dc up -d
+    wait_ok "http://127.0.0.1:$(local_port)/healthz" 90 || die "Rolled back, but the server still isn't healthy: docker compose logs --tail 50 server"
+    die "Kept $cur. Nothing was lost; the backup is in backups/."
+}
+
+cmd_update() {
+    case "${1:-run}" in
+        run|"") update_run ;;
+        check)
+            cur=$(getenv FF_VERSION); new=$(latest_server_version || true)
+            [ -n "$new" ] || die "Couldn't ask GitHub."
+            if newer "$cur" "$new"; then say "Newer: $new (you run ${cur:-unknown}). ./ff update installs it."; else say "Up to date (${cur:-unknown})."; fi ;;
+        auto)
+            case "${2:-}" in
+                on) cron_set '# focusfence-update' "update" "30 4 * * 0 cd $HERE && ./ff update >> backups/update.log 2>&1 # focusfence-update"; mkdir -p "$HERE/backups"; say "Weekly update is on (Sundays, 4:30). It backs up first and goes back by itself if the new version fails." ;;
+                off) cron_set '# focusfence-update' "update" ""; say "Weekly update is off." ;;
+                *) die "usage: ./ff update auto on|off" ;;
+            esac ;;
+        *) die "usage: ./ff update [check] | auto on|off" ;;
+    esac
+}
+
+cmd_admin() {
+    need_docker
+    dc exec -T server /opt/focusfence-server/bin/focusfence-server admin "$@"
+}
+
+cmd_help() { sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; }
+
+# shellcheck disable=SC2317
+if [ "${FF_SOURCE_ONLY:-}" = 1 ]; then return 0 2>/dev/null || exit 0; fi
+
+case "${1:-help}" in
+    setup) cmd_setup ;;
+    doctor) cmd_doctor ;;
+    backup) shift; cmd_backup "$@" ;;
+    update) shift; cmd_update "$@" ;;
+    admin) shift; cmd_admin "$@" ;;
+    help|-h|--help) cmd_help ;;
+    *) cmd_help; exit 2 ;;
+esac

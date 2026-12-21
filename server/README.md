@@ -38,7 +38,37 @@ Apps at protocol level 1 (pairing mailboxes, keyed `/i/` links, email double opt
 Tabs: Overview, People (add a person: code + message), Devices (who watches whom), Activity (admin log, sessions,
 your sign-in). On the box, `focusfence-server admin login-link <email>` prints a one-time sign-in link.
 
-## Start to finish
+## Quick start: `./ff` (Docker, about 15 minutes)
+
+`server/deploy/ff` (inside the release tarball too) sets up and looks after a Docker Compose server. It asks where the server lives, starts it, makes your first enrollment code and prints what to type on your phone. Needs Docker and `curl`; on Debian, Ubuntu and Raspberry Pi OS it offers to install Docker for you.
+
+```sh
+tar xzf focusfence-server-<version>.tar.gz && cd focusfence-server-<version>   # or: cd server/deploy in a checkout
+./ff setup       # asks: a computer at home, or a rented server
+./ff doctor      # any time: checks the address, certificate, clock, disk, backups and updates, in plain words
+./ff backup run  # also: backup verify | backup auto on (nightly, 14 kept)
+./ff update      # also: update check | update auto on (weekly; backs up first, goes back if the new one fails)
+./ff admin codes add alex --uses 1    # any admin command
+```
+
+| You pick | You get | Needs |
+|---|---|---|
+| **A computer at home** (an old PC, a Raspberry Pi) | An address like `https://box.tailnet-name.ts.net` through Tailscale Funnel: no domain, no router settings, no open ports | A free [Tailscale](https://tailscale.com) account. Funnel is Tailscale's beta feature with a bandwidth limit they don't publish; our traffic is a few kilobytes at a time. A third party carries the connection (reports stay end-to-end encrypted). |
+| **A rented server**, your domain | `https://your.domain`, certificate from Caddy | A domain and one A record. A small server costs about $5 a month from hosts such as Hetzner or DigitalOcean (prices move; check) |
+| **A rented server**, free name | `https://yourname.duckdns.org` | A free [DuckDNS](https://www.duckdns.org) account and its token (used once, not saved). DuckDNS is on the Public Suffix List, so its names get their own certificate limits |
+| **A rented server**, just trying | `https://1-2-3-4.sslip.io` | Nothing. Everyone using sslip.io shares one certificate allowance, so it can stop working; use it to try, not to keep |
+
+Outside addresses the helper opens, only when you pick them: `get.docker.com` (install Docker, asked first), `tailscale.com`
+(install Tailscale, asked first), `www.duckdns.org` (name update), `api.ipify.org` or `icanhazip.com` (this server's public
+IP), `api.github.com` (newest server version, for `doctor` and `update`). It sends nothing about you or your partners to any of them.
+
+The clock matters: phones sign each request and the server refuses one more than 10 minutes off, so a wrong clock looks
+like "enrollment fails". `./ff doctor` checks it. Tested: the helper's whole setup, backup and verify ran against the real
+image, with a stand-in for Tailscale; the update rollback, the rented-server choices and `doctor`'s failure cases run in
+`test_ff.sh`. Not tested: a real Tailscale Funnel, a real DuckDNS name or a public certificate (they need accounts and a
+public address).
+
+## Start to finish (by hand)
 
 What you need: a Linux server you can reach from the internet, a domain name pointing at it, and for email partners
 either a [Resend](https://resend.com) account with that domain verified (easiest) or any SMTP account. App partners
@@ -72,7 +102,7 @@ or your own TLS proxy. Whatever sits in front must send `X-Forwarded-For`, and i
 `FF_TRUSTED_PROXIES` (default: loopback, plus the private ranges in the compose file), or every client shares one
 rate-limit bucket.
 
-Back up the data volume (it holds every partner's report token and the sealed reports):
+Back up the data volume (it holds every partner's report token and the sealed reports): `./ff backup run`, or
 
 ```sh
 docker run --rm -v focusfence_ff-data:/data -v "$PWD":/backup alpine tar czf /backup/ff-data-$(date +%F).tgz -C /data .
@@ -196,7 +226,7 @@ can still exchange alerts on the existing path, where a lost response can produc
 
 ## Backups
 
-Everything is in the data folder (`FF_DATA_DIR`); copy it whole. Check a copy before relying on it:
+Everything is in the data folder (`FF_DATA_DIR`); copy it whole. With the Docker helper, `./ff backup run` does it, `./ff backup auto on` does it nightly and keeps 14, and `./ff backup verify` runs the check below on the newest. Check a copy before relying on it:
 `focusfence-server admin verify-backup /path/to/copy`. The structural check exits with `0` on success,
 `1` for a missing, empty or unreadable backup, and `2` for incorrect arguments. It reads the copy without changing it.
 

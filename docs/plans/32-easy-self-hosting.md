@@ -1,6 +1,6 @@
 # Plan 32: running a server should take minutes, not an evening
 
-**Status:** scoped 2026-12-21, nothing built. The maintainer chose the direction (D-059); items marked *pick* are
+**Status:** steps 1 to 4 built 2026-12-21 on branch `ff-installer` (PR; not yet in a server release): `server/deploy/ff` (`setup`, `doctor`, `backup`, `update`, `admin`), `test_ff.sh`, the guide in `server/README.md` and the site. Step 5's matrix and step 6 are not done. Scoped the same day. The maintainer chose the direction (D-059); items marked *pick* are
 proposed (Claude) and can change.
 
 **Why:** partners need a Focus Fence server and there is no default one (by design). Today that means a rented Linux
@@ -27,11 +27,11 @@ and an in-app guide) is wanted, but waits and goes on its own branch, never on `
 
 | # | Piece | What it does | Size (Claude, hands-on) |
 |---|---|---|---|
-| 1 | **`ff-setup` installer** (one script, checked download like `install.sh`) | Finds Docker (or offers to install it), asks "home or rented?", picks the web address path below, writes `.env`, starts the compose stack, waits for `/healthz`, prints the connect text and a QR code. Runs again safely. | about 1 day |
-| 2 | **`ff-admin doctor`** | Plain-language checks, each with the fix: address resolves to this machine, HTTPS certificate valid and its days left, the port is reachable, **clock correct** (phones sign requests within 10 minutes of server time, so a wrong clock looks like "enrollment fails"), disk space, last backup age, newer server version, a test email. | half a day |
-| 3 | **Upkeep that happens by itself** | Daily backup with retention, checked with the existing `verify-backup`; an opt-in weekly update that pulls the new image, checks health and goes back by itself if it fails (as `install.sh` already does for systemd). | half a day |
-| 4 | **The guide** (website, three paths) | One page per path, at most ten steps each, with the real output to expect. A troubleshooting table in the person's words ("The app says it can't reach the server"). A "Running it for a friend" page that says what a host can and can't see (who and when, never the reports). | about 1 day |
-| 5 | **Test matrix in CI** | The installer runs end to end in containers: Debian 12 and 13, Ubuntu 24.04, an arm64 image (Raspberry Pi). The web-address step is tested against a local certificate authority, since CI has no public domain. | half a day |
+| ~~1~~ | **`ff setup`, built** (was `ff-setup`) (one script, checked download like `install.sh`) | Finds Docker (or offers to install it), asks "home or rented?", picks the web address path below, writes `.env`, starts the compose stack, waits for `/healthz`, prints the connect text and a QR code. Runs again safely. | about 1 day |
+| ~~2~~ | **`ff doctor`, built** | Plain-language checks, each with the fix: address resolves to this machine, HTTPS certificate valid and its days left, the port is reachable, **clock correct** (phones sign requests within 10 minutes of server time, so a wrong clock looks like "enrollment fails"), disk space, last backup age, newer server version, a test email. | half a day |
+| ~~3~~ | **Upkeep that happens by itself, built** (cron lines; nightly backup kept 14 days, weekly update) | Daily backup with retention, checked with the existing `verify-backup`; an opt-in weekly update that pulls the new image, checks health and goes back by itself if it fails (as `install.sh` already does for systemd). | half a day |
+| ~~4~~ | **The guide, partly built**: quick path in `server/README.md` and `docs/site/server.html`; not yet one page per path or a troubleshooting table | One page per path, at most ten steps each, with the real output to expect. A troubleshooting table in the person's words ("The app says it can't reach the server"). A "Running it for a friend" page that says what a host can and can't see (who and when, never the reports). | about 1 day |
+| 5 | **Test matrix in CI** (so far: `test_ff.sh` with stand-ins, in `tools/check.sh` and CI; the real image ran setup, backup and verify once by hand with a stand-in Tailscale) | The installer runs end to end in containers: Debian 12 and 13, Ubuntu 24.04, an arm64 image (Raspberry Pi). The web-address step is tested against a local certificate authority, since CI has no public domain. | half a day |
 | 6 | *Later, on a branch* **in the app**: scan-to-connect and "Set up a server" | The installer's QR carries the server address and a one-use code; the app scans it. A guide opens from Partners. Branch `app-next`; merges only after F-Droid has merged the listing, then ships as a normal release (D-058). Until then the installer prints the two lines to type, which the app already accepts. | after 1 to 5 |
 
 ## The web address, the hard part (what we verified 2026-12-21)

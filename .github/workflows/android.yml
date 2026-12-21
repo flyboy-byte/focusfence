@@ -37,6 +37,9 @@ jobs:
       - name: Test the server installer's rollback
         run: sh server/deploy/test_install.sh
 
+      - name: Test the Docker setup helper
+        run: sh server/deploy/test_ff.sh
+
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest
 
