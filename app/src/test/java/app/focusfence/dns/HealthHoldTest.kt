@@ -34,6 +34,17 @@ class HealthHoldTest {
     }
 
     @Test
+    fun oneBadStretchIsOneChange() {
+        val h = HealthHold()
+        h.accept(State.DEGRADED, 0)
+        assertEquals(State.DEGRADED, h.accept(State.DEGRADED, 2 * min))
+        assertEquals(State.DEGRADED, h.accept(State.UPSTREAM_DOWN, 3 * min))
+        assertEquals(State.DEGRADED, h.accept(State.OFFLINE, 9 * min))
+        h.accept(State.OK, 10 * min)
+        assertEquals(State.OK, h.accept(State.OK, 12 * min + 1))
+    }
+
+    @Test
     fun realProblemsAreImmediateAndSoIsLeavingThem() {
         val h = HealthHold()
         assertEquals(State.LOCKDOWN, h.accept(State.LOCKDOWN, 0))

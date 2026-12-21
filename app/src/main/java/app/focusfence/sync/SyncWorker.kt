@@ -85,6 +85,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
                     },
                     "report" to { serverReport(ctx, api, now) },
                 )) {
+                    val stepCpu0 = android.os.Debug.threadCpuTimeNanos()
                     try {
                         step()
                         steps += SyncSteps.Step(name, SyncSteps.Outcome.OK, atMs = now)
@@ -93,8 +94,11 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
                         steps += SyncSteps.Step(name, SyncSteps.Outcome.FAILED, e.javaClass.simpleName, now)
                         logStepError(name, e)
                     }
+                    // 2026-12-21: sync is about half of the app's CPU; this says which step it goes to.
+                    app.focusfence.monitor.Monitor.perf.count("sync_cpu_${name}_us", (android.os.Debug.threadCpuTimeNanos() - stepCpu0) / 1000)
                 }
             }
+            val partnerCpu0 = android.os.Debug.threadCpuTimeNanos()
             for (seen in SyncStore.seen(ctx)) {
                 // Partner failures are kept per report: they don't make this phone's own connection look broken.
                 try {
@@ -104,6 +108,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
                     logStepError("seen", e)
                 }
             }
+            app.focusfence.monitor.Monitor.perf.count("sync_cpu_partners_us", (android.os.Debug.threadCpuTimeNanos() - partnerCpu0) / 1000)
             SyncStore.recordResult(ctx, now, error, heartbeat)
             SyncStore.recordSteps(ctx, steps)
             app.focusfence.monitor.Monitor.perf.count("sync")

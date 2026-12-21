@@ -170,6 +170,7 @@ every battery sample, and when the diagnostics screen opens or an export runs.
 | `text_captured`, `text_empty` | Text captures written / screens with no text |
 | `url_read`, `url_miss`, `url_hidden`, `url_editing` | Browser address bar read / not found / its known bar not on screen (a video, the toolbar scrolled away; the poll slows to 15 s after 3) / skipped because the user was typing in it |
 | `http_req`, `http_ms`, `http_4xx`, `http_5xx`, `http_fail_dns` / `_timeout` / `_connect` / `_tls` / `_io` | Every request the app makes to a server (`sync/Api`): count, total time of the answered ones, error answers, and failures by kind. No address or content |
+| `sync_cpu_heartbeat_us`, `sync_cpu_shares_us`, `sync_cpu_alerts_us`, `sync_cpu_report_us`, `sync_cpu_partners_us` | `sync_cpu_us` split by step (2026-12-21), to find which part of a sync costs the CPU |
 | `sync_ms` | Wall time of each sync pass (with `sync_cpu_us`, the battery and network cost of a pass) |
 | `ask_poll` | Extra once-a-minute syncs while an "ask a partner" request waits (plan 12) |
 | `invite_poll`, `key_poll`, `sealed` | Plan 13: extra once-a-minute syncs while an invite is open (owner) or the key hasn't arrived (partner), at most 30 minutes; report keys sealed to partner devices |
