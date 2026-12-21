@@ -26,6 +26,8 @@ cd focusfence/server/deploy
 </table>
 <p>Afterwards, <code>./ff doctor</code> checks the address, certificate, clock, disk and backups and says how to fix anything. <code>./ff backup auto on</code> backs up nightly; <code>./ff update auto on</code> updates weekly, with a backup first and a way back if the new version fails. The helper has not been run against a real Tailscale or DuckDNS account yet; the manual steps below are the longer way to the same server.</p>
 
+<p>One page for each way: <a href="server-home.html">a computer at home</a>, <a href="server-rented.html">a server you rent</a>, <a href="server-friend.html">a friend's server</a>.</p>
+
 <h2>What you need</h2>
 <ul>
 <li>A Linux server reachable from the internet, with <a href="https://docs.docker.com/engine/install/">Docker</a> and ports 80 and 443 open.</li>
@@ -63,6 +65,16 @@ FF_ADMIN_EMAILS=you@example.com</code></pre></li>
 <p class="note">Rather use another mail account? Leave <code>RESEND_API_KEY</code> empty and fill in the <code>FF_SMTP_</code> settings in <code>.env</code> instead.</p>
 
 <h2 id="help">If it does not work</h2>
+<p>First run <code>./ff doctor</code> if you used the helper: it names the problem and the fix. Otherwise:</p>
+<table class="stack">
+<tr><th>You see</th><th>Usually</th><th>Do this</th></tr>
+<tr><td>The app says it can't reach the server</td><td>The address, or the server is down</td><td>Open <code>your address/healthz</code> in the phone's browser on mobile data. <code>ok</code> means the server is fine and the address in the app is wrong; nothing means <code>./ff doctor</code>.</td></tr>
+<tr><td>Enrollment fails with a time error</td><td>A clock more than 10 minutes off, on the server or the phone</td><td>Server: <code>sudo timedatectl set-ntp true</code>. Phone: set the date and time to automatic.</td></tr>
+<tr><td>"Invalid code"</td><td>A code works once, and codes can expire</td><td><code>./ff admin codes add NAME --uses 1</code> for a new one.</td></tr>
+<tr><td>Certificate error, or the address doesn't open (rented)</td><td>Ports 80/443 closed, or the name doesn't point here</td><td>Open both in the host's firewall; <code>./ff doctor</code> compares the name to the server's IP. A new certificate can take a minute.</td></tr>
+<tr><td>Address doesn't open (home)</td><td>Funnel is off, or Tailscale signed out</td><td><code>tailscale funnel status</code>; turn it on with <code>tailscale funnel --bg 8080</code>; <code>sudo tailscale up</code> if signed out.</td></tr>
+<tr><td>The update didn't take</td><td>The new version failed its check and it went back</td><td>Nothing was lost. <code>docker compose logs --tail 50 server</code> shows why; <code>backups/</code> holds the copy taken first.</td></tr>
+</table>
 <ul>
 <li><strong>No <code>ok</code>:</strong> check that the domain points at the server and ports 80 and 443 are open, then run <code>docker compose logs</code>.</li>
 <li><strong>No email arrives:</strong> check the domain shows as verified in Resend and <code>FF_MAIL_FROM</code> is on it, then look at <code>docker compose logs</code>. With no email settings, messages are only printed there.</li>

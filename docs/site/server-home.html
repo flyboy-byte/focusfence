@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Run a server on a computer at home - Focus Fence</title><link rel="stylesheet" href="style.css"></head><body>
+<header><div class="bar"><a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>Focus Fence</a><nav><a href="setup.html">Set up</a><a href="server.html" aria-current="page">Partners</a><a href="privacy.html">Privacy</a><a href="limits.html">Limits</a></nav></div></header>
+<main class="read">
+<h1>Run a server on a computer at home</h1>
+<p class="lead">An old PC or a Raspberry Pi is enough. No domain to buy, no router settings, no open ports.</p>
+<h2>What you need</h2>
+<ul>
+<li>A Linux machine that stays on (Raspberry Pi OS, Debian or Ubuntu), connected to your home network.</li>
+<li>A free <a href="https://tailscale.com">Tailscale</a> account. This is how the internet reaches the machine: Tailscale Funnel gives it an <code>https://</code> address without opening your router. Funnel is in beta and Tailscale does not publish its bandwidth limit; a partner server sends a few kilobytes at a time. Tailscale carries the connection, and it still cannot read your reports, which are encrypted on the phone.</li>
+</ul>
+<h2>Steps</h2>
+<ol class="steps">
+<li><h3>Get the helper</h3><pre><code>git clone https://github.com/flyboy-byte/focusfence.git
+cd focusfence/server/deploy</code></pre></li>
+<li><h3>Run setup</h3><pre><code>./ff setup</code></pre><p>Choose <strong>1</strong>, a computer at home. If Docker or Tailscale are missing it offers to install them (it asks first). If Tailscale isn't signed in it tells you to run <code>sudo tailscale up</code> and open the link it prints. The first time you turn Funnel on, Tailscale may print a link to allow it for this machine: open it, then run <code>./ff setup</code> again.</p></li>
+<li><h3>Read what it prints</h3><pre><code>The server is running on this machine.
+
+Your phone:
+code for "me" (id xgcy8dd5), shown once:
+  VX7N-55X6-NH2M-GPG5
+
+On the phone: Focus Fence → Partners → Join with an invite, and paste these two lines:
+  Server: https://your-machine.your-tailnet.ts.net
+  Enrollment code: VX7N-55X6-NH2M-GPG5</code></pre><p>Your address and code will differ. The code works once.</p></li>
+<li><h3>Connect your phone</h3><p>In the app: <strong>Partners</strong>, <strong>Join with an invite</strong>, paste the two lines.</p></li>
+<li><h3>Check it</h3><pre><code>./ff doctor</code></pre><p>It prints <code>ok</code> for each thing that works and <code>PROBLEM</code> with the fix for each that doesn't. To test from outside, open <code>your address/healthz</code> in your phone's browser on mobile data: it says <code>ok</code>.</p></li>
+</ol>
+<h2>Keeping it healthy</h2>
+<ul>
+<li><code>./ff backup auto on</code>: a nightly backup, 14 kept in <code>backups/</code>. Copy that folder somewhere else now and then: a backup on the same machine does not survive the machine.</li>
+<li><code>./ff update auto on</code>: a weekly update that backs up first and goes back if the new version fails. Or run <code>./ff update</code> yourself.</li>
+<li>If the machine restarts the server starts again by itself (Docker restarts it); Funnel stays on.</li>
+</ul>
+<p><strong>Checked:</strong> setup, backup and verify run end to end against the real server image with a stand-in for Tailscale, on x86-64 and on arm64, in automated tests. <strong>Not yet tried</strong> with a real Tailscale account.</p>
+<p>Trouble? <a href="server.html#help">If it fails</a>. Or <a href="server-rented.html">rent a server</a> instead.</p>
+</main>
+<footer>Free and open source (AGPL-3.0). <a href="https://github.com/flyboy-byte/focusfence">Source on GitHub</a></footer></body></html>

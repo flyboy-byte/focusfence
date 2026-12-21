@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Use a friend's server - Focus Fence</title><link rel="stylesheet" href="style.css"></head><body>
+<header><div class="bar"><a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>Focus Fence</a><nav><a href="setup.html">Set up</a><a href="server.html" aria-current="page">Partners</a><a href="privacy.html">Privacy</a><a href="limits.html">Limits</a></nav></div></header>
+<main class="read">
+<h1>Use a friend's server</h1>
+<p class="lead">Someone you trust already runs one. You need nothing installed except the app.</p>
+<h2>Steps</h2>
+<ol class="steps">
+<li><h3>Ask for a code</h3><p>Your friend runs <code>./ff admin codes add your-name --uses 1</code> and sends you the two lines it prints (a server address and an enrollment code).</p></li>
+<li><h3>Join</h3><p>In the app: <strong>Partners</strong>, <strong>Join with an invite</strong>, paste both lines.</p></li>
+<li><h3>Add your partners</h3><p><strong>Partners</strong>, <strong>Add a partner</strong>. They type the code or scan its QR code.</p></li>
+</ol>
+<h2>What the person running it can and cannot see</h2>
+<table class="stack">
+<tr><th>Can see</th><th>Cannot see</th></tr>
+<tr><td>That your phone exists, when it checks in, and your partners' devices (public keys).</td><td>Your report: websites, apps, screenshots, words, goals. It reaches the server only as ciphertext, readable by your partners' devices.</td></tr>
+<tr><td>Alert wording such as "Filter turned off" or "Explicit words on screen in Chrome", never the site or the words.</td><td>Anything on your phone that is not in that report. The activity log never leaves the phone.</td></tr>
+<tr><td>An email address, only if a partner was invited by email.</td><td>Your passwords or your location.</td></tr>
+</table>
+<p>The limit: someone who changed their own server to serve a page that steals the key could get it. If you don't trust the person to that degree, <a href="server-home.html">run your own</a> or choose someone else. Full detail: <a href="privacy.html">Privacy</a>.</p>
+<h2>What to agree first</h2>
+<ul>
+<li>They should keep it updated and backed up (<code>./ff update auto on</code>, <code>./ff backup auto on</code>). If it goes away, your partners lose their link and you join again.</li>
+<li>Who tells whom when something is wrong. <code>./ff doctor</code> shows them what it is.</li>
+</ul>
+</main>
+<footer>Free and open source (AGPL-3.0). <a href="https://github.com/flyboy-byte/focusfence">Source on GitHub</a></footer></body></html>

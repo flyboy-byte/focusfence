@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Run a server you rent - Focus Fence</title><link rel="stylesheet" href="style.css"></head><body>
+<header><div class="bar"><a class="brand" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/></svg>Focus Fence</a><nav><a href="setup.html">Set up</a><a href="server.html" aria-current="page">Partners</a><a href="privacy.html">Privacy</a><a href="limits.html">Limits</a></nav></div></header>
+<main class="read">
+<h1>Run a server you rent</h1>
+<p class="lead">A small server from a hosting company, about $5 a month. This one is up all the time and has its own public address.</p>
+<h2>What you need</h2>
+<ul>
+<li>A small Linux server (Debian or Ubuntu). Hosts such as Hetzner or DigitalOcean sell them; prices and stock change, so check their pages. One CPU and 1 GB of memory is enough. These are examples, not recommendations.</li>
+<li>In the host's firewall, ports <strong>80 and 443</strong> open. The helper uses 80 to get the certificate and 443 for the phones.</li>
+<li>A web address. Pick one:</li>
+</ul>
+<table class="stack">
+<tr><th>Choice</th><th>Cost</th><th>Good for</th></tr>
+<tr><td>Your own domain</td><td>about $10 a year</td><td>The most dependable. You add one A record pointing at the server.</td></tr>
+<tr><td>A free <a href="https://www.duckdns.org">DuckDNS</a> name (<code>you.duckdns.org</code>)</td><td>free</td><td>No domain to buy. A free account and a token, used once and not saved.</td></tr>
+<tr><td>An <code>sslip.io</code> name made from the server's IP</td><td>free</td><td>Trying it out only. Everyone who uses sslip.io shares one certificate allowance, so it can stop working.</td></tr>
+</table>
+<h2>Steps</h2>
+<ol class="steps">
+<li><h3>Log in to the server and get the helper</h3><pre><code>git clone https://github.com/flyboy-byte/focusfence.git
+cd focusfence/server/deploy</code></pre></li>
+<li><h3>Run setup</h3><pre><code>./ff setup</code></pre><p>Choose <strong>2</strong>, a rented server, then the address you picked. With your own domain it checks the A record points at this server and says what to add if it doesn't. With DuckDNS it asks for the name and token and points the name at the server. The first start downloads the server and Caddy, then Caddy fetches the certificate; that can take a minute.</p></li>
+<li><h3>Read what it prints</h3><p>The same two lines as the home path, with your <code>https://</code> address.</p></li>
+<li><h3>Connect your phone and check it</h3><p>Paste the two lines into <strong>Partners</strong>, <strong>Join with an invite</strong>. Then <code>./ff doctor</code>: it also checks the address points here and how many days the certificate has left.</p></li>
+<li><h3>Turn on the upkeep</h3><pre><code>./ff backup auto on
+./ff update auto on</code></pre></li>
+</ol>
+<p><strong>Not yet tried</strong> with a real domain or DuckDNS account: the certificate step needs a public address. The choices, the address checks and the rest run in automated tests with stand-ins.</p>
+<p>Trouble? <a href="server.html#help">If it fails</a>.</p>
+</main>
+<footer>Free and open source (AGPL-3.0). <a href="https://github.com/flyboy-byte/focusfence">Source on GitHub</a></footer></body></html>

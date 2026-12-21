@@ -38,7 +38,7 @@ In this order (maintainer, 2026-12-15). [Plan 29](plans/29-easier-everywhere.md)
 Done and released: ~~keeping partners on a new phone~~, ~~the pause~~, ~~a longer wait~~.
 
 1. **F-Droid**: submitted 2026-12-21, [MR 63472](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63472), waiting for review ([playbook](fdroid.md)).
-2. **Easy self-hosting** ([plan 32](plans/32-easy-self-hosting.md), D-059): steps 1 to 4 built on branch `ff-installer` (`server/deploy/ff`), PR open; not yet released as a server version (the release workflow now ships `ff` in the tarball). Untested with a real Tailscale or DuckDNS account. Server and docs only: no app changes on `main` while the F-Droid review is open (app work: branch `app-next`).
+2. **Easy self-hosting** ([plan 32](plans/32-easy-self-hosting.md), D-059): steps 1 to 5 built and merged; shipped in server 2.11.0 (`server/deploy/ff`, CI on Debian, Ubuntu and arm64, guide pages on the site). Untested with a real Tailscale or DuckDNS account. Step 6 (app QR and in-app guide) waits for F-Droid, on branch `app-next`. Server and docs only: no app changes on `main` while the F-Droid review is open (app work: branch `app-next`).
 3. **Cut sync CPU** (about half of the app's CPU): read `sync_cpu_<step>_us` in the next export first.
 
 Still open from before: a partner opening a report from a restored copy, and further audits.
