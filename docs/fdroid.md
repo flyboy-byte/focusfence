@@ -115,6 +115,10 @@ CurrentVersionCode: N
 
 Still needed, each outward or key-touching, so each waits for the maintainer: a GitLab account and public fork of fdroiddata; the two-run reference signing (F-Droid's unsigned build signed with the release key, which means using the key); and a release that carries `fastlane/` for the recipe's commit.
 
+## Fork run 1 (2026-12-21)
+
+Fork `flyboy-byte/fdroiddata`, branch `focusfence-new`, recipe for 4.8.0 at `34a791e`: all 13 jobs passed, including `fdroid build` (the full recipe lint, scanner and checkupdates too). F-Droid's unsigned APK differs from the GitHub release APK in one entry, `META-INF/version-control-info.textproto` (the commit id). Fixed on main with `vcsInfo.include = false` in the release build type, so the next release's APK should compare byte for byte. Not yet checked: that comparison itself (it needs a release built from the new setting, signed from F-Droid's unsigned output).
+
 ## Waiting on the maintainer
 
 - When F-Droid resumes: the `dependenciesInfo` fix (blocker 1) goes into the next release.

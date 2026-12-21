@@ -77,6 +77,9 @@ android {
             // can't break reflection/native paths (TFLite); re-enable with
             // proguard rules once verified on a device.
             isMinifyEnabled = false
+            // The commit id AGP writes into the APK would differ between a build from the tag and F-Droid's build of
+            // the same source, so F-Droid's byte comparison against our signed copy would fail.
+            vcsInfo.include = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
