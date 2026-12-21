@@ -45,51 +45,11 @@ VPN, accessibility and device admin are services declared by the app, granted by
 | `api.github.com`, `github.com` | Only if update checks are on, or on Check now / What's new | Covered by opt-in |
 | A partner server the person enters | Partners set up | No default server, self-hostable: no `TetheredNet` |
 
-## Store text (proposed)
+## Submitted (2026-12-21)
 
-The drafts in `0b0e16d` still fit, with these changes: title `Focus Fence` (was "Focus Fence AC"); short description
-`Block porn. Stay accountable. Filter, on-device checks, trusted partners.` (73 characters); add a line that update
-checks are off until turned on; drop "with their licences in the app" unless that is checked.
-
-## Before the first submission
-
-1. ~~Add `dependenciesInfo` (blocker 1).~~ Done 2026-12-15. Check the next signed release with `fdroid scanner --exit-code`
-   (without the flag it reports problems and still succeeds).
-2. Match the JDK: the release workflow builds with Temurin 17; test with 17, not 21.
-3. Release it (blocker 2).
-4. Store text and pictures in `fastlane/metadata/android/en-US/` (drafts in commit `0b0e16d`), screenshots with made-up
-   data only. Say what the VPN, accessibility, screenshots, usage access and device admin are for, that everything is
-   optional except the filter, and that a server is optional and self-hostable.
-5. ~~Decide ABIs~~ x86 and x86_64 dropped from release builds in 4.8.1 (57 to 45 MB); debug builds keep them for CI's emulator.
-6. Recipe in a fork of `fdroiddata`, with `UpdateCheckMode: Tags` limited to app tags (`server-v*` tags also exist):
-
-```yaml
-Categories: [Internet, Security]
-License: AGPL-3.0-only
-RepoType: git
-Repo: https://github.com/flyboy-byte/focusfence.git
-Binaries: https://github.com/flyboy-byte/focusfence/releases/download/v%v/focus-fence-accountable-v%v.apk
-Builds:
-  - versionName: X.Y.Z-accountable
-    versionCode: N
-    commit: <full SHA>
-    subdir: app
-    gradle:
-      - yes
-AllowedAPKSigningKeys: 2ca769a523a0cf41bcba67abadc71c5abe5daddfeb130665f853c84476098671
-AutoUpdateMode: Version
-UpdateCheckMode: Tags ^v[\d.]+-accountable$
-```
-
-7. Reproducible signing, two runs: F-Droid builds unsigned, we sign **that** file and publish it, then F-Droid verifies.
-   Never attach a locally built APK as the reference. This changes how releases are signed: `release.yml` builds and
-   signs today. Needs both maintainers' yes.
-8. Run `check-fastlane.py` and `check-recipe.py` (the `fdroid` skill's scripts) before opening the merge request.
-
-## Ready (2026-12-21)
-
-- `fastlane/metadata/android/en-US/`: title, short and full description, `changelogs/84.txt`, the icon (512 px, the launcher's green) and five screenshots, the app's real screens in the Nord theme with made-up data, drawn by `StoreShots` (`FF_STORE_SHOTS=1 ./gradlew testDebugUnitTest --rerun --tests '*StoreShots*'`; look at them before committing). `check-fastlane.py . 84` passes. Add the next release's `changelogs/<code>.txt` in each release commit.
-- Recipe draft (lints clean apart from a missing `AuthorName`; its `commit:` is the 4.8.0 tag's commit and must be replaced by the commit F-Droid will build, a tag of the release that carries `fastlane/`):
+Everything the first submission needed is done: the 6-month rule's exception (declared in the MR), `dependenciesInfo`,
+the opt-in updater, store text and five screenshots in `fastlane/` (drawn by `StoreShots`), a build F-Droid reproduces,
+and the recipe. The recipe is in the fork, branch `focusfence-new`, and in the MR; this is its shape:
 
 ```yaml
 Categories: [Digital Wellbeing, DNS & Hosts]
@@ -115,7 +75,14 @@ CurrentVersion: X.Y.Z-accountable
 CurrentVersionCode: N
 ```
 
-Still needed, each outward or key-touching, so each waits for the maintainer: a GitLab account and public fork of fdroiddata; the two-run reference signing (F-Droid's unsigned build signed with the release key, which means using the key); and a release that carries `fastlane/` for the recipe's commit.
+### Open, and what we'd do if a reviewer asks
+
+| Possible ask | State | Answer |
+|---|---|---|
+| Turn on R8 (Disc Tracker's reviewer did) | Tried 2026-12-21: `isMinifyEnabled = true` builds with no warnings, 41.0 MB instead of 44.8, TensorFlow Lite's JNI classes keep their names. **Not run on a phone, determinism not compared.** | Enable in an `-rc`, the maintainer tries it, then a release; build twice and `cmp` before. |
+| Take the updater out of the F-Droid build | Opt-in, asks first, says no store checks it. Offered in the MR. | A flavour or build-time removal changes the recipe (`gradle: [fdroid]`) and the byte match: do it only if asked. |
+| An anti-feature | None declared. Possible reading: `NonFreeNet` for the public DNS fallback (see the contacts table). | Accept it rather than argue, if they say so. |
+| The "New App" label | The MR template's `/label` didn't apply (no rights on their project). | A maintainer adds it. |
 
 ## Fork runs (2026-12-21)
 
@@ -134,8 +101,6 @@ Fork `flyboy-byte/fdroiddata`, branch `focusfence-new`; the recipe there is the 
 ## While the MR is open
 
 - A new app release means updating the MR's recipe to it (version, code, full commit hash), replacing the old block.
-- Offered in the MR if a reviewer asks: taking the updater out of the F-Droid build, and turning on R8 (untested with
-  TensorFlow Lite on a phone).
 
 ## Rules while listed (D-058)
 
