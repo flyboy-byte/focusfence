@@ -1,0 +1,1 @@
+Release APKs no longer carry the commit id, so F-Droid's build of the same source matches ours byte for byte. No change to what the app does.

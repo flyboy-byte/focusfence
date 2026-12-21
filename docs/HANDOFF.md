@@ -1,4 +1,4 @@
-# Handoff (2026-12-21): 4.8.0 released (server 2.10.1)
+# Handoff (2026-12-21): 4.8.1 released (server 2.10.1)
 
 Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 
@@ -6,8 +6,9 @@ Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 
 | | |
 |---|---|
-| Live | app `v4.8.0-accountable` (code 83, `com.flyboybyte.focusfence`), `server-v2.10.1` (protocol 3; level 2 apps still served) |
+| Live | app `v4.8.1-accountable` (code 84, `com.flyboybyte.focusfence`), `server-v2.10.1` (protocol 3; level 2 apps still served) |
 | Unreleased | nothing |
+| 4.8.1 | [notes](releases/4.8.1.md): no commit id in release APKs (F-Droid byte match); F-Droid store text in `fastlane/` |
 | 4.8.0 | [notes](releases/4.8.0.md): strict wait of 10, 15 or 20 minutes (D-056), poor-connection wording, pause countdown and Block history mark, rule removal as a report line (D-057), sync CPU counted per step |
 | 4.7.0 | [notes](releases/4.7.0.md): pause blocking for 10 minutes (D-055), a new phone keeps partners and groups (D-054) |
 | 4.6.0 | [notes](releases/4.6.0.md): Connections screen, network DNS first again after 10 minutes (D-053), swapped partner keys refused, [audit](audit.md) and [threat model](threat-model.md) pages, releases can be checked |
