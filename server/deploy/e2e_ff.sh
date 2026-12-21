@@ -32,6 +32,8 @@ body=$(curl -fsS "http://127.0.0.1:${FF_E2E_PORT:-18080}/healthz") || fail "serv
 f=$(ls backups/ff-data-*.tgz) ; [ "$(stat -c %a "$f")" = 600 ] || fail "backup not private"
 tar tzf "$f" > /dev/null || fail "backup not readable"
 ./ff backup verify > "$TMP/verify.out" 2>&1 || { cat "$TMP/verify.out"; fail "verify failed on a new server"; }
+# Docker's health flag follows its own 30 s timer; doctor says "still starting" until it flips, which is correct.
+i=0; until docker compose ps server 2>/dev/null | grep -q '(healthy)'; do i=$((i + 1)); [ "$i" -le 24 ] || fail "container never became healthy"; sleep 5; done
 # doctor: with no public route in CI the address check is expected to fail; the container, clock and backup checks must pass.
 ./ff doctor > "$TMP/doctor.out" 2>&1 || true
 grep -q 'ok .*The server is running' "$TMP/doctor.out" || { cat "$TMP/doctor.out"; fail "doctor: container check"; }
