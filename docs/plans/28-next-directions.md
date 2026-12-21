@@ -1,4 +1,4 @@
-# Plan 28: after 4.6 (scoped 2026-12-14, section 2 rewritten 2026-12-15, not built)
+# Plan 28: after 4.6 (scoped 2026-12-14; section 2 built and released in 4.7.0; section 3 not built)
 
 Order (2026-12-15): partners on a new phone, then the longer wait, then F-Droid ([plan 11](11-fdroid.md)).
 **Decided** marks the maintainer's picks. **Proposed** marks a default the maintainer hasn't chosen.
@@ -11,7 +11,7 @@ See plan 11's 2026-12-14 section.
 
 **Decided** (maintainer): with the old phone lost, a partner can
 approve the move by entering a code shown on the new phone, and groups move. The rest
-was proposed by Claude and accepted as suggested (2026-12-15, D-054). **Built 2026-12-15 (server #219, then the app), unreleased.**
+was proposed by Claude and accepted as suggested (2026-12-15, D-054). **Built 2026-12-15 (server #219, app #220); released in app 4.7.0 and server 2.10.0.**
 
 ### The idea: keep the id, change the key
 

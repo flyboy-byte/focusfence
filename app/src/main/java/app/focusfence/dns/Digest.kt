@@ -308,7 +308,8 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
                 comp == "pause" && (state == "opened" || state == "looked_up") ->
                     Pause.openedLine(((f["detail"] as? String).orEmpty()).substringAfter("cat=", "").substringBefore(','), state)
                 comp == "pause" && state == "ended" -> (f["detail"] as? String).orEmpty().let { d ->
-                    Pause.endedLine(d.substringAfter("min=", "").substringBefore(',').toIntOrNull() ?: 1, d.substringAfter("flagged=", "").substringBefore(',').toIntOrNull() ?: 0)
+                    Pause.endedLine(d.substringAfter("min=", "").substringBefore(',').toIntOrNull() ?: 1, d.substringAfter("flagged=", "").substringBefore(',').toIntOrNull() ?: 0,
+                        d.substringAfter("unconfirmed=", "").substringBefore(',').toIntOrNull() ?: 0)
                 }
                 comp == "block" && state == "repeated" -> {
                     val d = (f["detail"] as? String).orEmpty()

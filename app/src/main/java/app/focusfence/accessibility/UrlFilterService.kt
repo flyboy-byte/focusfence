@@ -456,6 +456,7 @@ class UrlFilterService : AccessibilityService() {
         val parts = runCatching { findUrl(pkg) }.getOrNull()?.let { LogEvents.splitUrl(it) }
         if (parts == null || !BlockScreen.hostMatches(parts.first, domain)) {
             if (retry) main.postDelayed({ confirmPaused(context, domain, category, retry = false) }, CONFIRM_RETRY_MS)
+            else app.focusfence.data.PauseStore.noteUnconfirmed(context)
             return
         }
         app.focusfence.data.PauseStore.noteOpened(context, category, "opened")

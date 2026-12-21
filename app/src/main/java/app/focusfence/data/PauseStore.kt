@@ -21,6 +21,7 @@ object PauseStore {
     private const val KEY_STARTED = "pause_started"
     private const val KEY_STARTS = "pause_starts"
     private const val KEY_FLAGGED = "pause_flagged"
+    private const val KEY_UNCONFIRMED = "pause_unconfirmed"
 
     @Volatile private var bootCache = -1L
 
@@ -50,7 +51,7 @@ object PauseStore {
         val kept = Pause.recent(starts(ctx), now) + now
         BlocklistStore.prefs(ctx).edit()
             .putString(KEY_STARTS, kept.takeLast(10).joinToString(","))
-            .putLong(KEY_STARTED, now).putInt(KEY_FLAGGED, 0)
+            .putLong(KEY_STARTED, now).putInt(KEY_FLAGGED, 0).putInt(KEY_UNCONFIRMED, 0)
             .putLong(KEY_UNTIL, SystemClock.elapsedRealtime() + Pause.DURATION_MS).putLong(KEY_BOOT, boot(ctx))
             .putLong(KEY_REV, now) // last: the filter reloads on this
             .commit()
@@ -63,9 +64,10 @@ object PauseStore {
         val p = BlocklistStore.prefs(ctx)
         if (p.getLong(KEY_UNTIL, 0) <= 0) return false
         val flagged = p.getInt(KEY_FLAGGED, 0)
+        val unconfirmed = p.getInt(KEY_UNCONFIRMED, 0)
         val minutes = ((now - p.getLong(KEY_STARTED, now)) / 60_000).toInt().coerceIn(1, (Pause.DURATION_MS / 60_000).toInt())
-        p.edit().putLong(KEY_UNTIL, 0).putInt(KEY_FLAGGED, 0).putLong(KEY_REV, now).commit()
-        EventLog.activity(LogEvents.service(now, "pause", "ended", "min=$minutes,flagged=$flagged,early=$early"), urgent = true)
+        p.edit().putLong(KEY_UNTIL, 0).putInt(KEY_FLAGGED, 0).putInt(KEY_UNCONFIRMED, 0).putLong(KEY_REV, now).commit()
+        EventLog.activity(LogEvents.service(now, "pause", "ended", "min=$minutes,flagged=$flagged,early=$early,unconfirmed=$unconfirmed"), urgent = true)
         app.focusfence.BlockedNotice.showPauseOver(ctx, flagged)
         app.focusfence.sync.Sync.kick(ctx)
         return true
@@ -73,6 +75,13 @@ object PauseStore {
 
     /** A pause that ran out while nothing was watching the clock (process killed, phone restarted). */
     fun endIfOver(ctx: Context): Boolean = until(ctx) > 0 && !running(ctx) && end(ctx, early = false)
+
+    /** A risky front door was looked up and the address bar never showed it (an app's own web view, say): said in the end line, not an alert. */
+    @Synchronized
+    fun noteUnconfirmed(ctx: Context) {
+        val p = BlocklistStore.prefs(ctx)
+        p.edit().putInt(KEY_UNCONFIRMED, p.getInt(KEY_UNCONFIRMED, 0) + 1).commit()
+    }
 
     /** A risky site opened during the pause: counted for the end line, and told to partners at once. */
     @Synchronized

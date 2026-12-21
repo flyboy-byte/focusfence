@@ -40,6 +40,11 @@ object Pause {
     }
 
     /** The report's line when a pause ends. Never an alert. */
-    fun endedLine(minutes: Int, flagged: Int): String =
-        "Paused blocking for $minutes min" + if (flagged == 0) ", nothing flagged" else ", $flagged flagged"
+    fun endedLine(minutes: Int, flagged: Int, unconfirmed: Int = 0): String =
+        "Paused blocking for $minutes min" + when {
+            flagged > 0 -> ", $flagged flagged"
+            // 2026-12-21: a risky lookup nobody could confirm (no address bar, as in an app's own web view) is never "nothing".
+            unconfirmed > 0 -> ", $unconfirmed risky-site lookup${if (unconfirmed == 1) "" else "s"} not seen on screen"
+            else -> ", nothing flagged"
+        }
 }

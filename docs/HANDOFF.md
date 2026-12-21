@@ -7,7 +7,7 @@ Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 | | |
 |---|---|
 | Live | app `v4.7.0-accountable` (code 82, `com.flyboybyte.focusfence`), `server-v2.10.0` (protocol 3; level 2 apps still served) |
-| Unreleased | nothing |
+| Unreleased | weak signal shown as a poor connection (health changes held 2 min); sync CPU counted per step |
 | 4.7.0 | [notes](releases/4.7.0.md): pause blocking for 10 minutes (D-055), a new phone keeps partners and groups (D-054) |
 | 4.6.0 | [notes](releases/4.6.0.md): Connections screen, network DNS first again after 10 minutes (D-053), swapped partner keys refused, [audit](audit.md) and [threat model](threat-model.md) pages, releases can be checked |
 | 4.5.0 | [notes](releases/4.5.0.md): new partner screen, setup ends on "Protected", Check it works, core lists built in and list downloads off by default, one ad blocker (D-051), three themes removed (D-052) |
@@ -31,19 +31,16 @@ about it, or prefers. No times, apps, page descriptions or alert counts from an 
 
 ## Next
 
-In this order (maintainer, 2026-12-15). [Plan 29](plans/29-easier-everywhere.md) is done and released. [Plan 30](plans/30-pause-blocking.md) (pause blocking for
-10 minutes) is scoped and comes after the new-phone move.
+In this order (maintainer, 2026-12-15). [Plan 29](plans/29-easier-everywhere.md) and [plan 30](plans/30-pause-blocking.md) are done and released.
 
-1. ~~Keep partners on a new phone~~ built 2026-12-15, unreleased: needs server 2.10.0 live before the app. Then the pause
-   (plan 30), then **a longer wait** ([plan 28](plans/28-next-directions.md)): no lockdown; proposed 10 minutes, 30 minutes or 1 hour.
+1. ~~Keep partners on a new phone~~ and ~~the pause (plan 30)~~ released in 4.7.0. Next is **a longer wait** ([plan 28](plans/28-next-directions.md) section 3): no lockdown; proposed 10 minutes, 30 minutes or 1 hour.
 2. **F-Droid** ([playbook](fdroid.md); on hold). 4.6.0 cleared its first blocker; the age rule passes 2027-01-23.
 
 Still open from before: a partner opening a report from a restored copy, and further audits.
 
 ## Known gaps
 
-- Reinstalling means adding every partner again: partner links are tied to a key that can't leave the phone. Worth
-  scoping before the next change that forces a reinstall.
+- Reinstalling means adding every partner again; a move to a new phone with the old one working (or a partner approving) keeps them (4.7.0).
 - No large-font or screen-reader pass has been done on the screens.
 - Detection misses are unmeasured: [`plans/27-detection-validation.md`](plans/27-detection-validation.md).
 - If the second model can't load, no picture alerts; only a report line says so.

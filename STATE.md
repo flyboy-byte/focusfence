@@ -2,14 +2,14 @@
 
 > **What comes next:** [`docs/HANDOFF.md`](docs/HANDOFF.md). Plans: [`docs/plans/`](docs/plans); docs index: [`docs/README.md`](docs/README.md).
 
-> **Where it stands (2026-12-15): app 4.5.0 (code 80, ID `com.flyboybyte.focusfence`) and server 2.9.0 (protocol 3) are released.** Per-release detail: [`docs/releases/`](docs/releases) and [`CHANGELOG.md`](CHANGELOG.md).
-> **Next:** [plan 29](docs/plans/29-easier-everywhere.md) D to F (connections screen, audit pages, verifying releases), then keeping
-> partners on a new phone and a longer wait ([plan 28](docs/plans/28-next-directions.md)), then F-Droid ([plan 11](docs/plans/11-fdroid.md)).
+> **Where it stands (2026-12-21): app 4.7.0 (code 82, ID `com.flyboybyte.focusfence`) and server 2.10.0 (protocol 3) are released.** Per-release detail: [`docs/releases/`](docs/releases) and [`CHANGELOG.md`](CHANGELOG.md).
+> Unreleased on `main`: weak signal shown as a poor connection, not a filter problem; sync CPU counted per step.
+> **Next:** a longer strict-mode wait ([plan 28](docs/plans/28-next-directions.md) section 3), then F-Droid ([plan 11](docs/plans/11-fdroid.md); age rule passes 2027-01-23).
 
 > Screenshots: a clear image never leaves the phone. A flagged shot goes to partners as a **tiny** (≤ 48 px)
 > thumbnail after a 10-minute note window (D-037, D-038); the owner can also send one.
 
-_Last updated: 2026-12-15. Update a row in the same commit as a change that moves it, and the latest release in
+_Last updated: 2026-12-21. Update a row in the same commit as a change that moves it, and the latest release in
 the release commit. It is the single place to answer "where are we?": keep it honest, short, and dated._
 
 ## In one paragraph

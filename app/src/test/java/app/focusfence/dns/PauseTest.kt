@@ -55,6 +55,9 @@ class PauseTest {
         assertEquals("Looked up a gambling site while blocking was paused", Pause.openedLine("gambling", "looked_up"))
         assertEquals("Paused blocking for 10 min, nothing flagged", Pause.endedLine(10, 0))
         assertEquals("Paused blocking for 4 min, 2 flagged", Pause.endedLine(4, 2))
+        assertEquals("Paused blocking for 10 min, 1 risky-site lookup not seen on screen", Pause.endedLine(10, 0, 1))
+        assertEquals("Paused blocking for 10 min, 3 risky-site lookups not seen on screen", Pause.endedLine(10, 0, 3))
+        assertEquals("Paused blocking for 4 min, 2 flagged", Pause.endedLine(4, 2, 5))
     }
 
     @Test fun onlyARiskySiteIsAnAlertAndAPauseItselfIsOnlyAReportLine() {
@@ -66,6 +69,7 @@ class PauseTest {
         // But the report keeps it, so a pause is never a silent gap.
         assertEquals("Paused blocking for 10 min, nothing flagged", Digest.alertText(svc("ended", "min=10,flagged=0,early=false")))
         assertEquals(AlertKind.INFO, AlertKind.of("Paused blocking for 10 min, nothing flagged"))
+        assertEquals("Paused blocking for 10 min, 2 risky-site lookups not seen on screen", Digest.alertText(svc("ended", "min=10,flagged=0,early=false,unconfirmed=2")))
         assertEquals(AlertKind.LOOK, AlertKind.of("Opened an adult site while blocking was paused"))
     }
 
