@@ -12,6 +12,20 @@
 <tr><td>Running your own</td><td>Follow the steps below. It helps to have used a Linux command line.</td></tr>
 </table>
 
+<h2 id="quick">The quick way (about 15 minutes)</h2>
+<p>On a Linux machine with <a href="https://docs.docker.com/engine/install/">Docker</a> (the helper offers to install it on Debian, Ubuntu and Raspberry Pi OS):</p>
+<pre><code>git clone https://github.com/flyboy-byte/focusfence.git
+cd focusfence/server/deploy
+./ff setup</code></pre>
+<p>It asks where the server will live, starts it, and prints two lines to paste into the app (<strong>Partners</strong>, <strong>Join with a code</strong>).</p>
+<table class="stack">
+<tr><th>You pick</th><th>You get</th><th>Why, and the catch</th></tr>
+<tr><td>A computer at home</td><td>An address like <code>https://box.your-tailnet.ts.net</code></td><td>No domain and no router settings, through <a href="https://tailscale.com">Tailscale</a> Funnel (free account). Funnel is in beta and its bandwidth limit isn't published; a partner server uses very little. Tailscale carries the connection; reports stay encrypted end to end.</td></tr>
+<tr><td>A rented server, with your own domain</td><td><code>https://your.domain</code></td><td>The most dependable. A small server is about $5 a month from hosts such as Hetzner or DigitalOcean (prices change; check). Point one A record at it.</td></tr>
+<tr><td>A rented server, free name</td><td><code>https://you.duckdns.org</code></td><td>A free <a href="https://www.duckdns.org">DuckDNS</a> account and its token, used once and not saved.</td></tr>
+</table>
+<p>Afterwards, <code>./ff doctor</code> checks the address, certificate, clock, disk and backups and says how to fix anything. <code>./ff backup auto on</code> backs up nightly; <code>./ff update auto on</code> updates weekly, with a backup first and a way back if the new version fails. The helper has not been run against a real Tailscale or DuckDNS account yet; the manual steps below are the longer way to the same server.</p>
+
 <h2>What you need</h2>
 <ul>
 <li>A Linux server reachable from the internet, with <a href="https://docs.docker.com/engine/install/">Docker</a> and ports 80 and 443 open.</li>
