@@ -1,6 +1,6 @@
 # F-Droid playbook
 
-**Status (2026-12-14): scoped, nothing submitted; on hold by the maintainer's choice.** App ID `com.flyboybyte.focusfence`. Licence `AGPL-3.0-only`
+**Status (2026-12-21): store text, icon, screenshots and a recipe draft are ready in the repo; nothing submitted. No longer on hold: the maintainer's other app is listed, so the six-month rule has its exception.** App ID `com.flyboybyte.focusfence`. Licence `AGPL-3.0-only`
 (D-050). Background and policy notes: [plan 11](plans/11-fdroid.md).
 
 ## Blockers
@@ -85,6 +85,35 @@ UpdateCheckMode: Tags ^v[\d.]+-accountable$
    Never attach a locally built APK as the reference. This changes how releases are signed: `release.yml` builds and
    signs today. Needs both maintainers' yes.
 8. Run `check-fastlane.py` and `check-recipe.py` (the `fdroid` skill's scripts) before opening the merge request.
+
+## Ready (2026-12-21)
+
+- `fastlane/metadata/android/en-US/`: title, short and full description, `changelogs/83.txt`, the icon (512 px, the launcher's green) and two screenshots from the site (no personal data). `check-fastlane.py . 83` passes. Add the next release's `changelogs/<code>.txt` in each release commit.
+- Recipe draft (lints clean apart from a missing `AuthorName`; its `commit:` is the 4.8.0 tag's commit and must be replaced by the commit F-Droid will build, a tag of the release that carries `fastlane/`):
+
+```yaml
+Categories: [Internet, Security]
+License: AGPL-3.0-only
+SourceCode: https://github.com/flyboy-byte/focusfence
+IssueTracker: https://github.com/flyboy-byte/focusfence/issues
+AutoName: Focus Fence
+RepoType: git
+Repo: https://github.com/flyboy-byte/focusfence.git
+Binaries: https://github.com/flyboy-byte/focusfence/releases/download/v%v/focus-fence-accountable-v%v.apk
+Builds:
+  - versionName: X.Y.Z-accountable
+    versionCode: N
+    commit: <full SHA>
+    subdir: app
+    gradle: [yes]
+AllowedAPKSigningKeys: 2ca769a523a0cf41bcba67abadc71c5abe5daddfeb130665f853c84476098671
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[\d.]+-accountable$
+CurrentVersion: X.Y.Z-accountable
+CurrentVersionCode: N
+```
+
+Still needed, each outward or key-touching, so each waits for the maintainer: a GitLab account and public fork of fdroiddata; the two-run reference signing (F-Droid's unsigned build signed with the release key, which means using the key); and a release that carries `fastlane/` for the recipe's commit.
 
 ## Waiting on the maintainer
 

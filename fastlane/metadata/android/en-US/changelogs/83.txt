@@ -1,0 +1,1 @@
+Strict mode's wait can be 10, 15 or 20 minutes. While blocking is paused, the notification counts down and has End now. A weak connection shows as a poor connection, not a filter problem. Removing a block rule is a line in partners' report. Block history marks sites opened during a pause.
