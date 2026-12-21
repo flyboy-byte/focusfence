@@ -45,7 +45,7 @@ class VpnRecoveryTest {
     private fun awaitServiceTeardown() {
         // The service clears isRunning before releasing the tunnel and calling stopSelf().
         // A subsequent test must wait for Android to remove the service record as well.
-        val stopped = waitFor(15_000) {
+        val stopped = waitFor(45_000) { // 15 s timed out twice on CI's slow emulator (2026-12-21)
             !DnsVpnService.isRunning && serviceState().let { state ->
                 service.flattenToShortString() !in state && service.flattenToString() !in state
             }
@@ -118,6 +118,8 @@ class VpnRecoveryTest {
         } finally {
             app.focusfence.data.PauseStore.end(ctx, early = true)
             app.focusfence.data.BlocklistStore.remove(ctx, name)
+            // The restart above may still be coming back up; let it settle so teardown starts from a running filter.
+            waitFor(20_000) { DnsVpnService.isRunning }
         }
     }
 
