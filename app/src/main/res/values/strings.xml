@@ -328,8 +328,8 @@
     <string name="alert_stopped_establish">The filter VPN couldn\'t start. Tap to open Focus Fence and turn it on.</string>
     <string name="alert_health_title">Filter problem</string>
     <string name="health_offline">Running — no network right now</string>
-    <string name="health_degraded">Running, but many lookups are failing — sites may be slow</string>
-    <string name="health_upstream_down">Running, but lookups are failing — sites may not load</string>
+    <string name="health_degraded">Poor connection — many lookups are failing. The filter is on.</string>
+    <string name="health_upstream_down">Poor connection — lookups are failing. The filter is on.</string>
     <string name="health_silent">Running, but no lookups are reaching the filter — something is bypassing it</string>
     <string name="health_bypassed">Bypassed — Private DNS is set to a hostname, so lookups skip the filter. Set Private DNS to Automatic.</string>
     <string name="health_lockdown">No internet: \"Block connections without VPN\" is on for Focus Fence. This filter only carries DNS, so that setting blocks everything else. Tap, open Focus Fence\'s VPN settings, and turn it off (keep Always-on).</string>
@@ -349,8 +349,8 @@
     <string name="home_partners_report_down">A partner\'s report can\'t be reached</string>
     <string name="home_health_off">Off</string>
     <string name="home_health_offline">No network</string>
-    <string name="home_health_degraded">Slow / failing</string>
-    <string name="home_health_down">Lookups failing</string>
+    <string name="home_health_degraded">Poor connection</string>
+    <string name="home_health_down">Poor connection</string>
     <string name="home_health_silent">Bypassed (no traffic)</string>
     <string name="home_health_bypassed">Bypassed by Private DNS</string>
 

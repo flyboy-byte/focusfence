@@ -242,6 +242,7 @@ class DnsVpnService : VpnService() {
     private val lastHealthEval = AtomicLong(0)
     @Volatile
     private var healthState = VpnHealth.State.OK
+    private val healthHold = app.focusfence.dns.HealthHold()
 
     @Volatile
     private var logAllowed = true
@@ -544,6 +545,7 @@ class DnsVpnService : VpnService() {
 
         healthMonitor.reset(System.currentTimeMillis(), powerManager.isInteractive)
         healthState = VpnHealth.State.OK
+        healthHold.reset()
         health = healthState.key
         instance = this
         getSystemService(NotificationManager::class.java)?.cancel(ALERT_ID)
@@ -907,7 +909,7 @@ class DnsVpnService : VpnService() {
         val last = lastHealthEval.get()
         if (!force && now - last < HEALTH_EVAL_INTERVAL_MS) return
         if (!lastHealthEval.compareAndSet(last, now)) return
-        val next = healthMonitor.evaluate(now, lockdownOn(), privateDnsStrict(), ::hasUnderlyingNetwork)
+        val next = healthHold.accept(healthMonitor.evaluate(now, lockdownOn(), privateDnsStrict(), ::hasUnderlyingNetwork), now)
         val prev = healthState
         if (next == prev) return
         healthState = next
@@ -922,7 +924,8 @@ class DnsVpnService : VpnService() {
         )
         val nm = getSystemService(NotificationManager::class.java) ?: return
         if (isRunning) nm.notify(NOTIFICATION_ID, buildNotification())
-        if (next.problem) {
+        // Weak signal is the network's doing, not the filter's: the ongoing notification says so, no separate alarm.
+        if (next.problem && next != VpnHealth.State.DEGRADED && next != VpnHealth.State.UPSTREAM_DOWN) {
             ensureAlertChannel(this, nm)
             // Lockdown can only be turned off in system VPN settings; go there.
             val target = if (next == VpnHealth.State.LOCKDOWN) {
