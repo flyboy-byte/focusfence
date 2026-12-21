@@ -232,6 +232,8 @@ copy, each screen ordered by rank. Look at Home and Settings before inventing a 
   2. One commit, `chore: release X.Y.Z`: bump `versionCode` / `versionName` in `app/build.gradle.kts`, run
      `tools/changelog.py full vX.Y.Z-accountable > CHANGELOG.md`, update `STATE.md` and `docs/HANDOFF.md`. Push it.
   3. When CI is green on that commit, tag `vX.Y.Z-accountable` on it and push the tag.
+- **F-Droid (D-058):** the app is listed there, so a release also adds `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`
+  and gets a fork build before the tag. What never changes and what needs the maintainer's yes: [`docs/fdroid.md`](docs/fdroid.md) → "Rules while listed".
 - Never bump the version outside a release commit. Batch fixes into one release.
 - The changelog is generated, never hand-edited: one line per commit on `main`, grouped by the type in its title,
   each naming the commit to `git revert`. `tools/changelog.py notes <last-tag>` prints just the new section.

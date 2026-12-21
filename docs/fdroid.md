@@ -137,11 +137,68 @@ Fork `flyboy-byte/fdroiddata`, branch `focusfence-new`; the recipe there is the 
 - Offered in the MR if a reviewer asks: taking the updater out of the F-Droid build, and turning on R8 (untested with
   TensorFlow Lite on a phone).
 
-## Releasing once listed
+## Rules while listed (D-058)
 
-As in AGENTS.md, plus `fastlane/.../changelogs/<code>.txt` in the release commit. `release.yml` signs an APK that F-Droid
-can reproduce, and their bot picks up the tag. Before tagging, a fork build of the release commit catches a mismatch
-early. Report the fork pipeline, the build server log and the listing separately.
+Why: F-Droid builds our source itself, from a tag, days after we publish, and users there are days to weeks behind. A
+mistake we ship can't be recalled from them, only fixed by a later version. So the store is a second channel with its
+own rules, and GitHub stays the fast one.
+
+**Never change (each would need a new MR, or can't be undone)**
+
+| Thing | Why |
+|---|---|
+| The signing key | F-Droid ships *our* signature; a new key stops every installed copy updating. Backed up, never in the repo. |
+| The application ID | A different ID is a different app to the store. |
+| Tag form `vX.Y.Z-accountable`, and no other tag of that form on non-app commits | The bot's `UpdateCheckMode` matches it (`server-v*` and `-rc` tags don't match, so they are ignored). |
+| The APK's file name `focus-fence-accountable-v<tag>.apk` | The recipe's `Binaries` URL is built from it. |
+| `versionCode` / `versionName` as literals in `app/build.gradle.kts`, versionCode always rising | The bot reads them from that file at each tag. |
+| Build inputs: Gradle project in `app/`, only `google()` and `mavenCentral()`, no product flavours, `vcsInfo.include = false`, release `abiFilters` | Any of these changes F-Droid's bytes or its recipe. A change here means a fork run first (below). |
+
+**Never add without the maintainer saying so (reviewers compare these with what the app does)**
+
+- A permission, an exported component, a new network host, or a new model or list and its licence. The existing pages
+  already fail a test for these (`AuditPageTest`, `PermissionsPageTest`, `NetworkContactsTest`); the new thing is that a
+  reviewer or tester will also read them, so each needs a plain reason in `docs/audit.md`.
+- Anything that contacts a server by default, sends data without a switch, or downloads code without asking
+  (anti-features `Tracking`, `NonFreeNet`). Off by default, asked once, plain words: that is what the updater has.
+- A closed library, Play Services, Firebase, analytics or ads. They would end the listing.
+
+**Each release**
+
+1. The release commit also adds `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` (plain text, 500
+   characters at most, what a person would notice). `tools/check_release.py` fails without it.
+2. Push the release commit; wait for green CI.
+3. **Fork run before the tag.** In `~/projects/fdroiddata`, branch `focusfence-new` (or a fresh one from `upstream/master`),
+   set the block to the new version, code and the release commit's full hash, push. The `fdroid build` job must pass.
+   Then, after tagging, compare: F-Droid's unsigned APK against the published one with `apksigcopier` (what the run 2
+   check did). A byte difference means something in the build changed; fix it before it reaches the store.
+4. Tag. `release.yml` signs and publishes; their bot adds the block within about a day and the build server builds it.
+5. A few days later: `~/.claude/skills/fdroid/scripts/fdroid-status.sh com.flyboybyte.focusfence`. Report the fork
+   pipeline, the build server log and the listing separately.
+
+**Testing and urgent fixes**
+
+- Test builds go out as `vX.Y.Z-rc1-accountable` (a pre-release; F-Droid ignores it). Tag the real release on the same
+  commit once it has been tried. Nothing reaches the store untried.
+- A serious bug: ship the fix on GitHub at once (`releases/latest` and the updater serve it), and say so in the release
+  notes. F-Droid follows on its own timing. Don't try to hurry the store.
+- A bad version already on F-Droid can't be pulled by us. The fix is the next version (D-030, no downgrades). A recipe
+  problem is fixed by a small MR to their repo, from the fork, with the build log linked.
+
+**Phones and the server run behind each other**
+
+- Assume a phone skips versions: a migration must work from any older version, not only the last one.
+- Server first, then the app (as now). The protocol window (`dns/Protocol.WINDOW`, D-041) now matters for longer: a
+  store user may be several releases behind, so don't narrow the window for months after raising `LEVEL`.
+- Someone who installs from F-Droid and also turns on our updater would get GitHub's APK: the same key, so it works.
+  The updater stays off by default.
+
+**Review of the listing itself**
+
+- A reviewer's request goes in "Reviewer requests" below with the answer, before the next push. A new release while the
+  MR is open means updating the MR to it.
+- After merge the maintainers may edit the recipe. Fetch `upstream/master` before every fork branch and copy from the
+  merged recipe, not an old branch.
 
 ## Reviewer requests
 

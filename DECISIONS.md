@@ -1001,3 +1001,18 @@ is never named (alert and feed text is server-readable). Strict mode's wait stil
 **Why:** it closes a gap (removal told partners nothing) without teaching partners to ignore alerts, since people tidy
 rules for ordinary reasons.
 **Cost accepted:** a partner learns of a removal at the next report, not within minutes, and not which site.
+
+## D-058: development rules while Focus Fence is on F-Droid
+
+**Date:** 2026-12-21 · **By:** the maintainer asked for the rules; the specifics are Claude's proposal, change any of them · **Status:** accepted
+
+F-Droid builds our tagged source on its own timing, ships our signature if its bytes match ours, and its users run older
+versions for days or weeks. So: the key, application ID, tag form, APK file name and the version literals in
+`app/build.gradle.kts` stay as they are; a release adds its fastlane changelog (`check_release.py` enforces it); the
+release commit gets a fork build before the tag; builds are tried as `-rc` tags (which F-Droid ignores) and the real tag
+goes on the same commit; urgent fixes ship on GitHub first; anything a reviewer compares (permissions, hosts, models,
+default-on network use) needs a stated reason. Full list: [`docs/fdroid.md`](docs/fdroid.md) → "Rules while listed".
+
+**Why:** a mistake in the store can't be recalled, and a recipe or byte mismatch silently stops updates there.
+**Cost accepted:** a release takes one more step (the fork run) and one more tag (the rc), and store users get fixes later
+than GitHub users.
