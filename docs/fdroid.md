@@ -1,6 +1,6 @@
 # F-Droid playbook
 
-**Status (2026-12-21): submitted, [MR 63472](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63472), for 4.8.1; waiting for review.** The maintainer's other apps are listed, so the six-month rule has its exception (declared in the MR). App ID `com.flyboybyte.focusfence`. Licence `AGPL-3.0-only`
+**Status (2026-12-22): submitted, [MR 63472](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63472), updated to 4.8.2 (R8 on, linsui's request); waiting for review.** The maintainer's other apps are listed, so the six-month rule has its exception (declared in the MR). App ID `com.flyboybyte.focusfence`. Licence `AGPL-3.0-only`
 (D-050). Background and policy notes: [plan 11](plans/11-fdroid.md).
 
 ## Blockers
@@ -97,6 +97,8 @@ Fork `flyboy-byte/fdroiddata`, branch `focusfence-new`; the recipe there is the 
 - **Run 2, 4.8.1, with `Binaries` (pipeline 3229722690):** all jobs passed; the build log says "compared built binary to
   supplied reference binary successfully". The report's only notes above "info" are the `INTERNET` and install
   permissions and no R8, each explained in the MR.
+
+- **Run 2, 4.8.2 (R8, `aa06e96`, pipeline 3234280540):** all jobs passed, binary compared with the supplied reference. F-Droid's unsigned APK had the same hash as a local build before the tag.
 
 ## While the MR is open
 
