@@ -1,0 +1,1 @@
+Nothing changes in what the app does. The screen-check code is now kept as it is, so shrinking the app can't affect it.
