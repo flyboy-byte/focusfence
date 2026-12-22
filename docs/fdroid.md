@@ -79,7 +79,7 @@ CurrentVersionCode: N
 
 | Possible ask | State | Answer |
 |---|---|---|
-| Turn on R8 (Disc Tracker's reviewer did) | Tried 2026-12-21: `isMinifyEnabled = true` builds with no warnings, 41.0 MB instead of 44.8, TensorFlow Lite's JNI classes keep their names. **Not run on a phone, determinism not compared.** | Enable in an `-rc`, the maintainer tries it, then a release; build twice and `cmp` before. |
+| Turn on R8 (Disc Tracker's reviewer did) | Tried 2026-12-21: `isMinifyEnabled = true` builds with no warnings, 41.0 MB instead of 44.8, TensorFlow Lite's JNI classes keep their names. **Not run on a phone.** 2026-12-22: linsui asked for it in MR 63472; two clean release builds are byte-identical; committed on branch `app-next` (cf5f5be), replied in the MR. Next: the maintainer tries an `-rc`, release 4.8.2, update the MR. | Enable in an `-rc`, the maintainer tries it, then a release; build twice and `cmp` before. |
 | Take the updater out of the F-Droid build | Opt-in, asks first, says no store checks it. Offered in the MR. | A flavour or build-time removal changes the recipe (`gradle: [fdroid]`) and the byte match: do it only if asked. |
 | An anti-feature | None declared. Possible reading: `NonFreeNet` for the public DNS fallback (see the contacts table). | Accept it rather than argue, if they say so. |
 | The "New App" label | The MR template's `/label` didn't apply (no rights on their project). | A maintainer adds it. |
