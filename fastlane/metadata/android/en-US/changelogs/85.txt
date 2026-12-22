@@ -1,0 +1,1 @@
+The app is about 4 MB smaller (41 MB). Nothing changes in what it does.

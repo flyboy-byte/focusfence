@@ -2,7 +2,7 @@
 
 > **What comes next:** [`docs/HANDOFF.md`](docs/HANDOFF.md). Plans: [`docs/plans/`](docs/plans); docs index: [`docs/README.md`](docs/README.md).
 
-> **Where it stands (2026-12-21): app 4.8.1 (code 84, ID `com.flyboybyte.focusfence`) and server 2.11.0 (protocol 3) are released.** Per-release detail: [`docs/releases/`](docs/releases) and [`CHANGELOG.md`](CHANGELOG.md).
+> **Where it stands (2026-12-22): app 4.8.2 (code 85, ID `com.flyboybyte.focusfence`) and server 2.11.0 (protocol 3) are released.** Per-release detail: [`docs/releases/`](docs/releases) and [`CHANGELOG.md`](CHANGELOG.md).
 > **Next:** F-Droid review ([MR 63472](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63472), submitted 2026-12-21; [playbook](docs/fdroid.md)). Server 2.11.0 added the self-hosting helper (plan 32; app QR waits on branch `app-next`). Then the sync CPU cut, once an export carries the per-step counters.
 
 > Screenshots: a clear image never leaves the phone. A flagged shot goes to partners as a **tiny** (≤ 48 px)
@@ -31,7 +31,7 @@ strict mode passes its tests but hasn't been field-tested. The repo went public 
 | App id | `com.flyboybyte.focusfence` ("Focus Fence") from 4.0.0 (D-048). 3.8.0 and earlier were `app.focusfence.accountable`; the new ID is a new install. Installs alongside the original `app.focusfence` |
 | Signing cert SHA-256 | `2ca769a523a0cf41bcba67abadc71c5abe5daddfeb130665f853c84476098671` |
 | Tests | about 430 app JVM unit tests, 5 Android integration tests (emulator job in CI), about 95 server tests, plus report-page (node) and log-tool (python) tests; CI runs them on every push to `main` and every PR |
-| Latest release | `v4.8.1-accountable` (2026-12-21, code 84), [notes](docs/releases/4.8.1.md); server `server-v2.11.0` (protocol 3; code same as 2.10.1, adds the `ff` helper). Earlier: [`CHANGELOG.md`](CHANGELOG.md). |
+| Latest release | `v4.8.2-accountable` (2026-12-22, code 85), [notes](docs/releases/4.8.2.md); server `server-v2.11.0` (protocol 3; code same as 2.10.1, adds the `ff` helper). Earlier: [`CHANGELOG.md`](CHANGELOG.md). |
 
 ## Marks
 
