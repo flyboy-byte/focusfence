@@ -1,34 +1,37 @@
-# Plan 33: someone switches to another Android user or profile to get around the filter
+# Plan 33: switching to another Android user to get around the filter
 
-Status (2026-12-22): idea only, on branch `app-next`. Nothing here is tested on a phone; every API below is **to verify** before it is built.
+Status (2026-12-22): proposal, not built. App work, so it stays on `app-next` until F-Droid merges.
+Replaces the first draft, which guessed a switch from a quiet screen. That would raise false alarms, and Android reports
+the switch itself.
 
 ## The gap
 
-The VPN, the accessibility service and the app's data belong to one Android user. A second user, the Guest, a work
-profile or a private space is a separate world: our filter doesn't cover its traffic, and its screen is invisible to the
-screen checks. Switching to one is a way round everything.
+A second user or Guest has its own apps and its own VPN. Our filter in the owner's user doesn't cover it.
 
-## What can be told from the owner's own user
+## Detection: Android tells us
 
-| Signal | Reliable? | Notes |
+| Source | Since | What it gives |
 |---|---|---|
-| The foreground tick runs, the screen is on, and no window event or watched-app sighting arrives for several minutes | Good, no new permission | Screen on and nothing seen means someone else is using the phone. Needs a quiet period long enough that reading a video isn't a false alarm. |
-| User-switch broadcasts (`ACTION_USER_BACKGROUND` / `ACTION_USER_FOREGROUND`) | To verify | May not be delivered to ordinary apps. |
-| `UserManager` calls (is this user in the foreground, how many users exist) | To verify, API level matters | Some are hidden or need extra permission. |
-| The DNS filter's own counters | Weak | Traffic from other users never reaches our tunnel, so silence looks like normal idle. |
+| `Intent.ACTION_USER_BACKGROUND` | API 17 | Sent to our user when a switch puts it in the background |
+| `Intent.ACTION_USER_FOREGROUND` | API 17 | Sent to our user when it comes back |
+| `UserManager.isUserForeground()` | API 31 | The current answer, for a restart that missed a broadcast |
 
-## What cannot be done
-
-Blocking user switching, adding users or guests needs a device owner (`DISALLOW_USER_SWITCH`, `DISALLOW_ADD_USER`), which
-is set up from a computer and is not available to an ordinary installed app. A plain device admin can't. So this is
-**detect and tell partners**, like the other gaps, never block.
+The broadcasts are public, their documentation names no permission, and they reach only receivers registered in code.
+`monitor/Monitor` already registers one for screen on and off. (Checked in the SDK's API list and the Android source;
+not run on a phone.) `ACTION_USER_SWITCHED`, which names the other user, is a system API: we learn that a switch
+happened, not who to.
 
 ## Proposal
 
-1. Research note first: which of the signals above exist on Android 8 to 16, tried on the maintainer's phone, written here.
-2. A pure rule in `dns/` (screen on, nothing seen for N minutes, protection otherwise healthy) with tests, and a `svc`
-   record the report page words as "phone in use outside Focus Fence".
-3. Settings wording says what it does and what it can't (it does not see what happens in the other user).
+1. `Monitor` listens for both broadcasts and writes urgent `svc` records: switched away, and back with the duration.
+2. Partners get one alert per switch away, at once, and the return with its length as a report line. No quiet-minutes setting.
+3. A pure rule in `dns/` pairs the two, survives a restart, and has tests. The alert wording goes in `AlertKind` and the
+   report page together.
+4. The wording claims only what is known: "Switched to another user on this phone. Focus Fence doesn't cover it."
 
-Open question for the maintainer: how many quiet minutes before partners hear? (Default suggestion: 10, alert once per
-episode.)
+## Limits
+
+- It can't block a switch: that needs a device owner.
+- If Android stops our process or the network drops in the background, the alert goes out later. The record must hit disk first.
+- Work profiles and private spaces run beside the owner's user, so there is no switch to report. They need their own
+  look: `ACTION_MANAGED_PROFILE_ADDED` (API 21) and `ACTION_PROFILE_ADDED` (API 34) are candidates.
