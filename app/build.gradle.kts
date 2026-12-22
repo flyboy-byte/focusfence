@@ -73,10 +73,9 @@ android {
 
     buildTypes {
         release {
-            // Minification is off for the first signed release so obfuscation
-            // can't break reflection/native paths (TFLite); re-enable with
-            // proguard rules once verified on a device.
-            isMinifyEnabled = false
+            // R8 on (F-Droid reviewer's request). TensorFlow Lite's JNI classes keep their names through
+            // its own consumer rules; verify on a device before a release.
+            isMinifyEnabled = true
             // The commit id AGP writes into the APK would differ between a build from the tag and F-Droid's build of
             // the same source, so F-Droid's byte comparison against our signed copy would fail.
             vcsInfo.include = false
