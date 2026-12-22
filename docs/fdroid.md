@@ -104,7 +104,7 @@ Fork `flyboy-byte/fdroiddata`, branch `focusfence-new`; the recipe there is the 
 
 ## While the MR is open
 
-- **No app changes on `main`** (maintainer, 2026-12-21: the review is of 4.8.1). App work goes on a branch (`app-next`) and
+- **No app changes on `main`** (maintainer, 2026-12-21: the review was of 4.8.1, since 2026-12-22 of 4.8.3). App work goes on a branch (`app-next`) and
   waits for the merge. Docs, tests, `server/` and tools may still land on `main`: the recipe points at one commit, and
   `server-v*` tags don't match its tag pattern.
 
@@ -175,7 +175,10 @@ own rules, and GitHub stays the fast one.
 
 ## Reviewer requests
 
-None yet.
+| Date | Asked | Answer |
+|---|---|---|
+| 2026-12-22 | linsui: enable R8 | Done in 4.8.2; 4.8.3 keeps TensorFlow Lite's classes whole. MR updated, all jobs green |
+| 2026-12-22 | linsui: "mostly ready", they'll test it later and merge if it works; update the MR if a new version is released; testing other waiting MRs helps the queue | Nothing due. MR is at 4.8.3 |
 
 ## Attempt log
 

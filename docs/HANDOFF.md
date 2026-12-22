@@ -7,7 +7,7 @@ Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 | | |
 |---|---|
 | Live | app `v4.8.3-accountable` (code 86, `com.flyboybyte.focusfence`), `server-v2.11.0` (protocol 3; live box still runs the 2.10.1 build, same code; level 2 apps still served) |
-| Unreleased | nothing |
+| Unreleased | `main`: nothing. Branch `app-next` (`8119382`): partners hear when the phone is switched to another Android user ([plan 33](https://github.com/flyboy-byte/focusfence/blob/app-next/docs/plans/33-user-profile-switch.md)). Full local check green; tests use simulated broadcasts, so a real switch is unproven. CI doesn't run on the branch until it has a PR |
 | 4.8.3 | [notes](releases/4.8.3.md): TensorFlow Lite classes kept under R8 |
 | 4.8.2 | [notes](releases/4.8.2.md): R8 on (linsui, F-Droid MR); 45 to 41 MB |
 | 4.8.1 | [notes](releases/4.8.1.md): no commit id in release APKs (F-Droid byte match), no x86 (57 to 45 MB); F-Droid store text in `fastlane/` |
@@ -39,7 +39,8 @@ In this order (maintainer, 2026-12-15). [Plan 29](plans/29-easier-everywhere.md)
 
 Done and released: ~~keeping partners on a new phone~~, ~~the pause~~, ~~a longer wait~~.
 
-1. **F-Droid**: submitted 2026-12-21, [MR 63472](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63472), waiting for review ([playbook](fdroid.md)).
+1. **F-Droid**: submitted 2026-12-21, [MR 63472](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63472), updated to 4.8.3 on 2026-12-22 (R8 on, at the reviewer's request). The reviewer: "mostly ready", to be tested later, long queue. Nothing to do until they write or merge ([playbook](fdroid.md)).
+   **After it merges:** merge `main` into `app-next`, open a PR (it touches `server/`), deploy the server, then release the app.
 2. **Easy self-hosting** ([plan 32](plans/32-easy-self-hosting.md), D-059): steps 1 to 5 built and merged; shipped in server 2.11.0 (`server/deploy/ff`, CI on Debian, Ubuntu and arm64, guide pages on the site). Untested with a real Tailscale or DuckDNS account. Step 6 (app QR and in-app guide) waits for F-Droid, on branch `app-next`. Server and docs only: no app changes on `main` while the F-Droid review is open (app work: branch `app-next`).
 3. **Cut sync CPU** (about half of the app's CPU): read `sync_cpu_<step>_us` in the next export first.
 

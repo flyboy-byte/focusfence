@@ -3,12 +3,12 @@
 > **What comes next:** [`docs/HANDOFF.md`](docs/HANDOFF.md). Plans: [`docs/plans/`](docs/plans); docs index: [`docs/README.md`](docs/README.md).
 
 > **Where it stands (2026-12-22): app 4.8.3 (code 86, ID `com.flyboybyte.focusfence`) and server 2.11.0 (protocol 3) are released.** Per-release detail: [`docs/releases/`](docs/releases) and [`CHANGELOG.md`](CHANGELOG.md).
-> **Next:** F-Droid review ([MR 63472](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63472), submitted 2026-12-21; [playbook](docs/fdroid.md)). Server 2.11.0 added the self-hosting helper (plan 32; app QR waits on branch `app-next`). Then the sync CPU cut, once an export carries the per-step counters.
+> **Next:** F-Droid review ([MR 63472](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63472), submitted 2026-12-21, now at 4.8.3; the reviewer says it's mostly ready and waits in a long testing queue; [playbook](docs/fdroid.md)). Unreleased on `app-next`: the alert for switching to another Android user (plan 33). Server 2.11.0 added the self-hosting helper (plan 32; app QR waits on branch `app-next`). Then the sync CPU cut, once an export carries the per-step counters.
 
 > Screenshots: a clear image never leaves the phone. A flagged shot goes to partners as a **tiny** (≤ 48 px)
 > thumbnail after a 10-minute note window (D-037, D-038); the owner can also send one.
 
-_Last updated: 2026-12-21. Update a row in the same commit as a change that moves it, and the latest release in
+_Last updated: 2026-12-22. Update a row in the same commit as a change that moves it, and the latest release in
 the release commit. It is the single place to answer "where are we?": keep it honest, short, and dated._
 
 ## In one paragraph
