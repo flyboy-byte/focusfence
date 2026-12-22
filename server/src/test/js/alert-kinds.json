@@ -32,5 +32,7 @@
   ["Paused blocking for 4 min, 1 flagged", "info"],
   ["Opened an adult site while blocking was paused", "look"],
   ["Looked up a gambling site while blocking was paused", "look"],
+  ["Switched to another user on this phone, which Focus Fence doesn't cover", "look"],
+  ["Back from another user on this phone after 12 min", "info"],
   ["Something this version has never heard of", "look"]
 ]

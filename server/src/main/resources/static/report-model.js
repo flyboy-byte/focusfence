@@ -17,7 +17,7 @@
   var SILENT = /^The phone hasn't checked in/;
   var GOOD = /^(Website filter running again|New phone: website filter on|The phone is checking in again|vpn changed: stopped → running|Strict mode turned on|Strict mode: wait lengthened|Uninstall protection turned on|A new goal was set|A goal was made harder|A goal reached \d+ (days?|weeks?) in a row)|: (off|Report) → (on|Block)$/;
   var LOOK = new RegExp('^(' + [
-    'Explicit words on screen', 'A screenshot was flagged', 'Shared a blurred screenshot', 'Tried to open blocked',
+    'Switched to another user', 'Explicit words on screen', 'A screenshot was flagged', 'Shared a blurred screenshot', 'Tried to open blocked',
     'Uninstall protection (is being )?turned off', 'Strict mode: (unlocked|a protected setting|changed)', 'Strict mode turned off',
     'Activity log cleared', 'Recording setting changed', 'A partner was removed', 'This phone is leaving the server',
     'Apps screen checks watch:', 'Managed mode', 'A goal was (removed|made easier|reworded)', '(Opened|Looked up) an? .* site while blocking was paused',
@@ -30,7 +30,7 @@
     if (SILENT.test(text)) return 'silent';
     if (GOOD.test(text)) return 'good';
     if (LOOK.test(text)) return 'look';
-    if (/^(Paused blocking|Removed a block rule|Stopped blocking an app|A new partner|A partner added|App updated|Possibly suggestive|A picture the checks|A flagged picture couldn|A risky screen couldn|Screen checks couldn|A screenshot was queued|A queued screenshot|The phone's owner asks|.* (approved:|said no to:)|.* stopped being an accountability partner)/.test(text)) return 'info';
+    if (/^(Paused blocking|Removed a block rule|Stopped blocking an app|Back from another user|A new partner|A partner added|App updated|Possibly suggestive|A picture the checks|A flagged picture couldn|A risky screen couldn|Screen checks couldn|A screenshot was queued|A queued screenshot|The phone's owner asks|.* (approved:|said no to:)|.* stopped being an accountability partner)/.test(text)) return 'info';
     return fromServer ? 'look' : 'info';
   }
 

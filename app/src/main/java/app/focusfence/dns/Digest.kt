@@ -194,6 +194,8 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
             if (comp == "monitor" && (state == "suggestive" || state == "uncertain" || state == "body_unavailable" || state == "verifier_unavailable" || state == "blind")) return false
             // A longer strict wait is routine (report only); a shorter one goes out at once.
             if (comp == "strict" && state == "wait_longer") return false
+            // Plan 33: leaving for another user goes out at once; coming back is a report line.
+            if (comp == UserSwitch.COMP) return state == UserSwitch.AWAY
             // D-057: removing a block rule is the report's business, never an instant alert.
             if (comp == "block" && (state == "rule_removed" || state == "app_unblocked")) return false
             // Stricter is routine; less strict goes out at once.
@@ -307,6 +309,8 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
                         " blocked screenshots (usually a private tab), so pictures there weren't checked"
                 comp == "monitor" && state == "bypass_app" ->
                     "Opened " + ((f["detail"] as? String)?.takeIf { it.isNotBlank() } ?: "an app") + ", which gets around the website filter"
+                comp == UserSwitch.COMP && state == UserSwitch.AWAY -> UserSwitch.AWAY_LINE
+                comp == UserSwitch.COMP && state == UserSwitch.BACK -> UserSwitch.backLine(f["detail"] as? String)
                 // Plan 28: the first thing a new phone says, so partners know what protects it.
                 comp == "partner" && state == "moved_in" -> (f["detail"] as? String).orEmpty().let { PhoneMove.arrivedLine("filter=on" in it, "checks=on" in it) }
                 comp == "partner" && state == "shot_expired" -> "A queued screenshot never reached the server"

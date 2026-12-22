@@ -68,7 +68,7 @@ Three enforcement layers, each covering what the others cannot:
 Everything in `dns/` is deliberately free of Android types (`Blocklist`/`BlockRule`, `Dns`,
 `Packets`, `UrlFilter`, `UsageTracker`, `StrictLock`, `StatsCodec`, `HostsParser`, `ShotContext`, and the
 logging core `LogJson`, `LogEvents`, `Battery`, `AppTimeline`, `LogSummary`, and `Categories`, `Pin`, `Ecies`, `CapturePolicy`, `Classification`, `GuardPolicy`, `VpnHealth`, `BlockTriage`, `UpdateCheck`, `AppTime`, `AlertKind`,
-`CaptureStatus`, `BlankShot`, `BypassApps`, `BlockHistory`, `InviteLink`, `AutoShare`, `GapAccount`, `BodyCheck`, `RiskTerms`, `ImageRegions`, `SecretFields`, `Faults`, `RestartGrace`, `VpnRevive`, `FeedCursor`, `AlertGroup`, `SiteTier`, `AlertBatch`, `Goals`, `ReaderExit`, `SyncSteps`, `ShareSeal`, `ShareState`, `RelayAge`, `VerifierInput`, `HomeStatus`, `Incident`, `RelayPool`, `Replies`, `Connections`, `SealPins`, `PhoneMove`) so it can be
+`CaptureStatus`, `BlankShot`, `BypassApps`, `BlockHistory`, `InviteLink`, `AutoShare`, `GapAccount`, `BodyCheck`, `RiskTerms`, `ImageRegions`, `SecretFields`, `Faults`, `RestartGrace`, `VpnRevive`, `FeedCursor`, `AlertGroup`, `SiteTier`, `AlertBatch`, `Goals`, `ReaderExit`, `SyncSteps`, `ShareSeal`, `ShareState`, `RelayAge`, `VerifierInput`, `HomeStatus`, `Incident`, `RelayPool`, `Replies`, `Connections`, `SealPins`, `PhoneMove`, `UserSwitch`) so it can be
 unit-tested on the JVM. Keep new decision logic there and let the service/UI supply clocks,
 timestamps and context. `data/` holds the Android-side SharedPreferences wrappers.
 
@@ -310,6 +310,14 @@ shows its latest cheer.
 ### Pause blocking (plan 30, D-055)
 
 `dns/Pause` (pure) and `data/PauseStore` (state in the `focusfence` prefs, `KEY_REV` last as the filter's reload signal; the end is on the boot clock). `DnsVpnService.handlePacket` lets a blocked lookup through while paused (`Pause.opens`: not the DoH guards) and logs it `paused: true`; `UrlFilterService` skips section and app rules; a risky front door goes to `BlockedNotice.onPausedOpen` for address-bar confirmation. Start and end restart the tunnel. Home's `pauseButton` ticks with the page, which also ends a pause that ran out; the filter's notification counts down with End now (`ACTION_END_PAUSE`) and Block history marks sites opened during a pause (`BlockHistory.entries(includePaused)`). Rule and app unblock removals are report lines (`svc block rule_removed`, D-057).
+
+### Another Android user (plan 33)
+
+The filter and screen checks don't cover a second user or Guest. `monitor/UserSwitchWatch` (registered per process, not with
+`Monitor`'s receiver) hears Android's `ACTION_USER_BACKGROUND`/`FOREGROUND`, and at process start asks `isUserForeground`
+(Android 12+) in case it missed one; before that, one of our screens showing means "back". `dns/UserSwitch` turns it into
+`svc user switched_away` (a partner alert at once) and `switched_back` (a report line with the minutes). It can't block a
+switch or say who took over; work profiles and private spaces aren't switches and aren't reported.
 
 ### A new phone (plan 28, D-054)
 
