@@ -39,9 +39,9 @@ In this order (maintainer, 2026-12-15). [Plan 29](plans/29-easier-everywhere.md)
 
 Done and released: ~~keeping partners on a new phone~~, ~~the pause~~, ~~a longer wait~~.
 
-1. **F-Droid**: submitted 2026-12-21, [MR 63472](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63472), updated to 4.8.3 on 2026-12-22 (R8 on, at the reviewer's request). The reviewer: "mostly ready", to be tested later, long queue. Nothing to do until they write or merge ([playbook](fdroid.md)).
-   **After it merges:** merge `main` into `app-next`, open a PR (it touches `server/`), deploy the server, then release the app.
-2. **Easy self-hosting** ([plan 32](plans/32-easy-self-hosting.md), D-059): steps 1 to 5 built and merged; shipped in server 2.11.0 (`server/deploy/ff`, CI on Debian, Ubuntu and arm64, guide pages on the site). Untested with a real Tailscale or DuckDNS account. Step 6 (app QR and in-app guide) waits for F-Droid, on branch `app-next`. Server and docs only: no app changes on `main` while the F-Droid review is open (app work: branch `app-next`).
+1. ~~**F-Droid**~~: merged and listed 2026-12-23 ([MR 63472](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63472), [playbook](fdroid.md)). New `vX.Y.Z-accountable` tags are picked up by F-Droid's bot.
+   **User-switch alert** (`app-next`): the maintainer said not yet (2026-12-27). When asked: merge `main` into `app-next`, PR (it touches `server/`), deploy the server, then release.
+2. **Easy self-hosting** ([plan 32](plans/32-easy-self-hosting.md), D-059): steps 1 to 5 built and merged; shipped in server 2.11.0 (`server/deploy/ff`, CI on Debian, Ubuntu and arm64, guide pages on the site). Untested with a real Tailscale or DuckDNS account. Step 6 (app QR and in-app guide) isn't started. The app work (step 6) can start now that F-Droid has merged.
 3. **Cut sync CPU** (about half of the app's CPU): read `sync_cpu_<step>_us` in the next export first.
 
 Still open from before: a partner opening a report from a restored copy, and further audits.

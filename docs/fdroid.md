@@ -1,6 +1,6 @@
 # F-Droid playbook
 
-**Status (2026-12-22): submitted, [MR 63472](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63472), updated to 4.8.3 (R8 on, linsui's request; reviewer says mostly ready, testing queue is long); waiting for review.** The maintainer's other apps are listed, so the six-month rule has its exception (declared in the MR). App ID `com.flyboybyte.focusfence`. Licence `AGPL-3.0-only`
+**Status (2026-12-27): merged and listed. [MR 63472](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63472) merged 2026-12-23; 4.8.3 (code 86) is on f-droid.org, built and verified by their server.** The maintainer's other apps are listed, so the six-month rule has its exception (declared in the MR). App ID `com.flyboybyte.focusfence`. Licence `AGPL-3.0-only`
 (D-050). Background and policy notes: [plan 11](plans/11-fdroid.md).
 
 ## Blockers
@@ -101,14 +101,6 @@ Fork `flyboy-byte/fdroiddata`, branch `focusfence-new`; the recipe there is the 
 - **Run 2, 4.8.2 (R8, `aa06e96`, pipeline 3234280540):** all jobs passed, binary compared with the supplied reference. F-Droid's unsigned APK had the same hash as a local build before the tag.
 
 - **Run 2, 4.8.3 (R8 plus a keep rule for TensorFlow Lite, `40084bb`, pipeline 3235357453):** all jobs passed, binary compared with the reference. F-Droid's unsigned hash matched a local build before the tag.
-
-## While the MR is open
-
-- **No app changes on `main`** (maintainer, 2026-12-21: the review was of 4.8.1, since 2026-12-22 of 4.8.3). App work goes on a branch (`app-next`) and
-  waits for the merge. Docs, tests, `server/` and tools may still land on `main`: the recipe points at one commit, and
-  `server-v*` tags don't match its tag pattern.
-
-- A new app release means updating the MR's recipe to it (version, code, full commit hash), replacing the old block.
 
 ## Rules while listed (D-058)
 
