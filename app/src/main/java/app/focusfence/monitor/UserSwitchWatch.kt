@@ -10,6 +10,8 @@ import androidx.core.content.ContextCompat
 import app.focusfence.data.EventLog
 import app.focusfence.data.StrictStore
 import app.focusfence.dns.UserSwitch
+import app.focusfence.sync.SyncWorker
+import kotlin.concurrent.thread
 
 /**
  * Logs the phone being switched to another user and back ([UserSwitch]). Registered for the whole process rather than
@@ -18,13 +20,23 @@ import app.focusfence.dns.UserSwitch
  */
 object UserSwitchWatch {
     private const val KEY_AWAY_SINCE = "user_away_since"
+    private const val PUSH_WAIT_MS = 8_000L
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
                 Intent.ACTION_USER_BACKGROUND -> note(context, false)
-                Intent.ACTION_USER_FOREGROUND -> note(context, true)
+                Intent.ACTION_USER_FOREGROUND -> {
+                    Monitor.restartA11yGrace(context)
+                    note(context, true)
+                }
+                else -> return
             }
+            // Hold the process until the alert is out (or a few seconds pass), rather than leave it to a job Android
+            // may defer for a user in the background.
+            val pending = if (isOrderedBroadcast) goAsync() else null
+            val push = push(context)
+            if (pending != null) thread { push.join(PUSH_WAIT_MS); pending.finish() }
         }
     }
 
@@ -37,6 +49,14 @@ object UserSwitchWatch {
         }
         ContextCompat.registerReceiver(app, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         note(app, inFront(app))
+    }
+
+    /** Whether the phone is on another user, as far as this one knows. */
+    fun isAway(): Boolean = EventLog.prefs().getLong(KEY_AWAY_SINCE, UserSwitch.NOT_AWAY) != UserSwitch.NOT_AWAY
+
+    private fun push(context: Context): Thread {
+        val app = context.applicationContext
+        return thread { runCatching { SyncWorker.pushAlertsNow(app) } }
     }
 
     /** One of our screens is showing, so this user is in front: the only catch-up there is before Android 12. */

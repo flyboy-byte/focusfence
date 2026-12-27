@@ -210,6 +210,11 @@ class Digest(private val fromT: Long, startsOff: Boolean = false) {
 
         /** Plain names for integrity keys partners read most (journey 5); others keep "key changed: a → b". */
         private val INTEGRITY_WORDS = mapOf(
+            "a11y_bound" to "Screen-check service",
+            "a11y_enabled" to "Screen-check accessibility setting",
+            "usage_access" to "Usage access",
+            "admin_active" to "Uninstall protection",
+            "battery_exempt" to "Battery exemption",
             "capture_screenshots" to "Screen checks",
             "capture_ai" to "Screen-check AI",
             "capture_verifier" to "Picture double-check",

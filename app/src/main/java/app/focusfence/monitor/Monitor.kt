@@ -21,6 +21,7 @@ import androidx.core.content.ContextCompat
 import app.focusfence.UiUtil
 import app.focusfence.data.EventLog
 import app.focusfence.data.MonitorSettings
+import app.focusfence.dns.A11yGrace
 import app.focusfence.dns.BatteryPolicy
 import app.focusfence.dns.BatterySample
 import app.focusfence.dns.LogEvents
@@ -60,6 +61,17 @@ object Monitor {
     /** Set by UrlFilterService while the system has it bound. */
     @Volatile
     var a11yConnected = false
+        set(value) {
+            if (field && !value) unboundSince = SystemClock.elapsedRealtime()
+            field = value
+        }
+
+    @Volatile
+    private var unboundSince = 0L
+
+    /** When the screen last came on, or this user came back to the front. */
+    @Volatile
+    private var screenOnSince = 0L
 
     private val worker = Executors.newSingleThreadExecutor { r ->
         Thread(r, "focusfence-monitor").apply { isDaemon = true }
@@ -97,6 +109,7 @@ object Monitor {
                     // Not cleared on screen on, which can arrive after the screensaver has started.
                     if (intent.action == Intent.ACTION_SCREEN_OFF) dreaming = false
                     screenOn = intent.action == Intent.ACTION_SCREEN_ON
+                    if (screenOn) restartA11yGrace(context)
                     DnsVpnService.onScreen(screenOn)
                     if (screenOn) {
                         app.focusfence.sync.Sync.kickIfDue(context)
@@ -202,6 +215,17 @@ object Monitor {
 
     /** Past [STARTUP_GRACE_MS], when the services have had their chance to come back with the process. */
     private fun settled(): Boolean = SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime() >= STARTUP_GRACE_MS
+
+    /** The screen came on or this user returned: give Android its time to bind the service again, then look. */
+    fun restartA11yGrace(context: Context) {
+        screenOnSince = SystemClock.elapsedRealtime()
+        checkA11yLater(context)
+    }
+
+    fun checkA11yLater(context: Context) {
+        val app = context.applicationContext
+        Handler(Looper.getMainLooper()).postDelayed({ checkIntegrityAsync(app) }, A11yGrace.MS + 1_000)
+    }
 
     /** One more check once a new process has settled, so a filter that didn't come back is noticed then. */
     fun checkAfterStartup(context: Context) {
@@ -368,7 +392,12 @@ object Monitor {
             // so every stop doesn't log a second, meaningless change.
             if (DnsVpnService.isRunning) DnsVpnService.refreshAlwaysOn()
             if (DnsVpnService.isRunning) state["vpn_always_on"] = DnsVpnService.alwaysOnState
-            state["a11y_bound"] = a11yConnected.toString()
+            val interactive = context.getSystemService(PowerManager::class.java)?.isInteractive ?: true
+            if (!A11yGrace.hidesState(a11yConnected, interactive, UserSwitchWatch.isAway(),
+                    unboundSince, screenOnSince, SystemClock.elapsedRealtime())
+            ) {
+                state["a11y_bound"] = a11yConnected.toString()
+            }
         }
         state["a11y_enabled"] = UiUtil.isUrlFilterEnabled(context).toString()
         state["usage_access"] = UsageCollector.hasAccess(context).toString()

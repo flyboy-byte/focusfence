@@ -68,7 +68,7 @@ Three enforcement layers, each covering what the others cannot:
 Everything in `dns/` is deliberately free of Android types (`Blocklist`/`BlockRule`, `Dns`,
 `Packets`, `UrlFilter`, `UsageTracker`, `StrictLock`, `StatsCodec`, `HostsParser`, `ShotContext`, and the
 logging core `LogJson`, `LogEvents`, `Battery`, `AppTimeline`, `LogSummary`, and `Categories`, `Pin`, `Ecies`, `CapturePolicy`, `Classification`, `GuardPolicy`, `VpnHealth`, `BlockTriage`, `UpdateCheck`, `AppTime`, `AlertKind`,
-`CaptureStatus`, `BlankShot`, `BypassApps`, `BlockHistory`, `InviteLink`, `AutoShare`, `GapAccount`, `BodyCheck`, `RiskTerms`, `ImageRegions`, `SecretFields`, `Faults`, `RestartGrace`, `VpnRevive`, `FeedCursor`, `AlertGroup`, `SiteTier`, `AlertBatch`, `Goals`, `ReaderExit`, `SyncSteps`, `ShareSeal`, `ShareState`, `RelayAge`, `VerifierInput`, `HomeStatus`, `Incident`, `RelayPool`, `Replies`, `Connections`, `SealPins`, `PhoneMove`, `UserSwitch`) so it can be
+`CaptureStatus`, `BlankShot`, `BypassApps`, `BlockHistory`, `InviteLink`, `AutoShare`, `GapAccount`, `BodyCheck`, `RiskTerms`, `ImageRegions`, `SecretFields`, `Faults`, `RestartGrace`, `VpnRevive`, `FeedCursor`, `AlertGroup`, `SiteTier`, `AlertBatch`, `Goals`, `ReaderExit`, `SyncSteps`, `ShareSeal`, `ShareState`, `RelayAge`, `VerifierInput`, `HomeStatus`, `Incident`, `RelayPool`, `Replies`, `Connections`, `SealPins`, `PhoneMove`, `UserSwitch`, `A11yGrace`) so it can be
 unit-tested on the JVM. Keep new decision logic there and let the service/UI supply clocks,
 timestamps and context. `data/` holds the Android-side SharedPreferences wrappers.
 
@@ -247,7 +247,7 @@ takes an invite code and explains; it has no sign-in.
 
 ### Goals (plan 23)
 
-The owner's own goals: their text and how many days a week, marked by hand green, red or blank for today and the 6 days before (plan 25; a blank day in that window neither counts nor breaks a streak; `dns/Goals`, pure;
+The owner's own goals: their text and how many days a week, marked by hand green, red or blank for today and the 6 days before (plan 25; a daily goal's day left unmarked for more than two days counts as red, `Goals.mark`, and can still be turned green; a blank day neither counts nor breaks a streak; `dns/Goals`, pure;
 `data/GoalStore`, its own prefs file; `GoalsActivity`, and a card on Home). The text leaves the phone only in the sealed
 report's `goals` field (`SyncWorker.serverReport`); `svc goal` records carry no text, and removing, easing or rewording
 a goal is an immediate partner alert with no wait (2026-12-13; `EASE_GOAL` stays only so older asks still read). The report page draws them (`report-model.js` `goals`).
@@ -317,7 +317,11 @@ The filter and screen checks don't cover a second user or Guest. `monitor/UserSw
 `Monitor`'s receiver) hears Android's `ACTION_USER_BACKGROUND`/`FOREGROUND`, and at process start asks `isUserForeground`
 (Android 12+) in case it missed one; before that, one of our screens showing means "back". `dns/UserSwitch` turns it into
 `svc user switched_away` (a partner alert at once) and `switched_back` (a report line with the minutes). It can't block a
-switch or say who took over; work profiles and private spaces aren't switches and aren't reported.
+switch or say who took over; work profiles and private spaces aren't switches and aren't reported. The receiver holds the
+process (`goAsync`) and pushes the alert itself (`SyncWorker.pushAlertsNow`), and `a11y_bound` is not reported while away.
+
+Android unbinds the accessibility service whenever the screen goes off (seen on Android 17), so `dns/A11yGrace` reports
+`a11y_bound` false only after 60 s unbound with the screen on.
 
 ### A new phone (plan 28, D-054)
 

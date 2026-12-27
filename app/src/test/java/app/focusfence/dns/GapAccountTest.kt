@@ -29,6 +29,16 @@ class GapAccountTest {
     }
 
     @Test
+    fun batterySaverAndAnotherUserExplainAQuietSpell() {
+        val bat = LogEvents.battery(10 * m, BatterySample(10 * m, 20, false, false, 1, 1, 1, null, null, null, powerSave = true))
+        assertEquals(
+            "While it was quiet: the phone had no internet; it was switched to another user; battery saver was on; " +
+                "protection stayed on the whole time.",
+            GapAccount.describe(listOf(svc(1, 5 * m, "user", "switched_away")), listOf(net(10 * m, "none", false), bat), 0, 90 * m),
+        )
+    }
+
+    @Test
     fun onlineTheWholeTimeIsNotExcused() {
         assertEquals(
             "While it was quiet: the phone had internet, but its check-ins didn't arrive; protection stayed on the whole time.",

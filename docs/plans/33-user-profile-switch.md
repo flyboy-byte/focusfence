@@ -30,6 +30,10 @@ happened, not who to.
    report page together.
 4. The wording claims only what is known: "Switched to another user on this phone, which Focus Fence doesn't cover"
 
+Hardened 2026-12-27: the alert is pushed from the receiver rather than waiting for a sync job; the accessibility service
+Android unbinds during the switch raises no second alert; a "checking in again" message says the phone was on another user;
+the Who sees what page tells the owner partners hear of switches.
+
 ## Limits
 
 - Every switch alerts, including a family member using their own user on a shared phone. There is no setting for it.

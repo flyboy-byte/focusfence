@@ -14,6 +14,8 @@ class GapAccount(private val fromT: Long) {
     // Streaming: a gap of days can cover 100k+ records, so nothing is kept but counters.
     private val digest = Digest(fromT)
     private var restarted = false
+    private var otherUser = false
+    private var batterySaver = false
     private var online = 0
     private var offline = 0
 
@@ -21,6 +23,12 @@ class GapAccount(private val fromT: Long) {
     fun addActivity(f: Map<String, Any?>) {
         digest.add(f)
         if ((f["t"] as? Long ?: 0) >= fromT && f["type"] == LogEvents.TYPE_SERVICE && f["comp"] == "device" && f["state"] == "rebooted") restarted = true
+        if ((f["t"] as? Long ?: 0) >= fromT && f["type"] == LogEvents.TYPE_SERVICE && f["comp"] == UserSwitch.COMP) otherUser = true
+    }
+
+    /** A diag `bat` sample. */
+    fun addBattery(f: Map<String, Any?>) {
+        if ((f["t"] as? Long ?: 0) >= fromT && f["power_save"] == true) batterySaver = true
     }
 
     /** A diag `net` sample. */
@@ -41,6 +49,8 @@ class GapAccount(private val fromT: Long) {
             else -> "the phone had internet, but its check-ins didn't arrive"
         }
         if (restarted) parts += "it was switched off or restarted"
+        if (otherUser) parts += "it was switched to another user"
+        if (batterySaver) parts += "battery saver was on"
         parts += if (offMin > 0) "protection was OFF for $offMin minutes" else "protection stayed on the whole time"
         if (missing > 0) parts += "$missing records are missing from its log"
         return "While it was quiet: " + parts.joinToString("; ") + "."
@@ -50,7 +60,10 @@ class GapAccount(private val fromT: Long) {
         /** Gaps shorter than this are normal sync jitter and get no account. */
         const val MIN_GAP_MS = 30 * 60_000L
 
-        fun describe(activity: List<Map<String, Any?>>, net: List<Map<String, Any?>>, fromT: Long, toT: Long): String =
-            GapAccount(fromT).apply { activity.forEach(::addActivity); net.forEach(::addNet) }.describe(toT)
+        fun describe(activity: List<Map<String, Any?>>, diag: List<Map<String, Any?>>, fromT: Long, toT: Long): String =
+            GapAccount(fromT).apply {
+                activity.forEach(::addActivity)
+                diag.forEach { if (it["type"] == "bat") addBattery(it) else addNet(it) }
+            }.describe(toT)
     }
 }
