@@ -48,6 +48,8 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
         EventLog.init(ctx)
         // Before anything else, with or without a server: a filter that was killed and didn't come back (plan 19).
         app.focusfence.monitor.Monitor.checkIfFilterMissing(ctx)
+        // A service killed with the screen off is only looked at again if something looks (dns/A11yGrace).
+        app.focusfence.monitor.Monitor.checkIntegrityAsync(ctx)
         if (!SyncStore.hasWork(ctx)) return Result.success()
         val cpu0 = android.os.Debug.threadCpuTimeNanos()
         val wall0 = android.os.SystemClock.elapsedRealtime()

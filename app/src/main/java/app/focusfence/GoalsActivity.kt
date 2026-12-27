@@ -167,7 +167,12 @@ class GoalsActivity : AppCompatActivity() {
                 contentDescription = getString(
                     when (mark) {
                         Goals.Mark.DONE -> if (editable) R.string.goal_day_done else R.string.goal_day_locked_done
-                        Goals.Mark.MISSED -> if (editable) R.string.goal_day_missed else R.string.goal_day_locked_missed
+                        Goals.Mark.MISSED -> when {
+                            !editable -> R.string.goal_day_locked_missed
+                            // The next tap: an old daily day can't go back to blank, so it goes green.
+                            Goals.mark(Goals.cycle(g, day, today), day, today) == Goals.Mark.DONE -> R.string.goal_day_missed_late
+                            else -> R.string.goal_day_missed
+                        }
                         Goals.Mark.BLANK -> if (editable) R.string.goal_day_blank else R.string.goal_day_locked_blank
                     }, name)
                 if (editable) {

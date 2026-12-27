@@ -893,6 +893,7 @@
     <string name="goal_done_today">Done today ✓ (tap to undo)</string>
     <string name="goal_day_done">%1$s: done. Tap to mark missed</string>
     <string name="goal_day_missed">%1$s: missed. Tap to clear</string>
+    <string name="goal_day_missed_late">%1$s: missed. Tap to mark done</string>
     <string name="goal_day_blank">%1$s: not marked. Tap to mark done</string>
     <string name="goal_day_locked_done">%1$s: done</string>
     <string name="goal_day_locked_missed">%1$s: missed</string>

@@ -34,9 +34,9 @@ object UserSwitchWatch {
             }
             // Hold the process until the alert is out (or a few seconds pass), rather than leave it to a job Android
             // may defer for a user in the background.
-            val pending = if (isOrderedBroadcast) goAsync() else null
+            val pending: PendingResult? = goAsync()
             val push = push(context)
-            if (pending != null) thread { push.join(PUSH_WAIT_MS); pending.finish() }
+            thread { push.join(PUSH_WAIT_MS); pending?.finish() }
         }
     }
 

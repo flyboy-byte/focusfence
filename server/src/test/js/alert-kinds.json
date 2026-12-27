@@ -34,5 +34,9 @@
   ["Looked up a gambling site while blocking was paused", "look"],
   ["Switched to another user on this phone, which Focus Fence doesn't cover", "look"],
   ["Back from another user on this phone after 12 min", "info"],
+  ["Screen-check service: on → off", "look"],
+  ["Screen-check service: off → on", "good"],
+  ["Screen-check accessibility setting: on → off", "look"],
+  ["Battery exemption: off → on", "good"],
   ["Something this version has never heard of", "look"]
 ]
