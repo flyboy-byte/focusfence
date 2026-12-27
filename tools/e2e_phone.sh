@@ -9,7 +9,7 @@ A11Y=$PKG/app.focusfence.accessibility.UrlFilterService
 log() { adb exec-out run-as $PKG cat files/logs/activity.jsonl; }
 count() { log | grep -c "$1" || true; }
 current() { adb shell am get-current-user | tr -d '\r'; }
-fail() { echo "FAIL: $1"; log | tail -30; adb logcat -d | grep -E "AndroidRuntime|FocusFence" | tail -40; exit 1; }
+fail() { echo "FAIL: $1"; log | tail -30; adb shell dumpsys accessibility | head -40 || true; adb logcat -d | grep -E "AndroidRuntime|FocusFence" | tail -40; exit 1; }
 switch_to() {
     adb shell am switch-user "$1"
     for _ in $(seq 60); do [ "$(current)" = "$1" ] && sleep 8 && return 0; sleep 1; done
@@ -24,6 +24,9 @@ expect() {
 
 adb install -r -g "$APK" >/dev/null
 adb shell am start -W -n $PKG/app.focusfence.MainActivity >/dev/null
+# Android 13+ keeps accessibility off for an app installed from a file until this is allowed.
+adb shell appops set $PKG ACCESS_RESTRICTED_SETTINGS allow || true
+sleep 3
 adb shell settings put secure enabled_accessibility_services $A11Y
 adb shell settings put secure accessibility_enabled 1
 expect '"comp":"a11y","state":"connected"' 1
