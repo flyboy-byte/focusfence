@@ -27,6 +27,7 @@ class FocusFenceApp : Application() {
         app.focusfence.monitor.ProcessFaults.installCrashHandler()
         logStartup()
         app.focusfence.monitor.ProcessFaults.logPastExits(this)
+        app.focusfence.monitor.UserSwitchWatch.start(this)
         Monitor.checkIntegrityAsync(this)
         Monitor.checkAfterStartup(this)
         app.focusfence.data.PartnerReset.runOnce(this)
@@ -58,6 +59,7 @@ class FocusFenceApp : Application() {
             private var rotating = false
             override fun onActivityStarted(a: Activity) {
                 app.focusfence.ui.EdgeToEdge.pad(a)
+                if (started == 0) app.focusfence.monitor.UserSwitchWatch.onScreenShown(a)
                 if (started++ == 0 && !rotating) app.focusfence.update.Updates.launched()
                 rotating = false
             }

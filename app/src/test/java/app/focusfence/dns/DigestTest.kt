@@ -198,7 +198,7 @@ class DigestTest {
         assertNull(Digest.alertText(mapOf("type" to "integ", "key" to "vpn_metered", "value" to "true", "was" to "no_vpn")))
         assertNull(Digest.alertText(mapOf("type" to "integ", "key" to "vpn", "value" to "on", "was" to null)))
         assertEquals(
-            "a11y_enabled changed: true → false",
+            "Screen-check accessibility setting: on → off",
             Digest.alertText(mapOf("type" to "integ", "key" to "a11y_enabled", "value" to "false", "was" to "true")),
         )
         assertEquals(

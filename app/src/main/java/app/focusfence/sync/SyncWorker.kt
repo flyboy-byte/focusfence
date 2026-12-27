@@ -48,6 +48,8 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
         EventLog.init(ctx)
         // Before anything else, with or without a server: a filter that was killed and didn't come back (plan 19).
         app.focusfence.monitor.Monitor.checkIfFilterMissing(ctx)
+        // A service killed with the screen off is only looked at again if something looks (dns/A11yGrace).
+        app.focusfence.monitor.Monitor.checkIntegrityAsync(ctx)
         if (!SyncStore.hasWork(ctx)) return Result.success()
         val cpu0 = android.os.Debug.threadCpuTimeNanos()
         val wall0 = android.os.SystemClock.elapsedRealtime()
@@ -404,6 +406,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
             }
             EventLog.scan(EventLog.Channel.DIAG, sinceT = from) { line ->
                 if (line.contains("\"type\":\"net\"")) LogJson.decode(line)?.let(g::addNet)
+                else if (line.contains("\"power_save\":true")) LogJson.decode(line)?.let(g::addBattery)
                 true
             }
             g.describe(now)
@@ -638,8 +641,18 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
             val from = if (last > 0) last else now - 7 * 24 * 3_600_000L
             // A filter that has been off since before this slice leaves no record in it; the keeper's state says so.
             val d = Digest(from, startsOff = app.focusfence.vpn.VpnWanted.reviveState(ctx).offSince in 1..from)
-            EventLog.scan(EventLog.Channel.ACTIVITY, sinceT = from) { line ->
+            // Start where the last closed slice ended, not at the top of an 8 MB file: this runs every 15 minutes and
+            // was three quarters of the sync's CPU (2026-12-27).
+            val afterSeq = if (last > 0) SyncStore.reportAfterSeq(ctx) else 0L
+            var seen = afterSeq
+            var next = -1L
+            EventLog.scan(EventLog.Channel.ACTIVITY, afterSeq = if (afterSeq > 0) afterSeq else -1, sinceT = from) { line ->
                 val t = LogJson.peekT(line)
+                EventLog.seqOf(line)?.let { seq ->
+                    // The next slice starts at [now]: everything before the first record that late can be skipped then.
+                    if (next < 0 && t != null && t >= now) next = seq - 1
+                    if (seq > seen) seen = seq
+                }
                 if (t != null && t >= from) LogJson.decode(line)?.let(d::add)
                 true
             }
@@ -669,7 +682,7 @@ class SyncWorker(context: Context, params: WorkerParameters) : Worker(context, p
                 put("signature", DeviceKey.sign("report|$deviceId|$now|$from|$now|${sha256(blob)}".toByteArray()))
             })
             if (r.code != 200) throw IllegalStateException("report HTTP ${r.code} ${r.body?.optString("error")}")
-            if (last <= 0 || now - last >= REPORT_EVERY_MS) SyncStore.setLastReportMs(ctx, now)
+            if (last <= 0 || now - last >= REPORT_EVERY_MS) SyncStore.setLastReportMs(ctx, now, if (next >= 0) next else seen)
         }
 
 

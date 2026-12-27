@@ -32,6 +32,31 @@ internal object EventLogTail {
         }
     }
 
+    /**
+     * A byte offset at a line start with every record before it at or below [afterSeq], found by halving: numbers only
+     * rise through a file. 0 when in doubt, so a reader can never skip a record it wants.
+     */
+    fun offsetAfter(file: File, afterSeq: Long): Long = try {
+        RandomAccessFile(file, "r").use { log ->
+            var low = 0L
+            var high = log.length()
+            while (high - low > 8192) {
+                val mid = (low + high) / 2
+                log.seek(mid)
+                var b = log.read()
+                while (b >= 0 && b != '\n'.code) b = log.read()
+                val start = log.filePointer
+                val head = ByteArray(minOf(log.length() - start, 27L).toInt())
+                log.readFully(head)
+                val seq = sequence.find(String(head, Charsets.US_ASCII))?.groupValues?.get(1)?.toLongOrNull()
+                if (seq != null && seq <= afterSeq && start < high) low = start else high = mid
+            }
+            low
+        }
+    } catch (e: IOException) {
+        0L
+    }
+
     fun newestSequence(file: File): Long? = try {
         RandomAccessFile(file, "r").use { log ->
             val size = log.length()

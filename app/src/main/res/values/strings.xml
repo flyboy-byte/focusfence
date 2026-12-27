@@ -875,7 +875,7 @@
 
     <!-- Goals (plan 23) -->
     <string name="goals_title">Goals</string>
-    <string name="goals_intro">Your own goals, in your own words. Mark each day green or red, up to a week back; your partners see how they\'re going in your report.</string>
+    <string name="goals_intro">Your own goals, in your own words. Mark each day green or red, up to a week back. A daily goal left unmarked turns red after two days; your partners see how they\'re going in your report.</string>
     <string name="goals_empty">No goals yet. Add one your partners can cheer on.</string>
     <string name="goals_add">Add a goal</string>
     <string name="goal_menu">Goal options</string>
@@ -893,6 +893,7 @@
     <string name="goal_done_today">Done today ✓ (tap to undo)</string>
     <string name="goal_day_done">%1$s: done. Tap to mark missed</string>
     <string name="goal_day_missed">%1$s: missed. Tap to clear</string>
+    <string name="goal_day_missed_late">%1$s: missed. Tap to mark done</string>
     <string name="goal_day_blank">%1$s: not marked. Tap to mark done</string>
     <string name="goal_day_locked_done">%1$s: done</string>
     <string name="goal_day_locked_missed">%1$s: missed</string>
@@ -971,7 +972,7 @@
     <string name="privacy_phone_title">Stays on this phone</string>
     <string name="privacy_phone">The sites and apps you block, logs, screen text and screenshots. They leave only if you export them. Android backup is off. Password, PIN and code fields are never read.</string>
     <string name="privacy_partners_title">What your partners get</string>
-    <string name="privacy_partners">A report encrypted on this phone, which only they can open: what was blocked, app time by app name, apps installed this week, sites, protection on or off, and your goals. A flagged screenshot, or one you send, shrunk to 48 pixels. Alerts such as “filter turned off” or “phone went silent”.</string>
+    <string name="privacy_partners">A report encrypted on this phone, which only they can open: what was blocked, app time by app name, apps installed this week, sites, protection on or off, switching to another user on this phone, and your goals. A flagged screenshot, or one you send, shrunk to 48 pixels. Alerts such as “filter turned off” or “phone went silent”.</string>
     <string name="privacy_server_title">What the server can read</string>
     <string name="privacy_server">Who partners whom (names, groups, and email addresses for email invites), the text of alerts (never a site name), your partners’ fixed replies, and when this phone checks in. It cannot open reports or reply notes. It keeps reports 9 days and alerts 14 days.</string>
     <string name="privacy_stop_title">Taking access back</string>

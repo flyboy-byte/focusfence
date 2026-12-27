@@ -217,6 +217,7 @@ class UrlFilterService : AccessibilityService() {
         Monitor.a11yConnected = false
         EventLog.activity(LogEvents.service(System.currentTimeMillis(), COMP, "destroyed"), urgent = true)
         Monitor.detach(COMP)
+        Monitor.checkA11yLater(this)
         // Capture can't run without this service, so the indicator must not imply
         // it can; a later reconnect re-shows it.
         CaptureIndicator.clear(this)

@@ -660,7 +660,7 @@ class ServerTest {
         val raw2 = """{"seq":5,"t":$clock,"type":"integ","key":"a11y_enabled","value":"false","was":"true"}"""
         assertEquals(HttpStatusCode.OK, http.batch(id, 5, 5, next, raw2).status)
         val alert = notifier.emails.single()
-        assertTrue(alert.third.contains("a11y_enabled changed") && alert.third.contains("3 activity records never arrived"), alert.third)
+        assertTrue(alert.third.contains("Screen-check accessibility setting") && alert.third.contains("3 activity records never arrived"), alert.third)
         val replay = http.batch(id, 5, 5, next, raw2)
         assertEquals(HttpStatusCode.Conflict, replay.status)
         val cursor = json.decodeFromString(CursorResponse.serializer(), replay.bodyAsText())

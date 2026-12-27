@@ -50,9 +50,17 @@ object Goals {
     /** The three states of one day. */
     enum class Mark { BLANK, DONE, MISSED }
 
-    fun mark(g: Goal, day: Long): Mark = when (day) {
-        in g.done -> Mark.DONE
-        in g.missed -> Mark.MISSED
+    /** How long a day of a daily goal can sit unmarked before it counts as missed: today and the two days before. */
+    const val BLANK_DAYS = 3
+
+    /**
+     * A daily goal's day left unmarked turns red after [BLANK_DAYS]; it can still be marked green while [canSet]. A goal
+     * for some days a week has rest days, so its blank days stay blank.
+     */
+    fun mark(g: Goal, day: Long, today: Long): Mark = when {
+        day in g.done -> Mark.DONE
+        day in g.missed -> Mark.MISSED
+        g.daily && day >= g.createdDay && day <= today - BLANK_DAYS -> Mark.MISSED
         else -> Mark.BLANK
     }
 
@@ -67,10 +75,16 @@ object Goals {
         }
     }
 
-    /** A tap on a day: blank → green → red → blank. Days outside [canSet] don't change. */
+    /** A tap on a day: blank → green → red → blank (an old daily day: red ↔ green). Days outside [canSet] don't change. */
     fun cycle(g: Goal, day: Long, today: Long): Goal {
         if (!canSet(g, day, today)) return g
-        return set(g, day, when (mark(g, day)) { Mark.BLANK -> Mark.DONE; Mark.DONE -> Mark.MISSED; Mark.MISSED -> Mark.BLANK }, today)
+        val next = when (mark(g, day, today)) {
+            Mark.BLANK -> Mark.DONE
+            Mark.DONE -> Mark.MISSED
+            // Blank would show red again, so an old red day goes straight to green.
+            Mark.MISSED -> if (g.daily && day <= today - BLANK_DAYS) Mark.DONE else Mark.BLANK
+        }
+        return set(g, day, next, today)
     }
 
     /** Home's one-tap card: green or back to blank (a red day becomes green). */
@@ -101,8 +115,8 @@ object Goals {
 
     /**
      * The units a run is made of, newest first: green days for a daily goal, weeks (their Monday) with the target met for
-     * the others. A blank day still inside the edit window ([EDIT_DAYS]) neither counts nor breaks (it may yet be
-     * filled in); a red day, or a blank one older than the window, ends the run. Today, or this week, counts once it's
+     * the others. A day still blank ([mark]) neither counts nor breaks; a red day ends a daily run, and a week short of
+     * its target ends a weekly one once it is older than the edit window ([EDIT_DAYS]). Today, or this week, counts once it's
      * done and doesn't break the run while it's open. Nothing before the goal's first day counts.
      */
     private fun run(g: Goal, today: Long): List<Long> {
@@ -113,8 +127,7 @@ object Goals {
             while (d >= g.createdDay && d > today - KEEP_DAYS) {
                 when {
                     d in g.done -> out += d
-                    d in g.missed -> break
-                    d < windowStart -> break
+                    mark(g, d, today) == Mark.MISSED -> break
                 }
                 d--
             }
@@ -213,7 +226,7 @@ object Goals {
         listOf(
             cleanTitle(g.title), g.perWeek, streak(g, today), weekCount(g, today), g.createdDay,
             g.done.filter { it > today - REPORT_DAYS && it <= today }.sorted().joinToString(","), g.id,
-            g.missed.filter { it > today - REPORT_DAYS && it <= today }.sorted().joinToString(","),
+            (today - REPORT_DAYS + 1..today).filter { mark(g, it, today) == Mark.MISSED }.joinToString(","),
         ).joinToString("\t")
     }
 

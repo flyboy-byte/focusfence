@@ -201,6 +201,8 @@ uninstall protection is a device admin with no policies.
   told when a browser does; the word check still reads it.
 - **Tor and similar apps get around the filter.** Nothing blocks them unless you add the app to Blocking; opening one
   of the well-known ones tells partners (needs the accessibility service).
+- **Another user or Guest on the phone isn't covered.** Partners are told when you switch, not what happens there. Work
+  profiles and private spaces aren't reported.
 - **Screenshots cover the whole screen,** so in split screen they can include an app you didn't pick.
 - **Word lists aren't understanding.** Disguises are caught; new slang isn't until it's added.
 - **YouTube and Twitch ads** come from the same servers as the videos.
