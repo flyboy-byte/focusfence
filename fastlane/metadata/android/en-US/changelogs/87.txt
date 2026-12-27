@@ -1,0 +1,1 @@
+Partners are told when the phone is switched to another user. Fewer false alerts when the screen is off. A daily goal left unmarked turns red after two days. Less battery used for partner reports.
