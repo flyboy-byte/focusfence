@@ -2,8 +2,8 @@
 
 > **What comes next:** [`docs/HANDOFF.md`](docs/HANDOFF.md). Plans: [`docs/plans/`](docs/plans); docs index: [`docs/README.md`](docs/README.md).
 
-> **Where it stands (2026-12-22): app 4.9.0 (code 87, ID `com.flyboybyte.focusfence`) and server 2.11.1 (protocol 3) are released.** Per-release detail: [`docs/releases/`](docs/releases) and [`CHANGELOG.md`](CHANGELOG.md).
-> **Next:** on F-Droid since 2026-12-23 (4.8.3; [playbook](docs/fdroid.md)). Server 2.11.0 added the self-hosting helper (plan 32; app QR waits on branch `app-next`). Then the sync CPU cut, once an export carries the per-step counters.
+> **Where it stands (2026-12-27): app 4.9.0 (code 87, ID `com.flyboybyte.focusfence`) and server 2.11.1 (protocol 3) are released.** Per-release detail: [`docs/releases/`](docs/releases) and [`CHANGELOG.md`](CHANGELOG.md).
+> **Next:** nothing in progress. 4.9.0 is waiting for F-Droid to pick it up (it lists 4.8.3). Open: self-hosting app QR and in-app guide ([plan 32](docs/plans/32-easy-self-hosting.md) step 6); the next log export shows whether the report now costs less CPU.
 
 > Screenshots: a clear image never leaves the phone. A flagged shot goes to partners as a **tiny** (≤ 48 px)
 > thumbnail after a 10-minute note window (D-037, D-038); the owner can also send one.

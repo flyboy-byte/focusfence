@@ -42,8 +42,8 @@ Done and released: ~~keeping partners on a new phone~~, ~~the pause~~, ~~a longe
 
 1. ~~**F-Droid**~~: merged and listed 2026-12-23 ([MR 63472](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63472), [playbook](fdroid.md)). New `vX.Y.Z-accountable` tags are picked up by F-Droid's bot.
    User-switch alert: released in 4.9.0. Tried on CI emulators (Android 10, 14, 15), not yet on a real phone; the next export says whether `sync_cpu_report_us` dropped.
-2. **Easy self-hosting** ([plan 32](plans/32-easy-self-hosting.md), D-059): steps 1 to 5 built and merged; shipped in server 2.11.0 (`server/deploy/ff`, CI on Debian, Ubuntu and arm64, guide pages on the site). Untested with a real Tailscale or DuckDNS account. Step 6 (app QR and in-app guide) isn't started. The app work (step 6) can start now that F-Droid has merged.
-3. **Cut sync CPU** (about half of the app's CPU): read `sync_cpu_<step>_us` in the next export first.
+2. **Easy self-hosting** ([plan 32](plans/32-easy-self-hosting.md), D-059): steps 1 to 5 built and merged; shipped in server 2.11.0 (`server/deploy/ff`, CI on Debian, Ubuntu and arm64, guide pages on the site). Untested with a real Tailscale or DuckDNS account. Step 6 (app QR and in-app guide) isn't started. 
+3. **Cut sync CPU**: 4.9.0 cut the report step (most of it). Check `sync_cpu_report_us` in the next export.
 
 Still open from before: a partner opening a report from a restored copy, and further audits.
 

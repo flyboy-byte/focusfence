@@ -24,8 +24,9 @@ trust when protection changes. It can block anything else you choose too.
 
 ## Install
 
-Get the APK from [Releases](../../releases/latest) and open it. You'll need to allow installing unknown apps for your
-browser or file manager. The first run is five short steps, each skippable: what it's for, the filter, screen checks,
+Get it from [F-Droid](https://f-droid.org/packages/com.flyboybyte.focusfence/), or download the APK from
+[Releases](../../releases/latest) and open it (allow installing unknown apps for your browser or file manager). Both are
+signed with the same key, so either can update the other; F-Droid is usually a few days behind. The first run is five short steps, each skippable: what it's for, the filter, screen checks,
 strict mode, and a partner.
 
 > [!IMPORTANT]
@@ -65,9 +66,10 @@ What's been checked on a phone, versus what only passes tests.
 | 🧪 | **Strict mode** and **ask a partner** | A wait, your PIN or a partner's PIN; or one tap asks for an OK |
 | 🧪 | **Pause blocking for 10 minutes** | One bar on Home. Everything opens, the filter keeps logging and screen checks keep running; partners hear only if a risky site opens. 2 at once per 24 hours, then strict mode's wait |
 | 🧪 | **A new phone keeps your partners** | The old phone approves with a code, or a partner approves if it's gone. Groups come along; rules, lists, goals and logs don't |
-| 🧪 | **Goals** in your own words, ticked each day | Partners see each one's week and streak, hear about streaks (7 days, 4 weeks…) and can cheer; easing or removing one tells them |
+| 🧪 | **Goals** in your own words, ticked each day | A daily goal left unmarked for two days turns red. Partners see each one's week and streak, hear about streaks (7 days, 4 weeks…) and can cheer; easing or removing one tells them |
 | 🧪 | **Replies from partners** | A fixed reply ("Proud of you", "Let's talk tonight"…) plus a note only your phone can read |
 | 🧪 | **Flagged screenshots to partners** | Shrunk to 48 px at most, after a 10-minute note window |
+| 🧪 | **Another user or Guest** | Partners are told when the phone is switched to one, and the report says for how long. Tried on Android 10, 14 and 15 emulators |
 | 🧪 | **Block notices, uninstall protection, apps that skip the filter, three DNS choices** | |
 | ❌ | Hiding apps from reports; removing one person from a group | [`docs/parked.md`](docs/parked.md) |
 
