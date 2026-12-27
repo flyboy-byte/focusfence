@@ -1,6 +1,6 @@
 # F-Droid playbook
 
-**Status (2026-12-22): submitted, [MR 63472](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63472), updated to 4.8.3 (R8 on, linsui's request; reviewer says mostly ready, testing queue is long); waiting for review.** The maintainer's other apps are listed, so the six-month rule has its exception (declared in the MR). App ID `com.flyboybyte.focusfence`. Licence `AGPL-3.0-only`
+**Status (2026-12-27): merged and listed. [MR 63472](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63472) merged 2026-12-23; 4.8.3 (code 86) is on f-droid.org, built and verified by their server.** The maintainer's other apps are listed, so the six-month rule has its exception (declared in the MR). App ID `com.flyboybyte.focusfence`. Licence `AGPL-3.0-only`
 (D-050). Background and policy notes: [plan 11](plans/11-fdroid.md).
 
 ## Blockers
@@ -102,14 +102,6 @@ Fork `flyboy-byte/fdroiddata`, branch `focusfence-new`; the recipe there is the 
 
 - **Run 2, 4.8.3 (R8 plus a keep rule for TensorFlow Lite, `40084bb`, pipeline 3235357453):** all jobs passed, binary compared with the reference. F-Droid's unsigned hash matched a local build before the tag.
 
-## While the MR is open
-
-- **No app changes on `main`** (maintainer, 2026-12-21: the review is of 4.8.1). App work goes on a branch (`app-next`) and
-  waits for the merge. Docs, tests, `server/` and tools may still land on `main`: the recipe points at one commit, and
-  `server-v*` tags don't match its tag pattern.
-
-- A new app release means updating the MR's recipe to it (version, code, full commit hash), replacing the old block.
-
 ## Rules while listed (D-058)
 
 Why: F-Droid builds our source itself, from a tag, days after we publish, and users there are days to weeks behind. A
@@ -175,7 +167,10 @@ own rules, and GitHub stays the fast one.
 
 ## Reviewer requests
 
-None yet.
+| Date | Asked | Answer |
+|---|---|---|
+| 2026-12-22 | linsui: enable R8 | Done in 4.8.2; 4.8.3 keeps TensorFlow Lite's classes whole. MR updated, all jobs green |
+| 2026-12-22 | linsui: "mostly ready", they'll test it later and merge if it works; update the MR if a new version is released; testing other waiting MRs helps the queue | Nothing due. MR is at 4.8.3 |
 
 ## Attempt log
 
