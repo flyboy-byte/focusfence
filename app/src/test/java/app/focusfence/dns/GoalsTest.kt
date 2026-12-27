@@ -36,33 +36,29 @@ class GoalsTest {
 
     @Test fun aTapCyclesBlankGreenRedBlank() {
         val g = Goal("a", "Walk", 7, mon - 30)
-        val green = Goals.cycle(g, thu - 4, thu)
-        assertEquals(Goals.Mark.DONE, Goals.mark(green, thu - 4))
-        val red = Goals.cycle(green, thu - 4, thu)
-        assertEquals(Goals.Mark.MISSED, Goals.mark(red, thu - 4))
-        assertTrue("never both", thu - 4 !in red.done)
-        assertEquals(g, Goals.cycle(red, thu - 4, thu))
+        val green = Goals.cycle(g, thu - 2, thu)
+        assertEquals(Goals.Mark.DONE, Goals.mark(green, thu - 2, thu))
+        val red = Goals.cycle(green, thu - 2, thu)
+        assertEquals(Goals.Mark.MISSED, Goals.mark(red, thu - 2, thu))
+        assertTrue("never both", thu - 2 !in red.done)
+        assertEquals(g, Goals.cycle(red, thu - 2, thu))
         assertEquals("home's tap: green, then blank", setOf(thu), Goals.toggle(g, thu, thu).done)
         assertEquals(emptySet<Long>(), Goals.toggle(Goals.toggle(g, thu, thu), thu, thu).done)
-        assertEquals("a red day becomes green", Goals.Mark.DONE, Goals.mark(Goals.toggle(red, thu - 4, thu), thu - 4))
+        assertEquals("a red day becomes green", Goals.Mark.DONE, Goals.mark(Goals.toggle(red, thu - 2, thu), thu - 2, thu))
     }
 
     @Test fun dailyStreakCountsBackAndAnOpenTodayDoesNotBreakIt() {
         val g = Goal("a", "Walk", 7, mon - 30, setOf(thu - 1, thu - 2, thu - 3, thu - 5))
-        assertEquals("the blank day four back can still be filled in", 4, Goals.streak(g, thu))
-        assertEquals(5, Goals.streak(g.copy(done = g.done + thu), thu))
+        assertEquals("four days back is red by now", 3, Goals.streak(g, thu))
+        assertEquals(4, Goals.streak(g.copy(done = g.done + thu), thu))
         assertEquals("days before the goal don't count", 2, Goals.streak(g.copy(createdDay = thu - 2), thu))
     }
 
-    @Test fun aBlankDayInsideTheWindowIsSkippedAndAnOldOneBreaks() {
+    @Test fun aRecentBlankDayIsSkippedAndAnOlderOneBreaks() {
         val g = Goal("a", "Walk", 7, mon - 60, setOf(thu, thu - 2, thu - 3))
         assertEquals("yesterday is blank but can still be filled in", 3, Goals.streak(g, thu))
-        // Seven days later the blank day has left the window (thu-1 is 8 days back): it ends the run.
-        assertEquals(0, Goals.streak(g.copy(done = setOf(thu - 2, thu - 3)), thu + 7))
         assertEquals("blank today and yesterday, a run before", 3, Goals.streak(g.copy(done = setOf(thu - 4, thu - 3, thu - 2)), thu))
-        val old = g.copy(done = setOf(thu, thu - 1, thu - 8))
-        assertEquals("thu-7 is blank and older than the window: it breaks the run", 2, Goals.streak(old, thu))
-        assertEquals("thu-6 is the window's last day: still skipped", 4, Goals.streak(g.copy(done = setOf(thu, thu - 1, thu - 7, thu - 8)), thu))
+        assertEquals("thu-3 turned red", 2, Goals.streak(g.copy(done = setOf(thu, thu - 1, thu - 4)), thu))
     }
 
     @Test fun aRedDayBreaksTheRun() {
@@ -128,9 +124,10 @@ class GoalsTest {
 
     @Test fun reportLinesCarryFourWeeksOfTicks() {
         val g = Goal("id1", "Walk", 7, mon - 60, setOf(thu, thu - 1, thu - 40))
-        assertEquals("Walk\t7\t2\t2\t${mon - 60}\t${thu - 1},$thu\tid1\t", Goals.reportLines(listOf(g), thu))
-        val red = g.copy(missed = setOf(thu - 3, thu - 2, thu - 40))
-        assertEquals("Walk\t7\t2\t2\t${mon - 60}\t${thu - 1},$thu\tid1\t${thu - 3},${thu - 2}", Goals.reportLines(listOf(red), thu))
+        val auto = (thu - 27..thu - 3).joinToString(",")
+        assertEquals("unmarked days go out as red", "Walk\t7\t2\t2\t${mon - 60}\t${thu - 1},$thu\tid1\t$auto", Goals.reportLines(listOf(g), thu))
+        val red = g.copy(createdDay = thu - 3, done = setOf(thu - 1, thu), missed = setOf(thu - 3, thu - 2, thu - 40))
+        assertEquals("Walk\t7\t2\t2\t${thu - 3}\t${thu - 1},$thu\tid1\t${thu - 3},${thu - 2}", Goals.reportLines(listOf(red), thu))
     }
 
     @Test fun streakMilestonesAreToldOncePerRun() {
@@ -170,5 +167,16 @@ class GoalsTest {
         assertEquals(Goals.Shared("Off my phone by 11", 5, Goals.streak(g, 110), Goals.weekCount(g, 110), "g1"), back)
         assertEquals(emptyList<Goals.Shared>(), Goals.parseReport(null))
         assertEquals(emptyList<Goals.Shared>(), Goals.parseReport("broken line"))
+    }
+
+    @Test fun anUnmarkedDayOfADailyGoalTurnsRedAfterTwoDays() {
+        val g = Goal("a", "Walk", 7, thu - 10)
+        assertEquals(Goals.Mark.BLANK, Goals.mark(g, thu, thu))
+        assertEquals(Goals.Mark.BLANK, Goals.mark(g, thu - 2, thu))
+        assertEquals(Goals.Mark.MISSED, Goals.mark(g, thu - 3, thu))
+        assertEquals("before the goal", Goals.Mark.BLANK, Goals.mark(g, thu - 11, thu))
+        assertEquals("rest days of a weekly goal", Goals.Mark.BLANK, Goals.mark(g.copy(perWeek = 3), thu - 3, thu))
+        assertEquals("one tap makes it green", Goals.Mark.DONE, Goals.mark(Goals.cycle(g, thu - 3, thu), thu - 3, thu))
+        assertTrue("partners see it red", Goals.reportLines(listOf(g), thu).split('\t')[7].split(',').contains("${thu - 3}"))
     }
 }

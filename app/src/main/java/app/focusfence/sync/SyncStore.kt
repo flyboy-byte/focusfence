@@ -39,6 +39,7 @@ object SyncStore {
     private const val KEY_REPORT_KEY = "report_key"
     private const val KEY_REPORT_KEY_PREV = "report_key_prev"
     private const val KEY_LAST_REPORT = "last_report_ms"
+    private const val KEY_REPORT_SEQ = "last_report_seq"
     private const val SEEN = "seen:"
 
     fun prefs(context: Context): SharedPreferences =
@@ -128,7 +129,12 @@ object SyncStore {
     fun setPartnerEnrollTriedMs(context: Context, t: Long) { prefs(context).edit().putLong("partner_enroll_tried", t).apply() }
 
     fun lastReportMs(context: Context): Long = prefs(context).getLong(KEY_LAST_REPORT, 0)
-    fun setLastReportMs(context: Context, t: Long) { prefs(context).edit().putLong(KEY_LAST_REPORT, t).apply() }
+    fun setLastReportMs(context: Context, t: Long, afterSeq: Long = 0) {
+        prefs(context).edit().putLong(KEY_LAST_REPORT, t).putLong(KEY_REPORT_SEQ, afterSeq).apply()
+    }
+
+    /** Activity records up to here are older than the open report slice; 0 when that isn't known. */
+    fun reportAfterSeq(context: Context): Long = prefs(context).getLong(KEY_REPORT_SEQ, 0)
 
     /** Since D-023 this is the alert cursor: activity records up to here have been checked for alerts. */
     fun uploadedSeq(context: Context): Long = prefs(context).getLong(KEY_SEQ, 0)

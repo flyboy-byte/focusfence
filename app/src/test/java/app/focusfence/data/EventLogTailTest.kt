@@ -56,3 +56,19 @@ class EventLogTailTest {
         assertEquals(Long.MAX_VALUE, tail("{\"seq\":41,\"t\":0}\n$prefix$padding"))
     }
 }
+
+class EventLogOffsetTest {
+    @Test fun skipsOnlyWhatIsAtOrBelowTheNumber() {
+        val file = File.createTempFile("event-log-offset", ".jsonl")
+        try {
+            file.writeText((1..5_000).joinToString("") { "{\"seq\":$it,\"t\":$it,\"x\":\"${"a".repeat(it % 90)}\"}\n" })
+            for (after in listOf(0L, 1L, 2_500L, 4_999L, 5_000L, 9_000L)) {
+                val rest = file.readText().substring(EventLogTail.offsetAfter(file, after).toInt())
+                val first = Regex("^\\{\"seq\":(\\d+)").find(rest)!!.groupValues[1].toLong()
+                org.junit.Assert.assertTrue("$after starts at $first", first <= minOf(after + 1, 5_000L) && first > minOf(after, 5_000L) - 200)
+            }
+        } finally {
+            file.delete()
+        }
+    }
+}

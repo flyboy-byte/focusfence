@@ -215,7 +215,9 @@ object EventLog {
                 if (lastT != null && lastT < sinceT) continue
             }
             try {
-                file.bufferedReader().useLines { lines ->
+                val stream = file.inputStream()
+                if (afterSeq > 0) stream.channel.position(EventLogTail.offsetAfter(file, afterSeq))
+                stream.bufferedReader().useLines { lines ->
                     for (line in lines) if (!consumer(line)) return
                 }
             } catch (e: IOException) {

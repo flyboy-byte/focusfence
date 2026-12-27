@@ -128,7 +128,7 @@ class GoalsActivity : AppCompatActivity() {
         for (i in 0..6) {
             val day = ws + i
             val date = LocalDate.ofEpochDay(day)
-            val mark = Goals.mark(g, day)
+            val mark = Goals.mark(g, day, today)
             val editable = Goals.canSet(g, day, today)
             val inGoal = day >= g.createdDay && day <= today
             val cell = LinearLayout(this).apply {
