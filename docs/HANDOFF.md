@@ -34,6 +34,12 @@ Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 **Public-repo rule:** code, docs, tests, commits and PRs describe what the app does, never what the owner viewed, said
 about it, or prefers. No times, apps, page descriptions or alert counts from an export; test strings are made up.
 
+## Found, waiting on this branch (not released)
+
+| Found | Problem | State |
+|---|---|---|
+| 2026-12-29 | Text cut at its length cap could end in half an emoji. The log writer threw on it, dropping that line and every record waiting behind it, so an alert in that batch could be lost. | Fixed on `app-next` (`data/EventLogTail`), with a test. |
+
 ## Next
 
 In this order (maintainer, 2026-12-15). [Plan 29](plans/29-easier-everywhere.md) and [plan 30](plans/30-pause-blocking.md) are done and released.
