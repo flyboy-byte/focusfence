@@ -2,8 +2,8 @@
 
 > **What comes next:** [`docs/HANDOFF.md`](docs/HANDOFF.md). Plans: [`docs/plans/`](docs/plans); docs index: [`docs/README.md`](docs/README.md).
 
-> **Where it stands (2026-12-22): app 4.8.3 (code 86, ID `com.flyboybyte.focusfence`) and server 2.11.0 (protocol 3) are released.** Per-release detail: [`docs/releases/`](docs/releases) and [`CHANGELOG.md`](CHANGELOG.md).
-> **Next:** on F-Droid since 2026-12-23 (4.8.3; [playbook](docs/fdroid.md)). Unreleased on `app-next`: the alert for switching to another Android user (plan 33). Server 2.11.0 added the self-hosting helper (plan 32; app QR waits on branch `app-next`). Then the sync CPU cut, once an export carries the per-step counters.
+> **Where it stands (2026-12-27): app 4.9.0 (code 87, ID `com.flyboybyte.focusfence`) and server 2.11.1 (protocol 3) are released.** Per-release detail: [`docs/releases/`](docs/releases) and [`CHANGELOG.md`](CHANGELOG.md).
+> **Next:** nothing in progress. 4.9.0 is waiting for F-Droid to pick it up (it lists 4.8.3). Open: self-hosting app QR and in-app guide ([plan 32](docs/plans/32-easy-self-hosting.md) step 6); the next log export shows whether the report now costs less CPU.
 
 > Screenshots: a clear image never leaves the phone. A flagged shot goes to partners as a **tiny** (≤ 48 px)
 > thumbnail after a 10-minute note window (D-037, D-038); the owner can also send one.
@@ -31,7 +31,7 @@ strict mode passes its tests but hasn't been field-tested. The repo went public 
 | App id | `com.flyboybyte.focusfence` ("Focus Fence") from 4.0.0 (D-048). 3.8.0 and earlier were `app.focusfence.accountable`; the new ID is a new install. Installs alongside the original `app.focusfence` |
 | Signing cert SHA-256 | `2ca769a523a0cf41bcba67abadc71c5abe5daddfeb130665f853c84476098671` |
 | Tests | about 430 app JVM unit tests, 5 Android integration tests (emulator job in CI), about 95 server tests, plus report-page (node) and log-tool (python) tests; CI runs them on every push to `main` and every PR |
-| Latest release | `v4.8.3-accountable` (2026-12-22, code 86), [notes](docs/releases/4.8.3.md); server `server-v2.11.0` (protocol 3; code same as 2.10.1, adds the `ff` helper). Earlier: [`CHANGELOG.md`](CHANGELOG.md). |
+| Latest release | `v4.9.0-accountable` (2026-12-27, code 87), [notes](docs/releases/4.9.0.md); server `server-v2.11.1` (protocol 3; code same as 2.10.1, adds the `ff` helper). Earlier: [`CHANGELOG.md`](CHANGELOG.md). |
 
 ## Marks
 

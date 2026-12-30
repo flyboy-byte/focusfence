@@ -33,12 +33,18 @@ JDK 17 or 21 and the Android SDK (platform 36).
 tools/check.sh                                   # all of it, plus the public-docs check
 ```
 
-A few Android integration tests (`app/src/androidTest/`) run on an emulator in CI. Decision logic lives in `app/src/main/java/app/focusfence/dns/`, free of Android
+A few Android integration tests (`app/src/androidTest/`) run on an emulator in CI, and `tools/e2e_phone.sh` switches
+Android users and turns the screen off there. Decision logic lives in `app/src/main/java/app/focusfence/dns/`, free of Android
 types, so it can have JVM tests: put new logic there and test it. The server compiles that folder too.
 
 **Changing what the app and server send each other** (a path, a JSON field, a signature format) means raising
 `dns/Protocol.LEVEL` and adding a compatibility suite for the new level under `server/src/test/.../compat/`. The old
 suites must keep passing: app and server support each other two levels back (D-041).
+
+## F-Droid
+
+The app is listed there and F-Droid builds it from source, so a change to build inputs (repositories, flavours,
+dependencies, permissions, network hosts) needs a yes from the maintainer first: [`docs/fdroid.md`](docs/fdroid.md).
 
 ## Pull requests
 

@@ -7,7 +7,7 @@
 <li><b>Friction (optional):</b> strict mode makes you wait (10, 15 or 20 minutes, your choice), enter a PIN or ask a partner before loosening anything.</li>
 <li><b>Pause:</b> something harmless blocked? Pause blocking for 10 minutes. The filter keeps logging and screen checks keep running, and partners hear only if a risky site opens.</li>
 <li><b>Goals:</b> write your own goals and mark them each day; partners see how they're going.</li>
-<li><b>Partners (optional):</b> people you choose read an end-to-end encrypted report and hear when protection changes or the phone goes silent. Reports go through a server you run yourself or one you're invited to; the server is free software too and can't read them. There is no default server.</li>
+<li><b>Partners (optional):</b> people you choose read an end-to-end encrypted report and hear when protection changes, the phone goes silent or it is switched to another user. Reports go through a server you run yourself or one you're invited to; the server is free software too and can't read them. There is no default server.</li>
 </ul>
 
 <p><b>Why it asks for each permission</b></p>

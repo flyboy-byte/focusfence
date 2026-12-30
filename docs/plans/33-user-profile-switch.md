@@ -1,7 +1,6 @@
 # Plan 33: switching to another Android user to get around the filter
 
-Status (2026-12-22): built on `app-next`, unreleased; it waits there until F-Droid merges. Tested on the JVM (rule, wording,
-receiver), not run on a phone.
+Status (2026-12-27): released in 4.9.0. CI switches users on Android 10, 14 and 15 emulators (`tools/e2e_phone.sh`); not tried on a real phone.
 Replaces the first draft, which guessed a switch from a quiet screen. That would raise false alarms, and Android reports
 the switch itself.
 

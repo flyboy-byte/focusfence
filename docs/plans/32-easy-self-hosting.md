@@ -1,5 +1,7 @@
 # Plan 32: running a server should take minutes, not an evening
 
+**2026-12-27:** steps 1 to 5 are released (server 2.11.0); step 6 is the only part open.
+
 **Status:** steps 1 to 4 built 2026-12-21 on branch `ff-installer` (PR; not yet in a server release): `server/deploy/ff` (`setup`, `doctor`, `backup`, `update`, `admin`), `test_ff.sh`, the guide in `server/README.md` and the site. Step 5's matrix and step 6 are not done. Scoped the same day. The maintainer chose the direction (D-059); items marked *pick* are
 proposed (Claude) and can change.
 

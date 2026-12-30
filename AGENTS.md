@@ -14,6 +14,14 @@ Humans are welcome to read it too.
 
 Read these before touching partners, the server, updates, block notices or screen checks. Newest first.
 
+- **4.9.0 / server 2.11.1 (2026-12-27):** switching to another Android user alerts partners (plan 33,
+  `monitor/UserSwitchWatch`); Android unbinds accessibility with the screen off, so that is held 60 s
+  (`dns/A11yGrace`); the report reads the log by sequence, not from the top of the file; daily goals turn red.
+  CI's `user-switch` job (`tools/e2e_phone.sh`) switches users for real on Android 10, 14 and 15.
+- **4.8.x (2026-12-21/23), on F-Droid:** R8 on (keep `org.tensorflow.lite.**`), no commit id in release APKs
+  (byte-identical builds); rules while listed are D-058. Self-hosting helper `server/deploy/ff` (plan 32).
+- **4.0.0-4.7.x (2026-12-09 to 21):** new app ID (D-048), goals, partner screen, pause (D-055), moving to a new
+  phone (D-054), connections listed and tested.
 - **3.6.0 / server 2.5.0 (2026-12-04), protocol 3:** the phone stores an alert batch before sending it
   (`/v1/alert-batches`, `SyncStore.stageAlert`), the server keeps a receipt and stages mail under stable job ids;
   `EventLog` reads its counter back from the log at start (a reused number would be dropped as a repeat). Report page:
@@ -169,7 +177,8 @@ tools/check.sh                # everything below plus server tests: run before p
 python3 -I tools/analyze_logs.py <export.zip>   # summarise a phone's log export
 ```
 
-CI (`.github/workflows/android.yml`) runs app tests, the debug build, lint, the Android integration tests on an emulator,
+CI (`.github/workflows/android.yml`) runs app tests, the debug build, lint, the Android integration tests and the
+user-switch test on emulators,
 server, report-page and log-tool tests on pushes to `main` and on pull requests. **CI is the
 authority** on whether the app compiles; check it after pushing (`gh run list` / `gh run watch`
 with `-R flyboy-byte/focusfence`).
@@ -214,6 +223,7 @@ copy, each screen ordered by rank. Look at Home and Settings before inventing a 
 | Trusting `isPassword` | A web form's password box loses it once "show password" is tapped. `dns/SecretFields`. |
 | Waiting for a window event to know the front app | Android sometimes sends none when the app underneath comes back. `UrlFilterService.watchingAnything` polls. |
 | One guard word silencing a page | A long page mentions anything once. Guards in `RiskTerms` work by distance (`QUIT_REACH`). |
+| Reporting the accessibility service as stopped the moment it unbinds | Android unbinds it at screen off and partners got an alert each time. `dns/A11yGrace`. |
 | Assuming a tested feature works | See the Incidents table in `STATE.md`. |
 | A shortcut that returns before the flag rule | The same-screen skip once ran before `FlagPolicy.decide`, so a held finding on a still picture never confirmed. Anything that skips the models must check `FlagPolicy.holding`. |
 | Trusting a small bench | A 1,500-screen run said a covered-part bar of 0.55 was free; 22,000 screens showed it lost 13% of catches. Use `tools/bench/suite.py`. |

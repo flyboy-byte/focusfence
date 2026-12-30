@@ -43,8 +43,8 @@ android {
         applicationId = "com.flyboybyte.focusfence"
         minSdk = 26
         targetSdk = 35
-        versionCode = 86
-        versionName = "4.8.3-accountable"
+        versionCode = 87
+        versionName = "4.9.0-accountable"
         // Plan 21, R17: lifecycle tests on a real Android (CI's emulator job, `connectedDebugAndroidTest`).
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

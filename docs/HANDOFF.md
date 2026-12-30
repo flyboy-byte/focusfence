@@ -1,4 +1,4 @@
-# Handoff (2026-12-22): 4.8.3 released (server 2.11.0)
+# Handoff (2026-12-27): 4.9.0 released (server 2.11.1)
 
 Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 
@@ -6,8 +6,9 @@ Replaces the previous handoff. Read after [`../STATE.md`](../STATE.md).
 
 | | |
 |---|---|
-| Live | app `v4.8.3-accountable` (code 86, `com.flyboybyte.focusfence`), `server-v2.11.0` (protocol 3; live box still runs the 2.10.1 build, same code; level 2 apps still served) |
-| Unreleased | `main`: nothing. Branch `app-next` (`8119382`): partners hear when the phone is switched to another Android user ([plan 33](https://github.com/flyboy-byte/focusfence/blob/app-next/docs/plans/33-user-profile-switch.md)). Full local check green; tests use simulated broadcasts, so a real switch is unproven. CI doesn't run on the branch until it has a PR |
+| Live | app `v4.9.0-accountable` (code 87, `com.flyboybyte.focusfence`, on F-Droid), `server-v2.11.1` (protocol 3; the live box runs it) |
+| Unreleased | nothing |
+| 4.9.0 | [notes](releases/4.9.0.md): user-switch alert (plan 33), no screen-off service alerts, daily goals turn red, cheaper report |
 | 4.8.3 | [notes](releases/4.8.3.md): TensorFlow Lite classes kept under R8 |
 | 4.8.2 | [notes](releases/4.8.2.md): R8 on (linsui, F-Droid MR); 45 to 41 MB |
 | 4.8.1 | [notes](releases/4.8.1.md): no commit id in release APKs (F-Droid byte match), no x86 (57 to 45 MB); F-Droid store text in `fastlane/` |
@@ -40,9 +41,9 @@ In this order (maintainer, 2026-12-15). [Plan 29](plans/29-easier-everywhere.md)
 Done and released: ~~keeping partners on a new phone~~, ~~the pause~~, ~~a longer wait~~.
 
 1. ~~**F-Droid**~~: merged and listed 2026-12-23 ([MR 63472](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/63472), [playbook](fdroid.md)). New `vX.Y.Z-accountable` tags are picked up by F-Droid's bot.
-   **User-switch alert** (`app-next`): the maintainer said not yet (2026-12-27). When asked: merge `main` into `app-next`, PR (it touches `server/`), deploy the server, then release.
-2. **Easy self-hosting** ([plan 32](plans/32-easy-self-hosting.md), D-059): steps 1 to 5 built and merged; shipped in server 2.11.0 (`server/deploy/ff`, CI on Debian, Ubuntu and arm64, guide pages on the site). Untested with a real Tailscale or DuckDNS account. Step 6 (app QR and in-app guide) isn't started. The app work (step 6) can start now that F-Droid has merged.
-3. **Cut sync CPU** (about half of the app's CPU): read `sync_cpu_<step>_us` in the next export first.
+   User-switch alert: released in 4.9.0. Tried on CI emulators (Android 10, 14, 15), not yet on a real phone; the next export says whether `sync_cpu_report_us` dropped.
+2. **Easy self-hosting** ([plan 32](plans/32-easy-self-hosting.md), D-059): steps 1 to 5 built and merged; shipped in server 2.11.0 (`server/deploy/ff`, CI on Debian, Ubuntu and arm64, guide pages on the site). Untested with a real Tailscale or DuckDNS account. Step 6 (app QR and in-app guide) isn't started. 
+3. **Cut sync CPU**: 4.9.0 cut the report step (most of it). Check `sync_cpu_report_us` in the next export.
 
 Still open from before: a partner opening a report from a restored copy, and further audits.
 
