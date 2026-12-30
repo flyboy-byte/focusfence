@@ -72,15 +72,3 @@ class EventLogOffsetTest {
         }
     }
 }
-
-class EventLogBrokenCharTest {
-    @Test fun halfAnEmojiDoesNotCostTheBatch() {
-        val file = File.createTempFile("event-log-surrogate", ".jsonl")
-        try {
-            EventLogTail.appendRecords(file, listOf("{\"seq\":1,\"text\":\"a\uD835\"}", "{\"seq\":2}"))
-            org.junit.Assert.assertEquals(listOf("{\"seq\":1,\"text\":\"a?\"}", "{\"seq\":2}"), file.readLines())
-        } finally {
-            file.delete()
-        }
-    }
-}

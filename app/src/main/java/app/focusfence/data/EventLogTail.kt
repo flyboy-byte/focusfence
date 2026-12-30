@@ -22,9 +22,7 @@ internal object EventLogTail {
                 last.get(0) != '\n'.code.toByte()
             }
             log.position(end)
-            // OutputStreamWriter turns half a surrogate pair (text cut at its cap) into "?". `Channels.newWriter` threw on
-            // it, which lost that line and every one queued behind it.
-            Channels.newOutputStream(log).bufferedWriter(Charsets.UTF_8).use { writer ->
+            Channels.newWriter(log, Charsets.UTF_8.name()).buffered().use { writer ->
                 if (needsNewline) writer.write("\n")
                 for (line in lines) {
                     writer.write(line)
